@@ -40,8 +40,9 @@ def search(args):
     args.out.write_text(json.dumps(out, indent=1))
     if args.history:
         rows = [{"deck": list(e.deck), "fitness": e.fitness, "measures": e.measures, "parent": e.parent,
-                 "swaps": e.swaps} for e in result.history]
+                 "swaps": e.swaps, "vs": e.vs} for e in result.history]
         args.out.with_suffix(".history.json").write_text(json.dumps(rows))
+        args.out.with_suffix(".field.json").write_text(json.dumps([list(d) for d in field]))
     s = out["stats"]
     print(f"{games:,} games in {seconds:.0f} s ({games / seconds:.0f} a second): {s['elites']} elites, "
           f"coverage {s['coverage']:.0%}, best {s['best']:+.2f}, mean elite {s['mean_elite']:+.2f}")
@@ -64,7 +65,7 @@ def rescore(args):
     print(f"{games:,} games in {seconds:.0f} s ({games / seconds:.1f} a second)")
     print(f"mean fitness {old.mean():+.2f} ({archive['agent']}) -> {new.mean():+.2f} ({args.agent}); "
           f"correlation {np.corrcoef(old, new)[0, 1]:.2f}, rank correlation {np.corrcoef(rank(old), rank(new))[0, 1]:.2f}")
-    for e, (f, m) in zip(archive["elites"], scores):
+    for e, (f, m, _) in zip(archive["elites"], scores):
         e.update(rescored=f, rescored_measures=m)
     archive["rescored_with"] = args.agent
     out = args.out or args.rescore.with_name(f"{args.rescore.stem}.{Path(args.agent).stem}.json")

@@ -85,7 +85,9 @@ PythonServer/   Python 3.12, managed with uv. Run everything from here.
   src/training/ PPO self-play (ppo.py), self-play worker processes (workers.py)
   src/deck_search/ MAP-Elites over decks (map_elites.py): the archive of elite decks; the metagame
                 (metagame.py): matchup tables, Nash and smoothed equilibria, balance targets; the
-                price loop (price_loop.py): group prices from the metagame, with double-oracle deck search
+                price loop (price_loop.py): group prices from the metagame, with double-oracle deck search; the deck
+                surrogate (surrogate.py, data from matchup_data.py): a deck-graph GNN
+                (src/graph/deck_graph.py, src/model/deck_gnn.py) predicting matchups and profiles
   src/server/   GameSession: JSON requests → engine (used by scripts/server.py)
   scripts/      generate_cards, experiments, train, benchmark, map_elites, server (run as `python -m scripts.<name>`)
   cardsets/     generated card sets (JSON, one card per line)
@@ -124,6 +126,11 @@ uv run python -m scripts.metagame data/elites/heldout_200_c.json   # matchup tab
                                             # its equilibria and balance targets (~1 min; --agent MODEL, --load)
 uv run python -m scripts.price_loop data/elites/set_1000_c_share.json --rounds 8   # prices from the metagame
                                             # (~6 min a round); writes data/price_loop/<archive>/
+uv run python -m scripts.matchups data/elites/set_1000_cjp.json --pairs 40000   # deck pairs from a search's
+                                            # history, 8 games each (~5 min; --agent MODEL is ~100x slower)
+uv run python -m scripts.surrogate --arch gnn --data data/matchups/set_1000_cjp.heuristic.json \
+    --history data/elites/set_1000_cjp.json --table data/metagame/set_1000_cjp.heuristic.json   # trains the
+                                            # deck surrogate (--arch sets: the Deep Sets baseline); --load judges one
 uv run python -m scripts.server            # tcp://*:5555 for the Unity client; the AI searches its turn (--no-search: raw policy);
                                             # --elites ARCHIVE offers each class's best deck (data/elites/set_1000_c_share.json)
 ```

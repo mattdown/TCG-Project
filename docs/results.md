@@ -264,9 +264,26 @@ v8 beats v8_best 53.8%.
 - **The final checkpoint is the one to keep:** +8 points on the heuristic (about 3 standard
   errors) and 54% head to head (1.6). v8_best was picked by a 100-game eval at iteration 100
   (78%), which was noise; the 100-game training evals ranged 67–78%.
-- Not yet checked on elite decks (`--decks`), where v7c2's lead over v7c_best disappeared.
 
-Logs: `PythonServer/data/train_v8.log`, `bench_v8.log`.
+**On elite decks** (`--decks`, the 10 fittest elites per class: `set_1000_cj`'s archive, on the
+training set's cards before the price loop, and a new per-class search on `heldout_200_cjp`,
+20,000 evaluations, 701 s: 501 elites, 87% of cells, best +22.9). Against the heuristic, and v8
+against v7c_best:
+
+| | Elites, `set_1000_cj` | Elite vs random, `set_1000_cj` | Elites, `heldout_200_cjp` | Elite vs random, `heldout_200_cjp` |
+|---|---|---|---|---|
+| v7c_best vs heuristic | 71.5% | 68.0% | 69.8% | 69.8% |
+| v8 vs heuristic | 73.0% | 73.5% | **75.8%** | **77.0%** |
+| v8 vs v7c_best | 48.3% | 52.2% | 51.5% | 53.0% |
+
+- **v8's lead over the heuristic holds on tuned decks** (+1.5 to +7 points; most on held-out
+  cards), unlike v7c2's, and it barely shrinks from random decks (76%), where every earlier
+  model lost 6–10 points.
+- **Head to head it's close:** 51.3% over the four runs (1,600 games, about one standard error).
+  v8 is the better player against the heuristic and at least as good as v7c_best.
+
+Logs: `PythonServer/data/train_v8.log`, `bench_v8.log`, `bench_v8_elites.log`; archive
+`data/elites/heldout_200_cjp.json`.
 
 ### Class models on elite decks (2026-11-19, 400 paired games, seed 0)
 
@@ -827,6 +844,116 @@ damage_hero 1.12, deal_damage 3.54, discard 5.20, draw 1.61, freeze 2.0, gain_cr
 grant_keyword 0.19, heal_hero 0.72, modify_stat 0.27, summon 0.40, static discount 0.55, lord 0.63,
 debuff 0.62, self_situational 0.33 (the rest unchanged). Rounds and the repriced set:
 `data/price_loop/set_1000_cj/`; log `data/price_loop_set_1000_cj.log`.
+
+### A fresh search on the repriced home-jobs set, played by v8 (2026-11-21)
+
+`set_1000_cjp` (the loop's final prices) searched from scratch: per-class MAP-Elites, ring axes,
+30,000 evaluations with the heuristic (979 s: 494 elites, 86% of cells, best +23.7;
+`--history` keeps all 30,000 evaluations for a surrogate). Its top 10 elites per class (60 decks)
+were played as a metagame table by the heuristic and by v8 (40 games a pair; v8 70,800 games in
+6,749 s), and v8 re-scored the whole archive (15,808 games, 1,517 s). Class means (the row's mean
+against the other five):
+
+| Class | Heuristic | v8 |
+|---|---|---|
+| Bog | 63.0% | 75.0% |
+| Meadow | 56.5% | 37.5% |
+| Glow | 51.6% | 53.3% |
+| Frost | 50.3% | 41.0% |
+| Ember | 46.0% | 58.5% |
+| Moss | 39.2% | 34.9% |
+| Smoothed mix | Bog 68%, Glow 16%, Meadow 14%, Frost 2% | Bog 100% (1.4 decks) |
+| Best deck against the field | 65.9% | 82.6% |
+
+- **The loop's balance doesn't survive a fresh search.** It ended at 48–52% on its own
+  population, but a 30,000-evaluation search finds a Bog deck that the loop's 3,000-evaluation
+  best responses didn't: even the heuristic has a 24-point spread again. The loop's best
+  responses are too short to find the strongest decks.
+- **v8 widens it:** one Bog deck takes the whole mix and wins 82.6% against the field. Its
+  slots are keyword units (37%) and action removal (26–27%), the group the heuristic loop left
+  at 3.50 and the v7c_best loop pushed to 8.96. As on `heldout_200_c`, removal and draw are
+  worth more to the model than to the heuristic, and the control and spells classes (Bog,
+  Ember) rise while Meadow and Frost fall.
+- **The heuristic and v8 rank the decks only loosely:** the re-score's correlation with the
+  search's fitness is 0.55 (rank 0.57), and mean elite fitness falls +15.4 → +7.3.
+
+Archives `data/elites/set_1000_cjp.json` (+ `.history.json`, `.tcgnet_v8.json`); tables
+`data/metagame/set_1000_cjp.{heuristic,tcgnet_v8}.json`; logs `data/map_elites_set_1000_cjp.log`,
+`metagame_set_1000_cjp_v8.log`, `rescore_set_1000_cjp_v8.log`.
+
+### The deck surrogate: deck-graph GNN against Deep Sets (2026-11-21)
+
+The surrogate (stage-2 plan, 4D; `src/deck_search/surrogate.py`) predicts deck A's win rate
+against B from a graph of both decks (cards, their ability nodes, `matches` edges across both
+decks); the baseline, Deep Sets, pools the same card and ability features with no edges. Data
+(`scripts.matchups`, 8 games a pair, from `set_1000_cjp`'s search history, the 60 metagame-table
+decks held out): 40,000 heuristic pairs (320,000 games in 5 minutes), 4,000 v8 pairs (32,000
+games in 55 minutes), and 3,000 heuristic pairs on `heldout_200_cjp` (its elites and 500 random
+decks). Both nets also learn each history deck's fitness and style measures (the profile head).
+Hidden 64, 3 GATv2 layers (380,000 weights; Deep Sets 62,000); up to 20 epochs, stopping after 4
+without a better validation Brier score (GNN about 2 minutes an epoch on the CPU alone, Deep Sets
+50 s).
+
+Brier scores against observed win rates. With 8 games a pair the noise floor (what a perfect
+predictor would still score) is high, so "explained" is the share of the gap between always
+predicting 50% and the floor that the model closes:
+
+| Trained on → judged on | Deep Sets | GNN |
+|---|---|---|
+| Heuristic → validation pairs (floor 0.0281, 50%: 0.0532) | 0.0311, 88% | 0.0306, 90% |
+| Heuristic → `heldout_200_cjp`, unseen cards (floor 0.0256, 50%: 0.0708) | 0.0388, 71% | 0.0377, 73% |
+| Heuristic → the heuristic's table, unseen decks (floor 0.0058, 50%: 0.0222) | 0.0107, r 0.72 | **0.0089, r 0.78** |
+| Heuristic + v8 fine-tune → v8's table (floor 0.0051, 50%: 0.0516) | 0.0106, r 0.89 | 0.0106, r 0.88 |
+| v8 only → v8's table | | 0.0160, r 0.83 |
+
+Rebuilding the heuristic's table without having seen its decks (GNN): class means within 1.6
+points except Moss (39.3% → 42.1%), deck means' rank correlation 0.94 (Deep Sets 0.91). The
+fine-tuned GNN on v8's table: Bog 70.9% → 69.6%, Ember 57.1 → 54.8, Glow 52.8 → 48.8, Frost 42.5
+→ 45.1, Meadow 39.7 → 41.7, Moss 37.1 → 40.1, and the smoothed mix Bog 99% (real 100%).
+
+- **Both work.** Unseen decks' matchups, class means and the dominant class come out right; even
+  unseen cards (`heldout_200_cjp`) keep 71–73% of the explainable signal.
+- **The graph helps, modestly, with the heuristic's data:** on the held-out table it closes 37%
+  of the gap Deep Sets leaves to the noise floor (0.0107 → 0.0089), and it's better on unseen
+  cards. With only 4,000 v8 pairs the two tie.
+- **Pretraining on the heuristic carries to v8:** fine-tuned, the GNN's v8-table error is a third
+  lower than training on v8's pairs alone (0.0106 against 0.0160), so cheap heuristic games can
+  stand in for most of the model's.
+- **Equilibria are touchy:** the heuristic table's smoothed mix (Bog 68%, Glow 16%, Meadow 14%)
+  comes out Bog 96% from the GNN and Bog 84% from Deep Sets. Small errors in the top decks' rows
+  move a temperature-0.02 equilibrium a lot, so check its best responses with real games.
+- Validation stalls near the noise floor, so more pairs (not more epochs) is what would separate
+  the two.
+
+**Three times the data.** 80,000 more heuristic pairs and 4,000 more v8 pairs (seed 1, the same
+history and held-out decks), so 120,000 heuristic pairs and 8,000 v8 pairs; the same nets and
+settings (the GNN stopped after 12 epochs, best at 8; Deep Sets ran all 17 it improved on).
+
+| Trained on → judged on | Deep Sets 40k → 120k | GNN 40k → 120k |
+|---|---|---|
+| Heuristic → validation pairs (new split, floor 0.0282) | 0.0311 → 0.0304, 91% | 0.0306 → 0.0301, 92% |
+| Heuristic → `heldout_200_cjp`, unseen cards | 0.0388 → 0.0404, 67% | 0.0377 → 0.0390, 70% |
+| Heuristic → the heuristic's table | 0.0107 → 0.0090, r 0.77 | 0.0089 → 0.0087, r 0.79 |
+| Heuristic + v8 fine-tune → v8's table | 0.0106 → 0.0100, r 0.89 | 0.0106 → **0.0091, r 0.90** |
+
+- **Deep Sets caught up on the heuristic's table** (0.0090 against the GNN's 0.0087): the GNN's
+  lead there at 40k was mostly data efficiency, not something Deep Sets can't learn.
+- **The GNN pulled ahead on v8's table:** with 8,000 v8 pairs it closes 18% of the gap Deep Sets
+  leaves to the floor, and every class mean is within 2.3 points (Bog 70.9% → 70.7%, Ember 57.1 →
+  57.3, Glow 52.8 → 51.9, Frost 42.5 → 43.7, Meadow 39.7 → 37.4, Moss 37.1 → 39.0; deck means' rank
+  r 0.94, Deep Sets 0.92). Both give the smoothed mix as Bog 100%, as it really is.
+- **Unseen cards got slightly worse for both** (67–70% explained, from 71–73%): more pairs on
+  `set_1000_cjp`'s cards fit those cards a little more closely. The GNN stays ahead there.
+- **The heuristic table's equilibrium is closer, still not right:** predicted Bog 50%, Glow 34%,
+  Meadow 14% (GNN) and Bog 61%, Meadow 21%, Glow 17% (Deep Sets), against the real Bog 68%, Glow
+  16%, Meadow 14%; at 40k the GNN said Bog 96%.
+- So the GNN is the better surrogate for the model's games, where interactions between cards
+  matter more, by a modest margin; Deep Sets is 5× faster to train and nearly as good for the
+  heuristic.
+
+Models `models/surrogate_{sets,gnn}.pt` and `_v8.pt`, `surrogate_gnn_v8only.pt`, and the 120k
+runs `surrogate_{sets,gnn}_120k.pt` and `_120k_v8.pt`; data `data/matchups/` (the seed-1 pairs in
+`*_s1.json`); logs `data/surrogate_*.log`, `data/matchups_*.log`.
 
 ## Training findings
 

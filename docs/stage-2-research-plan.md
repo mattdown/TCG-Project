@@ -112,12 +112,38 @@ should run on cards flagged by D or E.
 
 ### D. Deck-level surrogate model (synergy-aware cost)
 
-Predict a deck's strength from its cards: card embeddings (the agent's card encoder) combined
-with attention, trained on game results and matchups from A–C.
+Predict a deck's strength from its cards, trained on game results and matchups from A–C.
 - **Synergy becomes measurable:** the deck's predicted value minus the sum of its cards' values.
 - **It's the cheap evaluator** deck search needs, with real games only to check the best candidates.
 - **It generalises the cost model:** a card's price is no longer one number but a function of
   the deck around it, and the price that matters is its value in the best decks.
+
+**The design (decided 2026-11-21): a deck-graph GNN over a matchup.** A deck's strength is in how
+its cards relate, so the surrogate reads them as a graph instead of pooling card vectors and
+hoping the relations come back. It's a lighter cousin of the gameplay GNN: no game state, no
+policy, run once per matchup instead of every decision.
+
+- **Nodes:** each distinct card of both decks (what it is, as the gameplay GNN's card features,
+  plus its copies, unit or action, neutral or class), its ability nodes (`src/graph/abilities.py`,
+  the same encoding), and one node per deck.
+- **Edges:** part_of, next and uses inside each card's abilities, as in play; `matches` from an
+  ability node with a filter to every card in either deck the filter could ever pick (owner,
+  type, job, cost, printed keywords: the static part of the engine's filter), so a job payoff
+  links to its job's units, a lord to what it buffs, removal to the enemy units, a discount to
+  what it discounts; cards to their deck; the two decks to each other. Edges come from the
+  filters' shape, never from rules about particular cards.
+- **Heads:** a matchup head, deck A's win probability against B, antisymmetric by construction
+  (logit g(A, B) − g(B, A)), so the matchup's two directions always add to 1 and a whole
+  metagame table can be filled in; a profile head for one deck alone (its fitness against the
+  search's field and the six style measures), which places a deck on the ring for MAP-Elites.
+- **Baseline:** Deep Sets: the same card and ability features pooled per deck, no edges. The
+  graph has to beat it on held-out matchups to earn its place.
+- **Data:** matchups sampled from a search's decks (`scripts.matchups`, 8 games a pair): cheap
+  with the heuristic (40,000 pairs in minutes), dear with the model. Pretrain on the heuristic's,
+  fine-tune on the model's. Hold out the decks of a metagame table, so the surrogate can be
+  judged on that table (its class means and equilibrium), and a held-out set for transfer.
+- **Then:** deep surrogate assisted MAP-Elites (Zhang et al. 2022): search on the surrogate,
+  play its elites for real, retrain, repeat; and screen double-oracle best responses.
 
 ### E. Targeted exploration from the generator
 
@@ -270,7 +296,7 @@ repeated when it changes.
 |---|---|---|
 | **M0** | Planted-synergy benchmark (section 5); metrics from section 2 as code | Random-deck averaging is shown to miss the planted combos |
 | **M1** | Deck search (A): evolutionary first, then MAP-Elites, starting by adapting Fontaine et al. 2019 to our engine (heuristic agent, health-difference fitness, sliding boundaries, one play-measured descriptor). Measure games a second for both agents, batched and not, first | It finds the planted combos within a known budget of games |
-| **M2** | Deck-level surrogate (D), trained on M1's games | It predicts held-out matchups well and flags planted synergies |
+| **M2** | Deck-level surrogate (D): the deck-graph GNN, trained on M1's games (heuristic first, then the model's) | It predicts held-out matchups and a held-out metagame table better than Deep Sets, and flags planted synergies |
 | **M3** | Metagame loop (B) using M1 for best responses and M2 to screen | An equilibrium over decks with diversity numbers |
 | **M4** | Worst-case pricing (C) on flagged cards, then re-generate | The section 2 targets hold on a fresh set |
 | **M5** | Stronger player (F) and scale to 3,000 cards | Targets still hold with a stronger agent; cloud runs |

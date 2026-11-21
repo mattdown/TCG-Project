@@ -35,9 +35,10 @@ loop runs with the heuristic.
   surrogate from M2, would cut that), starting from the loop's scales; then re-search the growth
   classes' decks with the model before blaming their prices. If the model and heuristic disagree
   for good, the prices follow the model. Class sets now have home jobs by default; the heuristic loop on
-  the home-jobs set (`set_1000_cj`) ends with all six classes in the mix and moves prices less
-  (results.md, 2026-11-20). Next on it: a held-out home-jobs set to check the prices carry, a
-  model-played table (v7c_best predates home jobs; a fine-tune on the repriced set first?).
+  the home-jobs set ended at 48–52%, but a fresh 30,000-evaluation search on its prices finds a
+  Bog deck the loop missed, and with v8 playing it takes the whole mix (82.6% against the field;
+  results.md, 2026-11-21). So the loop needs longer best responses and the model in the price
+  step; the surrogate (M2) is what would make model-played searches affordable.
 - [ ] **4. The learned cost model** (card features → the price the loop settled on), so new
   generated sets start near balance. Checks: does it find the deliberately mis-costed cards
   (`notes.budget_delta`, ±1 on ~30% of cards)? Is it self-consistent (a stable value for +1 power
@@ -56,14 +57,13 @@ loop runs with the heuristic.
   it's compute: more threads, MPS and bigger minibatches don't help. Options: a CUDA GPU, a
   smaller or cheaper model (fewer edge types or layers), or fewer epochs. No TPU / JAX work until
   the model is the bottleneck.
-- [ ] **Search with the GNN** (M2): the GNN plays about 0.9 games a second per process (6.9 with
-  8 workers), about 120× slower than the heuristic, so today it can only re-score archives and
-  tables. Batch its inference across games, and follow Deep Surrogate Assisted MAP-Elites (Zhang
-  et al., GECCO 2022, arXiv 2112.03534): a surrogate trained on the decks played so far predicts
-  fitness and the measures, MAP-Elites runs on the surrogate, and only its elites are played for
-  real. The paper's input is a bag of cards (one count per card), which works within one set;
-  card features pooled over the deck would also carry to unseen sets. The same surrogate can
-  screen matchups for the table.
+- [ ] **The deck surrogate** (M2, brought forward 2026-11-21: model-played searches are step 3's
+  bottleneck). A deck-graph GNN over a matchup (stage-2 plan, D): cards, their ability nodes and
+  `matches` edges across both decks, predicting A's win rate against B, with a Deep Sets baseline
+  to beat. Then deep surrogate assisted MAP-Elites (Zhang et al., GECCO 2022, arXiv 2112.03534)
+  with the model, and screening double-oracle best responses. The GNN plays about 0.9 games a
+  second per process (10 with 8 workers), about 100× slower than the heuristic; batching its
+  inference across games would also help.
 - [ ] Actions are still a little weak (37% against vanilla swaps before v4; v4 50%): re-check
   once the loop prices them.
 - [ ] **Merge `part2-agent` into `main`** once the Unity client is checked against it (v6b needs

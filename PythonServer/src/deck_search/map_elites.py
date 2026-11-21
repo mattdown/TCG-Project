@@ -60,6 +60,7 @@ class Evaluation:
     measures: dict[str, float]
     parent: int | None = None
     swaps: int = 0
+    vs: list[float] | None = None  # the hero-health difference against each field deck (the fitness is their mean)
 
 
 @dataclass
@@ -156,12 +157,15 @@ class Tally:
             self.ends += 1
 
 
-def play(deck: list[Card], field_: list[list[Card]], agents: tuple, seed: int) -> tuple[float, dict[str, float]]:
-    """Plays the deck against each field deck in both seats; fitness and the measures: one per play
-    style (STYLE_MEASURES) and a few plain ones."""
+def play(deck: list[Card], field_: list[list[Card]], agents: tuple,
+         seed: int) -> tuple[float, dict[str, float], list[float]]:
+    """Plays the deck against each field deck in both seats: fitness, the measures (one per play
+    style, STYLE_MEASURES, and a few plain ones) and the result against each field deck (matchup
+    data for the deck surrogate)."""
     health = turns = actions = played = 0
-    tallies = []
+    tallies, vs = [], []
     for n, rival in enumerate(field_):
+        health_before = health
         for seat in (0, 1):
             decks = (deck, rival) if seat == 0 else (rival, deck)
             game = Game(*decks, seed=seed + n, first_player=0)
@@ -177,6 +181,7 @@ def play(deck: list[Card], field_: list[list[Card]], agents: tuple, seed: int) -
             mine = [c for c in game.state.cards if c.owner == seat and c.played_turn is not None]
             played += len(mine)
             actions += sum(c.card.type == "action" for c in mine)
+        vs.append(round((health - health_before) / 2, 2))
     games = 2 * len(field_)
     total = lambda f: sum(f(t) for t in tallies)
     ends = max(1, total(lambda t: t.ends))
@@ -192,7 +197,7 @@ def play(deck: list[Card], field_: list[list[Card]], agents: tuple, seed: int) -
         "growth": round(total(lambda t: t.bonus) / ends + total(lambda t: t.crystals) / games, 3),
         "fortress": round(total(lambda t: t.healed + t.guarded) / games, 3),
         "control": round(total(lambda t: t.removed) / games, 3),
-        "spells": round((actions + total(lambda t: t.drawn)) / games, 3)}
+        "spells": round((actions + total(lambda t: t.drawn)) / games, 3)}, vs
 
 
 _worker: dict = {}
@@ -215,7 +220,7 @@ def _init(card_set: CardSet, field_: list[Deck], agent: str):
                    agents=(make_agent(agent), make_agent(agent)))
 
 
-def _evaluate(job: tuple[Deck, int]) -> tuple[float, dict[str, float]]:
+def _evaluate(job: tuple[Deck, int]) -> tuple[float, dict[str, float], list[float]]:
     deck, seed = job
     return play([_worker["by_id"][i] for i in deck], _worker["field"], _worker["agents"], seed)
 
@@ -232,7 +237,7 @@ class Evaluator:
         else:
             _init(card_set, field_, agent)
 
-    def __call__(self, decks: list[Deck], seeds: list[int] | None = None) -> list[tuple[float, dict[str, float]]]:
+    def __call__(self, decks: list[Deck], seeds: list[int] | None = None) -> list[tuple[float, dict, list[float]]]:
         jobs = list(zip(decks, seeds or [self.seed] * len(decks)))
         if self.pool:
             return self.pool.map(_evaluate, jobs, chunksize=max(1, len(jobs) // (4 * self.pool._processes)))
@@ -325,7 +330,8 @@ def build_archive(history: list[Evaluation], key) -> dict:
 
 
 def map_elites(card_set: CardSet, evaluate, cfg: Config, log=print, start: list[Deck] = ()) -> Result:
-    """Runs the search; `evaluate` maps a list of decks (and game seeds) to (fitness, measures) for each.
+    """Runs the search; `evaluate` maps a list of decks (and game seeds) to (fitness, measures) for each,
+    or (fitness, measures, result against each field deck).
     `start` decks are evaluated first, in place of that many of the initial random decks."""
     rng = random.Random(cfg.seed)
     ids = [c.id for c in card_set.cards]
@@ -345,8 +351,8 @@ def map_elites(card_set: CardSet, evaluate, cfg: Config, log=print, start: list[
 
     def add(decks, parents, swaps):
         seeds = None if cfg.fixed_seeds else [rng.randrange(2**31) for _ in decks]
-        for d, p, k, (f, m) in zip(decks, parents, swaps, evaluate(decks, seeds)):
-            history.append(Evaluation(d, f, m, p, k))
+        for d, p, k, (f, m, *vs) in zip(decks, parents, swaps, evaluate(decks, seeds)):
+            history.append(Evaluation(d, f, m, p, k, vs[0] if vs else None))
 
     first = list(start) + [deck_of(random_deck(card_set, rng)) for _ in range(max(0, cfg.initial - len(start)))]
     for start in range(0, len(first), cfg.batch):
