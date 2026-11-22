@@ -142,8 +142,13 @@ policy, run once per matchup instead of every decision.
   with the heuristic (40,000 pairs in minutes), dear with the model. Pretrain on the heuristic's,
   fine-tune on the model's. Hold out the decks of a metagame table, so the surrogate can be
   judged on that table (its class means and equilibrium), and a held-out set for transfer.
-- **Then:** deep surrogate assisted MAP-Elites (Zhang et al. 2022): search on the surrogate,
-  play its elites for real, retrain, repeat; and screen double-oracle best responses.
+- **Surrogate-assisted search** (`src/deck_search/assisted.py`, after Zhang et al. 2022): before
+  each batch of real games, a short MAP-Elites runs on the surrogate's profile head (predicted
+  fitness and style measures, one graph per deck, about 40× faster than the matchup head against
+  a 16-deck field), starting from the real elites. The batch plays the inner archive's new decks
+  rated furthest above their cell's real elite (empty cells first), plus 25% plain mutations;
+  only real games decide the archive. The surrogate is fine-tuned on the run's own results every
+  1,000 evaluations, so it learns that field. Next: screen double-oracle best responses.
 
 ### E. Targeted exploration from the generator
 

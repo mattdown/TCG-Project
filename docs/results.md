@@ -955,6 +955,164 @@ Models `models/surrogate_{sets,gnn}.pt` and `_v8.pt`, `surrogate_gnn_v8only.pt`,
 runs `surrogate_{sets,gnn}_120k.pt` and `_120k_v8.pt`; data `data/matchups/` (the seed-1 pairs in
 `*_s1.json`); logs `data/surrogate_*.log`, `data/matchups_*.log`.
 
+### Surrogate-assisted MAP-Elites (2026-11-21)
+
+`src/deck_search/assisted.py` (`scripts.map_elites --surrogate`): before each batch of 64 real
+evaluations, 10 generations of 256 decks on the surrogate's profile head; the batch plays the 48
+new decks it rates furthest above their cell's real elite and 16 plain mutations; the surrogate
+is fine-tuned on the run's own results every 1,000 evaluations (every 250 when it starts
+untrained). `set_1000_cjp`, heuristic agent, per-class ring archive, 10,000 real evaluations
+each, on a field the surrogates never saw (seed 1; they were trained on the seed-0 search's decks).
+"Rescored" plays every elite again with new deals; the last two columns are each archive's top 10
+elites per class (by rescored fitness) against the other archive's, 8 games a pair, same class
+then any class:
+
+| Search | Elites | Coverage | Mean elite (rescored) | Best | Time | Vs plain | Vs the 30k search |
+|---|---|---|---|---|---|---|---|
+| Plain | 370 | 64% | +10.40 (+8.47) | +22.09 | 349 s | | 41.4%, 38.4% |
+| GNN, pretrained | 533 | 92% | +21.46 (+19.40) | +27.78 | 730 s | **73.8%, 72.3%** | **67.8%, 65.5%** |
+| Deep Sets, pretrained | 529 | 92% | +20.79 (+18.18) | +26.91 | 410 s | **73.9%, 72.4%** | **69.2%, 65.3%** |
+| GNN, untrained | 542 | 94% | +18.54 (+16.56) | +25.22 | 1,438 s | 69.0%, 66.6% | 61.4%, 57.2% |
+| Deep Sets, untrained | 525 | 78% | +9.67 (+8.65) | +22.22 | 582 s | 52.6%, 46.2% | 45.3%, 39.0% |
+
+The 30k search is the plain one from "A fresh search on the repriced home-jobs set" (30,000
+evaluations, seed-0 field, 494 elites); pretrained GNN against pretrained Deep Sets: 49.5%, 46.1%;
+untrained GNN against pretrained GNN: 45.9%, 39.8%.
+
+- **It works, by a lot.** With a third of the real games, either pretrained surrogate's elites
+  beat the plain 30,000-evaluation search's elites two games in three, and the same-budget plain
+  search's about three in four. Mean elite fitness doubles and coverage goes from 64% to 92%.
+- **It finds new decks, not old ones:** none of the pretrained GNN run's 533 elites was in the
+  seed-0 history, and they share 8.6 cards of 30 with the nearest seed-0 elite (the plain run: 7.0).
+- **Untrained, the graph matters.** Learning only from the run's own games, the GNN gets most of
+  the way (elites beat the 30k search's 61%), while Deep Sets is no better than plain search
+  (its elites lose to the plain run's on mixed classes, 46%). Pretrained on 960,000 heuristic games,
+  the two are equal: the GNN learns synergies from less data; Deep Sets needs the data.
+- **The surrogate's error, measured on its own picks:** predicted and real fitness correlate at
+  r 0.6–0.65 for the decks it picked, 0.7–0.75 on plain mutations, with almost no bias once
+  fine-tuned (picked: real +19.0, predicted +18.9). The picks average 2 points above the plain
+  mutations.
+- **Cost:** the screening doubles the GNN run's time (290 s screening, 130 s fine-tuning), and
+  untrained, fine-tuning every 250 on the whole history took 677 s. With the heuristic that's a
+  real cost; with the model as the player (games 100× slower) it's noise.
+- Deep Sets untrained kept 57 elites with no class cards at all (all neutral decks: a class deck
+  can mutate into one); the other runs had none.
+
+Archives `data/elites/assist_{plain,gnn,sets,fresh_gnn,fresh_sets}.json` (+ `.rescored.json`,
+`.history.json`); logs `data/assist_*.log`.
+
+**Played by v8.** The same comparison with v8 playing every game: 2,500 real evaluations each
+(80,000 games, about 2 hours a search at 11 games a second), the seed-1 field; the assisted search
+starts from `surrogate_gnn_120k_v8.pt` and fine-tunes every 250 evaluations. Mutations now keep at
+least one class card. Head to head is each archive's top 5 per class (by v8's replay) against
+another's, 8 games a pair with v8, same class then any class:
+
+| Search (v8) | Elites | Coverage | Mean elite (replayed) | Best |
+|---|---|---|---|---|
+| Plain | 267 | 46% | +8.75 (+7.09) | +21.59 |
+| Surrogate-assisted | 487 | 84% | +16.06 (+14.54) | +26.62 |
+
+| Head to head (v8) | Same class | Any class |
+|---|---|---|
+| Assisted against plain | 65.8% | 67.2% |
+| Assisted against the heuristic's 30k search, ranked by v8 | 65.8% | 60.0% |
+| Plain against the heuristic's 30k search, ranked by v8 | 48.3% | 42.2% |
+| Assisted against the heuristic's assisted search, ranked by v8 | 58.2% | 57.9% |
+
+Top-5 replayed fitness per class, assisted (v8): Ember 23.5, Bog 25.6, Moss 18.3, Meadow 20.7, Glow
+23.8, Frost 22.4; plain (v8): 14.6, 16.9, 9.9, 15.7, 17.2, 17.3.
+
+- **The surrogate helps as much with v8:** its elites beat the plain search's two games in three,
+  and coverage nearly doubles. Predicted and real fitness of its picks correlate at r 0.63 by
+  1,000 evaluations and 0.78 by 2,000, with the means within 0.7 points.
+- **A small v8 search with the surrogate beats a big heuristic one:** 80,000 v8 games found decks
+  that beat the heuristic's 30,000-evaluation search's elites (960,000 games) 60–66% of the time,
+  where a plain v8 search of the same size loses to them.
+- **Searching with the model is worth it:** the v8-played assisted search's elites beat the
+  heuristic-played assisted search's 58%, though v8 rates the two archives' top decks about the
+  same against random decks. The heuristic's search finds decks that beat random decks; v8's
+  finds ones that also hold up against strong decks under v8's play. (v8 replayed the heuristic's
+  assisted elites at +15.5 against the heuristic's +21.5, rank correlation 0.47.)
+- Cost: screening and fine-tuning took about 2 of the 124 minutes; the games are everything.
+
+Archives `data/elites/v8_{assist,plain}.json` (+ `.rescored.json`, `.history.json`),
+`assist_gnn.v8.json`; logs `data/v8_*.log`, `data/assist_gnn_v8_rescore.log`.
+
+### Prices from the metagame with v8 searching too (2026-11-22, `set_1000_cjp`)
+
+The first loop with the model in every step: v8 plays the table and the best-response searches,
+which the surrogate screens (`scripts.price_loop data/elites/v8_assist.json --top 6 --agent
+models/tcgnet_v8.pt --surrogate models/surrogate_gnn_120k_v8.pt --population 36 --games 20
+--search-budget 1500 --rounds 4`; about 105 minutes a round, 5.8 hours in all). It starts from the
+heuristic loop's prices and the top 6 per class of the v8 assisted search above. Rows are each
+round's table after its best responses join; class means are each class's mean against the other
+five.
+
+| Round | Effective decks | Effective classes | Mix | Best deck vs field | Class means | Moss | Meadow |
+|---|---|---|---|---|---|---|---|
+| start | 4.5 | 2.2 | Ember 63%, Bog 34% | 73.5% | 31.1–67.3% | 31.1% | 32.7% |
+| 1 | 6.5 | 2.7 | Bog 45%, Ember 42% | 72.4% | 31.3–65.5% | 31.3% | 34.0% |
+| 2 | 1.4 | 1.3 | Bog 92% | 77.7% | 37.5–61.8% | 37.5% | 39.4% |
+| 3 | 3.5 | 2.4 | Glow 65%, Frost 26% | 76.0% | 39.5–62.7% | 39.5% | 48.3% |
+| 4 | 5.4 | 4.2 | Frost 41%, Bog 29% | 71.8% | 43.6–55.8% | 49.9% | 43.6% |
+| final table | 5.3 | 4.2 | Frost 40%, Bog 31% | 69.6% | 43.5–58.3% | 47.9% | 43.5% |
+
+Price changes from the heuristic loop's: action deal_damage 3.50 → 4.03 → 4.83 → 4.14, action
+draw 2.29 → 2.70, unit discard 5.20 → 5.73, unit damage_hero 1.12 → 1.22; cheaper: static
+discount 0.55 → 0.35, gain_crystal 1.35 → 1.01, heal_hero 0.72 → 0.50, lord 0.63 → 0.54, action
+buff 0.69 → 0.58. Round 4 moved three groups and repriced one card: the steps are inside the dead
+band.
+
+- **The spread halves:** 36 points at the start (Moss and Meadow at 31–33%) to 15 at the end,
+  and the mix goes from two classes to four. Unlike the v7c_best loop, where Moss stayed at 33–39%
+  with the heuristic searching, Moss and Meadow climb 12–17 points once v8 finds their decks too.
+- **It isn't settled:** the mix's top class changes every round (Ember, Bog, Glow, Frost), and
+  every round some class's best response still beats the mix by 9–15 points. Removal rose two
+  rounds and fell back one, so v8's loop wants it dearer than the heuristic's but not at the
+  v7c_best loop's 8.96.
+- **The surrogate learns the field after one round:** its first-round picks scored −10.8 against
+  the mix where it predicted −2.5 (r 0.31). From round 2, after fine-tuning on the run's games,
+  its means are within 1.2 points and r is 0.69–0.74 for its picks and 0.77–0.83 for plain
+  mutations. Screening and fine-tuning took about 55 s of each 105-minute round.
+- Not yet checked: whether a fresh search on these prices finds a deck the loop missed, as it did
+  for the heuristic loop.
+
+Rounds, the repriced set and the fine-tuned surrogate: `data/price_loop/set_1000_cjp_v8/`; log
+`data/price_loop_v8.log`.
+
+**Four more rounds** (`--resume data/price_loop/set_1000_cjp_v8 --surrogate
+data/price_loop/set_1000_cjp_v8/surrogate.pt`, the same settings; about 95 minutes a round):
+
+| Round | Effective decks | Effective classes | Mix | Best deck vs field | Class means |
+|---|---|---|---|---|---|
+| 5 | 8.1 | 4.3 | Frost 33%, Glow 27%, Bog 19%, Ember 18% | 68.1% | 43.7–57.5% |
+| 6 | 6.2 | 3.7 | Glow 36%, Ember 30%, Bog 27% | 65.5% | 46.3–57.2% |
+| 7 | 7.9 | 4.0 | Glow 37%, Ember 30%, Bog 21%, Meadow 10% | 66.8% | 44.0–60.0% |
+| 8 | 1.4 | 1.3 | Bog 92% | 77.7% | 43.0–57.3% |
+| final table | 1.4 | 1.4 | Bog 92%, Ember 8% | 75.0% | 41.3–58.3% |
+
+Final class means: Bog 58.3%, Frost 50.7%, Ember 50.0%, Moss 50.0%, Meadow 49.6%, Glow 41.3%.
+Prices that moved, from round 4's: action deal_damage 4.14 → 4.72 → 5.63 → 4.61, unit discard
+5.73 → 6.97 (every round), action draw 2.70 → 2.92, unit draw 1.53 → 1.81; cheaper: unit
+deal_damage 3.81 → 3.15, gain_crystal 1.01 → 0.77, heal_hero 0.50 → 0.31, lord 0.54 → 0.47,
+discount 0.35 → 0.28.
+
+- **The class spread stops shrinking:** 11–16 points every round, and four of the six classes
+  end within a point of 50%. The classes are close; one deck isn't.
+- **One Bog deck keeps coming back:** in round 8 Bog's best response beat the mix by 15 points
+  and took 92% of it, as in round 2. Its slots are keyword units (43%) and action removal (23%),
+  the same shape as the deck v8 found on `set_1000_cjp` before any of this loop. Removal's price
+  oscillates around 4.6 instead of rising to stop it, because the signal is a correlation across
+  every deck and removal is in most of them: a group price can't single out one deck. That's the
+  case for per-card fixes (plan 3C).
+- **Discard climbs every round** (3.44 in the heuristic loop, 6.97 now) without its cards
+  entering the mix: a small group the correlation keeps blaming. Worth a floor or a check that a
+  group still appears in the decks before it's raised.
+- **The surrogate starts accurate when it keeps its fine-tuning:** r 0.79–0.84 for its picks and
+  0.86–0.89 for plain mutations from round 5, means within about 1 point.
+
+Rounds, final table and set: `data/price_loop/set_1000_cjp_v8b/`; log `data/price_loop_v8b.log`.
+
 ## Training findings
 
 - **The eval curve flattens, slowly rising.** v6b's 100-game evals averaged a score (held-out and

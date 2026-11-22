@@ -1,11 +1,13 @@
 """MAP-Elites deck search (src/deck_search/map_elites.py), or re-scoring an archive with another agent.
 
     uv run python -m scripts.map_elites --cards cardsets/set_1000_g2.json --workers 8
+    uv run python -m scripts.map_elites --cards cardsets/set_1000_cjp.json --per-class --surrogate models/surrogate_gnn_120k.pt
     uv run python -m scripts.map_elites --rescore data/elites/set_1000_g2.json --agent models/tcgnet_v6b.pt --workers 8
 
 The search writes the archive (its elites, cell boundaries and settings) as JSON; --history also
 writes every evaluation. --rescore plays an archive's elites against the same field with another
-agent and prints how the two agents' fitness compares.
+agent and prints how the two agents' fitness compares. --surrogate screens each batch's decks with
+a deck surrogate first (src/deck_search/assisted.py).
 """
 import argparse
 import json
@@ -25,22 +27,32 @@ def search(args):
                  grid=args.grid, per_class=args.per_class, slide_every=args.slide_every, batch=args.batch, fixed_seeds=args.fixed_seeds, seed=args.seed)
     field = field_decks(card_set, cfg.opponents, cfg.seed)
     start = time.perf_counter()
+    proposer = None
+    if args.surrogate:
+        from src.deck_search.assisted import AssistConfig, SurrogateProposer
+        from src.deck_search.surrogate import Surrogate, encoder_for
+        from src.model.deck_gnn import DeckSurrogateNet
+        fresh = str(args.surrogate) in ("gnn", "sets")  # an untrained one, learning from this run alone
+        surrogate = Surrogate(DeckSurrogateNet(str(args.surrogate))) if fresh else Surrogate.load(args.surrogate)
+        proposer = SurrogateProposer(surrogate, encoder_for(args.cards), AssistConfig(
+            generations=args.assist_generations, explore=args.assist_explore, retrain_every=args.retrain_every))
     with Evaluator(card_set, field, args.agent, args.workers, cfg.seed) as evaluate:
-        result = map_elites(card_set, evaluate, cfg)
+        result = map_elites(card_set, evaluate, cfg, proposer=proposer)
     seconds = time.perf_counter() - start
     games = len(result.history) * 2 * cfg.opponents
     out = result.to_json()
     by_id = {c.id: c for c in card_set.cards}
     for e in out["elites"]:
         e["class"] = deck_class([by_id[i] for i in e["deck"]])
-    out.update(cards=str(args.cards), agent=args.agent, field=[list(d) for d in field],
+    out.update(cards=str(args.cards), agent=args.agent, surrogate=str(args.surrogate) if args.surrogate else None,
+               field=[list(d) for d in field],
                seconds=round(seconds, 1), games_per_second=round(games / seconds, 1))
     args.out = args.out or Path("data/elites") / f"{card_set.name}.json"
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(out, indent=1))
     if args.history:
         rows = [{"deck": list(e.deck), "fitness": e.fitness, "measures": e.measures, "parent": e.parent,
-                 "swaps": e.swaps, "vs": e.vs} for e in result.history]
+                 "swaps": e.swaps, "vs": e.vs, "predicted": e.predicted} for e in result.history]
         args.out.with_suffix(".history.json").write_text(json.dumps(rows))
         args.out.with_suffix(".field.json").write_text(json.dumps([list(d) for d in field]))
     s = out["stats"]
@@ -60,12 +72,12 @@ def rescore(args):
     seconds = time.perf_counter() - start
     games = len(decks) * 2 * len(field)
     old = np.array([e["fitness"] for e in archive["elites"]])
-    new = np.array([f for f, _ in scores])
+    new = np.array([s[0] for s in scores])
     rank = lambda x: np.argsort(np.argsort(x))
     print(f"{games:,} games in {seconds:.0f} s ({games / seconds:.1f} a second)")
     print(f"mean fitness {old.mean():+.2f} ({archive['agent']}) -> {new.mean():+.2f} ({args.agent}); "
           f"correlation {np.corrcoef(old, new)[0, 1]:.2f}, rank correlation {np.corrcoef(rank(old), rank(new))[0, 1]:.2f}")
-    for e, (f, m, _) in zip(archive["elites"], scores):
+    for e, (f, m, *_) in zip(archive["elites"], scores):
         e.update(rescored=f, rescored_measures=m)
     archive["rescored_with"] = args.agent
     out = args.out or args.rescore.with_name(f"{args.rescore.stem}.{Path(args.agent).stem}.json")
@@ -89,6 +101,10 @@ def main():
     parser.add_argument("--batch", type=int, default=Config.batch)
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--fixed-seeds", action="store_true", help="the same game seeds for every deck")
+    parser.add_argument("--surrogate", default=None, help='a deck surrogate to screen each batch with, or "gnn" / "sets": a new one trained on the run alone')
+    parser.add_argument("--assist-generations", type=int, default=10, help="surrogate generations per real batch")
+    parser.add_argument("--assist-explore", type=float, default=0.25, help="share of each batch that's plain mutations")
+    parser.add_argument("--retrain-every", type=int, default=1000, help="real evaluations between surrogate fine-tunes")
     parser.add_argument("--history", action="store_true", help="also write every evaluation")
     parser.add_argument("--rescore", type=Path, default=None, help="an archive to re-score with --agent")
     parser.add_argument("--out", type=Path, default=None)

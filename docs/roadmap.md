@@ -37,8 +37,12 @@ loop runs with the heuristic.
   for good, the prices follow the model. Class sets now have home jobs by default; the heuristic loop on
   the home-jobs set ended at 48–52%, but a fresh 30,000-evaluation search on its prices finds a
   Bog deck the loop missed, and with v8 playing it takes the whole mix (82.6% against the field;
-  results.md, 2026-11-21). So the loop needs longer best responses and the model in the price
-  step; the surrogate (M2) is what would make model-played searches affordable.
+  results.md, 2026-11-21). With v8 playing and searching (surrogate-assisted), four rounds
+  took the class means from 31–67% to 44–58%; four more held them at 41–58% (four classes
+  within a point of 50%), but one Bog deck (keyword units and removal) keeps retaking the mix
+  (results.md, 2026-11-22). Group prices can't single it out: next is per-card fixes (step 5)
+  on `data/price_loop/set_1000_cjp_v8b/`'s set, and a guard against groups like discard whose
+  price keeps rising while their cards stay out of the mix.
 - [ ] **4. The learned cost model** (card features → the price the loop settled on), so new
   generated sets start near balance. Checks: does it find the deliberately mis-costed cards
   (`notes.budget_delta`, ±1 on ~30% of cards)? Is it self-consistent (a stable value for +1 power
@@ -60,8 +64,9 @@ loop runs with the heuristic.
 - [ ] **The deck surrogate** (M2, brought forward 2026-11-21: model-played searches are step 3's
   bottleneck). A deck-graph GNN over a matchup (stage-2 plan, D): cards, their ability nodes and
   `matches` edges across both decks, predicting A's win rate against B, with a Deep Sets baseline
-  to beat. Then deep surrogate assisted MAP-Elites (Zhang et al., GECCO 2022, arXiv 2112.03534)
-  with the model, and screening double-oracle best responses. The GNN plays about 0.9 games a
+  to beat. Surrogate-assisted MAP-Elites (`--surrogate`) is built and works with v8 as the
+  player (results.md). The price loop takes it (`--surrogate`), so v8 can search its best
+  responses too: four rounds took the class means from 31–67% to 44–58% (results.md, 2026-11-22). The GNN plays about 0.9 games a
   second per process (10 with 8 workers), about 100× slower than the heuristic; batching its
   inference across games would also help.
 - [ ] Actions are still a little weak (37% against vanilla swaps before v4; v4 50%): re-check

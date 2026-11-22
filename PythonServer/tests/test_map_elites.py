@@ -104,7 +104,16 @@ def test_mutation_draws_from_each_pool_evenly():
     small, big = [f"s{i}" for i in range(10)], [f"b{i}" for i in range(90)]
     added = Counter()
     for _ in range(400):
-        deck = tuple(sorted(rng.sample(big, 15) * 2))
+        deck = tuple(sorted((rng.sample(small, 1) + rng.sample(big, 14)) * 2))
         child, _ = mutate(deck, [small, big], rng)
         added.update(c[0] for c in (Counter(child) - Counter(deck)).elements())
     assert 0.4 < added["s"] / sum(added.values()) < 0.6  # not 10%, as one pool of 100 would give
+
+
+def test_a_class_deck_never_mutates_into_an_all_neutral_one():
+    rng = random.Random(0)
+    own, neutral = [f"c{i}" for i in range(20)], [f"n{i}" for i in range(80)]
+    deck = tuple(sorted(["c0", *rng.sample(neutral, 29)]))
+    for _ in range(500):
+        deck, _ = mutate(deck, [own, neutral], rng)
+        assert any(c.startswith("c") for c in deck)

@@ -111,3 +111,32 @@ def test_the_search_records_each_field_decks_result(cards):
     deck = random_deck(cards, random.Random(5))
     fitness, measures, vs = play(deck, field, (HeuristicAgent(), HeuristicAgent()), seed=1)
     assert len(vs) == 3 and np.mean(vs) == pytest.approx(fitness, abs=0.01)
+
+
+def test_the_surrogate_proposes_new_decks_and_only_real_games_make_elites(cards, encoder):
+    from src.deck_search.assisted import AssistConfig, SurrogateProposer
+    from src.deck_search.map_elites import STYLE_MEASURES, Config, map_elites
+
+    by_id = {c.id: c for c in cards.cards}
+
+    def evaluate(decks, seeds=None):  # a stand-in for games: fast and deterministic
+        out = []
+        for d in decks:
+            units = [by_id[i] for i in d if by_id[i].type == "unit"]
+            fitness = sum(c.power + c.health - 2 * c.cost for c in units) / 10
+            measures = {m: float(sum(hash((m, i)) % 7 for i in d)) for m in STYLE_MEASURES}
+            out.append((fitness, {"cost": 0.0, "hero_share": 0.0, "turns": 0.0, "action_share": 0.0, **measures}))
+        return out
+
+    torch.manual_seed(0)
+    proposer = SurrogateProposer(Surrogate(DeckSurrogateNet("sets", hidden=16, num_layers=2)), encoder,
+                                 AssistConfig(generations=2, children=32, retrain_every=96, epochs=1))
+    cfg = Config(budget=160, initial=32, batch=16, slide_every=64, per_class=True, seed=0)
+    result = map_elites(cards, evaluate, cfg, log=None, proposer=proposer)
+    later = result.history[cfg.initial:]
+    assert len(result.history) == cfg.budget and all(e.predicted is not None for e in later)
+    assert len({e.deck for e in later}) == len(later)  # never plays a deck twice
+    assert not {e.deck for e in later} & {e.deck for e in result.history[:cfg.initial]}
+    real = {e.deck: e.fitness for e in result.history}
+    assert all(real[e.deck] == e.fitness for _, e in result.elites())
+    assert proposer.trained_at > 0

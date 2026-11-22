@@ -87,7 +87,8 @@ PythonServer/   Python 3.12, managed with uv. Run everything from here.
                 (metagame.py): matchup tables, Nash and smoothed equilibria, balance targets; the
                 price loop (price_loop.py): group prices from the metagame, with double-oracle deck search; the deck
                 surrogate (surrogate.py, data from matchup_data.py): a deck-graph GNN
-                (src/graph/deck_graph.py, src/model/deck_gnn.py) predicting matchups and profiles
+                (src/graph/deck_graph.py, src/model/deck_gnn.py) predicting matchups and profiles;
+                surrogate-assisted MAP-Elites (assisted.py): the surrogate picks each batch's decks
   src/server/   GameSession: JSON requests → engine (used by scripts/server.py)
   scripts/      generate_cards, experiments, train, benchmark, map_elites, server (run as `python -m scripts.<name>`)
   cardsets/     generated card sets (JSON, one card per line)
@@ -121,11 +122,13 @@ uv run python -m scripts.benchmark --games 400 --no-random --cards cardsets/held
                                             # --decks ARCHIVE [--vs-random]: MAP-Elites elites instead of random decks
 uv run python -m scripts.puzzles --model models/a.pt   # does it find lethal? puzzles from its own games
 uv run python -m scripts.map_elites --cards cardsets/set_1000_g2.json   # deck search (heuristic agent, ~12 min);
-                                            # writes data/elites/<set>.json; --rescore ARCHIVE --agent MODEL
+                                            # writes data/elites/<set>.json; --rescore ARCHIVE --agent MODEL;
+                                            # --surrogate models/surrogate_gnn_120k.pt: screens each batch with it
 uv run python -m scripts.metagame data/elites/heldout_200_c.json   # matchup table of the top elites per class,
                                             # its equilibria and balance targets (~1 min; --agent MODEL, --load)
 uv run python -m scripts.price_loop data/elites/set_1000_c_share.json --rounds 8   # prices from the metagame
-                                            # (~6 min a round); writes data/price_loop/<archive>/
+                                            # (~6 min a round); writes data/price_loop/<archive>/;
+                                            # --agent MODEL --surrogate CKPT: the model plays the table and the search
 uv run python -m scripts.matchups data/elites/set_1000_cjp.json --pairs 40000   # deck pairs from a search's
                                             # history, 8 games each (~5 min; --agent MODEL is ~100x slower)
 uv run python -m scripts.surrogate --arch gnn --data data/matchups/set_1000_cjp.heuristic.json \

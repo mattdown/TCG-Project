@@ -240,6 +240,32 @@ def train(surrogate: Surrogate, pairs: list[Pair], profiles: list[Profile], cfg:
     return {"history": history, "best_val_brier": best}
 
 
+def fine_tune_profiles(surrogate: Surrogate, profiles: list[Profile], epochs: int = 3, lr: float = 3e-4,
+                       batch: int = 256, seed: int = 0) -> float:
+    """A few epochs on the profile head's loss alone (a search's own results, against its field);
+    keeps the surrogate's standardisation, or sets it if it has none yet. Returns the last epoch's mean loss."""
+    rng = random.Random(seed)
+    profiles = list(profiles)
+    if not np.any(surrogate.profile_mean):
+        targets = np.stack([p.target for p in profiles])
+        surrogate.profile_mean, surrogate.profile_std = targets.mean(0), targets.std(0) + 1e-6
+    opt = torch.optim.AdamW(surrogate.net.parameters(), lr=lr, weight_decay=1e-4)
+    total = 0.0
+    for _ in range(epochs):
+        surrogate.net.train()
+        rng.shuffle(profiles)
+        total = 0.0
+        for k in range(0, len(profiles), batch):
+            loss = profile_loss(surrogate, profiles[k:k + batch])
+            opt.zero_grad()
+            loss.backward()
+            torch.nn.utils.clip_grad_norm_(surrogate.net.parameters(), 1.0)
+            opt.step()
+            total += loss.item() * len(profiles[k:k + batch])
+    surrogate.net.eval()
+    return total / max(1, len(profiles))
+
+
 # ---------------------------------------------------------------------- judging on a metagame table
 
 def table_report(surrogate: Surrogate, saved: dict, temperature: float = 0.02) -> dict:

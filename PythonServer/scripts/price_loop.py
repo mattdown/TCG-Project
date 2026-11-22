@@ -11,6 +11,12 @@ with a model playing the table:
     uv run python -m scripts.price_loop --resume data/price_loop/set_1000_c_share \
         --agent models/tcgnet_v7c_best.pt --search-agent heuristic --population 36 --games 20 \
         --out data/price_loop/set_1000_c_v7c_best
+
+--surrogate lets a model search the best responses as well (the surrogate picks the decks worth
+its games):
+
+    uv run python -m scripts.price_loop data/elites/v8_assist.json --top 6 --agent models/tcgnet_v8.pt \
+        --surrogate models/surrogate_gnn_120k_v8.pt --population 36 --games 20 --search-budget 1500 --rounds 4
 """
 import argparse
 import json

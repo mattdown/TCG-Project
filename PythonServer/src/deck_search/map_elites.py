@@ -61,6 +61,7 @@ class Evaluation:
     parent: int | None = None
     swaps: int = 0
     vs: list[float] | None = None  # the hero-health difference against each field deck (the fitness is their mean)
+    predicted: float | None = None  # the surrogate's fitness for it, when a surrogate proposed it
 
 
 @dataclass
@@ -102,19 +103,22 @@ def deck_of(cards: list[Card]) -> Deck:
 def mutate(deck: Deck, pools: list[list[str]], rng: random.Random) -> tuple[Deck, int]:
     """Swaps k cards for k others, k geometric (1 half the time), keeping MAX_COPIES. Each new card
     comes from one of `pools` picked evenly (a class's cards or the neutrals), so the search isn't
-    pushed towards whichever group is bigger."""
+    pushed towards whichever group is bigger. With two pools (a class's, then the neutrals) the
+    child keeps at least one class card, so a class deck never turns into an all-neutral one."""
     k = 1
     while rng.random() < 0.5 and k < len(deck):
         k += 1
-    cards = list(deck)
-    out = {cards.pop(rng.randrange(len(cards))) for _ in range(k)}
-    copies = Counter(cards)
-    while len(cards) < len(deck):
-        c = rng.choice(rng.choice(pools))
-        if copies[c] < MAX_COPIES and c not in out:
-            cards.append(c)
-            copies[c] += 1
-    return tuple(sorted(cards)), k
+    while True:
+        cards = list(deck)
+        out = {cards.pop(rng.randrange(len(cards))) for _ in range(k)}
+        copies = Counter(cards)
+        while len(cards) < len(deck):
+            c = rng.choice(rng.choice(pools))
+            if copies[c] < MAX_COPIES and c not in out:
+                cards.append(c)
+                copies[c] += 1
+        if len(pools) < 2 or not set(cards).isdisjoint(pools[0]):
+            return tuple(sorted(cards)), k
 
 
 def field_decks(card_set: CardSet, opponents: int, seed: int) -> list[Deck]:
@@ -329,10 +333,13 @@ def build_archive(history: list[Evaluation], key) -> dict:
     return archive
 
 
-def map_elites(card_set: CardSet, evaluate, cfg: Config, log=print, start: list[Deck] = ()) -> Result:
+def map_elites(card_set: CardSet, evaluate, cfg: Config, log=print, start: list[Deck] = (),
+               proposer=None) -> Result:
     """Runs the search; `evaluate` maps a list of decks (and game seeds) to (fitness, measures) for each,
     or (fitness, measures, result against each field deck).
-    `start` decks are evaluated first, in place of that many of the initial random decks."""
+    `start` decks are evaluated first, in place of that many of the initial random decks.
+    `proposer` (src/deck_search/assisted.py) picks each batch's decks instead of plain mutations of
+    random elites; it's told every batch's results."""
     rng = random.Random(cfg.seed)
     ids = [c.id for c in card_set.cards]
     pool, group = (lambda deck: [ids]), None
@@ -349,10 +356,11 @@ def map_elites(card_set: CardSet, evaluate, cfg: Config, log=print, start: list[
     key = (lambda e: (group(e.deck), *space.cell(e))) if group else space.cell
     history: list[Evaluation] = []
 
-    def add(decks, parents, swaps):
+    def add(decks, parents, swaps, predicted=None):
         seeds = None if cfg.fixed_seeds else [rng.randrange(2**31) for _ in decks]
-        for d, p, k, (f, m, *vs) in zip(decks, parents, swaps, evaluate(decks, seeds)):
-            history.append(Evaluation(d, f, m, p, k, vs[0] if vs else None))
+        predicted = predicted or [None] * len(decks)
+        for d, p, k, y, (f, m, *vs) in zip(decks, parents, swaps, predicted, evaluate(decks, seeds)):
+            history.append(Evaluation(d, f, m, p, k, vs[0] if vs else None, y))
 
     first = list(start) + [deck_of(random_deck(card_set, rng)) for _ in range(max(0, cfg.initial - len(start)))]
     for start in range(0, len(first), cfg.batch):
@@ -364,11 +372,16 @@ def map_elites(card_set: CardSet, evaluate, cfg: Config, log=print, start: list[
     result = lambda: Result(cfg, space.cuts, archive, history, group is not None, space)
     while len(history) < cfg.budget:
         n = min(cfg.batch, cfg.budget - len(history))
-        elites = sorted(archive.values())
-        parents = [rng.choice(elites) for _ in range(n)]
-        children = [mutate(history[p].deck, pool(history[p].deck), rng) for p in parents]
         before = len(history)
-        add([d for d, _ in children], parents, [k for _, k in children])
+        if proposer:
+            proposals = proposer.propose(archive, history, key, n, lambda d: mutate(d, pool(d), rng), rng)
+            add(*map(list, zip(*proposals)))
+            proposer.observe(history, before)
+        else:
+            elites = sorted(archive.values())
+            parents = [rng.choice(elites) for _ in range(n)]
+            children = [mutate(history[p].deck, pool(history[p].deck), rng) for p in parents]
+            add([d for d, _ in children], parents, [k for _, k in children])
         if len(history) - slid >= cfg.slide_every:
             space.calibrate(history)
             archive = build_archive(history, key)
@@ -381,5 +394,6 @@ def map_elites(card_set: CardSet, evaluate, cfg: Config, log=print, start: list[
         if log and (len(history) // 1000) > (before // 1000):
             s = result().stats()
             log(f"{len(history):6} evaluations | {s['elites']} elites | best {s['best']:+.2f} "
-                f"| mean elite {s['mean_elite']:+.2f} | QD {s['qd_score']}")
+                f"| mean elite {s['mean_elite']:+.2f} | QD {s['qd_score']}"
+                + (f" | {proposer.report()}" if proposer else ""))
     return result()

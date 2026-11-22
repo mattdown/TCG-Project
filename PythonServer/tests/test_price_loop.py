@@ -53,3 +53,15 @@ def test_a_small_loop_runs_reprices_and_writes_its_rounds(tmp_path):
     assert out.notes["group_scale"] == rounds[1]["scales"] | rounds[1]["changed"]
     assert [c.id for c in out.cards] == [c.id for c in cards.cards] and out.cards != cards.cards
     assert (tmp_path / "final.json").exists() and (tmp_path / f"{cards.name}.json").exists()
+
+
+def test_the_loop_can_search_its_best_responses_with_a_surrogate(tmp_path):
+    cards = generate_card_set(300, seed=1, classes=True, prefix="T")
+    rng = random.Random(0)
+    decks = list({deck_of(random_deck(cards, rng)) for _ in range(6)})
+    cfg = LoopConfig(rounds=1, games=2, search_budget=232, opponents=1, workers=0, population=8, min_cards=3,
+                     surrogate="sets", retrain_every=200)
+    log = []
+    run(cards, decks, cfg, tmp_path, log=log.append)
+    assert len(json.loads((tmp_path / "round_01.json").read_text())["decks"]) > len(decks)
+    assert any("surrogate: picked" in line for line in log) and (tmp_path / "surrogate.pt").exists()
