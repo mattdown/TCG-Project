@@ -1113,6 +1113,58 @@ discount 0.35 → 0.28.
 
 Rounds, final table and set: `data/price_loop/set_1000_cjp_v8b/`; log `data/price_loop_v8b.log`.
 
+### The learned cost model (2026-11-23, `set_1000_cjp`)
+
+A value per card from a GNN over the card alone (its node and its ability nodes, no deck
+context), trained so that P(deck A beats deck B) = σ(Σ values of A − Σ values of B) on the deck
+surrogate's matchup data (`src/cards/cost_model.py`, `scripts.cost_model`). Values are read in
+stat points: one point is the mean value of +1 power and +1 health on that card; a card's surplus
+is its value minus the set's mean, in points (0 is the average card, not a vanilla one). To tell
+stats from abilities, it also trains on **jittered** copies of the set: half the cards nudged
+(a unit's stats ±1 or ±2, otherwise cost ±1, recorded in `notes["jitter"]`), the same deck
+pairs replayed on them.
+
+| Model | Trained on | Held-out pairs explained | +1 power / health / cost (points) | Vanilla fair line | Group surplus vs the loop's moves |
+|---|---|---|---|---|---|
+| heuristic | `set_1000_cjp` (heuristic, 2 datasets) | 89% (validation), 60% `heldout_200_cjp` | poorly identified | 1.90 × cost (costs 2–3 only) | −0.51 (heuristic loop) |
+| v8, fine-tuned | + v8's games, no jitter | 83% | 1.17 / 0.83 / −1.40 | breaks (1.56 × cost + 11.2) | +0.25 (v8 loop) |
+| heuristic + jitter | + j1–j3 (20,000 pairs each, heuristic) | 90% j4, 61% `heldout_200_cjp` | 1.17 / 0.83 / −2.13 | 2.64 × cost − 1.1 | |
+| **v8 + jitter** (`models/cost_v8_j.pt`) | from the above; v8's games + j1 (4,000 pairs, v8) | 88% j2 (v8) | 1.03 / 0.97 / −1.74 | **2.09 × cost + 1.5** | **+0.38** (v8 loop) |
+
+"Explained" is the share of the always-50% Brier score above the noise floor that the model removes,
+as for the surrogate. Fair stats per cost for the v8 model: 3.9, 5.7, 7.8, 9.7, 11.7, 13.8, 15.9,
+18.1, 20.6, 22.6 (costs 1–10), against the generator's 3, 5, 7, … 21.
+
+- **Without jitter the stats aren't identified.** In the cjp set a card's stats follow from its
+  cost, so the model can put their value anywhere; a stat point was worth 0.009 logits for v8 and
+  the fair line broke. With jitter it's 0.030–0.039, and the fair line comes back.
+- **It rediscovers the vanilla rule.** v8 + jitter: 2.09 × cost + 1.5 against the generator's
+  2 × cost + 1, and one mana worth 1.74 points (rule: 2). The heuristic agent's line is steeper
+  (2.64): a scripted player gets less from expensive units. Stats are worth less as cost rises
+  (power 1.54 points at cost 1, 0.35 at 10): a big unit's extra power often has nothing to hit.
+- **It finds the mis-costed cards.** On a jittered set's nudged cards, the value change against
+  the rule's change (power + health − 2 × cost): heuristic on j4 (455 cards) correlation 0.94,
+  sign right 100%, slope 1.05 for stats and 1.00 for cost, means −1.97 / −1.11 / +0.99 / +2.08
+  points for nudges of −2 / −1 / +1 / +2. v8 on j2 (491 cards; j2's v8 games are held out, its
+  heuristic games weren't) correlation 0.94, sign 100%, slope 0.92, means −1.81 / −1.14 / +1.01 /
+  +1.80. The model never sees which cards were nudged or the rule.
+- **Cards and groups (v8 + jitter).** Above the average card: cheap removal (1–2 mana deal_damage
+  actions, +6 to +9 points), summon-on-play units (Puffball Baker +7.4). Below: 8-mana "choose
+  one" draw actions, Moss Fortifying (−7.6), on-attack units with weak effects. Groups: action
+  deal_damage +2.75, unit defeat +2.52, action draw +2.28, action summon +1.21; vanilla −0.03;
+  heal_hero −2.62, freeze −2.26, damage_hero −2.11, unit discard −1.77.
+- **Against the v8 loop: it agrees on direction, not on discard.** Correlation +0.38 over the 19
+  groups the loop moved: both raise removal and action draw, both cut heal_hero, grant_keyword and
+  lords. The loop raised unit discard every round (5.20 → 6.97) while the model puts it at −1.77;
+  Enoki Scholar (Elusive; whenever you play an action, the opponent discards 2 at random) is −5.2
+  on the set before the loop (which then cut its health), and Puffball Chef −1.3. The model averages over the
+  matchup data's decks, so a payoff that needs many actions in the deck is valued at what a
+  typical deck gets from it: exactly the deck context it leaves to the loop. Playtesting found it
+  strong in the right deck.
+
+Data: jittered sets and their games in `data/cost_model/`; logs `data/cost_heuristic*.log`,
+`data/cost_v8*.log`, `data/cost_jitter_*.log`; the v8 report `data/cost_model/report_v8_j.json`.
+
 ## Training findings
 
 - **The eval curve flattens, slowly rising.** v6b's 100-game evals averaged a score (held-out and

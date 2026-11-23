@@ -77,7 +77,9 @@ PythonServer/   Python 3.12, managed with uv. Run everything from here.
   src/cards/    card schema (pure data), generators (vanilla, keywords, coverage), ability
                 sampler / validator / card text, quality tests, the card pipeline
                 (generate.py), derivation traces (trace.py), rough costing, repricing a set
-                in place (reprice.py), classes (classes.py: the ring of play styles)
+                in place (reprice.py), classes (classes.py: the ring of play styles), the learned cost
+                model (cost_model.py: card values from matchups, a Bradley–Terry model over a card GNN,
+                src/model/card_value.py)
   src/game/     rules engine, decks, terms.py (every player-facing name)
   src/graph/    encode.py (state → NumPy; abilities.py: ability nodes and edges) → builder.py (PyG) /
                 dense.py (padded tensors)
@@ -136,6 +138,10 @@ uv run python -m scripts.matchups data/elites/set_1000_cjp.json --pairs 40000   
 uv run python -m scripts.surrogate --arch gnn --data data/matchups/set_1000_cjp.heuristic.json \
     --history data/elites/set_1000_cjp.json --table data/metagame/set_1000_cjp.heuristic.json   # trains the
                                             # deck surrogate (--arch sets: the Deep Sets baseline); --load judges one
+uv run python -m scripts.cost_model --data data/matchups/set_1000_cjp.heuristic.json --out models/cost.pt \
+    --report cardsets/set_1000_cjp.json     # the learned cost model: card values from matchup data
+                                            # (~1 min); --jitter N plays the data's decks on nudged copies
+                                            # of its set, which pins down what stats and mana are worth
 uv run python -m scripts.server            # tcp://*:5555 for the Unity client; the AI searches its turn (--no-search: raw policy);
                                             # --elites ARCHIVE offers each class's best deck (data/elites/set_1000_c_share.json)
 ```

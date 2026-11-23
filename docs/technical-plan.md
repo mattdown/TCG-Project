@@ -420,8 +420,12 @@ and backward pass about 2.4× as long as without abilities.
   Each action's outcome features are projected and added to its action-type embedding.
 - **Value head:** win probability from the global and both player nodes. Auxiliary targets
   (final health difference, turns remaining) are an idea for later.
-- **Cost model (planned):** predicts a card's fair cost from its embedding, trained on the
-  agent's games (section 10). It is used for auto-costing in part c.
+- **Cost model** (`src/cards/cost_model.py`, `src/model/card_value.py`): a value per card from
+  the card alone (its features and ability graph, no edges to other cards), trained on matchup
+  data as a Bradley–Terry model: deck A beats B with probability σ(Σ_A v − Σ_B v). Read in stat
+  points through the cards themselves (+1 power, +1 health, +1 cost), with the set's average card
+  as fair. Matchups on jittered copies of a set (stats and costs nudged at random) separate what
+  stats are worth from what abilities are. It is used for auto-costing in part c.
 - **Baseline (planned):** a flat vector per ability (effect one-hot plus parameters) instead of
   the ability subgraph, to check the subgraphs earn their keep.
 - **Checkpoints** store the names of their card, ability and outcome features and action types,
@@ -494,8 +498,10 @@ problem: judging cards needs a trained agent, and training an agent needs cards.
 4. **Add the next layer of mechanics** (section 2) and repeat from step 1 with the extended
    pool.
 
-So far the rounds used a rough value table scaled by measured factors (results.md, "Card
-pricing"). The learned cost model is step P3 of the stage-2 plan.
+The rounds used a rough value table scaled by measured factors (results.md, "Card pricing"),
+then prices from the metagame. The learned cost model (section 6) fits step 2 with matchups
+between decks instead of win rate when played: a card's value is its share of its deck's
+strength, which needs no adjustment for when it was played.
 
 **Main risk: balance relative to a flawed agent.** If the system only ever measures itself,
 it can settle on a "balance" that only its own agent believes in. Mitigations:

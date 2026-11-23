@@ -43,11 +43,13 @@ loop runs with the heuristic.
   (results.md, 2026-11-22). Group prices can't single it out: next is per-card fixes (step 5)
   on `data/price_loop/set_1000_cjp_v8b/`'s set, and a guard against groups like discard whose
   price keeps rising while their cards stay out of the mix.
-- [ ] **4. The learned cost model** (card features → the price the loop settled on), so new
-  generated sets start near balance. Checks: does it find the deliberately mis-costed cards
-  (`notes.budget_delta`, ±1 on ~30% of cards)? Is it self-consistent (a stable value for +1 power
-  or health)? Does it rediscover "a fair vanilla unit has about 2 × mana + 1 stats"? Then it
-  replaces the hand-written value table.
+- [ ] **4. The learned cost model** is built (`scripts.cost_model`; results.md, 2026-11-23):
+  trained on v8's matchups plus jittered sets, it finds the nudged cards (correlation 0.94, sign
+  right every time) and rediscovers the fair vanilla line (2.09 × cost + 1.5). Next: price a new
+  generated set from it (each card's cost or stats moved towards zero surplus) and check that the
+  set starts nearer balance than the hand-written value table gives, then replace the table. It
+  can't see deck context: payoffs like Enoki Scholar (discard whenever you play an action) stay
+  the loop's and per-card fixes' job.
 - [ ] **5. Per-card fixes** (worst-case pricing, plan 3C / M4) for the outliers the group scales
   leave, then P3's agent training on the settled set: about half random and half elite decks,
   judged with `scripts.benchmark --decks` on `heldout_200_c`'s elites (v7c2, fine-tuned on
