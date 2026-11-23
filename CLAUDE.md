@@ -17,6 +17,8 @@ for the design.
 
 ## Status and planning
 
+- [docs/mission.md](docs/mission.md): the aim and the method, from card generation to the price
+  loop, at a high level. It changes only if the aim or method does; read it first.
 - [docs/roadmap.md](docs/roadmap.md): where things stand, open work, open decisions and known
   limitations. Open items only: when work lands, delete its item rather than ticking it.
 - [docs/results.md](docs/results.md): every measurement, dated (model win rates, experiments,
