@@ -92,3 +92,31 @@ def test_card_explorer_shows_every_card_and_what_repricing_changed():
     assert all(c["aspect"] for c in data["cards"] if c["type"] == "action")  # neutrals are units only
     html = bake(PAGE, data, set())
     assert "window.LAB_DATA" in html and "<!--" + "CARD_KIT-->" not in html
+
+
+def test_card_explorer_shows_each_class_s_best_deck_from_a_metagame_table():
+    """Decks come with copies, win rate against the table and mix share; a class's best deck is the one the
+    mix plays most, not its highest win rate."""
+    import random
+
+    import pytest
+    from card_explorer import explorer_data
+    from src.cards.generate import generate_card_set
+    from src.deck_search.map_elites import deck_of
+    from src.game.decks import deck_class, random_deck
+    cards = generate_card_set(200, seed=5, classes=True, prefix="T")
+    rng = random.Random(0)
+    decks = [deck_of(random_deck(cards, rng)) for _ in range(4)]
+    classes = [deck_class([cards[i] for i in d]) for d in decks]
+    table = [[0.5, 0.7, 0.6, 0.4], [0.3, 0.5, 0.5, 0.5], [0.4, 0.5, 0.5, 0.6], [0.6, 0.5, 0.4, 0.5]]
+    data = explorer_data(cards, decks={"decks": decks, "table": table, "mix": [0.1, 0.6, 0.0, 0.3]})["decks"]
+    assert len(data) == 4 and all(sum(d["cards"].values()) == d["size"] == len(decks[0]) for d in data)
+    by_mix = {}
+    for k, a in enumerate(classes):
+        if a not in by_mix or [0.1, 0.6, 0.0, 0.3][k] > [0.1, 0.6, 0.0, 0.3][by_mix[a]]:
+            by_mix[a] = k
+    assert sorted(d["share"] for d in data if d["best"]) == sorted([0.1, 0.6, 0.0, 0.3][k] for k in by_mix.values())
+    assert {round(d["win"], 3) for d in data} == {0.55, 0.45, 0.5}
+    with pytest.raises(ValueError):
+        explorer_data(cards, decks={"decks": [["X-1"] * 30], "table": [[0.5]]})
+    assert explorer_data(cards, decks={"decks": decks, "table": table})["decks"][0]["share"] > 0  # no mix: its equilibrium

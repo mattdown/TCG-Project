@@ -35,6 +35,20 @@ h1 { font: 400 54px/1 "Marcellus SC", serif; margin: 0; text-shadow: 0 3px 10px 
 .cls .l { font-size: 12px; color: var(--muted); }
 .cls[aria-pressed="true"] { border-color: var(--c); box-shadow: 0 0 16px color-mix(in srgb, var(--c) 55%, transparent); }
 
+/* Decks: each class's best deck from the metagame, or every deck of its table. */
+.decks { padding: 14px 16px; margin-bottom: 14px; }
+.decks .head { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; margin-bottom: 10px; }
+.decks .head .note { color: var(--muted); font-size: 13px; flex: 1 1 300px; overflow-wrap: anywhere; }
+.decklist { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
+.deck { padding: 10px 12px; cursor: pointer; text-align: left; border-left: 6px solid var(--c); background: var(--glass);
+  border-radius: 12px; border-top: 1.5px solid var(--rim); border-right: 1.5px solid var(--rim); border-bottom: 1.5px solid var(--rim); }
+.deck .s { font: 400 18px "Marcellus SC", serif; }
+.deck .s small { font: 500 12px Outfit; color: var(--gold); margin-left: 6px; letter-spacing: .06em; text-transform: uppercase; }
+.deck .n { font: 800 24px/1.1 Outfit; font-variant-numeric: tabular-nums; margin-top: 4px; }
+.deck .l { font-size: 12px; color: var(--muted); }
+.deck[aria-pressed="true"] { border-color: var(--c); box-shadow: 0 0 16px color-mix(in srgb, var(--c) 55%, transparent); }
+.copies { font: 800 13px Outfit; color: var(--gold); }
+
 .filters { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; margin-bottom: 14px; }
 .row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .row .crumbs { width: 64px; flex: none; }
@@ -108,6 +122,11 @@ pre { background: rgba(6, 16, 13, .9); border: 1.5px solid var(--rim); border-ra
   <h1>Card Explorer</h1>
   <p class="sub" id="intro"></p>
   <div class="classes" id="classes"></div>
+  <div class="decks panel" id="decks-panel" hidden>
+    <div class="head"><span class="crumbs">Decks</span><span class="note" id="decks-note"></span>
+      <button class="chip" id="all-decks" type="button" aria-pressed="false"></button></div>
+    <div class="decklist" id="decks"></div>
+  </div>
   <div class="filters panel">
     <div class="row"><span class="crumbs">Type</span><span id="types"></span></div>
     <div class="row"><span class="crumbs">Cost</span><span id="costs"></span></div>
@@ -146,12 +165,16 @@ const KIND_TEXT = { triggered: "Triggered", static: "Static", on_resolve: "Actio
 const COSTS = ["1", "2", "3", "4", "5", "6", "7+"];
 const PAGE = 90;  // cards drawn at a time; more as you scroll
 const $ = (id) => document.getElementById(id);
-const blank = () => ({ cls: null, type: "", cost: "", kind: "", job: "", keyword: "", group: "", changed: false, search: "" });
-const state = Object.assign(blank(), { sort: "cost", shown: 0, list: [] });
+const blank = () => ({ cls: null, deck: null, type: "", cost: "", kind: "", job: "", keyword: "", group: "", changed: false, search: "" });
+const state = Object.assign(blank(), { sort: "cost", shown: 0, list: [], allDecks: false });
+const copies = (c) => state.deck === null ? 1 : D.decks[state.deck].cards[c.id] || 0;
+const pct = (x) => `${(100 * x).toFixed(1)}%`;
 const classOf = (c) => c.aspect || "neutral";
 const className = (a) => a === "neutral" ? "Neutral" : D.classes.find((k) => k.aspect === a).name;
 const colour = (a) => ASPECT_COLOURS[a] || NEUTRAL_COLOUR;
 const order = [...D.classes.map((k) => k.aspect), "neutral"];
+const byId = Object.fromEntries(D.cards.map((c) => [c.id, c]));
+D.decks = D.decks || [];
 
 function hash(s) { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; }
 
@@ -189,12 +212,18 @@ function setup() {
   fill("keyword", [...new Set(D.cards.flatMap((c) => c.keyword_names))].sort());
   fill("group", D.groups);
   if (D.before) $("changed").innerHTML = `<button class="chip" data-key="changed" data-v="1">Changed only (${D.cards.filter((c) => c.before).length})</button>`;
+  if (D.decks.length) {
+    $("decks-panel").hidden = false;
+    $("decks-note").textContent = `From ${D.decks_source}: each deck's win rate against the table's ${D.decks.length} decks, and its share ` +
+      "of the metagame's mix. A class's best deck is the one the mix plays most. Tap a deck to see its cards.";
+  }
   if (window.CARD_ART.background) $("bg").style.backgroundImage = `url(${window.CARD_ART.background})`;
 }
 
 function matches(c, skipClass) {
   const s = state;
-  if (!skipClass && s.cls && classOf(c) !== s.cls) return false;
+  if (s.deck !== null && !copies(c)) return false;
+  if (!skipClass && s.deck === null && s.cls && classOf(c) !== s.cls) return false;
   if (s.type && c.type !== s.type) return false;
   if (s.cost && (s.cost === "7+" ? c.cost < 7 : c.cost !== +s.cost)) return false;
   if (s.kind && c.kind !== s.kind) return false;
@@ -221,15 +250,36 @@ function renderClasses() {
   }).join("");
 }
 
+function renderDecks() {
+  if (!D.decks.length) return;
+  const shown = D.decks.map((d, i) => [d, i]).filter(([d, i]) => state.allDecks || d.best || i === state.deck)
+    .sort(([a], [b]) => order.indexOf(a.class || "neutral") - order.indexOf(b.class || "neutral") || b.best - a.best || b.win - a.win);
+  $("decks").innerHTML = shown.map(([d, i]) => {
+    const a = d.class || "neutral", acts = Object.entries(d.cards).filter(([id]) => byId[id].type === "action").reduce((t, [, n]) => t + n, 0);
+    return `<button class="deck" data-deck="${i}" style="--c:${colour(a)}" aria-pressed="${state.deck === i}">
+      <div class="s">${className(a)}${d.best ? "<small>best</small>" : ""}</div>
+      <div class="n">${pct(d.win)}</div><div class="l">against the table · ${pct(d.share)} of the mix</div>
+      <div class="l">${d.size - acts} units · ${acts} actions · ${Math.round(100 * d.neutral)}% neutral</div></button>`;
+  }).join("");
+  const n = D.decks.length;
+  $("all-decks").textContent = state.allDecks ? "Best decks only" : `All ${n} decks`;
+  $("all-decks").setAttribute("aria-pressed", String(state.allDecks));
+}
+
 function renderStats(list) {
-  const n = list.length, units = list.filter((c) => c.type === "unit");
-  const avg = n ? (list.reduce((t, c) => t + c.cost, 0) / n).toFixed(1) : "–";
-  const per = COSTS.map((k) => list.filter((c) => k === "7+" ? c.cost >= 7 : c.cost === +k).length);
+  // In a deck, every number counts copies.
+  const w = list.map(copies), n = w.reduce((t, v) => t + v, 0);
+  const sum = (f, keep = () => true) => list.reduce((t, c, i) => t + (keep(c) ? w[i] * f(c) : 0), 0);
+  const nUnits = sum(() => 1, (c) => c.type === "unit");
+  const avg = n ? (sum((c) => c.cost) / n).toFixed(1) : "–";
+  const per = COSTS.map((k) => sum(() => 1, (c) => k === "7+" ? c.cost >= 7 : c.cost === +k));
   const top = Math.max(1, ...per);
-  const kinds = Object.entries(KIND_TEXT).map(([k, t]) => [t, list.filter((c) => c.kind === k).length]).filter(([, v]) => v);
+  const kinds = Object.entries(KIND_TEXT).map(([k, t]) => [t, sum(() => 1, (c) => c.kind === k)]).filter(([, v]) => v);
   const stat = (big, l) => `<div><div class="big">${big}</div><div class="l">${l}</div></div>`;
-  $("stats").innerHTML = stat(n, "cards") + stat(avg, "average cost") +
-    stat(units.length ? (units.reduce((t, c) => t + c.power + c.health, 0) / units.length).toFixed(1) : "–", "average unit stats") +
+  const deck = state.deck === null ? null : D.decks[state.deck];
+  $("stats").innerHTML = (deck ? stat(pct(deck.win), `${className(deck.class || "neutral")} deck against the table`) + stat(pct(deck.share), "of the mix") : "") +
+    stat(n, deck ? `cards (${list.length} different)` : "cards") + stat(avg, "average cost") +
+    stat(nUnits ? (sum((c) => c.power + c.health, (c) => c.type === "unit") / nUnits).toFixed(1) : "–", "average unit stats") +
     `<div><div class="curve">${per.map((v, i) => `<div title="${v} cards">${v || ""}<i style="height:${(v / top) * 46}px"></i><span>${COSTS[i]}</span></div>`).join("")}</div>
       <div class="l">cost curve</div></div>` +
     `<div class="l" style="max-width:360px">${kinds.map(([t, v]) => `${t} ${Math.round(100 * v / Math.max(1, n))}%`).join(" · ")}</div>`;
@@ -248,7 +298,7 @@ function render() {
   state.list = sorted(D.cards.filter((c) => matches(c)));
   state.shown = 0;
   $("grid").innerHTML = state.list.length ? "" : `<div class="empty">No cards match.</div>`;
-  renderClasses(); renderStats(state.list); more(); syncChips();
+  renderClasses(); renderDecks(); renderStats(state.list); more(); syncChips();
 }
 
 function more() {
@@ -257,7 +307,7 @@ function more() {
   const at = state.shown;
   state.shown += next.length;
   const html = next.map((c, i) => `<button class="slot" data-i="${at + i}">${cardHtml(c)}
-    <div class="cap"><span class="dot" style="--c:${colour(c.aspect)}"></span>${className(classOf(c))} · ${KIND_TEXT[c.kind]}
+    <div class="cap">${copies(c) > 1 ? `<span class="copies">×${copies(c)}</span>` : ""}<span class="dot" style="--c:${colour(c.aspect)}"></span>${className(classOf(c))} · ${KIND_TEXT[c.kind]}
     ${c.before ? `<span class="was">${was(c)}</span>` : ""}</div></button>`).join("");
   const box = document.createElement("div");
   box.innerHTML = html;
@@ -285,6 +335,7 @@ function showDetail(c) {
       ${c.keywords.length ? `<dt>Keywords</dt><dd>${c.keywords.map(esc).join(", ")}</dd>` : ""}
       <dt>Ability</dt><dd>${KIND_TEXT[c.kind]}</dd>
       <dt>Price group</dt><dd>${esc(c.group)}</dd>
+      ${D.decks.length ? `<dt>In decks</dt><dd>${playedIn(c)}</dd>` : ""}
       <dt>ID</dt><dd>${esc(c.id)}</dd>
       <dt>Art</dt><dd>${window.CARD_IMAGES[c.art] ? "painted" : "placeholder"}</dd></dl>
     ${c.tree ? `<h3 class="crumbs">Ability tree</h3><pre>${esc(JSON.stringify(c.tree, null, 2))}</pre>` : ""}`;
@@ -293,11 +344,21 @@ function showDetail(c) {
   fitPainted($("detail").querySelector(".hero"));
 }
 
+function playedIn(c) {
+  const holding = D.decks.filter((d) => d.cards[c.id]);
+  if (!holding.length) return `none of the table's ${D.decks.length}`;
+  const share = holding.reduce((t, d) => t + d.share, 0);
+  return `${holding.length} of the table's ${D.decks.length} (${pct(share)} of the mix)`;
+}
+
 function closeDetail() { $("drawer").classList.remove("open"); $("scrim").classList.remove("open"); $("drawer").setAttribute("aria-hidden", "true"); }
 
 document.addEventListener("click", (e) => {
   const cls = e.target.closest("[data-cls]"), chip = e.target.closest("[data-key]"), slot = e.target.closest(".slot");
-  if (cls) { state.cls = state.cls === cls.dataset.cls ? null : cls.dataset.cls; render(); }
+  const deck = e.target.closest("[data-deck]");
+  if (deck) { const i = +deck.dataset.deck; state.deck = state.deck === i ? null : i; state.cls = null; render(); }
+  else if (e.target.closest("#all-decks")) { state.allDecks = !state.allDecks; renderDecks(); }
+  else if (cls) { state.cls = state.cls === cls.dataset.cls ? null : cls.dataset.cls; state.deck = null; render(); }
   else if (chip) {
     const key = chip.dataset.key;
     state[key] = key === "changed" ? !state.changed : chip.dataset.v;
