@@ -1113,6 +1113,48 @@ discount 0.35 → 0.28.
 
 Rounds, final table and set: `data/price_loop/set_1000_cjp_v8b/`; log `data/price_loop_v8b.log`.
 
+### The price loop with per-card fixes (2026-11-24, `set_1000_cjpt`)
+
+The loop on the fresh v8 search's elites (`data/elites/set_1000_cjpt.tcgnet_v8.json`, plain
+neutrals taxed, no neutral drift), with the discard guard (`min_usage` 0.5) and per-card fixes
+(`src/deck_search/card_fixes.py`: after the group step, the deck that beats the population by
+more than 60% has each card nerfed by a mana's worth in turn, on the same deals against each
+class's top 2 decks; the 2 cards it leans on most are nerfed). Settings as the v8 loop (top 6,
+36 decks, 20 games, search budget 1,500, v8 plays and searches, the v8b loop's surrogate); 4
+rounds, about 105 minutes each.
+
+| Round | Effective decks | Effective classes | Mix | Best deck vs field | Class means | Fixed |
+|---|---|---|---|---|---|---|
+| 1 | 1.0 | 1.0 | Bog 99% | 91.4% | 37.7–63.8% | Turkey-tail Baker 1→2 mana, Mire Letters 2→3 |
+| 2 | 5.4 | 3.4 | Bog 52%, Moss 20%, Glow 19% | 81.4% | 38.4–57.1% | Lantern Volley 1→2, Mire Letters 3→4 |
+| 3 | 5.4 | 3.5 | Moss 42%, Ember 35% | 69.9% | 39.0–58.0% | Cinder Spore Burst 2→3, Inkcap Miner 4/9→3/8 |
+| 4 | 5.8 | 3.3 | Glow 49%, Moss 33% | 69.6% | 44.5–53.8% | Porcini Chef 4/3→3/2, Waxcap Lamplighter 2/2→1/1 |
+| final table | 8.1 | 4.8 | Glow 29%, Frost 28%, Bog 19%, Meadow 16% | 66.1% | 44.6–53.2% | |
+
+Final class means (each class's decks, mean against the table): Ember 53.1%, Glow 53.2%, Moss
+52.3%, Frost 51.7%, Meadow 47.0%, Bog 44.6%. Each class's best deck: 51.3% (Meadow) to 66.1%
+(Glow).
+
+- **The fixes hit the dominant deck where groups couldn't.** The Bog deck that took the v8b loop's
+  mix (91.4% against the population) leaned on cheap class cards: its two fixes in round 1 were
+  worth 9.9 points against its field, and the next round it scored 81.4%, then left the top.
+  Each round's fixes landed on that round's dominant deck (Bog twice, then Ember, then Moss).
+- **Against the v8b loop:** after 4 rounds here, 4.8 effective classes and the best deck at
+  66.1%; after 8 rounds there, 1.4 classes and 75.0% (on the untaxed set, with the drifted
+  elites, so the start differs too). The spread of class means is 9 points (11–16 there).
+- **Not at the target yet:** the best deck is still above 60%, and two fixes a round can't get a
+  90% deck there in one round. The class at the bottom moves (Meadow at 37.7% in round 1, Bog at
+  44.6% at the end, after three fixes to its cards).
+- **No Charge neutral was among any deck's top 5 carriers;** the neutral tax may have been enough
+  for them. The carriers were cheap class actions (removal, draw) and efficient class units.
+- **The discard guard held:** unit discard stayed at 6.97 all four rounds. Action removal still
+  moves both ways (4.61 → 4.25 → 4.81).
+- **Elites are 31% neutral** in the final table (26% weighted by the mix), against 43% in the
+  v8b loop's.
+
+Rounds, final table and set (`notes["card_fixes"]`): `data/price_loop/set_1000_cjpt_v8/`; log
+`PythonServer/data/price_loop_cjpt_v8.log`.
+
 ### The learned cost model (2026-11-23, `set_1000_cjp`)
 
 A value per card from a GNN over the card alone (its node and its ability nodes, no deck
@@ -1164,6 +1206,49 @@ as for the surrogate. Fair stats per cost for the v8 model: 3.9, 5.7, 7.8, 9.7, 
 
 Data: jittered sets and their games in `data/cost_model/`; logs `data/cost_heuristic*.log`,
 `data/cost_v8*.log`, `data/cost_jitter_*.log`; the v8 report `data/cost_model/report_v8_j.json`.
+
+### Neutral cards in class decks: drift, Charge and thin classes (2026-11-23)
+
+Elite decks are often over 40% neutral (the set is 30%). In the heuristic search on
+`set_1000_cjp` (30,000 decks), each class's neutral share against fitness:
+
+| Class | First 1,000 decks | All | Best 5% | Correlation with fitness |
+|---|---|---|---|---|
+| Ember | 37% | 46% | 47% | +0.09 |
+| Bog | 38% | 52% | 51% | +0.17 |
+| Moss | 36% | 37% | 34% | −0.10 |
+| Meadow | 35% | 48% | 40% | −0.50 |
+| Glow | 39% | 44% | 41% | −0.25 |
+| Frost | 35% | 40% | 40% | +0.01 |
+
+- **Mostly drift.** A mutation drew each new card from the class's pool or the neutrals at even
+  odds, so without selection a deck ends at 50% neutral. The best decks are no more neutral than
+  the average one, and for Meadow and Glow neutrals cost fitness. Fixed: class decks now draw
+  neutrals with `NEUTRAL_PICK` (35%, the share random class decks start with).
+- **Some neutrals are strong anywhere.** In the v8 loop's final table (36 decks, 43% neutral on
+  average, the winning Bog deck 43%), Oyster Scholar (4 mana 7/1 Charge) and Portobello Baker
+  (4 mana 6/2 Charge) are each in 16 decks; big Charge units fill most of the rest, 1 to 5 points
+  above the average card by the cost model. Plain neutrals now pay the neutral tax too
+  (`set_1000_cjpt`).
+- **Thin classes lean on neutrals.** Class cards more than 2 points above the average card (cost
+  model, v8 set): Ember 35, Bog 37, Glow 20, Frost 19, Moss 11, Meadow 7. A generator question,
+  not a price one.
+- **After both fixes.** The same v8 search (2,500 decks, surrogate-assisted, seed 1) on
+  `set_1000_cjpt` with `NEUTRAL_PICK`, against the earlier run on `set_1000_cjp`
+  (`v8_assist.json`). Each class's elites, neutral share (share of elites over 50% neutral):
+
+  | Class | Before | After |
+  |---|---|---|
+  | Ember | 50% (35%) | 40% (1%) |
+  | Bog | 56% (75%) | 33% (0%) |
+  | Moss | 41% (11%) | 29% (0%) |
+  | Meadow | 52% (52%) | 34% (2%) |
+  | Glow | 43% (11%) | 36% (0%) |
+  | Frost | 39% (4%) | 30% (0%) |
+  | All | 47% | 34% |
+
+  The best 10% of each class are no more neutral than the rest (28–38%). Coverage 86% (84.5%
+  before), mean elite +14.6 (+16.1; the sets differ, so not comparable). 7,640 s.
 
 ## Training findings
 

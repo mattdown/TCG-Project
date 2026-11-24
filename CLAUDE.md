@@ -52,8 +52,8 @@ Decisions already made (don't re-open without a reason):
   classes (`set_1000_c`, `src/cards/classes.py`), Hearthstone-style classes: a deck is one class
   plus neutral cards. Six play styles sit on a ring and each class takes two neighbouring ones
   (decided 2026-11-18); a class never makes its two opposite styles' signatures. Neutrals are 30%
-  of the set, units only, 70% of them vanilla (keywords allowed), and the rest pay a 1-stat-point
-  tax. One cost model for all classes ([docs/stage-2-research-plan.md](docs/stage-2-research-plan.md)
+  of the set, units only, 70% of them vanilla (keywords allowed), the rest one style's ability, and every neutral
+  pays a 1-stat-point tax (plain ones too since 2026-11-23). One cost model for all classes ([docs/stage-2-research-plan.md](docs/stage-2-research-plan.md)
   4G). Older sets (`_g2` and before) keep random aspects and decks that draw from the whole set.
   Emergent classes (clustering, a synergy graph) are future work. Traits are jobs
   (tribes that cross aspects). In class sets each class has two home jobs, shared one each with
@@ -89,7 +89,8 @@ PythonServer/   Python 3.12, managed with uv. Run everything from here.
   src/training/ PPO self-play (ppo.py), self-play worker processes (workers.py)
   src/deck_search/ MAP-Elites over decks (map_elites.py): the archive of elite decks; the metagame
                 (metagame.py): matchup tables, Nash and smoothed equilibria, balance targets; the
-                price loop (price_loop.py): group prices from the metagame, with double-oracle deck search; the deck
+                price loop (price_loop.py): group prices from the metagame, with double-oracle deck search, and
+                per-card fixes (card_fixes.py: nerf the cards that carry a dominant deck); the deck
                 surrogate (surrogate.py, data from matchup_data.py): a deck-graph GNN
                 (src/graph/deck_graph.py, src/model/deck_gnn.py) predicting matchups and profiles;
                 surrogate-assisted MAP-Elites (assisted.py): the surrogate picks each batch's decks

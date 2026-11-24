@@ -45,12 +45,14 @@ def test_a_small_loop_runs_reprices_and_writes_its_rounds(tmp_path):
     rng = random.Random(0)
     decks = list({deck_of(random_deck(cards, rng)) for _ in range(6)})
     cfg = LoopConfig(rounds=2, games=2, search_budget=30, opponents=1, workers=0, population=8, min_cards=3,
-                     step=2.0, dead_band=0.0)
+                     step=2.0, dead_band=0.0, min_usage=0.0, fix_target=0.5, fix_games=2, fix_min_effect=-1.0)
     out = run(cards, decks, cfg, tmp_path, log=lambda s: None)
     rounds = [json.loads((tmp_path / f"round_{r:02d}.json").read_text()) for r in (1, 2)]
     assert rounds[0]["changed"] and rounds[1]["scales"] == rounds[0]["scales"] | rounds[0]["changed"]
     assert len(rounds[0]["decks"]) > len(decks)  # best responses were added
     assert out.notes["group_scale"] == rounds[1]["scales"] | rounds[1]["changed"]
+    fixed = [f["card"] for r in rounds for f in r["fixes"]]
+    assert fixed and sorted(out.notes["card_fixes"]) == sorted(set(fixed))  # the dominant deck's cards
     assert [c.id for c in out.cards] == [c.id for c in cards.cards] and out.cards != cards.cards
     assert (tmp_path / "final.json").exists() and (tmp_path / f"{cards.name}.json").exists()
 
@@ -60,8 +62,21 @@ def test_the_loop_can_search_its_best_responses_with_a_surrogate(tmp_path):
     rng = random.Random(0)
     decks = list({deck_of(random_deck(cards, rng)) for _ in range(6)})
     cfg = LoopConfig(rounds=1, games=2, search_budget=232, opponents=1, workers=0, population=8, min_cards=3,
-                     surrogate="sets", retrain_every=200)
+                     surrogate="sets", retrain_every=200, fix_target=0.0)
     log = []
     run(cards, decks, cfg, tmp_path, log=log.append)
     assert len(json.loads((tmp_path / "round_01.json").read_text())["decks"]) > len(decks)
     assert any("surrogate: picked" in line for line in log) and (tmp_path / "surrogate.pt").exists()
+
+
+def test_a_group_the_mix_hardly_plays_isnt_raised_but_can_still_get_cheaper():
+    cfg = LoopConfig(step=0.5, max_change=0.2, min_cards=10, dead_band=0.15, min_usage=0.5)
+    value = np.array([0.4, 0.45, 0.5, 0.55, 0.6, 0.65])
+    up, down = np.array([0, 1, 2, 3, 4, 0.0]), np.array([5, 4, 3, 2, 1, 0.0])
+    counts = {"unit, discard": up, "action, summon": down}
+    sizes = {"unit, discard": 20, "action, summon": 20}
+    mix = np.array([0, 0, 0, 0, 0, 1.0])  # the mix plays the one deck with neither
+    new, corr = price_step(counts, value, {}, sizes, cfg, mix)
+    assert corr["unit, discard"] > 0.15 and "unit, discard" not in new
+    assert new["action, summon"] < 1.0
+    assert "unit, discard" in price_step(counts, value, {}, sizes, cfg)[0]  # without the mix it would be

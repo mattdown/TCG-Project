@@ -240,7 +240,8 @@ grammar's heaviest generic options (damage, draw) don't drown its identity. A cl
 one of its styles (40% each) or both (20%, bridge cards, where its synergy lives); actions are a
 style-dependent share (Spells 60% down to Growth and Fortress 20%). Themes became the styles.
 Neutrals are 30% of the set, units only: 70% vanilla (keywords allowed), the rest a single style's
-ability with a one-stat-point tax (half a mana), a weaker version of a class card. The offsets,
+ability. Every neutral pays a one-stat-point tax (half a mana), so it's a little weaker than a class
+card (plain ones from 2026-11-23, when big Charge neutrals turned up in most class decks). The offsets,
 ring and rules are data in `src/cards/classes.py`; the tracer applies them to the sampler's
 labelled choices, and a class check throws away anything a forced grammar path still reaches.
 The variety stage only compares draws in the same price group in class mode, so it evens out

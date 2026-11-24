@@ -489,3 +489,8 @@ for checking the engine and client. It uses the same pipeline.
   On by default for class sets (`home_jobs=False` turns it off): over three seeds payoffs find
   more of their job (5.2 → 6.9 units) and the spread between classes fell on two of three
   (docs/results.md).
+- **2026-11-23:** Plain neutral units (vanilla and keyword-only) pay the neutral tax too, one stat
+  point, as neutral ability units already did (`notes["neutral_tax"]`). Big Charge neutrals were
+  in most class decks of the v8 loop's final table. Older sets take it in place with
+  `reprice.tax_plain_neutrals`: `set_1000_cjpt` is the v8 loop's final set taxed (207 cards, 6 of
+  them a mana dearer), `heldout_200_cjpt` the held-out set (46 cards).

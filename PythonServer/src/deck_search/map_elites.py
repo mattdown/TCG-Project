@@ -24,7 +24,7 @@ from dataclasses import asdict, dataclass, field
 import numpy as np
 
 from src.cards.schema import Card, CardSet
-from src.game.decks import MAX_COPIES, deck_class, has_classes, random_deck
+from src.game.decks import CLASS_SHARE, MAX_COPIES, deck_class, has_classes, random_deck
 from src.game.terms import ASPECTS
 from src.game.engine import Game
 from src.game.state import Zone
@@ -95,16 +95,22 @@ class Result:
 
 
 # ---------------------------------------------------------------------- decks
+NEUTRAL_PICK = 1 - CLASS_SHARE  # a class deck's mutations: share of new cards from the neutrals
+
 
 def deck_of(cards: list[Card]) -> Deck:
     return tuple(sorted(c.id for c in cards))
 
 
-def mutate(deck: Deck, pools: list[list[str]], rng: random.Random) -> tuple[Deck, int]:
+def mutate(deck: Deck, pools: list[list[str]], rng: random.Random,
+           weights: list[float] | None = None) -> tuple[Deck, int]:
     """Swaps k cards for k others, k geometric (1 half the time), keeping MAX_COPIES. Each new card
-    comes from one of `pools` picked evenly (a class's cards or the neutrals), so the search isn't
-    pushed towards whichever group is bigger. With two pools (a class's, then the neutrals) the
-    child keeps at least one class card, so a class deck never turns into an all-neutral one."""
+    comes from one of `pools` picked by `weights` (evenly by default), not by pool size, so the
+    search isn't pushed towards whichever group is bigger. With two pools (a class's, then the
+    neutrals) the child keeps at least one class card, so a class deck never turns into an
+    all-neutral one. Without selection a deck's share of each pool drifts to its weight, so class
+    decks pick the neutrals with NEUTRAL_PICK, the share random class decks start with (results.md,
+    2026-11-23: at even odds decks drifted from 37% neutral to 50% while neutrals didn't win more)."""
     k = 1
     while rng.random() < 0.5 and k < len(deck):
         k += 1
@@ -113,7 +119,7 @@ def mutate(deck: Deck, pools: list[list[str]], rng: random.Random) -> tuple[Deck
         out = {cards.pop(rng.randrange(len(cards))) for _ in range(k)}
         copies = Counter(cards)
         while len(cards) < len(deck):
-            c = rng.choice(rng.choice(pools))
+            c = rng.choice(rng.choices(pools, weights)[0] if weights else rng.choice(pools))
             if copies[c] < MAX_COPIES and c not in out:
                 cards.append(c)
                 copies[c] += 1
@@ -342,14 +348,15 @@ def map_elites(card_set: CardSet, evaluate, cfg: Config, log=print, start: list[
     random elites; it's told every batch's results."""
     rng = random.Random(cfg.seed)
     ids = [c.id for c in card_set.cards]
-    pool, group = (lambda deck: [ids]), None
-    if has_classes(card_set):  # a deck keeps to its class: swaps come from its class or the neutrals, evenly
+    pool, weights, group = (lambda deck: [ids]), (lambda deck: None), None
+    if has_classes(card_set):  # a deck keeps to its class: swaps come from its class or the neutrals
         by_id = {c.id: c for c in card_set.cards}
         neutral = [c.id for c in card_set.cards if not c.aspects]
         pools = {a: [[c.id for c in card_set.cards if c.aspects == (a,)], neutral] for a in ASPECTS}
         pools[None] = [neutral]
         aspect = lambda deck: deck_class([by_id[i] for i in deck])
         pool = lambda deck: pools[aspect(deck)]
+        weights = lambda deck: [1 - NEUTRAL_PICK, NEUTRAL_PICK] if aspect(deck) else None
         if cfg.per_class:  # one archive per class: cells are (class, *cell)
             group = lambda deck: aspect(deck) or ""
     space = Space(cfg)
@@ -374,13 +381,13 @@ def map_elites(card_set: CardSet, evaluate, cfg: Config, log=print, start: list[
         n = min(cfg.batch, cfg.budget - len(history))
         before = len(history)
         if proposer:
-            proposals = proposer.propose(archive, history, key, n, lambda d: mutate(d, pool(d), rng), rng)
+            proposals = proposer.propose(archive, history, key, n, lambda d: mutate(d, pool(d), rng, weights(d)), rng)
             add(*map(list, zip(*proposals)))
             proposer.observe(history, before)
         else:
             elites = sorted(archive.values())
             parents = [rng.choice(elites) for _ in range(n)]
-            children = [mutate(history[p].deck, pool(history[p].deck), rng) for p in parents]
+            children = [mutate(history[p].deck, pool(history[p].deck), rng, weights(history[p].deck)) for p in parents]
             add([d for d, _ in children], parents, [k for _, k in children])
         if len(history) - slid >= cfg.slide_every:
             space.calibrate(history)

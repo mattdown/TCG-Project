@@ -10,8 +10,11 @@ Each round:
    whose card count goes with a higher value gives decks an edge, so it's underpriced; one that
    goes with a lower value is overpriced;
 4. move each group's log scale by `step` times that correlation (capped per round, with a dead
-   band for noise), reprice the set in place (src/cards/reprice.py) and keep the decks the mix
-   uses most, with a few of every class.
+   band for noise; a group the mix hardly plays isn't raised), and reprice the set in place
+   (src/cards/reprice.py);
+5. if a deck still wins more than `fix_target` against the population, nerf the cards that carry
+   it most (per-card fixes, src/deck_search/card_fixes.py); keep the decks the mix uses most, with
+   a few of every class.
 The loop is balanced when no group's count goes with winning. Groups belong mostly to classes,
 so the signal also lifts weak classes and holds back strong ones. (Usage in the mix against the
 set's supply was tried first and fails: a group only some classes can play looks unused when
@@ -34,6 +37,7 @@ import numpy as np
 
 from src.cards.reprice import reprice, scales_of
 from src.cards.schema import CardSet, save_card_set
+from src.deck_search.card_fixes import FixConfig, fix_cards
 from src.deck_search.map_elites import Config, Deck, Evaluator, map_elites
 from src.deck_search.metagame import Matchups, balance, card_group, class_table, qre
 from src.game.decks import deck_class
@@ -58,6 +62,13 @@ class LoopConfig:
     opponents: int = 16  # field decks drawn from the mix
     workers: int = 8
     seed: int = 0
+    min_usage: float = 0.5  # a group is raised only if the mix's decks hold this many of its cards
+    fix_target: float = 0.6  # per-card fixes for decks winning more than this against the population (0: off)
+    fix_decks: int = 1  # dominant decks looked at per round
+    fix_field_per_class: int = 2
+    fix_games: int = 32  # per pair, for each card's nerf
+    fix_max: int = 2  # cards nerfed per deck per round
+    fix_min_effect: float = 0.015
 
 
 def group_counts(card_set: CardSet, decks: list[Deck]) -> dict[str, np.ndarray]:
@@ -70,9 +81,11 @@ def group_counts(card_set: CardSet, decks: list[Deck]) -> dict[str, np.ndarray]:
 
 
 def price_step(counts: dict[str, np.ndarray], value: np.ndarray, scales: dict[str, float], sizes: dict[str, int],
-               cfg: LoopConfig) -> tuple[dict[str, float], dict[str, float]]:
+               cfg: LoopConfig, mix: np.ndarray | None = None) -> tuple[dict[str, float], dict[str, float]]:
     """New scales for the ability groups whose count goes with a deck's value (win rate against the
-    mix), and every group's correlation."""
+    mix), and every group's correlation. With the `mix`, a group whose cards the mix's decks hardly
+    hold (fewer than `min_usage` a deck) isn't raised: the correlation blames it for decks that
+    don't win with it (results.md, 2026-11-22: discard rose every round and never entered the mix)."""
     out, corr = {}, {}
     for g, n in counts.items():
         if n.std() == 0 or value.std() == 0:
@@ -81,6 +94,8 @@ def price_step(counts: dict[str, np.ndarray], value: np.ndarray, scales: dict[st
         if sizes.get(g, 0) < cfg.min_cards or g in ("unit, vanilla", "unit, keywords") or abs(corr[g]) < cfg.dead_band:
             continue
         change = max(-cfg.max_change, min(cfg.max_change, cfg.step * corr[g]))
+        if change > 0 and mix is not None and float(n @ mix) < cfg.min_usage:
+            continue
         out[g] = round(scales.get(g, 1.0) * math.exp(change), 4)
     return out, corr
 
@@ -162,7 +177,7 @@ def run(card_set: CardSet, decks: list[Deck], cfg: LoopConfig, out_dir: Path, lo
         mix = qre(table, cfg.temperature)
         after = summary(card_set, decks, table, mix)
         scales = scales_of(card_set)
-        changed, corr = price_step(group_counts(card_set, decks), table @ mix, scales, sizes, cfg)
+        changed, corr = price_step(group_counts(card_set, decks), table @ mix, scales, sizes, cfg, mix)
         b = after["balance"]
         log(f"round {r + 1}: {b['decks']:.1f} effective decks, {b['effective_classes']:.1f} effective classes, "
             f"top class {b['top_class']:.0%}, best deck {b['best_vs_field']:.1%} against the field, "
@@ -172,7 +187,16 @@ def run(card_set: CardSet, decks: list[Deck], cfg: LoopConfig, out_dir: Path, lo
                                          sorted(after["class_means"].items(), key=lambda kv: -kv[1])))
         log("  prices: " + ", ".join(f"{g} {scales.get(g, 1.0):g}→{s:g}" for g, s in sorted(changed.items())))
         classes = [deck_class([card_set[i] for i in d]) for d in decks]
+        fixes = []
+        if cfg.fix_target:
+            fixed, fixes = fix_cards(card_set, decks, table, mix, classes, cfg.agent, FixConfig(
+                cfg.fix_target, cfg.fix_decks, cfg.fix_field_per_class, cfg.fix_games, cfg.fix_max,
+                cfg.fix_min_effect, cfg.workers, cfg.seed), log)
+            for f in fixes:
+                log(f"  nerfed {f.card} {card_set[f.card].name}: {f.old} → {f.new} (carried {f.effect:+.1%})")
+            card_set = fixed
         record = {"round": r + 1, "config": asdict(cfg), "scales": scales, "changed": changed, "correlation": corr,
+                  "fixes": [asdict(f) for f in fixes],
                   "before": before,
                   "after": after, "decks": [list(d) for d in decks], "classes": classes,
                   "table": np.round(table, 4).tolist(), "mix": np.round(mix, 5).tolist()}

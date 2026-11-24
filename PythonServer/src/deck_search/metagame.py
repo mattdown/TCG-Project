@@ -43,11 +43,13 @@ def pair_seed(a: Deck, b: Deck, seed: int) -> int:
     return zlib.crc32(f"{seed}|{'.'.join(a)}|{'.'.join(b)}".encode())
 
 
-def _pair(job: tuple[Deck, Deck, int, int]) -> float:
-    """Deck a's win rate against deck b: `games` games, each deal played with the decks in both seats."""
-    a, b, games, seed = job
+def _pair(job: tuple) -> float:
+    """Deck a's win rate against deck b: `games` games, each deal played with the decks in both seats.
+    The deals come from the pair `key` (default the decks themselves), so a variant of a pair can be
+    played on the same deals as the pair."""
+    a, b, games, seed, *key = job
     by_id, agents = _worker["by_id"], _worker["agents"]
-    rng = random.Random(pair_seed(a, b, seed))
+    rng = random.Random(pair_seed(*(key[0] if key else (a, b)), seed))
     wins = 0.0
     for _ in range(games // 2):
         deal = rng.randrange(2**31)
@@ -70,15 +72,23 @@ class Matchups:
         else:
             _init(card_set, agent)
 
-    def _play(self, pairs: list[tuple[Deck, Deck]]) -> list[float]:
-        # each pair is played in a fixed order (the smaller deck first), so its result doesn't
+    def _play(self, pairs: list[tuple[Deck, Deck]], keys: list[tuple[Deck, Deck]] | None = None) -> list[float]:
+        """Each pair's first deck's win rate. `keys` (default the pairs) pick the deals: a pair
+        played under another pair's key gets that pair's deals, seat for seat."""
+        # each pair is played in a fixed order (its key's smaller deck first), so its result doesn't
         # depend on where it sits in the table
-        jobs = [(min(a, b), max(a, b), self.games, self.seed) for a, b in pairs]
+        keys = keys or pairs
+        swap = [ka > kb for ka, kb in keys]
+        jobs = [(b, a, self.games, self.seed, (kb, ka)) if s else (a, b, self.games, self.seed, (ka, kb))
+                for (a, b), (ka, kb), s in zip(pairs, keys, swap)]
         if self.pool:
             results = self.pool.map(_pair, jobs, chunksize=max(1, len(jobs) // (8 * self.pool._processes)))
         else:
             results = [_pair(j) for j in jobs]
-        return [r if a <= b else 1 - r for (a, b), r in zip(pairs, results)]
+        return [1 - r if s else r for r, s in zip(results, swap)]
+
+    def play(self, pairs: list[tuple[Deck, Deck]], keys: list[tuple[Deck, Deck]] | None = None) -> list[float]:
+        return self._play(pairs, keys)
 
     def table(self, decks: list[Deck]) -> np.ndarray:
         """table[i, j]: deck i's win rate against deck j (0.5 on the diagonal and for equal decks)."""

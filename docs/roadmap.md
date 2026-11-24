@@ -40,9 +40,8 @@ loop runs with the heuristic.
   results.md, 2026-11-21). With v8 playing and searching (surrogate-assisted), four rounds
   took the class means from 31–67% to 44–58%; four more held them at 41–58% (four classes
   within a point of 50%), but one Bog deck (keyword units and removal) keeps retaking the mix
-  (results.md, 2026-11-22). Group prices can't single it out: next is per-card fixes (step 5)
-  on `data/price_loop/set_1000_cjp_v8b/`'s set, and a guard against groups like discard whose
-  price keeps rising while their cards stay out of the mix.
+  (results.md, 2026-11-22). Group prices can't single it out, so the loop now has per-card
+  fixes (step 5).
 - [ ] **4. The learned cost model** is built (`scripts.cost_model`; results.md, 2026-11-23):
   trained on v8's matchups plus jittered sets, it finds the nudged cards (correlation 0.94, sign
   right every time) and rediscovers the fair vanilla line (2.09 × cost + 1.5). Next: price a new
@@ -50,8 +49,15 @@ loop runs with the heuristic.
   set starts nearer balance than the hand-written value table gives, then replace the table. It
   can't see deck context: payoffs like Enoki Scholar (discard whenever you play an action) stay
   the loop's and per-card fixes' job.
-- [ ] **5. Per-card fixes** (worst-case pricing, plan 3C / M4) for the outliers the group scales
-  leave, then P3's agent training on the settled set: about half random and half elite decks,
+- [ ] **5. Per-card fixes** (worst-case pricing, plan 3C / M4) are built into the loop
+  (`src/deck_search/card_fixes.py`), with a guard that stops a group being raised when the mix
+  hardly plays it. Four rounds on `set_1000_cjpt` took the v8b loop's dominant Bog deck from 91%
+  to out of the mix and ended at 4.8 effective classes, class means 45–53%, best deck 66%
+  (results.md, 2026-11-24). Next: more rounds from `data/price_loop/set_1000_cjpt_v8/` (`--resume`)
+  until the best deck stays under 60%, then a fresh search on the final prices to look for a deck
+  the loop missed. Meadow's class cards are thin (7 strong ones against Bog's 37): check whether
+  the generator starves it.
+  Then P3's agent training on the settled set: about half random and half elite decks,
   judged with `scripts.benchmark --decks` on `heldout_200_c`'s elites (v7c2, fine-tuned on
   random decks only, lost its lead there; results.md, 2026-11-19). Re-search or re-score that
   archive with the model (`--agent`), since heuristic-found elites suit the heuristic.

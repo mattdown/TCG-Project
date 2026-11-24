@@ -1,9 +1,11 @@
+from dataclasses import replace
+
 import pytest
 
 from src.cards import classes as cls
 from src.cards.costing import GROUP_SCALE, price, price_group, round_points
 from src.cards.generate import generate_card_set
-from src.cards.reprice import MAX_COST, reprice, scales_of
+from src.cards.reprice import MAX_COST, reprice, scales_of, tax_plain_neutrals
 from src.cards.vanilla import MAX_STATS, MIN_STATS_VALUE, keyword_value, stat_budget
 
 
@@ -67,3 +69,18 @@ def test_repricing_chains_from_the_prices_a_set_was_given(card_set):
     once, _ = reprice(card_set, {"action, draw": 5.1})
     twice, _ = reprice(once, {"action, draw": 5.1})
     assert twice.cards == once.cards  # already at those prices
+
+
+def test_taxing_an_old_sets_plain_neutrals_takes_the_tax_from_their_stats_once(card_set):
+    old = replace(card_set, notes={k: v for k, v in card_set.notes.items() if k != "neutral_tax"})
+    old = replace(old, cards=[replace(c, power=c.power + 1) if not c.aspects and not c.abilities else c for c in old.cards])
+    taxed, changes = tax_plain_neutrals(old)
+    assert changes and all(c.group == "plain neutral" for c in changes)
+    for before, after in zip(old.cards, taxed.cards):
+        if before.aspects or before.abilities:
+            assert after == before
+        else:
+            assert (after.power + after.health) - 2 * after.cost == (before.power + before.health) - 2 * before.cost - cls.NEUTRAL_TAX
+            assert after.keywords == before.keywords
+    assert tax_plain_neutrals(taxed)[0] is taxed
+    assert tax_plain_neutrals(card_set)[0] is card_set  # a new set pays it already

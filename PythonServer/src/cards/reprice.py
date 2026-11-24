@@ -14,6 +14,7 @@ sets from before that was recorded were priced with today's GROUP_SCALE.
 """
 from dataclasses import dataclass, replace
 
+from src.cards.classes import NEUTRAL_TAX
 from src.cards.costing import GROUP_SCALE, price, price_group, round_points
 from src.cards.schema import Card, CardSet
 from src.cards.vanilla import MAX_STATS, MIN_STATS_VALUE
@@ -73,4 +74,26 @@ def reprice(card_set: CardSet, scales: dict[str, float], name: str | None = None
             changes.append(Change(card.id, price_group(card.abilities[0], card.type),
                                   (card.cost, card.power, card.health), (moved.cost, moved.power, moved.health)))
     notes = card_set.notes | {"group_scale": new, "repriced_from": card_set.name}
+    return CardSet(name or card_set.name, cards, notes), changes
+
+
+def tax_plain_neutrals(card_set: CardSet, tax: int = NEUTRAL_TAX, name: str | None = None) -> tuple[CardSet, list[Change]]:
+    """A class set from before plain neutral units paid the neutral tax, with each one `tax` stat
+    points weaker (keeping its shape; a cost up if it can't pay). Sets that already pay it
+    (`notes["neutral_tax"]["plain"]`) are returned unchanged."""
+    if card_set.notes.get("neutral_tax", {}).get("plain"):
+        return card_set, []
+    cards, changes = [], []
+    for card in card_set.cards:
+        if card.aspects or card.abilities or card.type != "unit":
+            cards.append(card)
+            continue
+        cost, total = card.cost, card.power + card.health - tax
+        while total < MIN_STATS_VALUE and cost < MAX_COST:
+            cost, total = cost + 1, total + 2
+        power, health = _shape(card.power, card.health, max(total, MIN_STATS_VALUE))
+        moved = replace(card, cost=cost, power=power, health=health)
+        cards.append(moved)
+        changes.append(Change(card.id, "plain neutral", (card.cost, card.power, card.health), (cost, power, health)))
+    notes = card_set.notes | {"neutral_tax": {"ability": NEUTRAL_TAX, "plain": tax}, "taxed_from": card_set.name}
     return CardSet(name or card_set.name, cards, notes), changes

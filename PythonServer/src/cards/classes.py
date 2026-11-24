@@ -14,7 +14,9 @@ A class card takes one of its styles, or both for a bridge card (where the class
 lives). With home jobs, each style also has one of the set's jobs, so a class has two (one shared
 with each neighbour): its units' jobs and the jobs its abilities name lean to them (HOME_JOB), so
 its job payoffs find units of the same job instead of spreading over all six. Neutral cards are mostly vanilla (keywords allowed); the rest are units with one
-style's ability, taxed NEUTRAL_TAX stat points. Prices are the same for every class: a style
+style's ability. Every neutral unit pays NEUTRAL_TAX stat points, so a class card is a little
+better than a neutral one of the same cost (plain ones too since 2026-11-23: big Charge neutrals
+were in most class decks). Prices are the same for every class: a style
 changes what is made, never what it costs.
 """
 import json
@@ -94,7 +96,7 @@ NEUTRAL_SHARE = 0.3  # of all cards
 NEUTRAL_PLAIN = 0.7  # of neutral cards: vanilla units, keywords allowed
 HOME_JOB = 4.0  # on a class's home jobs: two of six get about two thirds of its job choices
 JOB_LABELS = ("Job", "Which job", "Count which job")  # the sampler's job choices
-NEUTRAL_TAX = 1  # stat points (half a mana) a neutral ability unit pays on top of its price
+NEUTRAL_TAX = 1  # stat points (half a mana) every neutral unit pays on top of its price
 PLAIN_VANILLA = 0.14  # of plain units, no keywords at all (the rest have a keyword or two)
 
 

@@ -4,7 +4,7 @@ from collections import Counter
 import numpy as np
 
 from src.cards.vanilla import generate_vanilla_set
-from src.deck_search.map_elites import (STYLE_MEASURES, Config, Evaluation, Evaluator, build_archive, cell_of,
+from src.deck_search.map_elites import (NEUTRAL_PICK, STYLE_MEASURES, Config, Evaluation, Evaluator, build_archive, cell_of,
                                         deck_of, field_decks, map_elites, mutate, percentile_cuts, ring_point,
                                         sector)
 from src.game.decks import DECK_SIZE, MAX_COPIES, random_deck
@@ -117,3 +117,14 @@ def test_a_class_deck_never_mutates_into_an_all_neutral_one():
     for _ in range(500):
         deck, _ = mutate(deck, [own, neutral], rng)
         assert any(c.startswith("c") for c in deck)
+
+
+def test_without_selection_a_class_deck_drifts_to_the_neutral_pick_not_to_half():
+    rng = random.Random(0)
+    own, neutral = [f"c{i}" for i in range(100)], [f"n{i}" for i in range(250)]
+    deck, shares = tuple(sorted(own[:30])), []
+    for step in range(3000):
+        deck, _ = mutate(deck, [own, neutral], rng, [1 - NEUTRAL_PICK, NEUTRAL_PICK])
+        if step >= 1000:
+            shares.append(sum(c.startswith("n") for c in deck) / len(deck))
+    assert abs(np.mean(shares) - NEUTRAL_PICK) < 0.05

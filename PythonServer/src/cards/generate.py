@@ -233,13 +233,16 @@ class CardGenerator:
                 keyword = t.weighted("Keyword", options, f"weighted for a {archetype}")
                 lo, hi = KEYWORD_RANGE.get(keyword, (1, 1))
                 keywords[keyword] = t.randint("Keyword value", lo, hi)
-            if stat_budget(cost) - keyword_value(keywords) < MIN_STATS_VALUE:
-                raise ValueError(f"gen-{index}: the keywords cost more than a {cost}-mana card can pay for")
-        budget = stat_budget(cost) - keyword_value(keywords)
+        tax = cls.NEUTRAL_TAX if self.classes else 0
+        if stat_budget(cost) - keyword_value(keywords) - tax < MIN_STATS_VALUE:
+            raise ValueError(f"gen-{index}: the keywords cost more than a {cost}-mana card can pay for")
+        if tax:
+            t.fixed("Neutral tax", f"{tax} stat point", "a neutral unit is a little weaker than a class card")
+        budget = stat_budget(cost) - keyword_value(keywords) - tax
         stats = _allocate(self.rng, budget, ARCHETYPES[archetype])
         t.fixed("Stats", f"{stats['power']} power, {stats['health']} health",
-                f"stat budget {stat_budget(cost)} for cost {cost}, minus {keyword_value(keywords)} for keywords, "
-                f"spread at random with {archetype} weights")
+                f"stat budget {stat_budget(cost)} for cost {cost}, minus {keyword_value(keywords)} for keywords"
+                f"{f' and {tax} tax' if tax else ''}, spread at random with {archetype} weights")
         name, job, subtitle = self._name(None, keywords)
         return Card(f"gen-{index}", name, "unit", (), cost, **stats, traits=(job,),
                     keywords=tuple(sorted(keywords.items())), subtitle=subtitle), archetype
@@ -267,7 +270,7 @@ class CardGenerator:
         tax = cls.NEUTRAL_TAX if self.classes and not aspect else 0
         spend = round_points(value) + keyword_value(keywords) + tax
         if tax:
-            t.fixed("Neutral tax", f"{tax} stat point", "a neutral ability unit is a weaker version of a class card")
+            t.fixed("Neutral tax", f"{tax} stat point", "a neutral unit is a little weaker than a class card")
         cost = t.randint("Starting cost", 1, 5)
         start = cost
         while stat_budget(cost) - spend < MIN_STATS_VALUE and cost < 10:
@@ -312,6 +315,7 @@ def generate_card_set(count: int, seed: int = 0, jobs: int = 6, action_share: fl
     if classes:
         notes["classes"] = {a: list(s) for a, s in cls.CLASSES.items()}
         notes["shares"] = {"neutral": cls.NEUTRAL_SHARE, "neutral plain": cls.NEUTRAL_PLAIN, "bridge": cls.BRIDGE}
+        notes["neutral_tax"] = {"ability": cls.NEUTRAL_TAX, "plain": cls.NEUTRAL_TAX}
         if home_jobs:
             notes["home_jobs"] = {a: list(cls.home_jobs(a, job_list)) for a in cls.CLASSES}
     return CardSet(f"set_{count}", cards, notes)

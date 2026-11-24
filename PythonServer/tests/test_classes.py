@@ -47,19 +47,19 @@ def test_classes_are_even_and_neutrals_are_units(class_set):
     assert 0.55 < plain < 0.85
 
 
-def test_neutral_ability_units_pay_a_tax():
+def test_every_neutral_unit_pays_a_tax():
     from src.cards.generate import CardGenerator
+    from src.cards.vanilla import keyword_value, stat_budget
     import random
     g = CardGenerator(random.Random(0), ("Baker", "Miner"), classes=True)
-    taxed = []
-    for _ in range(200):
-        a = g.card()
-        if not a.card.aspects and a.card.abilities:
-            taxed.append(a)
-    assert taxed
+    taxed = [a for a in (g.card() for _ in range(200)) if not a.card.aspects]
+    assert any(a.card.abilities for a in taxed) and any(not a.card.abilities for a in taxed)
     for a in taxed:
         notes = [n for n in a.trace["children"] if n.get("section") == "card"]
         assert any(d.get("decision") == "Neutral tax" for n in notes for d in n["children"])
+        if not a.card.abilities:
+            c = a.card
+            assert c.power + c.health == stat_budget(c.cost) - keyword_value(dict(c.keywords)) - cls.NEUTRAL_TAX
 
 
 def test_classes_lean_towards_their_styles(class_set):
