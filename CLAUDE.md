@@ -33,10 +33,11 @@ Decisions already made (don't re-open without a reason):
   from the grammar, even for tests (the coverage set), never written by hand.
 - **Rules v2:** Hearthstone-style, chosen because more players and readers know it. Heroes
   with 30 health, mana up to 10, units attack units or the hero. Units only attack.
-- **Blog series:** part 1 setup and card generation, part 2 self-play and balancing, part 3 a
-  game of our own:
-  parts 1 and 2 are the proof of concept, part 3 uses the tools to make something original that keeps
-  the usual TCG DNA.
+- **Blog series:** part 1 setup and card generation; part 2a self-play and balancing as a method
+  (on `set_1000_c*`); part 2b the method on a full ~3,000-card set with the genre's usual
+  mechanics (the second grammar batch), priced by the learned cost model and balanced by the
+  loop (decided 2026-11-24); part 3 a game of our own: parts 1 and 2 are the proof of concept,
+  part 3 adds a twist of its own on part 2b's tools while keeping the usual TCG DNA.
 - **Model:** PyTorch, with the heterogeneous GNN (`--arch gnn`) as the default model. The
   entity transformer (`--arch transformer`) is kept for accelerators.
 - **TPUs:** no TPU / JAX work until profiling shows the model is the bottleneck.

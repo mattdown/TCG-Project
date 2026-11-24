@@ -1155,6 +1155,30 @@ Final class means (each class's decks, mean against the table): Ember 53.1%, Glo
 Rounds, final table and set (`notes["card_fixes"]`): `data/price_loop/set_1000_cjpt_v8/`; log
 `PythonServer/data/price_loop_cjpt_v8.log`.
 
+**One more round** (`--resume data/price_loop/set_1000_cjpt_v8`, that loop's surrogate, the same
+settings; the population is the final mix's 36 decks plus new best responses):
+
+| Round | Effective decks | Effective classes | Mix | Best deck vs field | Class means | Fixed |
+|---|---|---|---|---|---|---|
+| 5 | 8.6 | 4.7 | Frost 32%, Bog 24%, Glow 19%, Ember 17%, Moss 8% | 64.3% (Glow) | 45.0–53.9% | Puffball Chef 2→3 mana |
+| final table | 10.6 | 4.2 | Frost 38%, Ember 24%, Bog 24%, Moss 9%, Glow 6% | 61.5% (Ember) | 46.6–52.9% | |
+
+Final class means: Frost 52.9%, Ember 52.8%, Bog 51.8%, Moss 50.9%, Meadow 46.7%, Glow 46.6%.
+Each class's best deck: Meadow 50.0%, Moss 54.6%, Glow 56.0%, Frost 60.6%, Bog 60.8%, Ember 61.5%.
+
+- **Near the target:** the best deck is 61.5%, and three classes' best decks sit at 60.6–61.5%:
+  no one deck stands out any more. One fix was enough this round (Puffball Chef carried the Glow
+  deck 5.2 points, which put its expected win rate under 60%), and Glow fell from the top of the
+  mix to 6%.
+- **Meadow is left out:** its best deck is 50.0% and it has no share of the mix, as at the end
+  of the four rounds (16% there, 0% here). Its class pool is the thinnest (7 strong class cards
+  against Bog's 37); prices alone may not fix it.
+- **Discard got cheaper** (6.97 → 5.71): the guard stops it rising while the mix doesn't play it,
+  but still lets it fall.
+
+Rounds, final table and set: `data/price_loop/set_1000_cjpt_v8b/`; log
+`PythonServer/data/price_loop_cjpt_v8b.log`.
+
 ### The learned cost model (2026-11-23, `set_1000_cjp`)
 
 A value per card from a GNN over the card alone (its node and its ability nodes, no deck
