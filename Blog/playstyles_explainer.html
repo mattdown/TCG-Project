@@ -1,0 +1,535 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Play Styles</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus+SC&family=Outfit:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<style>
+/* The Lantern look (docs/client-design.md), as in the other explainers. */
+:root {
+  --shadow: #06100D; --night: #0B1612; --glass: #091310; --lantern: #7EF0D8; --text: #E6FBF4;
+  --gold: #F4C76B; --muted: #A9C9BC; --parchment: #4A3726; --ink: #1C1209; --warn: #FF8A6B;
+}
+html, body { margin: 0; height: 100%; background: #050C0A; overflow: hidden; }
+#stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; overflow: hidden;
+  background: var(--night); font-family: Outfit, system-ui, sans-serif; }
+#bg { position: absolute; inset: -30px; background: center / cover no-repeat; filter: blur(7px) brightness(.26) saturate(.85); }
+.title { position: absolute; left: 64px; top: 50px; font: 400 54px/1 "Marcellus SC", serif; color: var(--text); text-shadow: 0 3px 10px var(--shadow); }
+.title small { display: block; margin-top: 14px; font: 500 24px/1.3 Outfit; color: var(--muted); text-shadow: none; }
+.caption { position: absolute; left: 64px; bottom: 56px; width: 960px; }
+.crumbs { font: 700 18px Outfit; color: var(--lantern); letter-spacing: .12em; text-transform: uppercase; opacity: .85; }
+.what { font: 400 44px/1.15 "Marcellus SC", serif; color: var(--text); margin: 6px 0 8px; text-shadow: 0 3px 10px var(--shadow); }
+.how { font: 500 23px/1.35 Outfit; color: var(--muted); }
+.what .katex { font-size: .9em; } .how .katex { font-size: 1.08em; color: var(--text); }
+
+/* The ring, right: styles on spokes, classes as arcs between them, decks as dots. */
+#ring { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: visible; }
+.style-name { font: 400 30px "Marcellus SC", serif; fill: var(--text); paint-order: stroke; stroke: var(--shadow); stroke-width: 6px; }
+.class-name { font: 800 21px Outfit; paint-order: stroke; stroke: var(--shadow); stroke-width: 6px; letter-spacing: .04em; }
+.tag { font: 800 20px Outfit; fill: var(--text); paint-order: stroke; stroke: var(--shadow); stroke-width: 6px; }
+.small { font: 700 17px Outfit; fill: var(--muted); paint-order: stroke; stroke: var(--shadow); stroke-width: 5px; }
+
+/* Left-hand panels, one per part; draw() sets their opacity. */
+.panel { position: absolute; left: 64px; top: 200px; width: 940px; box-sizing: border-box; padding: 24px 30px; border-radius: 22px;
+  background: rgba(9, 19, 16, .82); border: 1.5px solid rgba(126, 240, 216, .3); box-shadow: 0 14px 40px rgba(3, 8, 6, .55); opacity: 0; }
+.panel h3 { margin: 0 0 6px; font: 400 34px/1.1 "Marcellus SC", serif; color: var(--text); }
+.panel .note { font: 500 20px/1.35 Outfit; color: var(--muted); }
+.sub { font: 700 16px Outfit; color: var(--lantern); letter-spacing: .1em; text-transform: uppercase; margin: 16px 0 8px; }
+.big { font: 800 44px/1 Outfit; color: var(--gold); font-variant-numeric: tabular-nums; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { padding: 4px 14px; border-radius: 999px; border: 1.5px solid rgba(126, 240, 216, .35); background: var(--glass);
+  font: 500 19px Outfit; color: var(--text); }
+.chip.sig { border-color: var(--gold); color: var(--gold); }
+.chip.no { border-color: var(--warn); color: var(--warn); text-decoration: line-through; text-decoration-thickness: 2px; }
+.chip .x { font: 800 15px Outfit; color: var(--gold); margin-left: 6px; }
+.formula { margin-top: 10px; font-size: 25px; color: var(--text); }
+.bar { display: flex; height: 26px; border-radius: 6px; overflow: hidden; }
+.bar div { display: grid; place-items: center; font: 800 16px Outfit; color: var(--shadow); white-space: nowrap; overflow: hidden; }
+
+.classes { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 26px; margin-top: 12px; }
+.cls { display: flex; align-items: baseline; gap: 12px; padding: 10px 16px; border-radius: 14px; border-left: 7px solid var(--c);
+  background: rgba(9, 19, 16, .6); }
+.cls b { font: 400 28px "Marcellus SC", serif; color: var(--text); }
+.cls span { font: 500 19px Outfit; color: var(--muted); }
+
+table { border-collapse: separate; border-spacing: 4px; font: 500 19px Outfit; color: var(--text); }
+th { font: 700 15px Outfit; color: var(--lantern); letter-spacing: .08em; text-transform: uppercase; text-align: right; padding: 2px 8px; }
+th:first-child, td:first-child { text-align: left; }
+th.sym { text-transform: none; font: italic 500 20px "Times New Roman", serif; letter-spacing: 0; }
+#build-also div + div { margin-top: 6px; }
+td { padding: 3px 8px; text-align: right; font-variant-numeric: tabular-nums; border-radius: 6px; }
+td.name { font: 400 22px "Marcellus SC", serif; }
+td.own { outline: 2.5px solid var(--gold); outline-offset: -2px; }
+.dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: var(--c); margin-right: 10px; }
+
+#controls { position: fixed; left: 0; right: 0; bottom: 0; height: 52px; background: var(--glass); border-top: 1.5px solid rgba(160, 235, 215, .3);
+  display: flex; align-items: center; gap: 14px; padding: 0 16px; color: var(--muted); font: 500 14px Outfit, system-ui; }
+#controls button { font: 400 15px "Marcellus SC", serif; background: var(--glass); color: var(--lantern); border: 1.5px solid var(--lantern);
+  border-radius: 999px; padding: 5px 16px; cursor: pointer; min-width: 84px; }
+#controls button:active { background: rgba(126, 240, 216, .18); transform: scale(.95); }
+#controls input { flex: 1; min-width: 0; accent-color: var(--lantern); }
+@media (max-width: 480px) { #controls { gap: 8px; padding: 0 10px; } #controls button { padding: 5px 11px; min-width: 0; } }
+body.render #controls { display: none; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="bg"></div>
+  <div class="title">Play Styles<small>Six styles on a ring, and how a game measures them</small></div>
+  <svg id="ring" xmlns="http://www.w3.org/2000/svg"></svg>
+
+  <section class="panel" id="p-classes">
+    <h3>Six classes</h3>
+    <div class="note" id="classes-note"></div>
+    <div class="classes" id="class-list"></div>
+  </section>
+
+  <section class="panel" id="p-style">
+    <h3 id="style-name"></h3>
+    <div class="note" id="style-idea"></div>
+    <div class="sub" id="sig-label"></div><div class="chips" id="style-sig"></div>
+    <div class="sub" id="lean-label"></div><div class="chips" id="style-lean"></div>
+    <div class="sub">Actions and units</div><div class="bar" id="style-share"></div>
+    <div class="sub">Measured in games</div><div class="note" id="style-measure"></div><div class="formula" id="style-tex"></div>
+  </section>
+
+  <section class="panel" id="p-build">
+    <h3 id="build-name"></h3>
+    <div class="note" id="build-note"></div>
+    <div class="sub">Never makes: its opposite styles' signatures</div><div class="chips" id="build-never"></div>
+    <div id="build-more">
+      <div class="sub">And also</div>
+      <div class="note" id="build-also"></div>
+    </div>
+  </section>
+
+  <section class="panel" id="p-measure">
+    <h3>From six measures to one point</h3>
+    <div class="formula" id="z-tex"></div>
+    <div class="sub" id="measure-label"></div>
+    <table id="measure-table"></table>
+    <div class="formula" id="sum-tex"></div>
+  </section>
+
+  <section class="panel" id="p-elites">
+    <h3>Real decks on the ring</h3>
+    <div class="note" id="elites-note"></div>
+    <table id="elites-table"></table>
+  </section>
+
+  <section class="panel" id="p-heat">
+    <h3>Do the measures agree?</h3>
+    <div class="note" id="heat-note"></div>
+    <table id="heat-table" style="margin-top: 10px"></table>
+  </section>
+
+  <div class="caption" id="caption"><div class="crumbs" id="crumbs"></div><div class="what" id="what"></div><div class="how" id="how"></div></div>
+</div>
+<div id="controls">
+  <button id="back">Back</button>
+  <button id="play">Play</button>
+  <button id="next">Next</button>
+  <input id="scrub" type="range" min="0" step="0.001" value="0" aria-label="Time">
+</div>
+
+<!--CARD_KIT-->
+<!--PAINTED_CARD-->
+<!--CARD_ART-->
+<!--LAB_DATA-->
+<script>
+// Everything on screen is a function of the time t, so the page can be scrubbed and rendered frame by frame.
+// The styles and classes are read from the card generator's code, the decks from a real MAP-Elites run
+// (playstyles_explainer.py); nothing here is made up.
+const D = window.LAB_DATA, C = D.config, ST = D.styles, CL = D.classes, EL = D.elites, PC = D.per_class, EX = D.example;
+const HERO = D.terms.hero;
+const W = 1920, H = 1080, NS = "http://www.w3.org/2000/svg";
+const $ = (id) => document.getElementById(id);
+const clamp = (x) => Math.max(0, Math.min(1, x));
+const ease = (x) => x * x * (3 - 2 * x);
+const lerp = (a, b, x) => a + (b - a) * x;
+const span = (t, a, b) => ease(clamp((t - a) / (b - a)));
+const fmt = (x, d = 1) => (+x.toFixed(d) < 0 ? "−" : "") + Math.abs(x).toFixed(d);
+const signed = (x, d = 1) => (+x.toFixed(d) > 0 ? "+" : "") + fmt(x, d);
+const pct = (x) => `${Math.round(x * 100)}%`;
+const n = (x) => x.toLocaleString("en-GB");
+const tex = (src) => (window.katex ? katex.renderToString(src, { throwOnError: false }) : esc(src));
+const rich = (text) => text.split(/\$([^$]+)\$/).map((part, i) => (i % 2 ? tex(part) : esc(part))).join("");
+function svg(tag, attrs, parent) {
+  const el = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+  return parent.appendChild(el);
+}
+const COLOURS = { aspect_1: "#F0533A", aspect_2: "#2F86E8", aspect_3: "#43B04F", aspect_4: "#F5B52E", aspect_5: "#9152E0", aspect_6: "#22BCC9" };
+const colourOf = (c) => COLOURS[CL[c].aspect];
+const styleIndex = (key) => ST.findIndex((s) => s.key === key);
+const classByName = (name) => CL.find((c) => c.name === name);
+const list = (xs) => xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}`;
+
+// ------------------------------------------------------------------ the ring's geometry
+// Ring angles are the code's (0 aggro, 60 swarm, … counter-clockwise); on screen aggro is at the top.
+const RING = { x: 1470, y: 560, r: 300 };
+const P = 270;  // radius of the deck area: a deck's ring length C.r_max (its run's 97th percentile) reaches it
+const toScreen = (deg, r) => { const a = (deg + 90) * Math.PI / 180; return [RING.x + r * Math.cos(a), RING.y - r * Math.sin(a)]; };
+const deckXY = (deg, length) => toScreen(deg, Math.min(1, length / C.r_max) * P);
+function arcPath(r0, r1, a0, a1) {
+  const [x0, y0] = toScreen(a0, r1), [x1, y1] = toScreen(a1, r1), [x2, y2] = toScreen(a1, r0), [x3, y3] = toScreen(a0, r0);
+  const big = (a1 - a0) % 360 > 180 ? 1 : 0;
+  return `M${x0},${y0} A${r1},${r1} 0 ${big} 0 ${x1},${y1} L${x2},${y2} A${r0},${r0} 0 ${big} 1 ${x3},${y3} Z`;
+}
+// A class sits between its two styles: from the first's spoke to the second's, the 60 degrees between.
+const classSpan = (c) => { const a = ST[styleIndex(c.styles[0])].angle; return [a, a + 60]; };
+const ownArc = (c) => { const [a] = classSpan(c); return [a - 15, a + 75]; };  // its two styles' sectors and the bridge
+
+// ------------------------------------------------------------------ the timeline (seconds)
+const STYLE_EACH = 6;
+const T = { ring: 0, classes: 5, share: 11, styles: 16 };
+T.build = T.styles + ST.length * STYLE_EACH; T.build2 = T.build + 5.5;
+T.measure = T.build + 11; T.z = T.measure + 4; T.arrows = T.z + 4; T.point = T.arrows + 6.5;
+T.elites = T.point + 4; T.top = T.elites + 7; T.heat = T.top + 7.5; T.end = T.heat + 9;
+const DURATION = window.DURATION = T.end;
+const BUILD = CL.find((c) => c.name === "Ember") || CL[0];  // the class taken apart in "How a class is built"
+
+// ------------------------------------------------------------------ building the ring
+const ring = {};
+function buildRing() {
+  const root = $("ring");
+  ring.disc = svg("circle", { cx: RING.x, cy: RING.y, r: P + 8, fill: "rgba(9, 19, 16, .72)", stroke: "rgba(126, 240, 216, .35)", "stroke-width": 1.5 }, root);
+  // Twelve 30-degree sectors (MAP-Elites' cells around the ring), shown from the measures part on.
+  ring.sectors = svg("g", { stroke: "rgba(244, 199, 107, .35)", "stroke-width": 1.2, "stroke-dasharray": "4 6" }, root);
+  for (let k = 0; k < C.sectors; k++) {
+    const [x, y] = toScreen(k * 360 / C.sectors + 180 / C.sectors, P + 8);
+    svg("line", { x1: RING.x, y1: RING.y, x2: x, y2: y }, ring.sectors);
+  }
+  // Own-arc wedges, one per class, for the elites part.
+  ring.wedges = svg("g", {}, root);
+  ring.wedge = CL.map((c, i) => { const [a0, a1] = ownArc(c);
+    return svg("path", { d: arcPath(0.001, P + 8, a0, a1), fill: colourOf(i), opacity: 0 }, ring.wedges); });
+  // Spokes and the class arcs.
+  ring.spokes = ST.map((s) => { const [x, y] = toScreen(s.angle, RING.r + 6);
+    return svg("line", { x1: RING.x, y1: RING.y, x2: x, y2: y, stroke: "rgba(169, 201, 188, .5)", "stroke-width": 2 }, root); });
+  ring.arcs = CL.map((c, i) => { const [a0, a1] = classSpan(c);
+    return svg("path", { d: arcPath(RING.r + 14, RING.r + 38, a0 + 1.2, a1 - 1.2), fill: colourOf(i), opacity: 0 }, root); });
+  ring.classNames = CL.map((c, i) => { const [a0, a1] = classSpan(c), [x, y] = toScreen((a0 + a1) / 2, RING.r + 52);
+    const anchor = x < RING.x - 40 ? "end" : x > RING.x + 40 ? "start" : "middle";
+    const el = svg("text", { class: "class-name", x, y: y + 7, "text-anchor": anchor, fill: colourOf(i), opacity: 0 }, root);
+    el.textContent = c.name.toUpperCase(); return el; });
+  ring.nodes = ST.map((s) => { const [x, y] = toScreen(s.angle, RING.r + 26);
+    return svg("circle", { cx: x, cy: y, r: 13, fill: "#0B1612", stroke: "#E6FBF4", "stroke-width": 3, opacity: 0 }, root); });
+  ring.names = ST.map((s) => { const [x, y] = toScreen(s.angle, RING.r + 108);
+    const el = svg("text", { class: "style-name", x, y: y + 10, "text-anchor": "middle", opacity: 0 }, root);
+    el.textContent = s.name; return el; });
+  ring.crosses = ST.map((s) => { const [x, y] = toScreen(s.angle, RING.r + 26), d = 14;
+    return svg("path", { d: `M${x - d},${y - d} L${x + d},${y + d} M${x + d},${y - d} L${x - d},${y + d}`, stroke: "#FF8A6B", "stroke-width": 5,
+      "stroke-linecap": "round", opacity: 0 }, root); });
+  // Decks: every elite, the worked example's arrows and its point, each class's best deck.
+  ring.dots = svg("g", {}, root);
+  ring.elites = EL.map((e) => { const [x, y] = deckXY(e.a, e.r);
+    return svg("circle", { cx: x, cy: y, r: e.top ? 7 : 4.5, fill: colourOf(e.c), stroke: "#06100D", "stroke-width": e.top ? 1.5 : 0.8, opacity: 0 }, ring.dots); });
+  ring.best = PC.map((p, i) => { const [x, y] = deckXY(p.best.a, p.best.r);
+    return svg("path", { d: star(x, y, 15, 6.5), fill: colourOf(i), stroke: "#F4FFFB", "stroke-width": 2, opacity: 0 }, root); });
+  svg("defs", {}, root).innerHTML = `<marker id="tip" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4"
+    orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#F4FFFB"/></marker>`;
+  ring.arrows = svg("g", {}, root);
+  let [x, y] = [RING.x, RING.y];
+  ring.chain = EX.z.map((z, i) => {
+    const dx = (Math.min(Math.abs(z), C.r_max) * Math.sign(z) / C.r_max) * P, a = (ST[i].angle + 90) * Math.PI / 180;
+    const seg = { x0: x, y0: y, x1: x + dx * Math.cos(a), y1: y - dx * Math.sin(a) };
+    x = seg.x1; y = seg.y1;
+    seg.line = svg("line", { stroke: "#F4FFFB", "stroke-width": 4, "marker-end": "url(#tip)", opacity: 0 }, ring.arrows);
+    seg.label = svg("text", { class: "small", "text-anchor": "middle", opacity: 0 }, ring.arrows);
+    seg.label.textContent = `${ST[i].name} ${signed(z)}`;
+    return seg;
+  });
+  const [ex, ey] = deckXY(EX.angle, EX.radius);
+  ring.exPoint = svg("circle", { cx: ex, cy: ey, r: 12, fill: colourOf(EX.class), stroke: "#F4FFFB", "stroke-width": 3, opacity: 0 }, root);
+  ring.exTag = svg("text", { class: "tag", x: ex - 22, y: ey + 7, "text-anchor": "end", opacity: 0 }, root);
+  ring.exTag.textContent = `${fmt(EX.angle, 0)}°, length ${fmt(EX.radius)}`;
+}
+function star(x, y, r1, r0) {
+  const pts = [];
+  for (let k = 0; k < 10; k++) { const r = k % 2 ? r0 : r1, a = -Math.PI / 2 + k * Math.PI / 5; pts.push(`${x + r * Math.cos(a)},${y + r * Math.sin(a)}`); }
+  return `M${pts.join(" L")} Z`;
+}
+
+// ------------------------------------------------------------------ building the panels
+function buildPanels() {
+  $("classes-note").innerHTML = rich(`A deck is one class plus neutral cards (${pct(C.neutral_share)} of the set, any deck). Each class takes two neighbouring styles:`);
+  const ringOrder = CL.map((c, i) => i).sort((a, b) => styleIndex(CL[a].styles[0]) - styleIndex(CL[b].styles[0]));
+  $("class-list").innerHTML = ringOrder.map((i) => `<div class="cls" style="--c: ${colourOf(i)}"><b>${esc(CL[i].name)}</b>
+    <span>${CL[i].styles.map((s) => ST[styleIndex(s)].name).join(" + ")}</span></div>`).join("");
+  $("sig-label").innerHTML = `Signatures: ×${C.signature} as likely`;
+  $("lean-label").innerHTML = `Leans: ×${C.lean} as likely`;
+
+  const b = BUILD, styles = b.styles.map((s) => ST[styleIndex(s)].name), opp = b.opposite.map((s) => ST[styleIndex(s)].name);
+  const nb = b.neighbours.map((s) => ST[styleIndex(s)].name);
+  $("build-name").textContent = `${b.name}: ${styles.join(" + ")}`;
+  $("build-note").innerHTML = rich(`Every card's choices lean to ${list(styles)}'s signatures and leans. ${list(opp)} sit across the ring, and their signatures are never made (unless one of ${b.name}'s own styles uses them too):`);
+  $("build-never").innerHTML = b.never.map((x) => `<span class="chip no">${esc(x)}</span>`).join("");
+  $("build-also").innerHTML = [`${list(nb)}, next door, have their signatures counted at ×${C.neighbour}, so ${b.name}'s own styles lead.`,
+    `${pct(C.bridge)} of its cards are bridges that take both styles: that's where a class's own synergies live.`,
+    `Each style brings a home job: ${b.styles.map((s, i) => `${ST[styleIndex(s)].name} → ${b.home_jobs[i] ?? "?"}`).join(", ")}. Its units and abilities lean ×${C.home_job} to them.`]
+    .map((x) => `<div>· ${rich(x)}</div>`).join("");
+
+  $("z-tex").innerHTML = tex("z_i = \\frac{m_i - \\mu_i}{\\sigma_i}");
+  $("measure-label").innerHTML = `${esc(CL[EX.class].name)}'s strongest deck (fitness ${signed(EX.fitness)})`;
+  $("measure-table").innerHTML = `<tr><th>Style</th><th class="sym">m</th><th class="sym">μ</th><th class="sym">σ</th><th class="sym">z</th></tr>` +
+    ST.map((s, i) => `<tr data-row="${i}"><td class="name">${s.name}</td><td>${EX.measures[i].toFixed(2)}</td><td>${EX.mean[i].toFixed(2)}</td>
+      <td>${EX.sd[i].toFixed(2)}</td><td style="color: ${EX.z[i] > 0 ? "var(--gold)" : "var(--muted)"}; font-weight: 800">${signed(EX.z[i], 2)}</td></tr>`).join("");
+  $("sum-tex").innerHTML = tex("\\vec{p} = \\sum_{i=0}^{5} z_i \\,(\\cos 60i^\\circ,\\ \\sin 60i^\\circ)");
+
+  $("elites-note").innerHTML = rich(`${n(EL.length)} elite decks: one archive per class, ${n(C.budget)} decks played with ${C.agent} on ${C.set}, each against ${C.opponents} decks in both seats. Share of each class's decks in its own arc (its two styles' sectors and the one between, a quarter of the ring):`);
+  $("elites-table").innerHTML = `<tr><th>Class</th><th>Elites</th><th>All</th><th>Top ${pct(C.top)}</th><th>Best deck</th></tr>` +
+    PC.map((p, i) => `<tr data-row="${i}"><td class="name"><span class="dot" style="--c: ${colourOf(i)}"></span>${esc(CL[i].name)}</td>
+      <td>${p.n}</td><td>${pct(p.own_all)}</td><td class="topcol" style="font-weight: 800">${pct(p.own_top)}</td>
+      <td>${fmt(p.best.a, 0)}° · ${nearest(p.best.a)}</td></tr>`).join("");
+
+  const heat = centred(D.heat), top = Math.max(...heat.flat().map(Math.abs));
+  $("heat-note").innerHTML = rich(`Each class's mean measure, in standard deviations, minus the average class's: positive means it scores higher on that measure than the other classes. Gold outlines mark each class's own two styles.`);
+  $("heat-table").innerHTML = `<tr><th>Class</th>${ST.map((s) => `<th>${s.name}</th>`).join("")}</tr>` +
+    heat.map((row, i) => `<tr><td class="name"><span class="dot" style="--c: ${colourOf(i)}"></span>${esc(CL[i].name)}</td>` +
+      row.map((v, j) => `<td class="${CL[i].styles.includes(ST[j].key) ? "own" : ""}" style="background: ${heatColour(v / top)}">${signed(v)}</td>`).join("") + "</tr>").join("");
+}
+const nearest = (a) => ST[Math.round(((a % 360) + 360) % 360 / 60) % 6].name;
+function centred(rows) {
+  const means = rows[0].map((_, j) => rows.reduce((s, r) => s + r[j], 0) / rows.length);
+  return rows.map((r) => r.map((v, j) => v - means[j]));
+}
+function heatColour(x) {  // teal for above the other classes, coral for below
+  const a = Math.min(1, Math.abs(x));
+  return x >= 0 ? `rgba(43, 165, 140, ${0.15 + 0.6 * a})` : `rgba(255, 138, 107, ${0.12 + 0.5 * a})`;
+}
+// Which measures rank one of their own classes first.
+function agreement() {
+  const heat = D.heat;
+  return ST.map((s, j) => {
+    const best = heat.reduce((k, row, i) => (row[j] > heat[k][j] ? i : k), 0), low = heat.reduce((k, row, i) => (row[j] < heat[k][j] ? i : k), 0);
+    return { style: s, best, low, own: CL[best].styles.includes(s.key) };
+  });
+}
+
+// The style panel shows one style at a time: rebuilt only when it changes.
+let shownStyle = -1;
+function showStyle(i) {
+  if (i === shownStyle) return;
+  shownStyle = i;
+  const s = ST[i];
+  $("style-name").textContent = s.name;
+  $("style-idea").textContent = s.idea;
+  $("style-sig").innerHTML = s.signatures.map((x) => `<span class="chip sig">${esc(x)}</span>`).join("");
+  $("style-lean").innerHTML = s.leans.length ? s.leans.map((x) => `<span class="chip">${esc(x)}</span>`).join("") : `<span class="note">none</span>`;
+  const a = s.action_share;
+  $("style-share").innerHTML = `<div style="width: ${a * 100}%; background: #F4C76B">actions ${pct(a)}</div><div style="flex: 1; background: #2BA58C">units ${pct(1 - a)}</div>`;
+  $("style-measure").textContent = `The ${s.measure}:`;
+  $("style-tex").innerHTML = tex(s.tex);
+}
+
+// ------------------------------------------------------------------ drawing
+function panels(t) {
+  const fadeIn = (a, b) => Math.min(span(t, a, a + 0.6), 1 - span(t, b - 0.6, b));
+  const show = { "p-classes": fadeIn(T.classes, T.styles), "p-style": fadeIn(T.styles, T.build), "p-build": fadeIn(T.build, T.measure),
+    "p-measure": fadeIn(T.measure, T.elites), "p-elites": fadeIn(T.elites, T.heat), "p-heat": fadeIn(T.heat, T.end + 1) };
+  for (const [id, o] of Object.entries(show)) $(id).style.opacity = o;
+  $("build-more").style.opacity = span(t, T.build2, T.build2 + 0.6);
+}
+
+function draw(t) {
+  panels(t);
+  // The styles appear one by one, then the classes between them.
+  ST.forEach((s, i) => {
+    const o = span(t, T.ring + 0.5 + i * 0.5, T.ring + 1 + i * 0.5);
+    ring.nodes[i].setAttribute("opacity", o); ring.names[i].setAttribute("opacity", o); ring.spokes[i].setAttribute("opacity", o);
+  });
+  CL.forEach((c, i) => {
+    const o = span(t, T.classes + 0.3 + i * 0.5, T.classes + 0.8 + i * 0.5);
+    ring.arcs[i].setAttribute("opacity", o); ring.classNames[i].setAttribute("opacity", o);
+  });
+  ring.crosses.forEach((x) => x.setAttribute("opacity", 0));
+  ring.wedge.forEach((w) => w.setAttribute("opacity", 0));
+
+  // Highlights: which classes and styles stand out in each part.
+  let litClasses = null, litStyles = null;
+  if (t >= T.share && t < T.styles) {
+    const share = span(t, T.share, T.share + 0.6) * (1 - span(t, T.styles - 0.6, T.styles));
+    const a = classByName("Ember") || CL[0], b = classByName("Glow") || CL[1], o = classByName("Moss") || CL[2];
+    litClasses = t < T.share + 2.5 ? [a, b] : [a, o];
+    litStyles = t < T.share + 2.5 ? a.styles.filter((s) => b.styles.includes(s)) : [];
+    dim(litClasses, litStyles, share);
+  } else if (t >= T.styles && t < T.build) {
+    const i = Math.min(ST.length - 1, Math.floor((t - T.styles) / STYLE_EACH));
+    showStyle(i);
+    const k = span(t, T.styles, T.styles + 0.6) * (1 - span(t, T.build - 0.6, T.build));
+    dim(CL.filter((c) => c.styles.includes(ST[i].key)), [ST[i].key], k);
+  } else if (t >= T.build && t < T.measure) {
+    const k = span(t, T.build, T.build + 0.6) * (1 - span(t, T.measure - 0.6, T.measure));
+    dim([BUILD], BUILD.styles, k, BUILD.neighbours);
+    BUILD.opposite.forEach((s) => ring.crosses[styleIndex(s)].setAttribute("opacity", k));
+  } else dim(null, null, 0);
+
+  // Measures: the sectors, the worked example's arrows and its point.
+  ring.sectors.style.opacity = t >= T.measure ? span(t, T.point, T.point + 1) * (1 - span(t, T.heat, T.heat + 0.6)) : 0;
+  const arrowsOn = t >= T.arrows && t < T.elites + 1;
+  ring.chain.forEach((seg, i) => {
+    const k = arrowsOn ? span(t, T.arrows + i * 0.85, T.arrows + i * 0.85 + 0.7) : 0, fade = 1 - span(t, T.elites, T.elites + 1);
+    seg.line.setAttribute("x1", seg.x0); seg.line.setAttribute("y1", seg.y0);
+    seg.line.setAttribute("x2", lerp(seg.x0, seg.x1, k)); seg.line.setAttribute("y2", lerp(seg.y0, seg.y1, k));
+    seg.line.setAttribute("opacity", k > 0.01 ? fade : 0);
+    const big = Math.hypot(seg.x1 - seg.x0, seg.y1 - seg.y0) > 40;
+    seg.label.setAttribute("x", (seg.x0 + seg.x1) / 2 + 26); seg.label.setAttribute("y", (seg.y0 + seg.y1) / 2 - 8);
+    seg.label.setAttribute("opacity", big ? k * fade : 0);
+  });
+  const pointOn = t >= T.point ? span(t, T.point, T.point + 0.6) * (1 - span(t, T.elites + 0.5, T.elites + 1.5)) : 0;
+  ring.exPoint.setAttribute("opacity", pointOn); ring.exTag.setAttribute("opacity", pointOn);
+  [...$("measure-table").rows].forEach((row, r) => { if (r) row.style.opacity = t >= T.z ? span(t, T.z + (r - 1) * 0.3, T.z + (r - 1) * 0.3 + 0.4) : 0; });
+  $("sum-tex").style.opacity = span(t, T.arrows, T.arrows + 0.6);
+
+  // Elites: every class's decks, then the strongest tenth and each class's best.
+  const all = span(t, T.elites + 0.5, T.elites + 3), topOnly = span(t, T.top, T.top + 1), gone = span(t, T.heat, T.heat + 0.8);
+  EL.forEach((e, i) => {
+    const appear = clamp((all * EL.length - i * 0.6) / 30);
+    ring.elites[i].setAttribute("opacity", appear * (e.top ? 1 : 1 - 0.85 * topOnly) * (1 - gone));
+  });
+  ring.best.forEach((s) => s.setAttribute("opacity", span(t, T.top + 1, T.top + 1.6) * (1 - gone)));
+  const wedge = t >= T.top ? span(t, T.top + 2.5, T.top + 3.2) * (1 - gone) : 0;
+  ring.wedge.forEach((w) => w.setAttribute("opacity", 0.11 * wedge));
+  $("elites-table").querySelectorAll(".topcol").forEach((c) => { c.style.opacity = 0.25 + 0.75 * span(t, T.top, T.top + 0.8); });
+  caption(t);
+}
+
+// Fades everything but these classes (and styles); `half` styles dim halfway (a class's neighbours).
+function dim(classes, styles, k, half = []) {
+  CL.forEach((c, i) => {
+    const lit = !classes || classes.includes(c), o = lit ? 1 : 1 - 0.8 * k;
+    ring.arcs[i].style.opacity = o; ring.classNames[i].style.opacity = o;
+  });
+  ST.forEach((s, i) => {
+    const lit = !styles || styles.includes(s.key), o = lit ? 1 : half.includes(s.key) ? 1 - 0.45 * k : 1 - 0.75 * k;
+    ring.names[i].style.opacity = o; ring.spokes[i].style.opacity = o;
+    ring.nodes[i].setAttribute("fill", lit && styles && k > 0.5 ? "#F4C76B" : "#0B1612");
+    ring.nodes[i].style.opacity = o;
+  });
+}
+
+// ------------------------------------------------------------------ captions
+function beats() {
+  const ember = classByName("Ember") || CL[0], glow = classByName("Glow") || CL[1], moss = classByName("Moss") || CL[2];
+  const shared = ember.styles.filter((s) => glow.styles.includes(s)).map((s) => ST[styleIndex(s)].name);
+  const own = PC.map((p) => p.own_all), byTop = PC.map((p, i) => [p.own_top, CL[i].name]).sort((a, b) => b[0] - a[0]);
+  const low = byTop.at(-1), lowBest = PC[CL.findIndex((c) => c.name === low[1])];
+  const agree = agreement(), right = agree.filter((a) => a.own).length, wrong = agree.filter((a) => !a.own);
+  const fortress = agree.find((a) => a.style.key === "fortress"), spells = agree.find((a) => a.style.key === "spells");
+  const b = [];
+  b.push([T.ring, "Play styles", "Six styles on a ring",
+    "Aggro, Swarm, Growth, Fortress, Control and Spells. Each sits between the two it has most in common with, so styles across the ring want opposite things."]);
+  b.push([T.classes, "Classes", "Each class is two neighbouring styles",
+    "A class is a habitat: its cards are made to lean to its two styles, and a deck is one class plus neutral cards."]);
+  b.push([T.share, "Classes", "Neighbours share a style",
+    `${ember.name} and ${glow.name} are both ${list(shared)}, so their decks overlap a little.`]);
+  b.push([T.share + 2.5, "Classes", "Opposites share nothing",
+    `${ember.name} and ${moss.name} sit across the ring: not one style in common, and each never makes the other's signature cards.`]);
+  ST.forEach((s, i) => b.push([T.styles + i * STYLE_EACH, `The styles · ${i + 1} of ${ST.length}`, `${s.name}`,
+    `${s.idea} The generator makes its signatures ${C.signature}× as likely and its leans ${C.lean}×; in games it's measured by the ${s.measure}.`]));
+  b.push([T.build, "How a class is built", `${BUILD.name}: ${BUILD.styles.map((s) => ST[styleIndex(s)].name).join(" + ")}`,
+    `Its cards lean to its own two styles, and it never makes what's a signature of the two across the ring.`]);
+  b.push([T.build2, "How a class is built", "Neighbours halved, bridges, home jobs",
+    `The styles next door count half, ${pct(C.bridge)} of cards take both of its styles, and each style brings a job its units share. Prices are the same for every class: a style changes what's made, never what it costs.`]);
+  b.push([T.measure, "Measuring a deck", "Six numbers from its games",
+    `MAP-Elites plays every deck ${C.opponents * 2} games, against ${C.opponents} decks in both seats, and records one measure for each style.`]);
+  b.push([T.z, "Measuring a deck", "In standard deviations",
+    `Each measure minus its mean, over its spread, both from the ${n(C.initial)} random decks the search started with. Now the six are comparable.`]);
+  b.push([T.arrows, "Measuring a deck", "Six arrows, added up",
+    "Each z-score is an arrow along its style's spoke: negative points the other way. Where the chain ends is the deck's place on the ring."]);
+  b.push([T.point, "Measuring a deck", `This ${CL[EX.class].name} deck plays aggro`,
+    `Its damage goes at the ${HERO} ${fmt(EX.z[0])} standard deviations more than a random deck's; the rest nearly cancel. The angle is its style, the length how strongly it leans to it.`]);
+  b.push([T.elites, "Real decks", `${n(EL.length)} elites, every class all round`,
+    `MAP-Elites keeps the best deck in each sector and band of the ring, so each class fills it on purpose: ${pct(Math.min(...own))}–${pct(Math.max(...own))} of its decks are in its own arc, near the quarter a random place would give.`]);
+  b.push([T.top, "Real decks", "Where the strongest decks are",
+    `${byTop.slice(0, 3).map(([v, name]) => `${name} ${pct(v)}`).join(", ")} of the strongest tenth sit in their own arc. ${low[1]}'s strongest don't (${pct(low[0])}): its best deck plays like ${nearest(lowBest.best.a)}.`]);
+  b.push([T.heat, "What the measures miss", `${right} of ${ST.length} measures rank an own class first`,
+    `${fortress && !fortress.own ? `The ${list(CL.filter((c) => c.styles.includes("fortress")).map((c) => c.name))} classes score low on Fortress: it counts healing and Guard units soaking damage, and neutral Guard units go in any deck. ` : ""}` +
+    `${spells && !spells.own ? `${CL[spells.best].name} tops Spells: it counts every action played, whatever the action does.` : ""}`]);
+  return b;
+}
+let BEATS = [], shownBeat = -1;
+function caption(t) {
+  const k = Math.max(0, BEATS.findLastIndex((b) => Math.min(t, DURATION - 1e-3) >= b[0]));
+  const next = BEATS[k + 1]?.[0] ?? Infinity, into = t - BEATS[k][0], out = next - t;
+  $("caption").style.opacity = k === 0 ? Math.min(1, clamp(out / 0.25)) : Math.min(clamp(into / 0.35), clamp(out / 0.25));
+  if (k === shownBeat) return;
+  shownBeat = k;
+  const [, crumbs, what, how] = BEATS[k];
+  $("crumbs").textContent = crumbs; $("what").innerHTML = rich(what); $("how").innerHTML = rich(how);
+}
+
+// ------------------------------------------------------------------ setup and playback
+function fitStage() {
+  const render = document.body.classList.contains("render");
+  const room = { w: innerWidth, h: innerHeight - (render ? 0 : 52) };
+  const s = render ? 1 : Math.min(room.w / W, room.h / H);
+  $("stage").style.transform = `translate(${(room.w - W * s) / 2}px, ${(room.h - H * s) / 2}px) scale(${s})`;
+}
+
+const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let now = 0, playing = false, last = 0;
+function seek(t) {
+  now = Math.max(0, Math.min(DURATION, t));
+  draw(now);
+  $("scrub").value = now;
+  $("play").textContent = playing ? "Pause" : REDUCED ? "Next" : "Play";
+}
+window.seek = seek;
+const settled = (k) => Math.min(DURATION, (BEATS[k + 1]?.[0] ?? DURATION + 0.3) - 0.3);  // whole: before the caption's fade
+const beatAt = (t) => Math.max(0, BEATS.findLastIndex((b) => t + 0.02 >= b[0]));
+function step(dir) {
+  playing = false;
+  const k = beatAt(now), into = now > BEATS[k][0] + 0.3 && !REDUCED;
+  const j = Math.max(0, Math.min(BEATS.length - 1, dir > 0 ? k + 1 : into ? k : k - 1));
+  seek(REDUCED ? settled(j) : BEATS[j][0]);
+}
+function tick(ms) {
+  if (!playing) return;
+  seek(now + (ms - last) / 1000);
+  last = ms;
+  if (now >= DURATION) { playing = false; seek(now); return; }
+  requestAnimationFrame(tick);
+}
+function toggle() {
+  if (REDUCED) { step(1); return; }
+  playing = !playing;
+  if (playing) {
+    if (now >= DURATION) now = 0;
+    last = performance.now();
+    requestAnimationFrame(tick);
+  }
+  seek(now);
+}
+
+async function init() {
+  if (new URLSearchParams(location.search).has("render")) document.body.classList.add("render");
+  await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 3000))]);
+  $("bg").style.backgroundImage = `url(${CARD_ART.background})`;
+  buildRing();
+  buildPanels();
+  BEATS = beats();
+  $("scrub").max = DURATION;
+  $("play").addEventListener("click", toggle);
+  $("next").addEventListener("click", () => step(1));
+  $("back").addEventListener("click", () => step(-1));
+  $("scrub").addEventListener("input", (e) => { playing = false; seek(+e.target.value); });
+  addEventListener("keydown", (e) => {
+    if (e.code === "Space") { e.preventDefault(); toggle(); }
+    if (e.code === "ArrowRight") step(1);
+    if (e.code === "ArrowLeft") step(-1);
+  });
+  addEventListener("resize", fitStage);
+  fitStage();
+  seek(REDUCED ? settled(0) : 0);
+  window.ready = true;
+}
+init();
+</script>
+</body>
+</html>

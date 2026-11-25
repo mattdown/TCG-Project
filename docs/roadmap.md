@@ -30,6 +30,10 @@ the last set is `data/price_loop/set_1000_cjpt_v8b/`). The final balance is done
 full set (part 2b). Part 2a writes up what's built:
 
 - [ ] The batched blog corrections and rebuilt demos (Blog, below), since part 2a links to them.
+- [ ] **Part 2a's explainers** (`Blog/`): the play styles and how they're measured, the pricing
+  (hand-written prices, group prices from the metagame, per-card fixes), and the equilibrium and
+  double oracle, next to the MAP-Elites explainer and the card explorer. Built 2026-11-25; review
+  them against the post's draft.
 - [ ] **Part 2a:** self-play and balancing as a method. The agent (P1a, v6b to v8), MAP-Elites
   and its explainer, the metagame and its equilibria, the price loop, the deck surrogate, the
   learned cost model (it rediscovers the vanilla line, 2.09 × cost + 1.5), per-card fixes, and the

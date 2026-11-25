@@ -1,0 +1,657 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pricing Explainer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus+SC&family=Outfit:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<style>
+/* The Lantern look (docs/client-design.md), as in the other explainers. */
+:root {
+  --shadow: #06100D; --night: #0B1612; --glass: #091310; --lantern: #7EF0D8; --text: #E6FBF4;
+  --gold: #F4C76B; --muted: #A9C9BC; --parchment: #4A3726; --ink: #1C1209; --warn: #FF8A6B;
+}
+html, body { margin: 0; height: 100%; background: #050C0A; overflow: hidden; }
+#stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; overflow: hidden;
+  background: var(--night); font-family: Outfit, system-ui, sans-serif; }
+#bg { position: absolute; inset: -30px; background: center / cover no-repeat; filter: blur(7px) brightness(.26) saturate(.85); }
+.title { position: absolute; left: 64px; top: 50px; font: 400 54px/1 "Marcellus SC", serif; color: var(--text); text-shadow: 0 3px 10px var(--shadow); }
+.title small { display: block; margin-top: 14px; font: 500 24px/1.3 Outfit; color: var(--muted); text-shadow: none; }
+.caption { position: absolute; left: 64px; bottom: 56px; width: 960px; }
+.crumbs { font: 700 18px Outfit; color: var(--lantern); letter-spacing: .12em; text-transform: uppercase; opacity: .85; }
+.what { font: 400 44px/1.15 "Marcellus SC", serif; color: var(--text); margin: 6px 0 8px; text-shadow: 0 3px 10px var(--shadow); }
+.how { font: 500 23px/1.35 Outfit; color: var(--muted); }
+.what .katex { font-size: .9em; } .how .katex { font-size: 1.08em; color: var(--text); }
+
+/* The chart area, right: one SVG for every chart; draw() fades them in and out. */
+#chart { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: visible; }
+.axis { font: 500 18px Outfit; fill: var(--muted); }
+.axis-name { font: 700 20px Outfit; fill: var(--text); }
+.tag { font: 800 20px Outfit; fill: var(--text); paint-order: stroke; stroke: var(--shadow); stroke-width: 6px; }
+.small { font: 700 17px Outfit; fill: var(--text); paint-order: stroke; stroke: var(--shadow); stroke-width: 5px; }
+#cards { position: absolute; left: 1100px; top: 190px; width: 740px; height: 700px; }
+#fixcards { position: absolute; left: 64px; top: 600px; width: 940px; height: 240px; }
+#fixcards .slot { position: absolute; }
+#fixcards .label { position: absolute; text-align: center; }
+#cards .slot { position: absolute; }
+#cards .label { position: absolute; width: 100%; text-align: center; font: 700 19px Outfit; color: var(--muted); }
+#legend { position: absolute; left: 1110px; top: 150px; width: 740px; display: flex; flex-wrap: wrap; gap: 6px 18px; font: 700 17px Outfit; color: var(--muted); }
+#legend i { display: inline-block; width: 13px; height: 13px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+
+/* Left-hand panels, one per part; draw() sets their opacity. */
+.panel { position: absolute; left: 64px; top: 200px; width: 940px; box-sizing: border-box; padding: 24px 30px; border-radius: 22px;
+  background: rgba(9, 19, 16, .82); border: 1.5px solid rgba(126, 240, 216, .3); box-shadow: 0 14px 40px rgba(3, 8, 6, .55); opacity: 0; }
+.panel h3 { margin: 0 0 6px; font: 400 32px/1.1 "Marcellus SC", serif; color: var(--text); }
+.panel .note { font: 500 20px/1.35 Outfit; color: var(--muted); }
+.big { font: 800 44px/1 Outfit; color: var(--gold); font-variant-numeric: tabular-nums; }
+.stat { display: inline-block; margin: 14px 46px 0 0; vertical-align: top; }
+.stat .label { font: 700 16px Outfit; color: var(--lantern); letter-spacing: .1em; text-transform: uppercase; margin-bottom: 6px; }
+.formula { margin: 16px 0 6px; font-size: 26px; color: var(--text); }
+.rows { margin-top: 12px; display: grid; grid-template-columns: 1fr auto; gap: 6px 30px; font: 500 21px Outfit; color: var(--muted); }
+.rows b { color: var(--text); font-weight: 800; font-variant-numeric: tabular-nums; text-align: right; }
+.chain { margin-top: 14px; }
+.chain .row { display: grid; grid-template-columns: 1fr 210px 110px; align-items: baseline; padding: 7px 0; border-top: 1.5px solid rgba(160, 235, 215, .14);
+  font: 500 21px Outfit; color: var(--muted); }
+.chain .row .tex { color: var(--text); font-size: 22px; }
+.chain .row .run { font: 800 24px Outfit; color: var(--gold); text-align: right; font-variant-numeric: tabular-nums; }
+.chain .row.result { color: var(--text); font-weight: 700; }
+.steps { margin: 12px 0 0; padding-left: 28px; font: 500 21px/1.4 Outfit; color: var(--muted); }
+.steps li { margin: 4px 0; }
+.steps li.on { color: var(--text); }
+.steps li.on::marker { color: var(--lantern); }
+
+#controls { position: fixed; left: 0; right: 0; bottom: 0; height: 52px; background: var(--glass); border-top: 1.5px solid rgba(160, 235, 215, .3);
+  display: flex; align-items: center; gap: 14px; padding: 0 16px; color: var(--muted); font: 500 14px Outfit, system-ui; }
+#controls button { font: 400 15px "Marcellus SC", serif; background: var(--glass); color: var(--lantern); border: 1.5px solid var(--lantern);
+  border-radius: 999px; padding: 5px 16px; cursor: pointer; min-width: 84px; }
+#controls button:active { background: rgba(126, 240, 216, .18); transform: scale(.95); }
+#controls input { flex: 1; min-width: 0; accent-color: var(--lantern); }
+@media (max-width: 480px) { #controls { gap: 8px; padding: 0 10px; } #controls button { padding: 5px 11px; min-width: 0; } }
+body.render #controls { display: none; }
+.pcard .ph { position: absolute; inset: 0; background: radial-gradient(circle at 50% 55%, var(--aspect) 0%,
+  color-mix(in srgb, var(--aspect) 30%, var(--night)) 75%); }
+.pcard .ph svg { position: absolute; left: 50%; bottom: 22%; width: 72%; transform: translateX(-50%); }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="bg"></div>
+  <div class="title">Pricing the cards<small>A first guess, then the metagame, then one card at a time</small></div>
+  <svg id="chart" xmlns="http://www.w3.org/2000/svg"></svg>
+  <div id="legend"></div>
+  <div id="cards"></div>
+  <div id="fixcards"></div>
+
+  <section class="panel" id="p-table">
+    <h3>A hand-written value table</h3>
+    <div class="note" id="table-note"></div>
+    <div class="rows" id="table-rows"></div>
+  </section>
+
+  <section class="panel" id="p-worked">
+    <h3 id="worked-title"></h3>
+    <div class="note" id="worked-note"></div>
+    <div class="chain" id="chain"></div>
+  </section>
+
+  <section class="panel" id="p-groups">
+    <h3>Priced in groups</h3>
+    <div class="note" id="groups-note"></div>
+    <div class="stat"><div class="label">Groups with abilities</div><div class="big" id="groups-n"></div></div>
+    <div class="stat"><div class="label">Decks in a round's table</div><div class="big" id="groups-decks"></div></div>
+  </section>
+
+  <section class="panel" id="p-step">
+    <h3>The price step</h3>
+    <div class="note" id="step-note"></div>
+    <div class="formula" id="step-tex"></div>
+    <div class="rows" id="step-rows"></div>
+  </section>
+
+  <section class="panel" id="p-guard">
+    <h3>A guard</h3>
+    <div class="note" id="guard-note"></div>
+    <div class="stat"><div class="label">Correlation</div><div class="big" id="guard-r"></div></div>
+    <div class="stat"><div class="label">Cards per deck in the mix</div><div class="big" id="guard-u"></div></div>
+  </section>
+
+  <section class="panel" id="p-rounds">
+    <h3>Round after round</h3>
+    <div class="note" id="rounds-note"></div>
+    <div class="rows" id="rounds-rows"></div>
+  </section>
+
+  <section class="panel" id="p-fix">
+    <h3>Per-card fixes</h3>
+    <ol class="steps" id="fix-steps"></ol>
+    <div class="stat"><div class="label">Round</div><div class="big" id="fix-round"></div></div>
+    <div class="stat"><div class="label">Deck vs the population</div><div class="big" id="fix-value"></div></div>
+    <div class="stat"><div class="label">vs its field</div><div class="big" id="fix-field"></div></div>
+  </section>
+
+  <section class="panel" id="p-learned">
+    <h3>Next: learn the table</h3>
+    <div class="note" id="learned-note"></div>
+    <div class="rows" id="learned-rows"></div>
+  </section>
+
+  <div class="caption" id="caption"><div class="crumbs" id="crumbs"></div><div class="what" id="what"></div><div class="how" id="how"></div></div>
+</div>
+<div id="controls">
+  <button id="back">Back</button>
+  <button id="play">Play</button>
+  <button id="next">Next</button>
+  <input id="scrub" type="range" min="0" step="0.001" value="0" aria-label="Time">
+</div>
+
+<!--CARD_KIT-->
+<!--PAINTED_CARD-->
+<!--CARD_ART-->
+<!--LAB_DATA-->
+<script>
+// Everything on screen is a function of the time t, so the page can be scrubbed and rendered frame by frame.
+// The numbers are the price loop's own (pricing_explainer.py): its rounds, logs and final set.
+const D = window.LAB_DATA, C = D.config, HERO = D.terms.hero, UNIT = D.terms.unit;
+const W = 1920, H = 1080, NS = "http://www.w3.org/2000/svg";
+const $ = (id) => document.getElementById(id);
+const clamp = (x) => Math.max(0, Math.min(1, x));
+const ease = (x) => x * x * (3 - 2 * x);
+const lerp = (a, b, x) => a + (b - a) * x;
+const span = (t, a, b) => ease(clamp((t - a) / (b - a)));
+const fmt = (x, d = 1) => (x < 0 ? "−" : "") + Math.abs(x).toFixed(d);
+const signed = (x, d = 1) => (x > 0 ? "+" : "") + fmt(x, d);
+const pct = (x, d = 1) => `${(100 * x).toFixed(d)}%`;
+const tex = (src) => (window.katex ? katex.renderToString(src, { throwOnError: false }) : esc(src));
+const rich = (text) => text.split(/\$([^$]+)\$/).map((part, i) => (i % 2 ? tex(part) : esc(part))).join("");
+function svg(tag, attrs, parent) {
+  const el = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+  return parent.appendChild(el);
+}
+const ASPECT_COLOURS = { aspect_1: "#F0533A", aspect_2: "#2F86E8", aspect_3: "#43B04F", aspect_4: "#F5B52E", aspect_5: "#9152E0", aspect_6: "#22BCC9" };
+const colour = (a) => ASPECT_COLOURS[a] || "#8A93AD";
+const className = (a) => D.classes[a] || "Neutral";
+const group = (g) => g.replace(", ", " · ").replaceAll("_", " ");
+
+// ------------------------------------------------------------------ the chart area's geometry
+const AREA = { x: 1170, y: 230, w: 660, h: 580 };  // the plot inside its axes
+
+// ------------------------------------------------------------------ the timeline (seconds)
+const WK = D.worked, SC = D.scatter, GU = D.guard, CAR = D.carriers, FIX = D.fixes, BEST = D.best;
+const T = { intro: 0, vanilla: 4, table: 9, act: 14 };
+T.actChain = T.act + 1.5; T.actEnd = T.act + 8.5;
+T.unit = T.actEnd; T.unitChain = T.unit + 1.5; T.unitEnd = T.unit + 9.5;
+T.guess = T.unitEnd; T.groups = T.guess + 4.5;
+T.scatter = T.groups + 4.5; T.trend = T.scatter + 4.5; T.step = T.trend + 4; T.guard = T.step + 6;
+T.traj = T.guard + 6;
+T.problem = T.traj + 7; T.method = T.problem + 5;
+// Per-card rounds: the first slowly (carriers, then its nerfs), the rest faster.
+T.fix = [T.method + 6];
+for (let k = 1; k < CAR.length; k++) T.fix.push(T.fix[k - 1] + (k === 1 ? 7.5 : 5));
+T.result = T.fix.at(-1) + 5; T.learned = T.result + 5.5; T.end = T.learned + 7;
+const DURATION = window.DURATION = T.end;
+// In over 0.6 s from a; out over 0.6 s from b, the next part's start, so a part is whole until its last frame.
+const fade = (t, a, b) => Math.min(span(t, a, a + 0.6), 1 - span(t, b, b + 0.6));
+
+// ------------------------------------------------------------------ building the charts
+const ch = {};
+function axisFrame(root) {
+  svg("rect", { x: AREA.x - 20, y: AREA.y - 20, width: AREA.w + 40, height: AREA.h + 40, rx: 10, fill: "rgba(9, 19, 16, .72)",
+    stroke: "rgba(126, 240, 216, .3)", "stroke-width": 1.5 }, root);
+}
+
+function buildVanilla() {
+  const g = ch.vanilla = svg("g", {}, $("chart"));
+  axisFrame(g);
+  const yMax = 24, bx = (c) => AREA.x + (c - 0.5) / 10 * AREA.w, by = (v) => AREA.y + AREA.h - v / yMax * AREA.h, bw = AREA.w / 10 * 0.62;
+  for (let v = 0; v <= yMax; v += 4) {
+    svg("line", { x1: AREA.x, x2: AREA.x + AREA.w, y1: by(v), y2: by(v), stroke: "rgba(169, 201, 188, .14)" }, g);
+    svg("text", { class: "axis", x: AREA.x - 12, y: by(v) + 6, "text-anchor": "end" }, g).textContent = v;
+  }
+  ch.vbars = D.vanilla.map((r) => {
+    const bar = svg("rect", { x: bx(r.cost) - bw / 2, width: bw, rx: 4, fill: "#2BA58C" }, g);
+    const lab = svg("text", { class: "small", x: bx(r.cost), "text-anchor": "middle" }, g);
+    lab.textContent = r.budget;
+    svg("text", { class: "axis", x: bx(r.cost), y: AREA.y + AREA.h + 28, "text-anchor": "middle" }, g).textContent = r.cost;
+    return { bar, lab, r };
+  });
+  svg("text", { class: "axis-name", x: AREA.x + AREA.w / 2, y: AREA.y + AREA.h + 62, "text-anchor": "middle" }, g).textContent = "mana cost →";
+  svg("text", { class: "axis-name", x: AREA.x - 56, y: AREA.y + AREA.h / 2, "text-anchor": "middle",
+    transform: `rotate(-90 ${AREA.x - 56} ${AREA.y + AREA.h / 2})` }, g).textContent = "stat points: power + health →";
+  // The learned cost model's fair line, for the last beat.
+  const L = D.learned, line = (c) => L.slope * c + L.intercept;
+  ch.learnedLine = svg("line", { x1: bx(1), y1: by(line(1)), x2: bx(10), y2: by(line(10)), stroke: "#F4C76B", "stroke-width": 4,
+    "stroke-dasharray": "10 8" }, g);
+  ch.learnedTag = svg("text", { class: "tag", x: bx(1.2), y: by(line(10)) + 4 }, g);
+  ch.learnedTag.textContent = `learned: ${L.slope} × cost + ${L.intercept}`;
+  ch.ruleTag = svg("text", { class: "tag", x: bx(1.2), y: by(line(10)) + 34, fill: "#7EF0D8" }, g);
+  ch.ruleTag.textContent = "bars: the rule, 2 × cost + 1";
+  ch.vx = bx; ch.vy = by;
+}
+
+function buildSizes() {
+  const g = ch.sizes = svg("g", {}, $("chart"));
+  axisFrame(g);
+  const rows = D.sizes, top = Math.max(...rows.map((r) => r.cards)), rh = AREA.h / rows.length;
+  ch.sizeBars = rows.map((r, k) => {
+    const y = AREA.y + k * rh + rh * 0.18;
+    svg("text", { class: "axis", x: AREA.x + 270, y: y + rh * 0.42, "text-anchor": "end" }, g).textContent = group(r.group);
+    const bar = svg("rect", { x: AREA.x + 286, y, height: rh * 0.62, rx: 4, fill: r.group.startsWith("action") ? "#F4C76B" : "#2BA58C" }, g);
+    const lab = svg("text", { class: "small", y: y + rh * 0.45 }, g);
+    lab.textContent = r.cards;
+    return { bar, lab, w: (AREA.w - 330) * r.cards / top };
+  });
+}
+
+function buildScatter(data, key) {
+  const g = ch[key] = svg("g", {}, $("chart"));
+  axisFrame(g);
+  const pts = data.points, nMax = Math.max(4, ...pts.map((p) => p.n)), vs = pts.map((p) => p.v);
+  const lo = Math.floor(Math.min(...vs) * 10) / 10, hi = Math.ceil(Math.max(...vs) * 10) / 10;
+  const sx = (n) => AREA.x + 30 + n / nMax * (AREA.w - 60), sy = (v) => AREA.y + AREA.h - (v - lo) / (hi - lo) * AREA.h;
+  for (let v = lo; v <= hi + 1e-9; v += 0.1) {
+    svg("line", { x1: AREA.x, x2: AREA.x + AREA.w, y1: sy(v), y2: sy(v), stroke: "rgba(169, 201, 188, .14)" }, g);
+    svg("text", { class: "axis", x: AREA.x - 12, y: sy(v) + 6, "text-anchor": "end" }, g).textContent = `${Math.round(v * 100)}%`;
+  }
+  for (let n = 0; n <= nMax; n++) svg("text", { class: "axis", x: sx(n), y: AREA.y + AREA.h + 28, "text-anchor": "middle" }, g).textContent = n;
+  svg("text", { class: "axis-name", x: AREA.x + AREA.w / 2, y: AREA.y + AREA.h + 62, "text-anchor": "middle" }, g)
+    .textContent = `${group(data.group)} cards in the deck →`;
+  svg("text", { class: "axis-name", x: AREA.x - 70, y: AREA.y + AREA.h / 2, "text-anchor": "middle",
+    transform: `rotate(-90 ${AREA.x - 70} ${AREA.y + AREA.h / 2})` }, g).textContent = "win rate against the mix →";
+  // A small jitter sideways so decks with the same count don't hide each other (seeded by index).
+  const dots = pts.map((p, i) => svg("circle", { cx: sx(p.n) + (((i * 37) % 11) - 5) * 3.2, cy: sy(p.v), r: 7 + 26 * Math.sqrt(p.w),
+    fill: colour(p.c), "fill-opacity": 0.85, stroke: "#06100D", "stroke-width": 1.5 }, g));
+  // The least-squares line, for the eye; the step uses the correlation.
+  const mx = pts.reduce((a, p) => a + p.n, 0) / pts.length, my = vs.reduce((a, v) => a + v, 0) / vs.length;
+  const b = pts.reduce((a, p) => a + (p.n - mx) * (p.v - my), 0) / Math.max(1e-9, pts.reduce((a, p) => a + (p.n - mx) ** 2, 0));
+  const trend = svg("line", { x1: sx(0), y1: sy(my - b * mx), x2: sx(nMax), y2: sy(my + b * (nMax - mx)), stroke: "#F4FFFB",
+    "stroke-width": 3, "stroke-dasharray": "8 7" }, g);
+  const tag = svg("text", { class: "tag", x: AREA.x + AREA.w - 10, y: AREA.y + 34, "text-anchor": "end" }, g);
+  tag.textContent = `r = ${signed(data.corr, 2)}`;
+  ch[key + "Parts"] = { dots, trend, tag };
+}
+
+function buildTrajectory() {
+  const g = ch.traj = svg("g", {}, $("chart"));
+  axisFrame(g);
+  const series = Object.entries(D.trajectory), rounds = series[0][1].length - 1;
+  const all = series.flatMap(([, v]) => v), lo = Math.log(0.4), hi = Math.log(9);
+  const sx = (r) => AREA.x + 30 + r / rounds * (AREA.w - 230), sy = (v) => AREA.y + AREA.h - (Math.log(v) - lo) / (hi - lo) * AREA.h;
+  for (const v of [0.5, 1, 2, 4, 8]) {
+    svg("line", { x1: AREA.x, x2: AREA.x + AREA.w, y1: sy(v), y2: sy(v), stroke: "rgba(169, 201, 188, .14)" }, g);
+    svg("text", { class: "axis", x: AREA.x - 12, y: sy(v) + 6, "text-anchor": "end" }, g).textContent = `×${v}`;
+  }
+  for (let r = 0; r <= rounds; r++) svg("text", { class: "axis", x: sx(r), y: AREA.y + AREA.h + 28, "text-anchor": "middle" }, g).textContent = r ? `${r}` : "start";
+  svg("text", { class: "axis-name", x: AREA.x + AREA.w / 2 - 100, y: AREA.y + AREA.h + 62, "text-anchor": "middle" }, g).textContent = "after round →";
+  svg("text", { class: "axis-name", x: AREA.x - 70, y: AREA.y + AREA.h / 2, "text-anchor": "middle",
+    transform: `rotate(-90 ${AREA.x - 70} ${AREA.y + AREA.h / 2})` }, g).textContent = "group scale (log) →";
+  const COLS = ["#F4C76B", "#FF8A6B", "#7EF0D8", "#9152E0", "#F0533A", "#A9C9BC"];
+  ch.lines = series.map(([name, vals], k) => {
+    const d = vals.map((v, r) => `${r ? "L" : "M"}${sx(r)},${sy(v)}`).join(" ");
+    const path = svg("path", { d, fill: "none", stroke: COLS[k], "stroke-width": 4, "stroke-linejoin": "round" }, g);
+    const len = vals.reduce((a, v, r) => a + (r ? Math.hypot(sx(r) - sx(r - 1), sy(v) - sy(vals[r - 1])) : 0), 0);
+    path.setAttribute("stroke-dasharray", len); path.setAttribute("stroke-dashoffset", len);
+    const tag = svg("text", { class: "small", x: sx(rounds) + 12, y: sy(vals.at(-1)) + 6, fill: COLS[k] }, g);
+    tag.textContent = `${group(name)} ${vals.at(-1).toFixed(2)}`;
+    return { path, len, tag };
+  });
+  // Labels can collide where scales end close together: nudge them apart.
+  const tags = ch.lines.map((l) => l.tag).sort((a, b) => +a.getAttribute("y") - +b.getAttribute("y"));
+  for (let k = 1; k < tags.length; k++) {
+    const prev = +tags[k - 1].getAttribute("y"), y = +tags[k].getAttribute("y");
+    if (y - prev < 24) tags[k].setAttribute("y", prev + 24);
+  }
+}
+
+function buildBest() {
+  const g = ch.best = svg("g", {}, $("chart"));
+  axisFrame(g);
+  const bars = [...BEST.map((b) => ({ label: `${b.round}`, v: b.best, c: b.class })), { label: "final", v: D.finals.at(-1), c: null }];
+  const lo = 0.5, hi = 1.0, bw = AREA.w / bars.length * 0.6;
+  const bx = (k) => AREA.x + (k + 0.5) / bars.length * AREA.w, by = (v) => AREA.y + AREA.h - (v - lo) / (hi - lo) * AREA.h;
+  for (let v = lo; v <= hi + 1e-9; v += 0.1) {
+    svg("line", { x1: AREA.x, x2: AREA.x + AREA.w, y1: by(v), y2: by(v), stroke: "rgba(169, 201, 188, .14)" }, g);
+    svg("text", { class: "axis", x: AREA.x - 12, y: by(v) + 6, "text-anchor": "end" }, g).textContent = `${Math.round(v * 100)}%`;
+  }
+  ch.bestBars = bars.map((b, k) => {
+    const bar = svg("rect", { x: bx(k) - bw / 2, y: by(b.v), width: bw, height: by(lo) - by(b.v), rx: 5, fill: colour(b.c) }, g);
+    const lab = svg("text", { class: "small", x: bx(k), y: by(b.v) - 10, "text-anchor": "middle" }, g);
+    lab.textContent = pct(b.v);
+    svg("text", { class: "axis", x: bx(k), y: AREA.y + AREA.h + 28, "text-anchor": "middle" }, g).textContent = b.label;
+    const who = svg("text", { class: "axis", x: bx(k), y: AREA.y + AREA.h + 50, "text-anchor": "middle", style: "font-size: 15px" }, g);
+    who.textContent = b.c ? className(b.c) : "";
+    return { bar, lab, who };
+  });
+  ch.target = svg("line", { x1: AREA.x, x2: AREA.x + AREA.w, y1: by(C.fix_target), y2: by(C.fix_target), stroke: "#F4C76B",
+    "stroke-width": 3, "stroke-dasharray": "10 8" }, g);
+  ch.targetTag = svg("text", { class: "tag", x: AREA.x + 8, y: by(C.fix_target) + 30 }, g);
+  ch.targetTag.textContent = `target ${Math.round(C.fix_target * 100)}%`;
+  svg("text", { class: "axis-name", x: AREA.x + AREA.w / 2, y: AREA.y + AREA.h + 84, "text-anchor": "middle" }, g).textContent = "round → (the best deck's class)";
+  svg("text", { class: "axis-name", x: AREA.x - 70, y: AREA.y + AREA.h / 2, "text-anchor": "middle",
+    transform: `rotate(-90 ${AREA.x - 70} ${AREA.y + AREA.h / 2})` }, g).textContent = "best deck vs the population →";
+}
+
+function buildCarriers() {
+  // Each round's top five carriers: how much the deck's win rate against its field drops with that card nerfed.
+  const g = ch.carriers = svg("g", {}, $("chart"));
+  axisFrame(g);
+  const top = Math.max(...CAR.flatMap((c) => c.top.map((x) => x.effect))), rh = AREA.h / 6;
+  ch.carRows = Array.from({ length: 5 }, (_, k) => {
+    const y = AREA.y + rh * 0.9 + k * rh;
+    const name = svg("text", { class: "axis", x: AREA.x + 250, y: y + rh * 0.38, "text-anchor": "end", style: "font-size: 19px" }, g);
+    const bar = svg("rect", { x: AREA.x + 266, y, height: rh * 0.55, rx: 5 }, g);
+    const lab = svg("text", { class: "small", y: y + rh * 0.4 }, g);
+    return { name, bar, lab };
+  });
+  ch.carHead = svg("text", { class: "axis-name", x: AREA.x + AREA.w / 2, y: AREA.y + 28, "text-anchor": "middle" }, g);
+  ch.carTop = top;
+}
+
+// ------------------------------------------------------------------ the left-hand panels
+function buildPanels() {
+  $("table-note").innerHTML = rich(`What one use of each effect is worth, in stat points, on one target, per point of its amount. A lasting point of power or health (a buff, a summoned body) is 1, like a ${UNIT}'s own stats.`);
+  $("table-rows").innerHTML = D.table.map((r) => `<span>${esc(r.effect.replaceAll("_", " "))}</span><b>${r.value}</b>`).join("") +
+    `<span>share an action pays of it</span><b>${D.price_scale.action}</b><span>share a ${UNIT} pays of it</span><b>${D.price_scale.unit}</b>`;
+  $("groups-n").textContent = D.groups;
+  $("groups-decks").textContent = SC.points.length;
+  $("groups-note").innerHTML = rich(`A group is a card type and its main effect: "action · draw", "${UNIT} · deal damage", or a kind of static ability. Each group's scale multiplies the price of every card in it, so moving one number reprices up to ${D.sizes[0].cards} cards.`);
+  $("step-note").innerHTML = rich(`Each round, over the metagame's decks: $r$ is the correlation between a group's cards in a deck and the deck's win rate against the equilibrium mix.`);
+  $("step-tex").innerHTML = tex(`s \\leftarrow s \\cdot e^{\\,\\mathrm{clip}(${C.step} \\cdot r,\\ \\pm ${C.max_change})}, \\quad |r| \\ge ${C.dead_band}`);
+  $("step-rows").innerHTML = `<span>${esc(group(SC.group))}, round ${SC.round}: r</span><b>${signed(SC.corr, 3)}</b>` +
+    `<span>change of its log scale</span><b>${signed(SC.change, 3)}</b>` +
+    `<span>its scale</span><b>${SC.old.toFixed(2)} → ${SC.new.toFixed(2)}</b>` +
+    `<span>smaller groups keep their price</span><b>&lt; ${C.min_cards} cards</b>`;
+  $("guard-note").innerHTML = rich(`Round ${GU.round}, ${group(GU.group)}: the decks holding a few did well, but the decks the mix plays hold almost none. Raising it would charge cards for wins they don't take, so a group is raised only if the mix's decks hold at least ${C.min_usage} of its cards each. It can still get cheaper.`);
+  $("guard-r").textContent = signed(GU.corr, 2);
+  $("guard-u").textContent = GU.usage.toFixed(2);
+  $("rounds-note").innerHTML = rich("Repricing moves each card by the change in its own price: an action's cost by half of it, a unit's stats by all of it, keeping its shape.");
+  $("rounds-rows").innerHTML = D.changed.map((n, k) => `<span>Round ${k + 1}: groups moved, cards repriced</span><b>${n} · ${D.repriced[k]}</b>`).join("");
+  $("fix-steps").innerHTML = [
+    `Take the deck that wins over ${Math.round(C.fix_target * 100)}% against the population.`,
+    `Its field: each class's ${C.fix_field_per_class} decks the mix plays most.`,
+    `Nerf one card by a mana's worth (an action +1 mana, a ${UNIT} −2 stats), in every deck. Replay the same deals, ${C.fix_games} games a pair.`,
+    `The drop in its win rate is how much that card carries it. Nerf the top carriers, at most ${C.fix_max}, until it's expected under the target.`,
+  ].map((s) => `<li>${rich(s)}</li>`).join("");
+  const L = D.learned;
+  $("learned-note").innerHTML = rich("The table and its shares are a person's guesses. The learned cost model values each card from matchup data instead: a graph network over the card, trained on which decks beat which.");
+  $("learned-rows").innerHTML = `<span>fair stats for a vanilla ${UNIT}</span><b>${L.slope} × cost + ${L.intercept}</b>` +
+    `<span>the generator's rule</span><b>2 × cost + 1</b>` +
+    `<span>+1 power · +1 health · +1 mana, in stat points</span><b>${L.power} · ${L.health} · −${L.mana}</b>`;
+}
+
+// One worked card: its picture, right, and its price as a chain of factors, left.
+let shownWorked = -1;
+function showWorked(i) {
+  if (i === shownWorked) return;
+  shownWorked = i;
+  const w = WK[i], c = w.card;
+  $("worked-title").textContent = `${c.name}: ${c.type === "action" ? "an action" : "a " + UNIT}`;
+  $("worked-note").innerHTML = rich(`“${c.text}” In the group ${group(w.group)}.`);
+  const rows = w.steps.map((s) => `<div class="row"><span>${esc(s.label)}</span><span class="tex">${tex(s.tex)}</span><span class="run">${s.running.toFixed(2)}</span></div>`);
+  if (c.type === "action") {
+    rows.push(`<div class="row result"><span>an action costs half its price in mana</span><span class="tex">${tex(`${w.price.toFixed(2)} \\div 2`)}</span><span class="run">${w.cost} mana</span></div>`);
+  } else {
+    rows.push(`<div class="row result"><span>its price, in whole stat points</span><span class="tex"></span><span class="run">${w.points}</span></div>`);
+    rows.push(`<div class="row result"><span>stat budget at ${c.cost} mana, less the price</span><span class="tex">${tex(`2 \\times ${c.cost} + 1 - ${w.points}`)}</span><span class="run">${w.stats} stats</span></div>`);
+  }
+  $("chain").innerHTML = rows.join("");
+  $("cards").innerHTML = slot(c, 300, 220, 20);
+  fitAll();
+}
+
+function hash(s) { let h = 2166136261; for (const ch of s) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return h >>> 0; }
+function mushroom(name, col) {
+  // Placeholder art, as in the card lab: the cap and spots vary with the name.
+  const h = hash(name), w = 30 + (h % 9), top = 6 + ((h >> 4) % 10), spots = [];
+  for (let i = 0; i < 2 + ((h >> 8) % 3); i++) {
+    const x = 50 + (((h >> (10 + i * 3)) % 9) - 4) * 6, y = 22 + ((h >> (12 + i * 2)) % 3) * 7;
+    spots.push(`<ellipse cx="${x}" cy="${y}" rx="${4 + ((h >> i) % 3)}" ry="3.2" fill="#FFF8EC" opacity=".92"/>`);
+  }
+  return `<div class="ph" style="--aspect:${col}"><svg viewBox="0 0 100 80" aria-hidden="true">
+    <ellipse cx="50" cy="75" rx="26" ry="4.5" fill="rgba(0,0,0,.3)"/>
+    <path d="M41 44 Q38 64 35 74 L65 74 Q62 64 59 44 Z" fill="#F7EBD8" stroke="#06100D" stroke-width="3" stroke-linejoin="round"/>
+    <ellipse cx="45" cy="58" rx="2.2" ry="3.4" fill="#06100D"/><ellipse cx="55" cy="58" rx="2.2" ry="3.4" fill="#06100D"/>
+    <path d="M${50 - w - 6} 47 Q${50 - w} ${top} 50 ${top} Q${50 + w} ${top} ${50 + w + 6} 47 Q50 55 ${50 - w - 6} 47 Z"
+      fill="color-mix(in srgb, var(--aspect) 80%, #fff)" stroke="#06100D" stroke-width="3" stroke-linejoin="round"/>
+    ${spots.join("")}</svg></div>`;
+}
+const cardHtml = (c) => paintedCard({ ...c, art: true, placeholder: mushroom(c.name, colour(c.aspect)) }, c.kind, c.art);
+const slot = (c, w, x, y) => `<div class="slot" data-w="${w}" style="left: ${x}px; top: ${y}px">${cardHtml(c)}</div>`;
+function fitAll() {
+  // Each slot's card at its width (the card's own CSS sets --w, so it goes on .pcard), then its text fitted.
+  for (const s of document.querySelectorAll("#cards .slot, #fixcards .slot")) { s.querySelector(".pcard").style.setProperty("--w", `${s.dataset.w}px`); fitPainted(s); }
+}
+
+// A round's nerfs: each card before and after, side by side.
+let shownFixes = -1;
+function showFixes(k) {
+  if (k === shownFixes) return;
+  shownFixes = k;
+  const fixes = FIX.filter((f) => f.round === k + 1), w = 150, gap = 50, pair = 2 * w + 50;
+  const left = (940 - fixes.length * pair - (fixes.length - 1) * gap) / 2;
+  $("fixcards").innerHTML = fixes.map((f, j) => {
+    const c = D.cards[f.card], x = left + j * (pair + gap);
+    const before = { ...c, cost: f.old[0], power: f.old[1], health: f.old[2] }, after = { ...c, cost: f.new[0], power: f.new[1], health: f.new[2] };
+    return `${slot(before, w, x, 10)}<div class="label" style="left: ${x + w}px; top: 80px; width: 50px; font: 800 36px Outfit; color: var(--gold)">→</div>
+      ${slot(after, w, x + w + 50, 10)}`;
+  }).join("");
+  fitAll();
+}
+
+// ------------------------------------------------------------------ drawing
+function panels(t) {
+  const fixEnd = T.result;
+  const show = { "p-table": fade(t, T.table, T.act), "p-worked": fade(t, T.act, T.guess), "p-groups": fade(t, T.groups, T.step),
+    "p-step": fade(t, T.step, T.guard), "p-guard": fade(t, T.guard, T.traj), "p-rounds": fade(t, T.traj + 2, T.problem),
+    "p-fix": fade(t, T.method, fixEnd), "p-learned": fade(t, T.learned, T.end + 1) };
+  for (const [id, o] of Object.entries(show)) $(id).style.opacity = o;
+}
+
+function draw(t) {
+  panels(t);
+  // Charts: each fades in over its stretch of the timeline.
+  ch.vanilla.style.opacity = Math.max(fade(t, T.vanilla, T.act), fade(t, T.learned, T.end + 1));
+  ch.sizes.style.opacity = fade(t, T.groups, T.scatter);
+  ch.scatter.style.opacity = fade(t, T.scatter, T.guard);
+  ch.guard.style.opacity = fade(t, T.guard, T.traj);
+  ch.traj.style.opacity = fade(t, T.traj, T.problem);
+  ch.best.style.opacity = Math.max(fade(t, T.problem, T.method), fade(t, T.result, T.learned));
+  ch.carriers.style.opacity = fade(t, T.method + 1, T.result);
+  $("legend").style.opacity = Math.max(fade(t, T.scatter, T.traj), fade(t, T.problem, T.method), fade(t, T.result, T.learned));
+
+  // The vanilla rule: bars grow one by one; at the end, the learned line over them.
+  ch.vbars.forEach((b, k) => {
+    const g = span(t, T.vanilla + 0.5 + k * 0.25, T.vanilla + 1.2 + k * 0.25), v = b.r.budget * (t >= T.learned ? 1 : g);
+    b.bar.setAttribute("y", ch.vy(v)); b.bar.setAttribute("height", ch.vy(0) - ch.vy(v));
+    b.lab.setAttribute("y", ch.vy(v) - 8); b.lab.style.opacity = t >= T.learned ? 1 : g;
+  });
+  const learned = span(t, T.learned + 1.5, T.learned + 3);
+  ch.learnedLine.style.opacity = learned; ch.learnedTag.style.opacity = learned; ch.ruleTag.style.opacity = learned;
+
+  // Worked cards: the chain's rows appear one at a time.
+  const which = t < T.unit ? 0 : 1;
+  const start = which ? T.unitChain : T.actChain, end = which ? T.unitEnd : T.actEnd;
+  showWorkedOrFixes(t, which);
+  const rows = [...$("chain").children], each = (end - start - 2) / Math.max(1, rows.length);
+  rows.forEach((r, k) => { r.style.opacity = t >= T.act && t < T.guess ? span(t, start + k * each, start + k * each + 0.5) : 1; });
+
+  ch.sizeBars.forEach((b, k) => {
+    const g = span(t, T.groups + 0.6 + k * 0.15, T.groups + 1.4 + k * 0.15);
+    b.bar.setAttribute("width", b.w * g); b.lab.setAttribute("x", +b.bar.getAttribute("x") + b.w * g + 10); b.lab.style.opacity = g;
+  });
+  for (const [key, a] of [["scatter", T.scatter], ["guard", T.guard]]) {
+    const p = ch[key + "Parts"];
+    p.dots.forEach((d, i) => { d.style.opacity = span(t, a + 0.6 + i * 0.05, a + 1.2 + i * 0.05); });
+    const trendAt = key === "scatter" ? T.trend : a + 3;
+    p.trend.style.opacity = span(t, trendAt, trendAt + 0.8); p.tag.style.opacity = span(t, trendAt, trendAt + 0.8);
+  }
+  ch.lines.forEach((l, k) => {
+    const g = span(t, T.traj + 0.8 + k * 0.4, T.traj + 3.5 + k * 0.4);
+    l.path.setAttribute("stroke-dashoffset", l.len * (1 - g)); l.tag.style.opacity = span(t, T.traj + 3 + k * 0.4, T.traj + 3.6 + k * 0.4);
+  });
+
+  // Best deck per round: during the problem, only round 1; from the result, all of them.
+  ch.bestBars.forEach((b, k) => {
+    const o = t < T.method ? (k === 0 ? 1 : 0) : span(t, T.result + 0.4 + k * 0.5, T.result + 1 + k * 0.5);
+    b.bar.style.opacity = o; b.lab.style.opacity = o; b.who.style.opacity = o;
+  });
+  const tgt = t < T.method ? span(t, T.problem + 2, T.problem + 2.6) : 1;
+  ch.target.style.opacity = tgt; ch.targetTag.style.opacity = tgt;
+  drawCarriers(t);
+  caption(t);
+}
+
+function showWorkedOrFixes(t, which) {
+  const worked = t >= T.act && t < T.guess, fixes = t >= T.fix[0] && t < T.result;
+  $("cards").style.opacity = t >= T.act && t < T.guess + 0.6 ? Math.min(span(t, which ? T.unit : T.act, (which ? T.unit : T.act) + 0.6), 1 - span(t, T.guess, T.guess + 0.6)) : 0;
+  if (t >= T.act && t < T.guess + 0.6) showWorked(which);
+}
+
+function fixRound(t) { let k = 0; while (k < T.fix.length - 1 && t >= T.fix[k + 1]) k++; return k; }
+function drawCarriers(t) {
+  if (t < T.method || t >= T.result) { $("fixcards").style.opacity = 0; return; }
+  const k = t < T.fix[0] ? 0 : fixRound(t), c = CAR[k], local = t - (t < T.fix[0] ? T.method : T.fix[k]);
+  const nerfed = new Set(FIX.filter((f) => f.round === k + 1).map((f) => f.card));
+  ch.carHead.textContent = `Round ${k + 1}: ${className(c.class)} deck, nerf by nerf`;
+  ch.carRows.forEach((r, j) => {
+    const x = c.top[j], g = span(local, 0.6 + j * 0.25, 1.2 + j * 0.25), w = (AREA.w - 330) * x.effect / ch.carTop * g;
+    r.name.textContent = x.name;
+    r.bar.setAttribute("width", w);
+    r.bar.setAttribute("fill", nerfed.has(x.id) && (t >= T.fix[0]) ? "#F4C76B" : "#2BA58C");
+    r.lab.setAttribute("x", AREA.x + 276 + w); r.lab.textContent = `−${(100 * x.effect).toFixed(1)} pts`;
+    r.lab.style.opacity = g; r.name.style.opacity = 0.4 + 0.6 * g;
+  });
+  if (t >= T.fix[0]) showFixes(k);
+  $("fixcards").style.opacity = t >= T.fix[0] ? span(local, 1.2, 1.8) : 0;
+  $("fix-round").textContent = k + 1;
+  $("fix-value").textContent = pct(c.value);
+  $("fix-field").textContent = pct(c.field_value);
+  const step = t < T.fix[0] ? Math.min(3, Math.floor((t - T.method) / 1.6)) : 3;
+  [...$("fix-steps").children].forEach((li, j) => li.classList.toggle("on", j <= step));
+}
+
+// ------------------------------------------------------------------ captions
+function beats() {
+  const [A, U] = WK, b = [];
+  const first = CAR[0], second = CAR[1], fixes1 = FIX.filter((f) => f.round === 1);
+  const expected = first.value - fixes1.reduce((s, f) => s + f.effect, 0);
+  const last = CAR.at(-1), fixesLast = FIX.filter((f) => f.round === CAR.length);
+  b.push([T.intro, "Pricing the cards", "Every card needs a price", `A generated card gets its mana cost, or its stats, from a price in stat points. Here's where that price comes from, with the real numbers of the price loop.`]);
+  b.push([T.vanilla, "1 · The first guess", "The vanilla rule", `A ${UNIT} with no ability gets 2 stat points a mana, plus 1: power and health to share between them. A 3-mana ${UNIT} has 7.`]);
+  b.push([T.table, "1 · The first guess", "Abilities cost points", `A value per effect, written by hand, times how much a card type pays of it. Actions pay less of the table than ${UNIT}s: the shares were measured once, in self-play.`]);
+  b.push([T.act, "1 · The first guess", `${A.card.name}: ${A.card.cost} mana`, `${A.steps[0].running} points of damage, ${A.steps.at(-2).running} after the action's share, ${A.price.toFixed(2)} after its group's scale. An action costs half its price in mana.`]);
+  b.push([T.unit, "1 · The first guess", `${U.card.name}: ${U.card.cost} mana, ${U.card.power}/${U.card.health}`,
+    `Its ability costs ${U.points} points, paid out of its stats: ${U.budget} at ${U.card.cost} mana, less ${U.points}, leaves ${U.stats}, split between power and health by its archetype.`]);
+  b.push([T.guess, "1 · The first guess", "A prior, not data", "The table is hand-written and its shares come from average random decks. The best decks play differently, so the price of each group is tuned from the metagame."]);
+  b.push([T.groups, "2 · Tuning the population", "Cards are priced in groups", `${D.groups} groups of ability cards. A group's scale multiplies every card in it, so the loop tunes ${D.groups} numbers, not a thousand.`]);
+  b.push([T.scatter, "2 · Tuning the population", "Which groups go with winning?", `Round ${SC.round}'s ${SC.points.length} decks. Each dot is a deck: how many ${group(SC.group)} cards it holds, and its win rate against the equilibrium mix. Bigger dots are played more.`]);
+  b.push([T.trend, "2 · Tuning the population", `More of it, more wins: $r = ${SC.corr.toFixed(2)}$`, `Decks with more ${group(SC.group)} cards do better against the mix, so the group is underpriced.`]);
+  b.push([T.step, "2 · Tuning the population", `The group gets dearer: ${SC.old.toFixed(2)} → ${SC.new.toFixed(2)}`,
+    `Each scale moves by a step proportional to $r$, at most $\\times e^{${C.max_change}}$ a round. Correlations under ${C.dead_band} are noise and move nothing.`]);
+  b.push([T.guard, "2 · Tuning the population", "Unless the mix doesn't play it", `${group(GU.group)}: $r = +${GU.corr.toFixed(2)}$, but the mix's decks hold ${GU.usage.toFixed(2)} of its cards each. In the loop before, without the guard, its price rose every round and its cards never entered the mix.`]);
+  b.push([T.traj, "2 · Tuning the population", "Five rounds", `Draw actions got dearer twice, then held; ${UNIT} draw got cheaper every round. Each round ${Math.min(...D.repriced)} to ${Math.max(...D.repriced)} cards moved with their groups.`]);
+  b.push([T.problem, "3 · One card at a time", `One deck wins ${pct(first.value)}`, `In round 1's table, a ${className(first.class)} deck beat the population ${pct(first.value)} of the time, as one did in the loop before. Its cards sit in groups other decks use too, so a group price can't single it out.`]);
+  b.push([T.method, "3 · One card at a time", "Which cards carry it?", `Nerf each of its cards in turn and replay the same deals against its field. The bigger the drop, the more that card carries it.`]);
+  b.push([T.fix[0], `3 · Round 1`, `${fixes1.map((f) => D.cards[f.card].name).join(" and ")} get dearer`,
+    `Together they carried it ${(100 * fixes1.reduce((s, f) => s + f.effect, 0)).toFixed(1)} points: expected ${pct(expected)}, still over the target, but ${C.fix_max} fixes a round is the limit.`]);
+  b.push([T.fix[1], `3 · Round 2`, `The same deck: ${pct(second.value)}`, `Down ${(100 * (first.value - second.value)).toFixed(1)} points, about what its two nerfs were worth. Two more of its cards get dearer, Mire Letters for the second time.`]);
+  for (let k = 2; k < CAR.length; k++) {
+    const c = CAR[k], fx = FIX.filter((f) => f.round === k + 1);
+    b.push([T.fix[k], `3 · Round ${k + 1}`, `Now ${/^[AEIOU]/.test(className(c.class)) ? "an" : "a"} ${className(c.class)} deck: ${pct(c.value)}`,
+      k === CAR.length - 1 && fx.length === 1 ? `One fix is enough this time: ${D.cards[fx[0].card].name} carried it ${(100 * fx[0].effect).toFixed(1)} points, which takes it under ${Math.round(C.fix_target * 100)}%.`
+        : k === 2 ? `The ${className(CAR[1].class)} deck is no longer on top: the next-best deck comes up, and the fixes move to it. ${fx.map((f) => D.cards[f.card].name).join(" and ")} get dearer.`
+        : `Each round the fixes land on whichever deck now leads. ${fx.map((f) => D.cards[f.card].name).join(" and ")} get dearer.`]);
+  }
+  b.push([T.result, "3 · One card at a time", `${pct(first.value)} → ${pct(D.finals.at(-1))}`, `The best deck against the population, round by round, and in the final table. Not under the target yet, and no single deck stands out any more.`]);
+  b.push([T.learned, "Next", "Learning the table", `Part 2b prices a new set with the learned cost model instead. Trained on matchups, it found the vanilla rule by itself: ${D.learned.slope} × cost + ${D.learned.intercept}, against the rule's 2 × cost + 1.`]);
+  return b;
+}
+let BEATS = [], shownBeat = -1;
+function caption(t) {
+  const k = Math.max(0, BEATS.findLastIndex((b) => Math.min(t, DURATION - 1e-3) >= b[0]));
+  const next = BEATS[k + 1]?.[0] ?? Infinity, into = t - BEATS[k][0], out = next - t;
+  $("caption").style.opacity = k === 0 ? Math.min(1, clamp(out / 0.25)) : Math.min(clamp(into / 0.35), clamp(out / 0.25));
+  if (k === shownBeat) return;
+  shownBeat = k;
+  const [, crumbs, what, how] = BEATS[k];
+  $("crumbs").textContent = crumbs; $("what").innerHTML = rich(what); $("how").innerHTML = rich(how);
+}
+
+function legend() {
+  const seen = [...new Set([...SC.points, ...GU.points].map((p) => p.c))].filter(Boolean).sort();
+  $("legend").innerHTML = seen.map((a) => `<span><i style="background:${colour(a)}"></i>${esc(className(a))}</span>`).join("");
+}
+
+// ------------------------------------------------------------------ setup and playback
+function fitStage() {
+  const render = document.body.classList.contains("render");
+  const room = { w: innerWidth, h: innerHeight - (render ? 0 : 52) };
+  const s = render ? 1 : Math.min(room.w / W, room.h / H);
+  $("stage").style.transform = `translate(${(room.w - W * s) / 2}px, ${(room.h - H * s) / 2}px) scale(${s})`;
+}
+
+const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let now = 0, playing = false, last = 0;
+function seek(t) {
+  now = Math.max(0, Math.min(DURATION, t));
+  draw(now);
+  $("scrub").value = now;
+  $("play").textContent = playing ? "Pause" : REDUCED ? "Next" : "Play";
+}
+window.seek = seek;
+const settled = (k) => Math.min(DURATION, (BEATS[k + 1]?.[0] ?? DURATION + 0.3) - 0.3);  // whole: before the caption's fade
+const beatAt = (t) => Math.max(0, BEATS.findLastIndex((b) => t + 0.02 >= b[0]));
+function step(dir) {
+  playing = false;
+  const k = beatAt(now), into = now > BEATS[k][0] + 0.3 && !REDUCED;
+  const j = Math.max(0, Math.min(BEATS.length - 1, dir > 0 ? k + 1 : into ? k : k - 1));
+  seek(REDUCED ? settled(j) : BEATS[j][0]);
+}
+function tick(ms) {
+  if (!playing) return;
+  seek(now + (ms - last) / 1000);
+  last = ms;
+  if (now >= DURATION) { playing = false; seek(now); return; }
+  requestAnimationFrame(tick);
+}
+function toggle() {
+  if (REDUCED) { step(1); return; }
+  playing = !playing;
+  if (playing) {
+    if (now >= DURATION) now = 0;
+    last = performance.now();
+    requestAnimationFrame(tick);
+  }
+  seek(now);
+}
+
+async function init() {
+  if (new URLSearchParams(location.search).has("render")) document.body.classList.add("render");
+  await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 3000))]);
+  $("bg").style.backgroundImage = `url(${CARD_ART.background})`;
+  buildVanilla(); buildSizes(); buildScatter(SC, "scatter"); buildScatter(GU, "guard"); buildTrajectory(); buildBest(); buildCarriers();
+  buildPanels();
+  legend();
+  BEATS = beats();
+  $("scrub").max = DURATION;
+  $("play").addEventListener("click", toggle);
+  $("next").addEventListener("click", () => step(1));
+  $("back").addEventListener("click", () => step(-1));
+  $("scrub").addEventListener("input", (e) => { playing = false; seek(+e.target.value); });
+  addEventListener("keydown", (e) => {
+    if (e.code === "Space") { e.preventDefault(); toggle(); }
+    if (e.code === "ArrowRight") step(1);
+    if (e.code === "ArrowLeft") step(-1);
+  });
+  addEventListener("resize", fitStage);
+  fitStage();
+  seek(REDUCED ? settled(0) : 0);
+  window.ready = true;
+}
+init();
+</script>
+</body>
+</html>

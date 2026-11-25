@@ -94,3 +94,16 @@ def test_class_tables_and_top_elites():
     archive = {"elites": [{"class": c, "fitness": f, "deck": [str(f)]}
                           for c, f in [("a", 1), ("a", 3), ("b", 2), ("a", 2)]]}
     assert [e["fitness"] for e in top_elites(archive, 2)] == [3, 2, 2]
+
+
+def test_the_smoothed_equilibrium_settles_where_a_fixed_step_would_cycle():
+    """Random zero-sum tables of 36 decks at the loop's temperature: a step of 0.2 kept cycling
+    (its mix 1.2-1.6 away from its own response); the mix must be its own response."""
+    for seed in range(3):
+        rng = np.random.default_rng(seed)
+        s = rng.normal(size=(36, 36))
+        table = 0.5 + 0.4 * np.tanh(s - s.T)
+        x = qre(table, 0.02)
+        u = table @ x / 0.02
+        response = np.exp(u - u.max()) / np.exp(u - u.max()).sum()
+        assert np.abs(response - x).sum() < 1e-6 and x.sum() == pytest.approx(1)

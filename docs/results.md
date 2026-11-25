@@ -1197,6 +1197,17 @@ evenly over all six. 211 of 704 class cards (30%) name a job, 131 of them only h
   doesn't pay yet: the payoffs aren't strong or common enough to beat the best-value cards.
   Left for part 2b (roadmap): mutations weighted by focus jobs, and more job payoffs.
 
+### The smoothed equilibrium didn't settle (2026-11-25)
+
+`metagame.qre` damped its fixed-point iteration with a fixed step (0.2). At the loop's temperature
+(0.02) that cycles instead of settling: on the last loop's final table its mix was 0.75 (L1) from
+its own softmax response, and random zero-sum tables of 36 decks cycle every time (1.2–1.6). The
+step now halves whenever the iteration stops closing in (it settles exactly). Every price loop so
+far priced against an unsettled mix, so its effective-decks and effective-classes numbers are a
+little off: the last loop's final table is 11.5 effective decks and 4.3 effective classes
+settled, against the 10.6 and 4.2 recorded above. The best deck against the field (61.5%) doesn't
+depend on the mix. Found by the part 2a Nash explainer (`Blog/nash_explainer.py`).
+
 ### Choose one, priced by its first option (2026-11-25, `set_1000_cjpt`)
 
 A choose one was priced in its first option's group, at that group's scale, so the order of the

@@ -1,0 +1,606 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Metagame</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus+SC&family=Outfit:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<style>
+/* The Lantern look (docs/client-design.md), as in the other explainers. */
+:root {
+  --shadow: #06100D; --night: #0B1612; --glass: #091310; --lantern: #7EF0D8; --text: #E6FBF4;
+  --gold: #F4C76B; --muted: #A9C9BC; --parchment: #4A3726; --ink: #1C1209; --warn: #FF8A6B;
+}
+html, body { margin: 0; height: 100%; background: #050C0A; overflow: hidden; }
+#stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; overflow: hidden;
+  background: var(--night); font-family: Outfit, system-ui, sans-serif; }
+#bg { position: absolute; inset: -30px; background: center / cover no-repeat; filter: blur(7px) brightness(.26) saturate(.85); }
+.title { position: absolute; left: 64px; top: 50px; font: 400 54px/1 "Marcellus SC", serif; color: var(--text); text-shadow: 0 3px 10px var(--shadow); }
+.title small { display: block; margin-top: 14px; font: 500 24px/1.3 Outfit; color: var(--muted); text-shadow: none; }
+.caption { position: absolute; left: 64px; bottom: 56px; width: 900px; }
+.crumbs { font: 700 18px Outfit; color: var(--lantern); letter-spacing: .12em; text-transform: uppercase; opacity: .85; }
+.what { font: 400 42px/1.15 "Marcellus SC", serif; color: var(--text); margin: 6px 0 8px; text-shadow: 0 3px 10px var(--shadow); }
+.how { font: 500 23px/1.35 Outfit; color: var(--muted); }
+.what .katex { font-size: .9em; } .how .katex { font-size: 1.05em; color: var(--text); }
+
+/* The right-hand picture: the table, its columns, and the rounds chart. */
+#viz { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: visible; }
+.axis { font: 500 17px Outfit; fill: var(--muted); }
+.axis-name { font: 700 19px Outfit; fill: var(--text); }
+.head { font: 700 15px Outfit; fill: var(--lantern); letter-spacing: .08em; text-transform: uppercase; }
+.tag { font: 800 20px Outfit; fill: var(--text); paint-order: stroke; stroke: var(--shadow); stroke-width: 6px; }
+.small { font: 700 15px Outfit; fill: var(--text); paint-order: stroke; stroke: var(--shadow); stroke-width: 5px; }
+
+/* Left-hand panels; draw() sets their opacity. */
+.panel { position: absolute; left: 64px; top: 200px; width: 890px; box-sizing: border-box; padding: 24px 30px; border-radius: 22px;
+  background: rgba(9, 19, 16, .82); border: 1.5px solid rgba(126, 240, 216, .3); box-shadow: 0 14px 40px rgba(3, 8, 6, .55); opacity: 0; }
+.panel h3 { margin: 0 0 6px; font: 400 32px/1.1 "Marcellus SC", serif; color: var(--text); }
+.panel .note { font: 500 20px/1.35 Outfit; color: var(--muted); }
+.panel .note b { color: var(--text); }
+.label { font: 700 16px Outfit; color: var(--lantern); letter-spacing: .1em; text-transform: uppercase; margin: 16px 0 8px; }
+.big { font: 800 44px/1 Outfit; color: var(--gold); font-variant-numeric: tabular-nums; }
+.stat { display: inline-block; margin: 14px 40px 0 0; vertical-align: top; }
+.stat .label { margin: 0 0 6px; }
+.formula { margin-top: 14px; font-size: 26px; color: var(--text); }
+.badge { display: inline-block; margin-left: 10px; padding: 2px 12px; border-radius: 999px; border: 1.5px solid var(--gold);
+  font: 700 14px Outfit; color: var(--gold); letter-spacing: .08em; text-transform: uppercase; vertical-align: middle; }
+
+/* The toy table. */
+#toy { display: grid; grid-template-columns: 150px repeat(3, 110px) 150px; gap: 6px; margin-top: 16px; align-items: center; }
+#toy div { height: 62px; display: grid; place-items: center; border-radius: 10px; font: 800 24px Outfit; color: var(--text); }
+#toy .h { height: 34px; font: 700 17px Outfit; color: var(--muted); }
+#toy .r { justify-content: start; padding-left: 8px; font: 400 24px "Marcellus SC", serif; }
+#toy .avg { font: 800 24px Outfit; color: var(--gold); border: 1.5px solid rgba(244, 199, 107, .45); }
+#toy-mix { margin-top: 18px; display: flex; height: 40px; border-radius: 8px; overflow: hidden; }
+#toy-mix div { flex: 1; display: grid; place-items: center; font: 800 18px Outfit; color: var(--shadow); }
+
+/* Double oracle: the loop and one round's best responses. */
+#loop { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 10px 0 6px; }
+#loop div { padding: 10px 8px; border-radius: 16px; text-align: center; border: 1.5px solid rgba(126, 240, 216, .3);
+  font: 400 20px/1.2 "Marcellus SC", serif; color: var(--muted); min-height: 52px; display: grid; place-items: center; }
+#loop div.on { border-color: var(--lantern); color: var(--text); background: rgba(126, 240, 216, .1); box-shadow: 0 0 14px rgba(126, 240, 216, .35); }
+#loop div.later { border-style: dashed; }
+#brs { position: relative; height: 250px; margin-top: 4px; }
+#brs .row { position: absolute; left: 0; right: 0; height: 32px; display: flex; align-items: center; }
+#brs .name { width: 120px; font: 400 21px "Marcellus SC", serif; color: var(--text); }
+#brs .track { position: relative; flex: 1; height: 24px; }
+#brs .bar { position: absolute; top: 0; height: 24px; border-radius: 4px; }
+#brs .val { position: absolute; top: 0; font: 800 19px/24px Outfit; color: var(--text); }
+#brs .mid { position: absolute; top: -8px; bottom: -232px; width: 2px; background: rgba(230, 251, 244, .6); }
+#do-final { display: none; }
+#brs .half { position: absolute; top: -30px; font: 700 15px Outfit; color: var(--muted); transform: translateX(-50%); }
+#round-line { font: 500 20px/1.35 Outfit; color: var(--muted); min-height: 54px; }
+#round-line b { color: var(--text); }
+
+#controls { position: fixed; left: 0; right: 0; bottom: 0; height: 52px; background: var(--glass); border-top: 1.5px solid rgba(160, 235, 215, .3);
+  display: flex; align-items: center; gap: 14px; padding: 0 16px; color: var(--muted); font: 500 14px Outfit, system-ui; }
+#controls button { font: 400 15px "Marcellus SC", serif; background: var(--glass); color: var(--lantern); border: 1.5px solid var(--lantern);
+  border-radius: 999px; padding: 5px 16px; cursor: pointer; min-width: 84px; }
+#controls button:active { background: rgba(126, 240, 216, .18); transform: scale(.95); }
+#controls input { flex: 1; min-width: 0; accent-color: var(--lantern); }
+@media (max-width: 480px) { #controls { gap: 8px; padding: 0 10px; } #controls button { padding: 5px 11px; min-width: 0; } }
+body.render #controls { display: none; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="bg"></div>
+  <div class="title">The Metagame<small>Nash equilibrium and double oracle</small></div>
+  <svg id="viz" xmlns="http://www.w3.org/2000/svg"></svg>
+
+  <section class="panel" id="p-table">
+    <h3>The matchup table</h3>
+    <div class="note" id="table-note"></div>
+    <div class="formula" id="table-tex"></div>
+  </section>
+
+  <section class="panel" id="p-toy">
+    <h3>A toy: three decks <span class="badge">illustration</span></h3>
+    <div class="note">Each deck wins 70% against one of the others and 30% against the other.</div>
+    <div id="toy"></div>
+    <div id="toy-mixwrap"><div class="label">The mix</div><div id="toy-mix"></div></div>
+  </section>
+
+  <section class="panel" id="p-nash">
+    <h3>The Nash equilibrium</h3>
+    <div class="note" id="nash-note"></div>
+    <div class="formula" id="nash-tex"></div>
+    <div class="stat"><div class="label">Decks played (1%+)</div><div class="big" id="nash-support"></div></div>
+    <div class="stat"><div class="label">Best deck against it</div><div class="big" id="nash-best"></div></div>
+    <div class="stat" id="nash-noise"><div class="label">Weight moved on a replay</div><div class="big" id="nash-moved"></div></div>
+  </section>
+
+  <section class="panel" id="p-smooth">
+    <h3>The smoothed equilibrium</h3>
+    <div class="note" id="smooth-note"></div>
+    <div class="formula" id="smooth-tex"></div>
+    <div class="stat"><div class="label">Decks played (1%+)</div><div class="big" id="smooth-support"></div></div>
+    <div class="stat"><div class="label">Best deck against it</div><div class="big" id="smooth-best"></div></div>
+    <div class="stat"><div class="label">Weight moved on a replay</div><div class="big" id="smooth-moved"></div></div>
+  </section>
+
+  <section class="panel" id="p-targets">
+    <h3>Balance targets</h3>
+    <div class="note" id="targets-note"></div>
+    <div class="formula" id="targets-tex"></div>
+    <div class="stat"><div class="label">Effective decks</div><div class="big" id="t-decks"></div></div>
+    <div class="stat"><div class="label">Effective classes</div><div class="big" id="t-classes"></div></div>
+    <div class="stat"><div class="label">Best deck vs the field</div><div class="big" id="t-best"></div></div>
+  </section>
+
+  <section class="panel" id="p-do">
+    <h3>Double oracle</h3>
+    <div id="loop"><div>1 · Solve the mix</div><div>2 · Best response, each class</div><div>3 · Add to the table</div><div class="later">4 · Reprice</div></div>
+    <div id="round-line"></div>
+    <div class="label" id="brs-label">Each class's best response: win rate against the mix</div>
+    <div id="brs"></div>
+    <div id="do-final">
+      <div class="stat"><div class="label">Rounds</div><div class="big" id="f-rounds"></div></div>
+      <div class="stat"><div class="label">Effective classes</div><div class="big" id="f-classes"></div></div>
+      <div class="stat"><div class="label">Best deck vs the field</div><div class="big" id="f-best"></div></div>
+    </div>
+  </section>
+
+  <div class="caption" id="caption"><div class="crumbs" id="crumbs"></div><div class="what" id="what"></div><div class="how" id="how"></div></div>
+</div>
+<div id="controls">
+  <button id="back">Back</button>
+  <button id="play">Play</button>
+  <button id="next">Next</button>
+  <input id="scrub" type="range" min="0" step="0.001" value="0" aria-label="Time">
+</div>
+
+<!--CARD_KIT-->
+<!--PAINTED_CARD-->
+<!--CARD_ART-->
+<!--LAB_DATA-->
+<script>
+// Everything on screen is a function of the time t, so the page can be scrubbed and rendered frame by frame.
+// The numbers are real (nash_explainer.py): the price loop's final matchup table and its rounds.
+const D = window.LAB_DATA, C = D.config, TB = D.table, R = D.rounds, N = TB.cells.length;
+const W = 1920, H = 1080, NS = "http://www.w3.org/2000/svg";
+const $ = (id) => document.getElementById(id);
+const clamp = (x) => Math.max(0, Math.min(1, x));
+const ease = (x) => x * x * (3 - 2 * x);
+const lerp = (a, b, x) => a + (b - a) * x;
+const span = (t, a, b) => ease(clamp((t - a) / (b - a)));
+const pct = (x, d = 0) => `${(x * 100).toFixed(d)}%`;
+const tex = (src) => (window.katex ? katex.renderToString(src, { throwOnError: false }) : esc(src));
+const rich = (text) => text.split(/\$([^$]+)\$/).map((part, i) => (i % 2 ? tex(part) : esc(part))).join("");
+function svg(tag, attrs, parent) {
+  const el = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+  return parent.appendChild(el);
+}
+const CLASS_COLOURS = { aspect_1: "#F0533A", aspect_2: "#2F86E8", aspect_3: "#43B04F", aspect_4: "#F5B52E", aspect_5: "#9152E0", aspect_6: "#22BCC9", neutral: "#8A93AD" };
+const ASPECTS = D.classes.map((k) => k.aspect);
+const NAME = Object.fromEntries(D.classes.map((k) => [k.aspect, k.name]));
+const cname = (a) => NAME[a] || "Neutral";
+
+// ------------------------------------------------------------------ geometry
+const HM = { x: 1090, y: 200, cell: 15 };  // the heatmap
+HM.size = HM.cell * N;
+const COL = { w: 66, gap: 18 };
+COL.field = HM.x + HM.size + 22; COL.mix = COL.field + COL.w + COL.gap; COL.vs = COL.mix + COL.w + COL.gap;
+const CH = { x: 1090, y: 230, w: 770, h: 360, ly: 750, lh: 190 };  // the rounds chart: stacked shares, then a line
+
+// Win-rate colour: coral for losing, dark at even, lantern teal for winning.
+const LOW = [0xFF, 0x8A, 0x6B], MID = [0x10, 0x26, 0x20], HIGH = [0x7E, 0xF0, 0xD8];
+function heat(v) {
+  const x = clamp((v - 0.5) / 0.4), y = clamp((0.5 - v) / 0.4);
+  const c = v >= 0.5 ? MID.map((m, j) => lerp(m, HIGH[j], x)) : MID.map((m, j) => lerp(m, LOW[j], y));
+  return `rgb(${c.map(Math.round).join(",")})`;
+}
+
+// ------------------------------------------------------------------ the timeline (seconds)
+const T = { table: 0, cell: 5, field: 9.5, toy: 14, toyAvg: 18.5, toyMix: 23, nash: 28, nashVs: 32, brittle: 36,
+  smooth: 40.5, targets: 46, oracle: 52, r1: 57, r1br: 61, r1add: 65, rounds: 69, perRound: 4 };
+T.final = T.rounds + (R.length - 1) * T.perRound; T.stop = T.final + 6; T.end = T.stop + 7;
+const DURATION = window.DURATION = T.end;
+
+// The rounds chart's columns: each round's population, then with its best responses; then the final table.
+const STAGES = [];
+R.forEach((r) => {
+  STAGES.push({ round: r.round, kind: "start", s: r.before });
+  STAGES.push({ round: r.round, kind: "added", s: r.after });
+});
+STAGES.push({ round: null, kind: "final", s: R.at(-1).final });
+const stageTime = (k) => k < 2 ? [T.r1, T.r1add][k] : T.rounds + (Math.floor(k / 2) - 1) * T.perRound + (k % 2) * T.perRound / 2;
+STAGES.forEach((s, k) => { s.t = k === STAGES.length - 1 ? T.final : stageTime(k); });
+
+// ------------------------------------------------------------------ building
+const V = {};
+function build() {
+  const root = $("viz");
+  // The heatmap: class strips, the cells, the highlighted cell.
+  V.table = svg("g", {}, root);
+  V.cells = [];
+  for (let i = 0; i < N; i++) {
+    const row = [];
+    for (let j = 0; j < N; j++) row.push(svg("rect", { x: HM.x + j * HM.cell + 0.5, y: HM.y + i * HM.cell + 0.5, width: HM.cell - 1,
+      height: HM.cell - 1, rx: 2, fill: heat(TB.cells[i][j]), opacity: 0 }, V.table));
+    V.cells.push(row);
+  }
+  for (let i = 0; i < N; i++) {
+    const c = CLASS_COLOURS[TB.classes[i] || "neutral"];
+    svg("rect", { x: HM.x - 14, y: HM.y + i * HM.cell, width: 9, height: HM.cell, fill: c }, V.table);
+    svg("rect", { x: HM.x + i * HM.cell, y: HM.y - 14, width: HM.cell, height: 9, fill: c }, V.table);
+  }
+  // Class names down the left, once per class.
+  ASPECTS.forEach((a) => {
+    const rows = TB.classes.map((c, i) => c === a ? i : -1).filter((i) => i >= 0);
+    if (!rows.length) return;
+    const mid = HM.y + (rows[0] + rows.at(-1) + 1) / 2 * HM.cell;
+    svg("text", { class: "axis", x: HM.x - 22, y: mid + 6, "text-anchor": "end", fill: CLASS_COLOURS[a], style: `fill: ${CLASS_COLOURS[a]}` }, V.table).textContent = cname(a);
+  });
+  svg("text", { class: "axis-name", x: HM.x + HM.size / 2, y: HM.y + HM.size + 34, "text-anchor": "middle" }, V.table).textContent = "against this deck →";
+  svg("text", { class: "axis-name", x: HM.x - 130, y: HM.y + HM.size + 34, "text-anchor": "start" }, V.table).textContent = "this deck ↓";
+  // The legend.
+  const lg = svg("g", {}, V.table), lx = HM.x, ly = HM.y + HM.size + 60;
+  for (let k = 0; k <= 40; k++) svg("rect", { x: lx + k * 10, y: ly, width: 10, height: 12, fill: heat(0.1 + k * 0.02) }, lg);
+  [["10%", 0], ["50%", 200], ["90%", 400]].forEach(([s, dx]) => svg("text", { class: "axis", x: lx + dx + 5, y: ly + 34, "text-anchor": "middle" }, lg).textContent = s);
+  svg("text", { class: "axis", x: lx + 430, y: ly + 12 }, lg).textContent = "the row deck's win rate";
+  V.ring = svg("rect", { width: HM.cell + 6, height: HM.cell + 6, rx: 4, fill: "none", stroke: "#F4FFFB", "stroke-width": 3, opacity: 0 }, root);
+  V.rowBand = svg("rect", { x: HM.x - 3, width: HM.size + 6, height: HM.cell + 6, rx: 4, fill: "none", stroke: "#F4C76B", "stroke-width": 2.5, opacity: 0 }, root);
+  V.colBand = svg("rect", { y: HM.y - 3, width: HM.cell + 6, height: HM.size + 6, rx: 4, fill: "none", stroke: "#F4C76B", "stroke-width": 2.5, opacity: 0 }, root);
+
+  // The columns: against the field, share of the mix, against the mix.
+  V.cols = {};
+  const column = (key, x, head) => {
+    const g = svg("g", { opacity: 0 }, root);
+    svg("text", { class: "head", x: x + COL.w / 2, y: HM.y - 44, "text-anchor": "middle" }, g).textContent = head[0];
+    svg("text", { class: "head", x: x + COL.w / 2, y: HM.y - 24, "text-anchor": "middle" }, g).textContent = head[1];
+    svg("rect", { x, y: HM.y, width: COL.w, height: HM.size, rx: 4, fill: "rgba(9, 19, 16, .7)", stroke: "rgba(126, 240, 216, .25)" }, g);
+    const bars = [];
+    for (let i = 0; i < N; i++) bars.push(svg("rect", { x, y: HM.y + i * HM.cell + 2, height: HM.cell - 4, rx: 2, width: 0, fill: "#7EF0D8" }, g));
+    V.cols[key] = { g, bars, x };
+    return g;
+  };
+  column("field", COL.field, ["vs", "field"]);
+  column("mix", COL.mix, ["share", "of mix"]);
+  column("vs", COL.vs, ["vs", "mix"]);
+  // Centre lines (50%) on the two win-rate columns, and the 60% target on the field column.
+  for (const key of ["field", "vs"]) svg("line", { x1: V.cols[key].x + COL.w / 2, x2: V.cols[key].x + COL.w / 2, y1: HM.y - 4, y2: HM.y + HM.size + 4,
+    stroke: "rgba(230, 251, 244, .7)", "stroke-width": 1.5 }, V.cols[key].g);
+  const t60 = winX(COL.field, 0.6);
+  svg("line", { x1: t60, x2: t60, y1: HM.y - 4, y2: HM.y + HM.size + 4, stroke: "#F4C76B", "stroke-width": 1.5, "stroke-dasharray": "4 3" }, V.cols.field.g);
+  svg("text", { class: "small", x: t60, y: HM.y + HM.size + 22, "text-anchor": "middle", style: "fill: #F4C76B" }, V.cols.field.g).textContent = "60%";
+  V.fieldTag = svg("text", { class: "tag", opacity: 0 }, root);
+  V.vsTag = svg("text", { class: "tag", opacity: 0 }, root);
+  V.mixTag = svg("text", { class: "tag", opacity: 0 }, root);
+  V.cellTag = svg("text", { class: "tag", opacity: 0 }, root);
+
+  buildChart(root);
+}
+// A win rate as a bar in a column: from the centre (50%) out, 25%–75% across its width.
+function winX(x, v) { return x + COL.w / 2 + clamp((v - 0.25) / 0.5) * COL.w - COL.w / 2; }
+function winBar(rect, x, v) {
+  const a = x + COL.w / 2, b = winX(x, v);
+  rect.setAttribute("x", Math.min(a, b)); rect.setAttribute("width", Math.abs(b - a));
+  rect.setAttribute("fill", v >= 0.5 ? "#7EF0D8" : "#FF8A6B");
+}
+
+function buildChart(root) {
+  V.chart = svg("g", { opacity: 0 }, root);
+  const g = V.chart, n = STAGES.length, step = CH.w / n, bw = step * 0.7;
+  svg("text", { class: "head", x: CH.x, y: CH.y - 22 }, g).textContent = "the mix, by class";
+  svg("rect", { x: CH.x - 6, y: CH.y - 6, width: CH.w + 12, height: CH.h + 12, rx: 8, fill: "rgba(9, 19, 16, .6)", stroke: "rgba(126, 240, 216, .2)" }, g);
+  V.stacks = STAGES.map((s, k) => {
+    const x = CH.x + k * step + (step - bw) / 2, grp = svg("g", { opacity: 0 }, g);
+    let y = CH.y + CH.h;
+    const segs = ASPECTS.map((a) => {
+      const h = (s.s.classes[a] || 0) * CH.h;
+      y -= h;
+      return svg("rect", { x, y, width: bw, height: Math.max(0, h - (h > 2 ? 1 : 0)), fill: CLASS_COLOURS[a] }, grp);
+    });
+    const label = s.kind === "final" ? ["final", "table"] : s.kind === "start" ? [`round ${s.round}`, "start"] : ["", "+ best resp."];
+    svg("text", { class: "axis", x: x + bw / 2, y: CH.y + CH.h + 26, "text-anchor": "middle", style: "font-size: 15px" }, grp).textContent = label[0];
+    svg("text", { class: "axis", x: x + bw / 2, y: CH.y + CH.h + 46, "text-anchor": "middle", style: "font-size: 14px" }, grp).textContent = label[1];
+    return { grp, segs, x: x + bw / 2 };
+  });
+  // Legend: class colours.
+  ASPECTS.forEach((a, i) => {
+    const x = CH.x + i * 128;
+    svg("rect", { x, y: CH.y + CH.h + 64, width: 14, height: 14, rx: 3, fill: CLASS_COLOURS[a] }, g);
+    svg("text", { class: "axis", x: x + 20, y: CH.y + CH.h + 77 }, g).textContent = cname(a);
+  });
+  // The line: the best deck's win rate against the whole table, with the 60% target.
+  const ly = (v) => CH.ly + CH.lh - clamp((v - 0.5) / 0.5) * CH.lh;
+  V.ly = ly;
+  svg("text", { class: "head", x: CH.x, y: CH.ly - 18 }, g).textContent = "the best deck against the field";
+  [0.5, 0.6, 0.7, 0.8, 0.9].forEach((v) => {
+    svg("line", { x1: CH.x, x2: CH.x + CH.w, y1: ly(v), y2: ly(v), stroke: v === 0.6 ? "#F4C76B" : "rgba(169, 201, 188, .2)",
+      "stroke-width": v === 0.6 ? 1.8 : 1, "stroke-dasharray": v === 0.6 ? "6 4" : "" }, g);
+    svg("text", { class: "axis", x: CH.x - 10, y: ly(v) + 6, "text-anchor": "end" }, g).textContent = pct(v);
+  });
+  svg("text", { class: "small", x: CH.x + CH.w + 8, y: ly(0.6) + 5, style: "fill: #F4C76B" }, g).textContent = "target";
+  V.line = svg("polyline", { fill: "none", stroke: "#F4FFFB", "stroke-width": 3 }, g);
+  V.dots = STAGES.map((s, k) => svg("circle", { cx: V.stacks[k].x, cy: ly(s.s.best_vs_field), r: 6, fill: "#F4C76B", stroke: "#06100D", "stroke-width": 2, opacity: 0 }, g));
+  V.dotTags = STAGES.map((s, k) => svg("text", { class: "small", x: V.stacks[k].x, y: ly(s.s.best_vs_field) - 14, "text-anchor": "middle", opacity: 0 }, g));
+  V.dotTags.forEach((el, k) => { el.textContent = pct(STAGES[k].s.best_vs_field, 1); });
+}
+
+function buildPanels() {
+  // The toy table and its averages.
+  const toy = D.toy, names = ["A", "B", "C"];
+  let html = `<div class="h"></div>` + names.map((n) => `<div class="h">vs ${n}</div>`).join("") + `<div class="h">average</div>`;
+  toy.cells.forEach((row, i) => {
+    html += `<div class="r">Deck ${names[i]}</div>` + row.map((v, j) => `<div style="background: ${i === j ? "rgba(16,38,32,.8)" : heat(v)}; color: ${v > 0.6 ? "#06100D" : "#E6FBF4"}">${i === j ? "—" : pct(v)}</div>`).join("") +
+      `<div class="avg" data-avg>${pct(toy.field[i])}</div>`;
+  });
+  $("toy").innerHTML = html;
+  $("toy-mix").innerHTML = toy.nash.map((w, i) => `<div style="flex: ${w}; background: ${["#7EF0D8", "#F4C76B", "#A9C9BC"][i]}">Deck ${names[i]} ${pct(w)}</div>`).join("");
+
+  const ns = TB.nash_stats, ss = TB.smooth_stats, nz = D.noise;
+  $("table-note").innerHTML = rich(`${C.decks} elite decks from the deck search, every pair played ${C.games} times by the trained agent (${C.agent}). A cell is the row deck's win rate against the column deck, so the table is zero-sum: each cell and its mirror add up to 100%.`);
+  $("table-tex").innerHTML = tex("A_{ij} + A_{ji} = 1");
+  $("nash-note").innerHTML = rich("The mix $x$ of decks that no deck beats. Its decks all win exactly 50% against it, and no other deck wins more. Solved on the real table by regret matching.");
+  $("nash-tex").innerHTML = tex("\\max_{x}\\ \\min_{j}\\ (x^\\top A)_j");
+  $("nash-support").textContent = `${ns.support} of ${C.decks}`;
+  $("nash-best").textContent = pct(0.5 + ns.exploitability, 1);
+  $("nash-moved").textContent = pct(nz.nash);
+  $("smooth-note").innerHTML = rich(`Each deck is played in proportion to $e^{\\,\\text{its win rate against the mix}\\,/\\,T}$, so a deck 2 points better is played $e \\approx 2.7$ times as much (at $T = ${C.temperature}$). Close decks share the weight instead of one taking it all, and the answer is unique.`);
+  $("smooth-tex").innerHTML = tex(`x = \\operatorname{softmax}\\!\\big(A x \\,/\\, T\\big)`);
+  $("smooth-support").textContent = `${ss.support} of ${C.decks}`;
+  $("smooth-best").textContent = pct(0.5 + ss.exploitability, 1);
+  $("smooth-moved").textContent = pct(nz.smooth);
+  $("targets-note").innerHTML = rich(`Read off the smoothed mix and the table. The aim is a metagame many decks and classes share, with no deck far ahead of the rest: the best deck's average against every deck in the table under ${pct(C.target)}.`);
+  $("targets-tex").innerHTML = tex("\\text{effective number} = e^{H(x)} = e^{-\\sum_i x_i \\ln x_i}");
+  $("t-decks").textContent = ss.decks.toFixed(1);
+  $("t-classes").textContent = `${ss.effective_classes.toFixed(1)} / 6`;
+  $("t-best").textContent = pct(ss.best_vs_field, 1);
+  // The best-response rows, one per class; drawn per round in drawOracle().
+  $("brs").innerHTML = ASPECTS.map((a, i) => `<div class="row" style="top: ${i * 40}px"><div class="name" style="color: ${CLASS_COLOURS[a]}">${cname(a)}</div>
+    <div class="track"><div class="bar" data-bar="${a}"></div><div class="val" data-val="${a}"></div>${i === 0 ? '<div class="mid"></div><div class="half">50%</div>' : ""}</div></div>`).join("");
+  const r1 = R[0], fin = R.at(-1).final;
+  $("f-rounds").textContent = R.length;
+  $("f-classes").textContent = `${r1.after.effective_classes.toFixed(1)} → ${fin.effective_classes.toFixed(1)}`;
+  $("f-best").textContent = `${pct(r1.after.best_vs_field, 1)} → ${pct(fin.best_vs_field, 1)}`;
+}
+
+// ------------------------------------------------------------------ drawing
+function panels(t) {
+  const fade = (a, b) => Math.min(span(t, a, a + 0.6), 1 - span(t, b - 0.6, b));
+  const show = { "p-table": fade(T.table, T.toy), "p-toy": fade(T.toy, T.nash), "p-nash": fade(T.nash, T.smooth),
+    "p-smooth": fade(T.smooth, T.targets), "p-targets": fade(T.targets, T.oracle), "p-do": fade(T.oracle, T.end + 1) };
+  if (t < 0.3) show["p-table"] = 1;
+  for (const [id, o] of Object.entries(show)) $(id).style.opacity = o;
+  $("nash-noise").style.opacity = span(t, T.brittle, T.brittle + 0.6);
+  document.querySelectorAll("#toy [data-avg]").forEach((el) => { el.style.opacity = span(t, T.toyAvg, T.toyAvg + 0.6); });
+  $("toy-mixwrap").style.opacity = span(t, T.toyMix, T.toyMix + 0.6);
+}
+
+// The highlighted cell: the most-played deck against the most-played deck of another class.
+const TOP = TB.smooth.indexOf(Math.max(...TB.smooth));
+const RIVAL = TB.smooth.map((w, j) => [w, j]).filter(([, j]) => TB.classes[j] !== TB.classes[TOP]).sort((a, b) => b[0] - a[0])[0][1];
+const BEST = TB.field.indexOf(Math.max(...TB.field));
+
+function drawTable(t) {
+  const visible = t < T.oracle + 1 ? 1 - span(t, T.oracle, T.oracle + 1) : 0;
+  const dim = t >= T.toy && t < T.nash ? 1 - 0.8 * span(t, T.toy, T.toy + 0.8) * (1 - span(t, T.nash - 0.8, T.nash)) : 1;
+  V.table.style.opacity = visible * dim;
+  const reveal = (T.cell - 1) / N;
+  V.cells.forEach((row, i) => { const o = span(t, 0.3 + i * reveal, 0.3 + i * reveal + 0.5); row.forEach((r) => r.setAttribute("opacity", o)); });
+  // The cell, its row and its column.
+  const cellOn = span(t, T.cell, T.cell + 0.5) * (1 - span(t, T.field + 2, T.field + 2.5)) * visible;
+  const x = HM.x + RIVAL * HM.cell, y = HM.y + TOP * HM.cell;
+  V.ring.setAttribute("x", x - 3); V.ring.setAttribute("y", y - 3); V.ring.setAttribute("opacity", cellOn);
+  V.rowBand.setAttribute("y", y - 3); V.rowBand.setAttribute("opacity", cellOn * 0.9);
+  V.colBand.setAttribute("x", x - 3); V.colBand.setAttribute("opacity", cellOn * 0.9);
+  tag(V.cellTag, HM.x + HM.size / 2, HM.y - 64, `${cname(TB.classes[TOP])} deck against ${cname(TB.classes[RIVAL])} deck: wins ${pct(TB.cells[TOP][RIVAL])}`, cellOn, "middle");
+
+  // Columns: the field from T.field; the mix and against-the-mix from T.nash.
+  const fieldOn = span(t, T.field, T.field + 0.8) * visible * dim;
+  V.cols.field.g.setAttribute("opacity", fieldOn);
+  V.cols.field.bars.forEach((r, i) => winBar(r, COL.field, TB.field[i]));
+  const bestOn = fieldOn * (1 - span(t, T.toy - 0.5, T.toy));
+  tag(V.fieldTag, COL.field - 10, HM.y + BEST * HM.cell + HM.cell - 2, `best ${pct(TB.field[BEST], 1)}`, bestOn, "end");
+
+  const mixOn = span(t, T.nash, T.nash + 0.8) * visible;
+  V.cols.mix.g.setAttribute("opacity", mixOn);
+  const vsOn = span(t, T.nashVs, T.nashVs + 0.8) * visible;
+  V.cols.vs.g.setAttribute("opacity", vsOn);
+  // Nash, morphing to smoothed at T.smooth.
+  const k = span(t, T.smooth + 0.5, T.smooth + 3);
+  const mix = TB.nash.map((w, i) => lerp(w, TB.smooth[i], k)), vs = TB.vs_nash.map((v, i) => lerp(v, TB.vs_smooth[i], k));
+  const top = Math.max(...TB.nash, ...TB.smooth);
+  V.cols.mix.bars.forEach((r, i) => { r.setAttribute("width", mix[i] / top * COL.w); r.setAttribute("fill", "#F4C76B"); });
+  V.cols.vs.bars.forEach((r, i) => winBar(r, COL.vs, vs[i]));
+  const best = Math.max(...vs);
+  tag(V.vsTag, COL.vs + COL.w, HM.y + HM.size + 22, `best ${pct(best, 1)}`, vsOn, "end");
+}
+
+function tag(el, x, y, text, opacity, anchor = "start") {
+  el.textContent = text; el.setAttribute("x", x); el.setAttribute("y", y);
+  el.setAttribute("text-anchor", anchor); el.setAttribute("opacity", opacity);
+}
+
+function drawOracle(t) {
+  const on = span(t, T.oracle + 0.5, T.oracle + 1.5);
+  V.chart.setAttribute("opacity", on);
+  // Which round the left panel shows, and which step of the loop is lit.
+  const k = Math.max(0, STAGES.findLastIndex((s) => t >= s.t));
+  const r = t < T.r1 ? null : (STAGES[k].round ?? R.at(-1).round);
+  V.stacks.forEach((s, j) => s.grp.setAttribute("opacity", t >= T.r1 ? span(t, STAGES[j].t, STAGES[j].t + 0.6) : 0));
+  const shown = STAGES.filter((s) => t >= s.t + 0.3);
+  V.line.setAttribute("points", shown.map((s) => `${V.stacks[STAGES.indexOf(s)].x},${V.ly(s.s.best_vs_field)}`).join(" "));
+  V.dots.forEach((d, j) => d.setAttribute("opacity", t >= STAGES[j].t + 0.3 ? 1 : 0));
+  V.dotTags.forEach((d, j) => d.setAttribute("opacity", t >= STAGES[j].t + 0.3 && (j % 2 === 1 || j === 0 || j === STAGES.length - 1) ? 1 : 0));
+
+  // The loop's steps: solve at a round's start, respond while it searches, add when the responses join.
+  let step = -1;
+  if (t >= T.oracle && t < T.r1) step = Math.min(3, Math.floor((t - T.oracle) / 1.25));
+  else if (t >= T.r1 && t < T.r1br) step = 0;
+  else if (t >= T.r1br && t < T.r1add) step = 1;
+  else if (t >= T.r1add && t < T.rounds) step = 2;
+  else if (t >= T.rounds && t < T.final) step = ((t - T.rounds) % T.perRound) < T.perRound / 2 ? 1 : 2;
+  [...$("loop").children].forEach((el, j) => el.classList.toggle("on", j === step));
+
+  const round = r ? R[r - 1] : null;
+  $("round-line").innerHTML = !round ? "Start from the elite decks the search found. Then, every round:" :
+    t >= T.final ? `<b>Final table</b>: ${C.decks} decks after round ${R.at(-1).round}'s repricing.` :
+      `<b>Round ${round.round}</b>: ${round.population} decks in the table, plus ${round.added} best responses. ` +
+      `Before them, the mix was ${topClasses(round.before.classes)}.`;
+  // One round's best responses: win rate against the mix they answered.
+  const brOn = round && t < T.final ? span(t, round.round === 1 ? T.r1br : T.rounds + (round.round - 2) * T.perRound, (round.round === 1 ? T.r1br : T.rounds + (round.round - 2) * T.perRound) + 0.5) : 0;
+  $("brs").style.opacity = brOn; $("brs-label").style.opacity = brOn;
+  const done = t >= T.final;
+  $("brs").style.display = $("brs-label").style.display = done ? "none" : "";
+  $("do-final").style.display = done ? "block" : "none";
+  $("do-final").style.opacity = span(t, T.final, T.final + 0.6);
+  if (round) for (const a of ASPECTS) {
+    const resp = round.responses.find((x) => x.class === a), bar = document.querySelector(`[data-bar="${a}"]`), val = document.querySelector(`[data-val="${a}"]`);
+    if (!resp) { bar.style.width = "0"; val.textContent = ""; continue; }
+    const w = $("brs").clientWidth - 120, mid = w * 0.5 / 1, x = (v) => clamp((v - 0.2) / 0.7) * w, m = x(0.5);
+    const b = x(resp.win), best = Math.max(...round.responses.map((y) => y.win));
+    bar.style.left = `${Math.min(m, b)}px`; bar.style.width = `${Math.abs(b - m)}px`;
+    bar.style.background = resp.win >= 0.5 ? (resp.win === best ? "#F4C76B" : "#7EF0D8") : "#FF8A6B";
+    val.style.left = `${resp.win >= 0.5 ? b + 8 : b - 60}px`;
+    val.textContent = pct(resp.win);
+    document.querySelector("#brs .mid").style.left = `${m}px`;
+    document.querySelector("#brs .half").style.left = `${m}px`;
+  }
+}
+
+function topClasses(shares) {
+  return Object.entries(shares).filter(([, v]) => v >= 0.05).sort((a, b) => b[1] - a[1]).map(([a, v]) => `${cname(a)} ${pct(v)}`).join(", ");
+}
+
+function draw(t) {
+  panels(t);
+  drawTable(t);
+  drawOracle(t);
+  caption(t);
+}
+
+// ------------------------------------------------------------------ captions
+function beats() {
+  const ns = TB.nash_stats, ss = TB.smooth_stats, nz = D.noise, r1 = R[0], last = R.at(-1), fin = last.final;
+  const r1best = r1.responses.reduce((a, b) => (b.win > a.win ? b : a));
+  const laterBest = R.slice(1).map((r) => Math.max(...r.responses.map((x) => x.win)));
+  const b = [];
+  b.push([T.table, "The metagame", `${C.decks} elite decks, every pair played`,
+    `The deck search found the strongest decks of each class. Now they play each other: ${C.games} games a pair, with the trained agent in both seats.`]);
+  b.push([T.cell, "The matchup table", "One cell: one deck against another",
+    `Rows and columns are the same ${C.decks} decks, grouped by class. This ${cname(TB.classes[TOP])} deck wins ${pct(TB.cells[TOP][RIVAL])} of its games against this ${cname(TB.classes[RIVAL])} deck, so that deck wins ${pct(1 - TB.cells[TOP][RIVAL])}.`]);
+  b.push([T.field, "The matchup table", "Average a row, and one deck looks best",
+    `Against the whole table the best deck wins ${pct(TB.field[BEST], 1)}. But an average counts every deck the same, including ones nobody would choose to play.`]);
+  b.push([T.toy, "Why an average isn't enough", "Rock, paper, scissors",
+    "A made-up table of three decks. A beats C, C beats B, B beats A: each wins 70% against the deck it counters."]);
+  b.push([T.toyAvg, "Why an average isn't enough", "Every average is 50%",
+    "Yet no deck is safe: whatever you bring, someone who knows it brings the counter. The question isn't which deck is best, but how often to play each."]);
+  b.push([T.toyMix, "Why an average isn't enough", "The answer is a mix",
+    "Play each deck a third of the time. Against that mix every deck wins exactly 50%, so no one can do better by switching. That's a Nash equilibrium."]);
+  b.push([T.nash, "The Nash equilibrium", `On the real table: ${ns.support} decks`,
+    `The equilibrium of the ${C.decks}-deck table puts ${pct(ns.classes[topOf(ns.classes)])} of its weight on ${cname(topOf(ns.classes))} and plays just ${ns.support} decks at 1% or more.`]);
+  b.push([T.nashVs, "The Nash equilibrium", "No deck beats it",
+    `Against the mix, the best of all ${C.decks} decks wins ${pct(0.5 + ns.exploitability, 1)}. Every deck in it wins 50%; the others win less.`]);
+  b.push([T.brittle, "The Nash equilibrium", "But it's brittle",
+    `${C.games} games a pair is noisy. Play every pair again and the equilibrium keeps anywhere from ${nz.nash_support[0]} to ${nz.nash_support[1]} decks, and moves ${pct(nz.nash)} of its weight (over ${C.resamples} replays).`]);
+  b.push([T.smooth, "Smoothing", "A smoothed equilibrium",
+    `The logit quantal response equilibrium: each deck is played more the better it does against the mix, never all or nothing. ${ss.support} decks get 1% or more.`]);
+  b.push([T.smooth + 3.2, "Smoothing", "Steadier, at a small price",
+    `On a replay it moves ${pct(nz.smooth)} of its weight, not ${pct(nz.nash)}. The best deck wins ${pct(0.5 + ss.exploitability, 1)} against it instead of 50%: the mix doesn't chase every small edge.`]);
+  b.push([T.targets, "Balance targets", "What a healthy metagame looks like",
+    `${ss.decks.toFixed(1)} effective decks from ${ss.effective_classes.toFixed(1)} effective classes. The best deck wins ${pct(ss.best_vs_field, 1)} against the field: close to the ${pct(C.target)} target.`]);
+  b.push([T.oracle, "Double oracle", "The table only holds decks we've found",
+    "A deck nobody has tried could beat the whole mix. Double oracle grows the table: solve the mix, search each class's best response to it, add them, solve again."]);
+  b.push([T.r1, `Double oracle · round 1`, `Start: ${r1.population} decks`,
+    `The smoothed mix of the starting table is ${topClasses(r1.before.classes)}.`]);
+  b.push([T.r1br, `Double oracle · round 1`, "Search each class's best response",
+    `A deck search for each class, playing against the mix. The best ${cname(r1best.class)} deck wins ${pct(r1best.win)} against it.`]);
+  b.push([T.r1add, `Double oracle · round 1`, "Add them, solve again",
+    `With the new decks in the table, the mix is ${topClasses(r1.after.classes)}. The best deck wins ${pct(r1.after.best_vs_field, 1)} against the field. Then prices change before the next round.`]);
+  b.push([T.rounds, "Double oracle", "Round after round",
+    "Each round the table is replayed on the new prices, the mix solved, and six best responses added. A deck that took over gets answered."]);
+  b.push([T.final, "Double oracle", `${R.length} rounds`,
+    `From ${pct(r1.after.classes[topOf(r1.after.classes)])} ${cname(topOf(r1.after.classes))} to ${fin.effective_classes.toFixed(1)} effective classes; the best deck against the field from ${pct(r1.after.best_vs_field, 1)} to ${pct(fin.best_vs_field, 1)}.`]);
+  b.push([T.stop, "Double oracle", "When does it stop?",
+    `When no class's best response beats the mix by much. After round 1 the best response still won ${pct(Math.min(...laterBest))}–${pct(Math.max(...laterBest))}: prices move between rounds, so the game itself keeps changing. We stopped after ${R.length} rounds.`]);
+  return b;
+}
+const topOf = (shares) => Object.entries(shares).sort((a, b) => b[1] - a[1])[0][0];
+
+let BEATS = [], shownBeat = -1;
+function caption(t) {
+  const k = Math.max(0, BEATS.findLastIndex((b) => Math.min(t, DURATION - 1e-3) >= b[0]));
+  const next = BEATS[k + 1]?.[0] ?? Infinity, into = t - BEATS[k][0], out = next - t;
+  $("caption").style.opacity = k === 0 ? Math.min(1, clamp(out / 0.25)) : Math.min(clamp(into / 0.35), clamp(out / 0.25));
+  if (k === shownBeat) return;
+  shownBeat = k;
+  const [, crumbs, what, how] = BEATS[k];
+  $("crumbs").textContent = crumbs; $("what").innerHTML = rich(what); $("how").innerHTML = rich(how);
+}
+
+// ------------------------------------------------------------------ setup and playback
+function fitStage() {
+  const render = document.body.classList.contains("render");
+  const room = { w: innerWidth, h: innerHeight - (render ? 0 : 52) };
+  const s = render ? 1 : Math.min(room.w / W, room.h / H);
+  $("stage").style.transform = `translate(${(room.w - W * s) / 2}px, ${(room.h - H * s) / 2}px) scale(${s})`;
+}
+
+const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let now = 0, playing = false, last = 0;
+function seek(t) {
+  now = Math.max(0, Math.min(DURATION, t));
+  draw(now);
+  $("scrub").value = now;
+  $("play").textContent = playing ? "Pause" : REDUCED ? "Next" : "Play";
+}
+window.seek = seek;
+const settled = (k) => Math.min(DURATION, (BEATS[k + 1]?.[0] ?? DURATION + 0.3) - 0.3);  // whole: before the caption's fade
+const beatAt = (t) => Math.max(0, BEATS.findLastIndex((b) => t + 0.02 >= b[0]));
+function step(dir) {
+  playing = false;
+  const k = beatAt(now), into = now > BEATS[k][0] + 0.3 && !REDUCED;
+  const j = Math.max(0, Math.min(BEATS.length - 1, dir > 0 ? k + 1 : into ? k : k - 1));
+  seek(REDUCED ? settled(j) : BEATS[j][0]);
+}
+function tick(ms) {
+  if (!playing) return;
+  seek(now + (ms - last) / 1000);
+  last = ms;
+  if (now >= DURATION) { playing = false; seek(now); return; }
+  requestAnimationFrame(tick);
+}
+function toggle() {
+  if (REDUCED) { step(1); return; }
+  playing = !playing;
+  if (playing) {
+    if (now >= DURATION) now = 0;
+    last = performance.now();
+    requestAnimationFrame(tick);
+  }
+  seek(now);
+}
+
+async function init() {
+  if (new URLSearchParams(location.search).has("render")) document.body.classList.add("render");
+  await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 3000))]);
+  if (window.CARD_ART && CARD_ART.background) $("bg").style.backgroundImage = `url(${CARD_ART.background})`;
+  build();
+  buildPanels();
+  BEATS = beats();
+  $("scrub").max = DURATION;
+  $("play").addEventListener("click", toggle);
+  $("next").addEventListener("click", () => step(1));
+  $("back").addEventListener("click", () => step(-1));
+  $("scrub").addEventListener("input", (e) => { playing = false; seek(+e.target.value); });
+  addEventListener("keydown", (e) => {
+    if (e.code === "Space") { e.preventDefault(); toggle(); }
+    if (e.code === "ArrowRight") step(1);
+    if (e.code === "ArrowLeft") step(-1);
+  });
+  addEventListener("resize", fitStage);
+  fitStage();
+  seek(REDUCED ? settled(0) : 0);
+  window.ready = true;
+}
+init();
+</script>
+</body>
+</html>

@@ -630,7 +630,7 @@ function seek(t) {
 }
 window.seek = seek;
 // A beat's settled moment: just before the next one starts (or the end), where each step's animation has finished.
-const settled = (k) => Math.min(DURATION, (BEATS[k + 1]?.[0] ?? DURATION + 0.01) - 0.01);
+const settled = (k) => Math.min(DURATION, (BEATS[k + 1]?.[0] ?? DURATION + 0.3) - 0.3);  // whole: before the caption's fade
 const beatAt = (t) => Math.max(0, BEATS.findLastIndex((b) => t + 0.02 >= b[0]));
 function step(dir) {
   playing = false;

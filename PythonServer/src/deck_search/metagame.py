@@ -135,18 +135,26 @@ def nash(table: np.ndarray, iters: int = 20_000) -> np.ndarray:
     return total / total.sum()
 
 
-def qre(table: np.ndarray, temperature: float = 0.02, iters: int = 5_000, step: float = 0.2) -> np.ndarray:
+def qre(table: np.ndarray, temperature: float = 0.02, iters: int = 20_000, step: float = 0.2) -> np.ndarray:
     """The logit quantal response equilibrium: x = softmax(table @ x / temperature), found by
     damped fixed-point iteration (unique in zero-sum games). Win rates are 0-1, so a temperature
-    of 0.02 means a deck 2 points better against the mix is played e times as much."""
+    of 0.02 means a deck 2 points better against the mix is played e times as much. At a low
+    temperature a fixed step can cycle instead of settling (it did on the price loop's tables,
+    2026-11-25), so the step halves whenever 100 iterations bring the mix no closer."""
     n = len(table)
     x = np.full(n, 1 / n)
+    best, since = np.inf, 0
     for _ in range(iters):
         u = table @ x / temperature
         response = np.exp(u - u.max())
         response /= response.sum()
-        if np.abs(response - x).max() < 1e-10:
+        gap = np.abs(response - x).max()
+        if gap < 1e-10:
             break
+        if gap < best * 0.999:
+            best, since = gap, 0
+        elif (since := since + 1) >= 100:
+            step, best, since = step / 2, gap, 0
         x = (1 - step) * x + step * response
     return x
 
