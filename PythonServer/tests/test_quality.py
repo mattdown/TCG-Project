@@ -3,13 +3,16 @@ import random
 import re
 from collections import Counter
 
+import pytest
+
 from src.cards.abilities import AbilitySampler, card_problems
+from src.cards.costing import CHOICE_PREMIUM, lopsided_choice, options, price, price_group
 from src.agents.heuristic_agent import HeuristicAgent
 from src.agents.match import play_match
 from src.agents.random_agent import RandomAgent
 from src.cards.generate import CardGenerator, generate_card_set, identity
-from src.cards.quality import (MAX_COMPLEXITY, complexity, disconnected_steps, dominated_options, quality_problems,
-                               skeleton)
+from src.cards.quality import (MAX_COMPLEXITY, complexity, disconnected_steps, dominated_options, lone_summon,
+                               quality_problems, skeleton)
 from src.cards.names import full_name, main_effect, static_kind
 from src.cards.theme import ACTION_WORDS, JOBS
 from src.cards.trace import Tracer, path_probability
@@ -58,6 +61,45 @@ def test_dominated_options():
     a = [choose("it", {"owner": "opponent", "cost_max": 2}), damage(3)]
     b = [choose("it", {"owner": "opponent", "cost_max": 4}), damage(1)]
     assert dominated_options(on_play({"choose_one": [a, b]})) == []
+
+
+def test_a_choose_one_is_priced_by_its_best_option_in_that_options_own_group():
+    """Groups are calibrated apart, so each option pays its own group's scale, whatever the order."""
+    draw = [{"effect": "draw", "amount": 2, "target": "you"}]
+    summon = [{"effect": "summon", "token": {"name": "Sporeling", "power": 2, "health": 1}, "amount": 2, "target": "you"}]
+    action = lambda *opts: {"kind": "on_resolve", "steps": [{"choose_one": list(opts)}]}
+    alone = lambda steps: {"kind": "on_resolve", "steps": steps}
+    scales = {"action, draw": 4.0, "action, summon": 0.5}
+    for a in (action(draw, summon), action(summon, draw)):
+        assert [price(o, "action", scales) for o in options(a)] in (
+            [price(alone(draw), "action", scales), price(alone(summon), "action", scales)],
+            [price(alone(summon), "action", scales), price(alone(draw), "action", scales)])
+        assert price(a, "action", scales) == pytest.approx(
+            CHOICE_PREMIUM * max(price(alone(draw), "action", scales), price(alone(summon), "action", scales)))
+    assert price_group(action(draw, summon), "action") == price_group(action(summon, draw), "action")
+    assert options(alone(draw)) == [] and lopsided_choice(alone(draw), "action") == []
+
+
+def test_a_choice_where_one_option_is_worth_far_less_is_no_choice():
+    draw5 = [{"effect": "draw", "amount": 5, "target": "you"}]
+    duelist = [choose("it", {"owner": "you"}), {"effect": "grant_keyword", "keyword": "duelist", "value": 1, "target": {"ref": "it"}}]
+    act = lambda *opts: {"kind": "on_resolve", "steps": [{"choose_one": list(opts)}]}
+    assert lopsided_choice(act(draw5, duelist), "action")
+    assert lopsided_choice(act([gain(2)], [gain(3)]), "action") == []  # close enough to be a real choice
+    cards = generate_card_set(400, seed=2, classes=True, prefix="T")
+    chosen = [c for c in cards.cards if c.abilities and options(c.abilities[0])]
+    assert chosen and not any(lopsided_choice(c.abilities[0], c.type) for c in chosen)
+
+
+def test_an_action_that_only_summons_one_unit_isnt_made():
+    summon = lambda n: {"effect": "summon", "token": {"name": "Sprout", "power": 2, "health": 2}, "amount": n, "target": "you"}
+    act = lambda *steps: {"kind": "on_resolve", "steps": list(steps)}
+    assert lone_summon(act(summon(1)), "action")
+    assert lone_summon(act(summon(2)), "action") == []  # two bodies for one card
+    assert lone_summon(act({"choose_one": [[summon(1)], [{"effect": "draw", "amount": 1, "target": "you"}]]}), "action") == []
+    assert lone_summon(on_play(summon(1)), "unit") == []  # a unit that brings a friend
+    cards = generate_card_set(400, seed=2, classes=True, prefix="T")
+    assert not any(lone_summon(c.abilities[0], c.type) for c in cards.cards if c.abilities)
 
 
 def test_skeleton_ignores_numbers_and_optionally_jobs():

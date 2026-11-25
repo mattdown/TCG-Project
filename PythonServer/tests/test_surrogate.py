@@ -31,9 +31,10 @@ def decks(cards, n, seed=0):
 
 
 def test_job_filters_link_to_that_jobs_units_in_the_right_deck(cards, encoder):
-    payoff = next((c, f) for c in cards.cards for _, f in card_ability_graph(c).filters
-                  if set(f) <= {"trait", "owner"} and "trait" in f and f.get("owner") == "you")
-    card, f = payoff
+    job_filter = lambda f: set(f) <= {"trait", "owner"} and "trait" in f and f.get("owner") == "you"
+    # a card whose only filters are one job's, so every link from it is that filter's
+    card, f = next((c, fs[0]) for c in cards.cards if (fs := [f for _, f in card_ability_graph(c).filters])
+                   and all(job_filter(f) and f["trait"] == fs[0]["trait"] for f in fs))
     job = f["trait"]
     units = [c for c in cards.cards if c.type == "unit" and c is not card]
     with_job = [c.id for c in units if job in c.traits][:4]

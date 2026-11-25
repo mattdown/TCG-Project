@@ -1179,6 +1179,41 @@ Each class's best deck: Meadow 50.0%, Moss 54.6%, Glow 56.0%, Frost 60.6%, Bog 6
 Rounds, final table and set: `data/price_loop/set_1000_cjpt_v8b/`; log
 `PythonServer/data/price_loop_cjpt_v8b.log`.
 
+### Jobs in class decks: the same drift (2026-11-24, `set_1000_cjpt`)
+
+Home jobs shape the set but don't hold decks together. In the loop's final set, 64–81% of each
+class's units are on its two home jobs (Ember 81%, Glow 65%, Bog 64%); neutral units spread
+evenly over all six. 211 of 704 class cards (30%) name a job, 131 of them only home jobs.
+
+| Decks | Units on home jobs | Jobs per deck |
+|---|---|---|
+| Random class decks (`random_deck`, 70% focus) | 77% | 5.0 |
+| The v8 search's elites (2,500 decks) | 59% (best 10%: 56%) | 5.6 |
+| The loop's final table | 54% (weighted by the mix: 50%) | 5.4 |
+
+- **Drift:** a mutation swaps in any card of the class pool or the neutrals, whatever its job;
+  with 35% neutrals that settles at about 57% home jobs, where the elites are.
+- **No pull back:** the share of home jobs correlates −0.22 with fitness. Building around jobs
+  doesn't pay yet: the payoffs aren't strong or common enough to beat the best-value cards.
+  Left for part 2b (roadmap): mutations weighted by focus jobs, and more job payoffs.
+
+### Choose one, priced by its first option (2026-11-25, `set_1000_cjpt`)
+
+A choose one was priced in its first option's group, at that group's scale, so the order of the
+options set the price. In the loop's final set, 72 of 88 choose-ones have options in different
+groups. Four "draw, or summon" actions hit the 10-mana cap (Ember Gossip, Starlit Scouting, Glow
+Insight; Bonfire Scouting at 9): the summon option's value at the draw scale (4.15 against
+0.63). Priced per option (`costing.options`), each is about 2 mana. Bonfire Gathering ("summon a
+2/1, or draw 3 cards") went the other way, 1 mana for a draw-3 option worth 5 points.
+
+- **Dead cards survive deck search:** Ember Gossip is in one of the table's 36 decks, the one
+  the server offers as Ember's best. Against the 12 most-played decks (22 games, v8), it was drawn
+  in 18 and played in none. One unplayable card in 30 costs less than the noise, and per-card
+  fixes only nerf.
+- **Most choices weren't choices:** priced per option, the median choose-one's cheaper option is
+  worth 0.24 of the other (quartiles 0.10 and 0.50); 59 of 88 fall under half. The new quality
+  test rejects them: a newly generated set of 1,000 has 36 choose-ones, none lopsided.
+
 ### The learned cost model (2026-11-23, `set_1000_cjp`)
 
 A value per card from a GNN over the card alone (its node and its ability nodes, no deck

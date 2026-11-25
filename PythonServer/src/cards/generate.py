@@ -14,9 +14,9 @@ from dataclasses import dataclass, field, replace
 
 from src.cards import classes as cls
 from src.cards.abilities import AbilitySampler, render, validate
-from src.cards.costing import GROUP_SCALE, price, price_group, round_points
+from src.cards.costing import GROUP_SCALE, lopsided_choice, price, price_group, round_points
 from src.cards.names import Namer
-from src.cards.quality import ACTION_COMPLEXITY, MAX_COMPLEXITY, complexity, quality_problems, skeleton
+from src.cards.quality import ACTION_COMPLEXITY, MAX_COMPLEXITY, complexity, lone_summon, quality_problems, skeleton
 from src.cards.schema import Card, CardSet
 from src.cards.theme import JOBS, SPECIES
 from src.cards.vanilla import (ARCHETYPES, ARCHETYPE_KEYWORDS, COST_WEIGHTS, KEYWORD_RANGE, MIN_STATS_VALUE,
@@ -127,7 +127,8 @@ class CardGenerator:
         self._register(a)
         if problems := validate(ability, card_type):
             a.stopped_at, a.problems = "grammar", problems
-        elif problems := quality_problems(ability, self.max_complexity + (ACTION_COMPLEXITY if card_type == "action" else 0)):
+        elif problems := (quality_problems(ability, self.max_complexity + (ACTION_COMPLEXITY if card_type == "action" else 0))
+                          or lopsided_choice(ability, card_type) or lone_summon(ability, card_type)):
             a.stopped_at, a.problems = "quality", problems
         else:
             try:

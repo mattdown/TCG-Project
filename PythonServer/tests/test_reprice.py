@@ -32,8 +32,8 @@ def test_repriced_cards_are_what_the_generator_would_make_at_the_new_prices(card
     scales = GROUP_SCALE | new
     assert repriced.notes["group_scale"] == scales and changes
     for before, after in zip(card_set.cards, repriced.cards):
-        if not before.abilities or price_group(before.abilities[0], before.type) not in new:
-            assert after == before  # other groups don't move
+        if not before.abilities or price(before.abilities[0], before.type) == price(before.abilities[0], before.type, scales):
+            assert after == before  # cards whose price didn't change don't move
             continue
         assert (after.name, after.abilities, after.keywords, after.aspects) == \
                (before.name, before.abilities, before.keywords, before.aspects)
@@ -69,6 +69,16 @@ def test_repricing_chains_from_the_prices_a_set_was_given(card_set):
     once, _ = reprice(card_set, {"action, draw": 5.1})
     twice, _ = reprice(once, {"action, draw": 5.1})
     assert twice.cards == once.cards  # already at those prices
+
+
+def test_a_unit_that_must_survive_damage_keeps_2_health_when_repriced():
+    from src.cards.abilities import card_problems
+    cards = generate_card_set(600, seed=3, classes=True, prefix="T")
+    needy = [c for c in cards.cards if c.type == "unit" and c.abilities and card_problems("unit", 1, dict(c.keywords), c.abilities)]
+    assert needy
+    cheap = {g: 0.01 for g in GROUP_SCALE} | {price_group(c.abilities[0], c.type): 50.0 for c in needy}
+    repriced, _ = reprice(cards, cheap)  # would fail to build any card left at 1 health
+    assert all(c.health >= 2 for c in repriced.cards if c.id in {n.id for n in needy})
 
 
 def test_taxing_an_old_sets_plain_neutrals_takes_the_tax_from_their_stats_once(card_set):

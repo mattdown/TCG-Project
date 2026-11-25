@@ -45,6 +45,11 @@ test: how close to balance does a set priced by the learned cost model start, be
 - [ ] **Generate the ~3,000-card class set,** and check that each class gets enough strong class
   cards: Meadow had 7 against Bog's 37 on `set_1000_cjp`, and was left out of the final mix with
   a best deck of 50%.
+- [ ] **Jobs that hold decks together:** deck search drifts off the home jobs (elites 54–59% on
+  them, against 77% for random class decks), and the best decks are slightly less focused
+  (results.md, 2026-11-24). Weight mutations by the deck's focus jobs, as `NEUTRAL_PICK` does for
+  neutrals, so a deck leaves its jobs only if that wins; and give the grammar batch more and
+  stronger job payoffs (30% of class cards name a job now), or raise `HOME_JOB`.
 - [ ] **Price it with the learned cost model** (`scripts.cost_model`, results.md, 2026-11-23):
   each card's cost or stats moved towards zero surplus. Check that it starts nearer balance than
   the hand-written value table gives, then replace the table. The model can't see deck context:
@@ -53,6 +58,9 @@ test: how close to balance does a set priced by the learned cost model start, be
   half random and half elite decks, judged with `scripts.benchmark --decks` on the held-out
   set's elites (v7c2, fine-tuned on random decks only, lost its lead there; results.md,
   2026-11-19).
+- [ ] **Card ablations, near the final set:** take a kind of card out (actions that only summon,
+  say) and check whether play and deckbuilding still look the same (the metagame, the style
+  measures, what decks are built from). Cards that change nothing can go.
 - [ ] **The final balance:** MAP-Elites (surrogate-assisted, a bigger budget for the bigger deck
   space), the price loop with per-card fixes (`--fix-target`) until the best deck stays under
   60%, then a fresh search on the final prices for a deck the loop missed.
@@ -98,6 +106,10 @@ Rule: general tests on the tree's shape, never rules about particular cards.
 - [ ] **Second grammar batch:** interacting with abilities and making cards (ability-generation.md,
   "What's missing" 8 and 9), and what's left of 2, 3, 5 and 10 (split damage that can hit the
   hero, a draw trigger).
+- [ ] **Choose-one options that fit each other:** the sampler draws the second option as any
+  effect, so most draws are lopsided and the quality test throws them away (88 choose-ones in a
+  set of 1,000 before it, 36 after). Draw the second option's amount to match the first's price
+  instead, so the spells style keeps its choices.
 - [ ] Split damage is rare (7 in `set_1000_g2`): the variety stage keeps few of one shape. Raise
   its weight if deck search needs more of it.
 
@@ -185,8 +197,8 @@ Rule: general tests on the tree's shape, never rules about particular cards.
 - The `for_each` step and items aren't in the engine ("for each" amounts are).
 - A new set's ability prices still start from a hand-written value table; the price loop then
   scales them per effect group from the metagame (the learned cost model doesn't price sets yet).
-- Dominated "choose one" options are only caught when both options have the same shape; abilities
-  equal to a keyword aren't caught.
+- "Choose one" options of different shapes are compared only by price (`lopsided_choice`), as
+  rough as the prices; abilities equal to a keyword aren't caught.
 - Training runs on the CPU of one machine (self-play in up to 4 worker processes).
 - The opponent's hand and deck are counts only, with no belief model. Search (`SearchAgent`)
   covers only the agent's own turn and guesses the opponent's cards from the set (a prior).

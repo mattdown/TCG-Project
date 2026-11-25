@@ -30,6 +30,8 @@ TRIGGER_USES = {"on_play": 1.0, "on_defeated": 0.77, "on_attack_hero": 0.43, "on
                 "ally_defeated": 0.87, "damaged": 0.43, "action_played": 0.51, "token_summoned": 0.32}
 NARROW_FACTOR = 0.5  # per condition or restriction (quality.narrowing): each about halved the hits measured
 IF_FACTOR = 0.5  # "if it was defeated, …"
+CHOICE_PREMIUM = 1.1  # a choose one is worth a little more than its best option: you pick the one that fits
+CHOICE_BALANCE = 0.5  # an option priced under this share of another is never picked: not a real choice
 RANDOM_TARGET = 0.85  # a random target instead of a chosen one (0.65 guessed; cards with one measured 1.23-1.38x
                       # underpriced at that, experiments.py effects, 2026-11-18)
 
@@ -86,7 +88,7 @@ def steps_value(steps: list, card_type: str | None = None, random_names: frozens
             total += max(0.0, steps_value(step["if_you_do"], card_type, random_names)
                          - steps_value(step["may"], card_type, random_names))
         elif "choose_one" in step:
-            total += 1.1 * max(steps_value(b, card_type, random_names) for b in step["choose_one"])
+            total += CHOICE_PREMIUM * max(steps_value(b, card_type, random_names) for b in step["choose_one"])
     return total
 
 
@@ -155,14 +157,44 @@ def round_points(value: float) -> int:
     return math.floor(value + 0.5)
 
 
+def options(ability: dict) -> list[dict]:
+    """A choose one as one ability per option (its choose-one step replaced by that option's
+    steps); empty for any other ability. Options are priced apart because groups are calibrated
+    apart: a draw option and a summon option aren't in the same units until each has its own
+    group's scale (Ember Gossip, "draw 2 or summon two 2/1s", priced as draw, cost 10 mana)."""
+    steps = ability.get("steps", [])
+    at = next((i for i, step in enumerate(steps) if "choose_one" in step), None)
+    if at is None:
+        return []
+    return [ability | {"steps": steps[:at] + branch + steps[at + 1:]} for branch in steps[at]["choose_one"]]
+
+
 def price_group(ability: dict, card_type: str) -> str:
     """Cards are calibrated in groups: card type and main effect ("unit, deal_damage", "action,
-    summon"), or the kind of static ability ("unit, static lord")."""
+    summon"), or the kind of static ability ("unit, static lord"). A choose one is in its priciest
+    option's group (at GROUP_SCALE, so a card doesn't change groups as the loop moves prices)."""
+    if opts := options(ability):
+        return price_group(max(opts, key=lambda o: price(o, card_type)), card_type)
     what = f"static {static_kind(ability)}" if ability["kind"] == "static" else main_effect(ability)
     return f"{card_type}, {what}"
 
 
 def price(ability: dict, card_type: str, scales: dict[str, float] | None = None) -> float:
-    """What a card with this ability pays for it, in budget points; `scales` replaces GROUP_SCALE."""
+    """What a card with this ability pays for it, in budget points; `scales` replaces GROUP_SCALE.
+    A choose one pays CHOICE_PREMIUM times its best option, each option priced in its own group."""
     scales = GROUP_SCALE if scales is None else scales
+    if opts := options(ability):
+        return CHOICE_PREMIUM * max(price(o, card_type, scales) for o in opts)
     return ability_value(ability, card_type) * scales.get(price_group(ability, card_type), 1.0)
+
+
+def lopsided_choice(ability: dict, card_type: str, scales: dict[str, float] | None = None) -> list[str]:
+    """A choose one whose cheapest option is priced under CHOICE_BALANCE of its best is no choice:
+    the best one is always picked. Options of the same shape are compared exactly by
+    quality.dominated_options; this compares any two, by price, so it is only as good as the prices."""
+    prices = [price(o, card_type, scales) for o in options(ability)]
+    if not prices or min(prices) >= CHOICE_BALANCE * max(prices):
+        return []
+    lo, hi = prices.index(min(prices)), prices.index(max(prices))
+    return [f"choose one: option {lo + 1} is worth under half of option {hi + 1} "
+            f"(price {prices[lo]:.1f} against {prices[hi]:.1f}), so it would never be picked"]

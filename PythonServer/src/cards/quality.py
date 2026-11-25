@@ -142,6 +142,15 @@ def dominated_options(ability: dict) -> list[str]:
     return problems
 
 
+def lone_summon(ability: dict, card_type: str) -> list[str]:
+    """An action that only summons one unit is that unit with extra steps: make the unit instead.
+    Summoning two, or a summon with anything else (another step, a choice), stays."""
+    steps = ability.get("steps", [])
+    if card_type == "action" and len(steps) == 1 and steps[0].get("effect") == "summon" and steps[0]["amount"] == 1:
+        return ["an action that only summons one unit is just that unit"]
+    return []
+
+
 def quality_problems(ability: dict, max_complexity: int = MAX_COMPLEXITY) -> list[str]:
     """Problems that make an ability not worth generating; empty means it passes."""
     problems = []

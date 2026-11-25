@@ -14,6 +14,7 @@ sets from before that was recorded were priced with today's GROUP_SCALE.
 """
 from dataclasses import dataclass, replace
 
+from src.cards.abilities import card_problems
 from src.cards.classes import NEUTRAL_TAX
 from src.cards.costing import GROUP_SCALE, price, price_group, round_points
 from src.cards.schema import Card, CardSet
@@ -42,6 +43,18 @@ def _shape(power: int, health: int, total: int) -> tuple[int, int]:
     return p, total - p
 
 
+def fit(card: Card, cost: int, total: int) -> tuple[int, int, int]:
+    """Cost, power and health for `total` stat points in the card's shape, kept legal: a unit whose
+    ability needs it to survive damage keeps 2 health (a point from power, else a mana more)."""
+    power, health = _shape(card.power, card.health, total)
+    if card_problems("unit", health, dict(card.keywords), card.abilities):
+        if power > 1:
+            power, health = power - 1, health + 1
+        else:
+            cost, health = min(cost + 1, MAX_COST), health + 2
+    return cost, power, health
+
+
 def reprice_card(card: Card, old: dict[str, float], new: dict[str, float]) -> Card:
     if not card.abilities:
         return card
@@ -56,8 +69,7 @@ def reprice_card(card: Card, old: dict[str, float], new: dict[str, float]) -> Ca
         cost, total = cost + 1, total + 2
     while total > sum(MAX_STATS.values()) and cost > 0:  # more stats than a unit can hold: costs less
         cost, total = cost - 1, total - 2
-    total = min(max(total, MIN_STATS_VALUE), sum(MAX_STATS.values()))
-    power, health = _shape(card.power, card.health, total)
+    cost, power, health = fit(card, cost, min(max(total, MIN_STATS_VALUE), sum(MAX_STATS.values())))
     return replace(card, cost=cost, power=power, health=health)
 
 

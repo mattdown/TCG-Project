@@ -68,6 +68,8 @@ Legal isn't the same as worth generating. Four tests, each a general property of
 | **Narrowing budget** | At most `MAX_NARROWING` = 1 condition or restriction (damaged, cost ≤ n, job) on a filter that picks cards. Filters inside a condition or a "for each" count aren't counted again. In self-play each one roughly halved how often an ability hit; with two or more, abilities almost never fired (`experiments.py fire`). | "When this unit is defeated, if you have 2 or more other Chef units, chosen damaged enemy unit gets −2 power" (fired 0 times in 122 plays) |
 | **Connected steps** | Every step after the first must act on a card that an earlier step acted on, or ask about it ("if it was defeated"). Choices only name a card and aren't counted. "You may … if you do" and choose one connect their parts by construction. | Unrelated effects glued together: "+1 health this turn. Deal 1 damage to the enemy hero." |
 | **No dominated options** | In a choose one, an option with the same shape as another (the same tree apart from its numbers) that is no bigger in any number is never worth picking. Every number in the grammar is better bigger for whoever chooses it, so no knowledge of particular effects is needed. | "Choose one: draw 2 cards, or draw a card." Also the same option twice. |
+| **Not just a unit** (`quality.lone_summon`) | An action whose only step summons one unit is that unit with extra steps. Summoning two, or a summon with another step or option, stays. | "Summon a 4/3 Fruiting Bud." |
+| **A real choice** (`costing.lopsided_choice`) | In a choose one, every option is priced at least half of the best one (`CHOICE_BALANCE`), each in its own price group. Options of different shapes can only be compared by price, so this is as good as the prices: it runs at the generator's prices. | "Choose one: draw 5 cards, or a unit of yours gains Duelist +1 this turn." |
 
 The complexity budget is the main lever on how wild the set is. 4 rejects about 6% of raw
 draws. Actions get 2 more nodes (`ACTION_COMPLEXITY`): an action is only its ability. Raising it later (by rarity, for example) is a one-line change.
@@ -494,3 +496,19 @@ for checking the engine and client. It uses the same pipeline.
   in most class decks of the v8 loop's final table. Older sets take it in place with
   `reprice.tax_plain_neutrals`: `set_1000_cjpt` is the v8 loop's final set taxed (207 cards, 6 of
   them a mana dearer), `heldout_200_cjpt` the held-out set (46 cards).
+- **2026-11-25, choose one.** Each option is priced on its own, in its own group with that
+  group's scale, and the card pays 1.1× its best option (`costing.options`, `CHOICE_PREMIUM`);
+  its group is its priciest option's. Before, a choose one was priced in its first option's
+  group, so the order of the options set the price: Ember Gossip ("draw 2 cards, or summon two
+  2/1s") paid the draw scale on a summon's value, 8 mana at generation and 10 after the loop,
+  while Bonfire Gathering ("summon a 2/1, or draw 3 cards") paid the summon scale on draw 3 and
+  cost 1. New quality test, a real choice (`lopsided_choice`): the sampler draws the second
+  option as any effect, so the median option was worth a quarter of the other (59 of 88
+  choose-ones in the loop's final set fail it); a set of 1,000 now has 36 choose-ones instead of
+  88, none lopsided. Repricing keeps units whose ability needs them to survive damage at 2 health
+  (`reprice.fit`).
+- **2026-11-25, lone summons.** New quality test (`lone_summon`): no action whose only step
+  summons one unit; it is a unit card that counts as an action, so a spells deck could be a units
+  deck. The loop's final set had 26 (and 71 copies in its final table's 36 decks: at the summon
+  scale, 0.63, "summon a 4/3" costs 2 mana). A new set of 1,000 has none, but 34 of its 250
+  actions only summon two units (15 before), since redrawn summons land there.

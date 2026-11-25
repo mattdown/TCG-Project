@@ -21,7 +21,7 @@ from dataclasses import dataclass, replace
 
 import numpy as np
 
-from src.cards.reprice import MAX_COST, _shape
+from src.cards.reprice import MAX_COST, fit
 from src.cards.schema import Card, CardSet
 from src.cards.vanilla import MIN_STATS_VALUE
 from src.deck_search.map_elites import Deck
@@ -59,7 +59,7 @@ def nerf(card: Card) -> Card:
     cost, total = card.cost, card.power + card.health - 2
     if total < MIN_STATS_VALUE:
         cost, total = min(cost + 1, MAX_COST), total + 2
-    power, health = _shape(card.power, card.health, max(total, MIN_STATS_VALUE))
+    cost, power, health = fit(card, cost, max(total, MIN_STATS_VALUE))
     return replace(card, cost=cost, power=power, health=health)
 
 
