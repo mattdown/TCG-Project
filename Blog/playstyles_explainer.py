@@ -12,7 +12,7 @@ read from the code or a real run and baked in:
 - the measures are the ones MAP-Elites records for every deck it plays (src/deck_search/map_elites.py: play,
   Tally), and a deck's place on the ring is ring_point: each measure in standard deviations from the first
   random decks' mean, summed as six vectors 60 degrees apart;
-- the decks are the elites of a real per-class search with the v8 agent on set_1000_cjpt (ARCHIVE): 2,500 decks
+- the decks are the elites of a real per-class search with the v8 agent on set_1000_cr (ARCHIVE): 2,500 decks
   played, about 85 elites a class.
 """
 import argparse
@@ -31,7 +31,7 @@ from src.game.terms import ASPECT_NAMES, ASPECTS, TERMS, keyword_text  # noqa: E
 
 ROOT = Path(__file__).parents[1]
 TEMPLATE = Path(__file__).with_name("playstyles_explainer.html")
-ARCHIVE = ROOT / "PythonServer" / "data" / "elites" / "set_1000_cjpt.tcgnet_v8.json"
+ARCHIVE = ROOT / "PythonServer" / "data" / "elites" / "set_1000_cr.tcgnet_v8.json"
 SUMMARY = ("The six play styles of an AI-playtested trading card game (aggro, swarm, growth, fortress, control and "
            "spells) on a ring, where each class takes two neighbouring styles: what the card generator makes more of "
            "for each style and never makes for a class's opposite styles, how each style is measured in self-play "

@@ -80,6 +80,19 @@ def test_a_choose_one_is_priced_by_its_best_option_in_that_options_own_group():
     assert options(alone(draw)) == [] and lopsided_choice(alone(draw), "action") == []
 
 
+def test_each_effect_pays_its_own_groups_scale_wherever_it_is():
+    """A follow-up summon on a damage card pays the summon scale, not the damage card's."""
+    target = choose("it")
+    hit = {"effect": "deal_damage", "amount": 2, "target": {"ref": "it"}}
+    summon = {"effect": "summon", "token": {"name": "Puffling", "power": 3, "health": 1}, "amount": 2, "target": "you"}
+    act = lambda *steps: {"kind": "on_resolve", "steps": list(steps)}
+    combo = act(target, hit, {"if": {"defeated": "it"}, "then": [summon]})
+    scales = {"action, deal_damage": 5.0, "action, summon": 0.5}
+    alone = price(act(target, hit), "action", scales)
+    assert price(combo, "action", scales) == pytest.approx(alone + 0.5 * price(act(summon), "action", scales))
+    assert price_group(combo, "action") == "action, deal_damage"  # grouped by its main effect
+
+
 def test_a_choice_where_one_option_is_worth_far_less_is_no_choice():
     draw5 = [{"effect": "draw", "amount": 5, "target": "you"}]
     duelist = [choose("it", {"owner": "you"}), {"effect": "grant_keyword", "keyword": "duelist", "value": 1, "target": {"ref": "it"}}]

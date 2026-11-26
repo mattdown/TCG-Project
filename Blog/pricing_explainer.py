@@ -5,18 +5,18 @@
 
 Run from the repository root; it uses PythonServer's environment and reads saved runs (no games are played).
 
-Three steps, each with the real numbers of the v8 price loop on set_1000_cjpt (PythonServer/data/price_loop/
-set_1000_cjpt_v8 for rounds 1-4, set_1000_cjpt_v8b for round 5):
+Three steps, each with the real numbers of the v8 price loop on set_1000_cr (PythonServer/data/price_loop/
+set_1000_cr_v8, five rounds):
 
 1. The first guess (src/cards/costing.py): a hand-written value for each effect, a share for what a card type pays
    for it, and a scale per price group; a unit pays its price out of its stat budget (2 x cost + 1), an action costs
    half its price in mana. Two real cards of the loop's final set are worked through with the code's own numbers.
 2. Tuning the population (src/deck_search/price_loop.py, price_step): each round, a group's price moves with the
    correlation between how many of its cards a metagame deck holds and how well that deck does against the mix.
-   The correlations are recomputed here from each round's decks and table, with the groups as the loop had them
-   (a choose one went by its first option until 2026-11-25), and match the round files.
+   The correlations are recomputed here from each round's decks and table, with the loop's own groups
+   (price_loop.card_group), and match the round files.
 3. Per-card fixes (src/deck_search/card_fixes.py): the deck that still wins most has each card nerfed in turn on
-   the same deals; the cards that carry it most get dearer. The carriers come from the loops' logs.
+   the same deals; the cards that carry it most get dearer. The carriers come from the loop's log.
 """
 import argparse
 import json
@@ -30,12 +30,12 @@ import numpy as np
 from card_explorer import card_json  # next to this file; it puts PythonServer on the path
 from card_generation_visualiser import OUT, render
 from card_lab import bake, describe
-from src.cards.costing import (EFFECT_VALUE, PRICE_SCALE, RANDOM_TARGET, TRIGGER_USES, ability_value,  # noqa: E402
+from src.cards.costing import (EFFECT_VALUE, PRICE_SCALE, RANDOM_TARGET, TRIGGER_USES,  # noqa: E402
                                price, price_group, round_points)
-from src.cards.names import main_effect, static_kind  # noqa: E402
 from src.cards.quality import narrowing  # noqa: E402
 from src.cards.schema import Card, CardSet, load_card_set  # noqa: E402
 from src.cards.vanilla import keyword_value, stat_budget  # noqa: E402
+from src.deck_search.price_loop import card_group  # noqa: E402
 from src.game.terms import ASPECT_NAMES, TERMS  # noqa: E402
 
 TEMPLATE = Path(__file__).with_name("pricing_explainer.html")
@@ -46,28 +46,20 @@ SUMMARY = ("How the cards of an AI-playtested trading card game get their prices
            "for the deck that still dominates (nerf each of its cards in turn on the same deals, and make the cards "
            "that carry it dearer). Real numbers from five rounds of the price loop.")
 SERVER = Path(__file__).parents[1] / "PythonServer"
-LOOPS = [SERVER / "data" / "price_loop" / "set_1000_cjpt_v8", SERVER / "data" / "price_loop" / "set_1000_cjpt_v8b"]
-LOGS = [SERVER / "data" / "price_loop_cjpt_v8.log", SERVER / "data" / "price_loop_cjpt_v8b.log"]
-START = SERVER / "cardsets" / "set_1000_cjpt.json"  # the set the loop started from
-FINAL = LOOPS[-1] / "set_1000_cjpt.json"
-WORKED = ("S4-058", "S4-239")  # Cinder Pelting (deal 7, an action) and Morel Lamplighter (on play, deal 5, a unit)
-SCATTER = (2, "action, draw")  # the round and group shown as a scatter
-GUARD = (3, "unit, discard")  # a group the min-usage guard kept from rising
-TRACKED = ("action, draw", "action, deal_damage", "unit, deal_damage", "unit, summon", "unit, discard", "unit, draw")
+LOOPS = [SERVER / "data" / "price_loop" / "set_1000_cr_v8"]
+LOGS = [SERVER / "data" / "price_loop_cr_v8.log"]
+START = SERVER / "cardsets" / "set_1000_cr.json"  # the set the loop started from
+FINAL = LOOPS[-1] / "set_1000_cr.json"
+WORKED = ("S5-823", "S5-171")  # Rime Ambush (deal 7 at random, an action) and Truffle Miner (on play, deal 1, a unit)
+SCATTER = (1, "action, deal_damage")  # the round and group shown as a scatter
+GUARD = (5, "unit, gain_crystal")  # a group the min-usage guard kept from rising
+TRACKED = ("action, deal_damage", "unit, deal_damage", "unit, gain_crystal", "action, buff", "unit, draw",
+           "unit, static debuff")
 TABLE_ROWS = ("deal_damage", "draw", "defeat", "return_to_hand", "freeze", "discard", "damage_hero", "heal_hero")
 
 
-def loop_group(card: Card) -> str:
-    """A card's price group as the loop had it: a choose one went by its first option (costing.price_group
-    since 2026-11-25 uses its priciest one). With this the round files' correlations come out exactly."""
-    if not card.abilities:
-        return "unit, keywords" if card.keywords else "unit, vanilla"
-    a = card.abilities[0]
-    return f"{card.type}, " + (f"static {static_kind(a)}" if a["kind"] == "static" else main_effect(a))
-
-
 def rounds() -> list[dict]:
-    """Every round of the loop, in order: rounds 1-4 of the first run, then the one more round."""
+    """Every round of the loop, in order."""
     return [json.loads(p.read_text()) for loop in LOOPS for p in sorted(loop.glob("round_*.json"))]
 
 
@@ -94,7 +86,6 @@ def worked(card: Card, scales: dict[str, float]) -> dict:
         value *= s["factor"]
         s["running"] = round(value, 2)
     assert narrowing(a) == 0 and abs(value - price(a, card.type, scales)) < 1e-6, card.id
-    assert abs(value / scales[group] - ability_value(a, card.type)) < 1e-6, card.id
     points = round_points(value)
     out = {"card": card_json(card), "group": group, "steps": steps, "price": round(value, 2), "points": points}
     if card.type == "action":
@@ -110,7 +101,7 @@ def scatter(r: dict, group: str, card_set: CardSet, sizes: Counter) -> dict:
     """One round's decks: how many of the group's cards each holds against its win rate against the mix."""
     mix = np.array(r["mix"])
     value = np.array(r["table"]) @ mix
-    n = np.array([sum(loop_group(card_set[i]) == group for i in d) for d in r["decks"]], dtype=float)
+    n = np.array([sum(card_group(card_set[i]) == group for i in d) for d in r["decks"]], dtype=float)
     corr = float(np.corrcoef(n, value)[0, 1])
     cfg = r["config"]
     change = max(-cfg["max_change"], min(cfg["max_change"], cfg["step"] * corr))
@@ -145,7 +136,7 @@ def pricing_data() -> dict:
     rs = rounds()
     for k, r in enumerate(rs):
         r["round_no"] = k + 1
-    sizes = Counter(loop_group(c) for c in start.cards)
+    sizes = Counter(card_group(c) for c in start.cards)
     cfg = rs[0]["config"]
 
     # Scales through the rounds: each round starts from the last one's, moved by the groups it changed.
@@ -170,7 +161,7 @@ def pricing_data() -> dict:
         "table": [{"effect": e, "value": EFFECT_VALUE[e]} for e in TABLE_ROWS],
         "price_scale": PRICE_SCALE,
         "worked": [worked(final[i], final.notes["group_scale"]) for i in WORKED],
-        "groups": len({loop_group(c) for c in start.cards if c.abilities}),
+        "groups": len({card_group(c) for c in start.cards if c.abilities}),
         "sizes": [{"group": g, "cards": n} for g, n in sizes.most_common() if g not in ("unit, keywords", "unit, vanilla")][:10],
         "scatter": scatter(rs[SCATTER[0] - 1], SCATTER[1], start, sizes),
         "guard": scatter(rs[GUARD[0] - 1], GUARD[1], start, sizes),
@@ -180,7 +171,7 @@ def pricing_data() -> dict:
         "carriers": per_card,
         "fixes": fixes,
         "best": best,
-        "finals": finals,  # the first run's final table (after round 4), then the one-more-round's (after round 5)
+        "finals": finals,  # the final table, after the last round's repricing
         "cards": cards,
     }
 

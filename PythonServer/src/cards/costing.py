@@ -70,25 +70,30 @@ def effect_value(step: dict, card_type: str | None = None) -> float:
     return value
 
 
-def steps_value(steps: list, card_type: str | None = None, random_names: frozenset = frozenset()) -> float:
+def steps_value(steps: list, card_type: str | None = None, random_names: frozenset = frozenset(),
+                scales: dict[str, float] | None = None) -> float:
+    """With `scales`, each effect is priced at its own group's scale ("action, summon" for a summon,
+    wherever it is in the tree): groups are calibrated apart, so a follow-up summon on a damage card
+    isn't worth the damage scale (Cinder Sting, "deal 2; if defeated, summon two 3/1s", 10 mana)."""
     total = 0.0
     for step in steps:
         if "choose" in step and step["choose"].get("chooser") == "random":
             random_names = random_names | {step["as"]}
         elif "repeat" in step:
-            total += step["repeat"] * steps_value(step["steps"], card_type, random_names)
+            total += step["repeat"] * steps_value(step["steps"], card_type, random_names, scales)
         elif "effect" in step:
             target = step["target"]
             random_ = isinstance(target, dict) and target.get("ref") in random_names
-            total += effect_value(step, card_type) * (RANDOM_TARGET if random_ else 1.0)
+            scale = scales.get(f"{card_type}, {step['effect']}", 1.0) if scales is not None else 1.0
+            total += effect_value(step, card_type) * (RANDOM_TARGET if random_ else 1.0) * scale
         elif "if" in step:
-            total += IF_FACTOR * steps_value(step["then"], card_type, random_names)
+            total += IF_FACTOR * steps_value(step["then"], card_type, random_names, scales)
         elif "may" in step:
             # What you get, less what you pay; never worth less than nothing, since you can decline.
-            total += max(0.0, steps_value(step["if_you_do"], card_type, random_names)
-                         - steps_value(step["may"], card_type, random_names))
+            total += max(0.0, steps_value(step["if_you_do"], card_type, random_names, scales)
+                         - steps_value(step["may"], card_type, random_names, scales))
         elif "choose_one" in step:
-            total += CHOICE_PREMIUM * max(steps_value(b, card_type, random_names) for b in step["choose_one"])
+            total += CHOICE_PREMIUM * max(steps_value(b, card_type, random_names, scales) for b in step["choose_one"])
     return total
 
 
@@ -107,12 +112,13 @@ def static_value(ability: dict, card_type: str | None = None) -> float:
     return total * NARROW_FACTOR ** narrowing(ability) * (PRICE_SCALE[card_type] if card_type else 1.0)
 
 
-def ability_value(ability: dict, card_type: str | None = None) -> float:
-    """Rough value of one ability in budget points; with `card_type`, its price (see price)."""
+def ability_value(ability: dict, card_type: str | None = None, scales: dict[str, float] | None = None) -> float:
+    """Rough value of one ability in budget points; with `card_type`, its price before group scales
+    (see price); with `scales` too, each effect at its own group's scale."""
     kind = ability["kind"]
     if kind == "static":
         return static_value(ability, card_type)
-    value = steps_value(ability["steps"], card_type)
+    value = steps_value(ability["steps"], card_type, scales=scales)
     if kind == "on_resolve":
         value *= NARROW_FACTOR ** narrowing(ability)
     elif kind == "triggered":
@@ -181,11 +187,12 @@ def price_group(ability: dict, card_type: str) -> str:
 
 def price(ability: dict, card_type: str, scales: dict[str, float] | None = None) -> float:
     """What a card with this ability pays for it, in budget points; `scales` replaces GROUP_SCALE.
-    A choose one pays CHOICE_PREMIUM times its best option, each option priced in its own group."""
+    Each effect pays its own group's scale, so a choose one pays CHOICE_PREMIUM times its best
+    option in that option's group; a static ability pays its kind's."""
     scales = GROUP_SCALE if scales is None else scales
-    if opts := options(ability):
-        return CHOICE_PREMIUM * max(price(o, card_type, scales) for o in opts)
-    return ability_value(ability, card_type) * scales.get(price_group(ability, card_type), 1.0)
+    if ability["kind"] == "static":
+        return ability_value(ability, card_type) * scales.get(price_group(ability, card_type), 1.0)
+    return ability_value(ability, card_type, scales)
 
 
 def lopsided_choice(ability: dict, card_type: str, scales: dict[str, float] | None = None) -> list[str]:

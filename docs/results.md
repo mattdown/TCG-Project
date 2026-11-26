@@ -1179,6 +1179,56 @@ Each class's best deck: Meadow 50.0%, Moss 54.6%, Glow 56.0%, Frost 60.6%, Bog 6
 Rounds, final table and set: `data/price_loop/set_1000_cjpt_v8b/`; log
 `PythonServer/data/price_loop_cjpt_v8b.log`.
 
+### The clean re-run (2026-11-26, `set_1000_cr`)
+
+Everything again on today's generator, for part 2a: a new set (`generate_card_set(1000, seed=0,
+classes=True)`: per-effect pricing, no lopsided choose-ones, no lone summons, the neutral tax),
+repriced to the last loop's group scales (172 cards moved). v8 needs no retraining: 74.5% against
+the heuristic on it (78.5% on `heldout_200_cjpt`, 400 games each). A fresh per-class v8 search
+(2,500 decks, surrogate-assisted, 80,000 games in 2 hours): 500 elites, 87% coverage. Then 5
+rounds of the price loop with the settled `qre`, per-card fixes and the same settings as the
+`cjpt` loop (about 9 hours).
+
+| Round | Effective decks | Effective classes | Mix | Best deck vs field | Class means | Fixed |
+|---|---|---|---|---|---|---|
+| start | | | Ember 100% | | | |
+| 1 | 4.8 | 1.3 | Ember 95% | 77.0% | 30.3–72.9% | Lion's-mane Lamplighter 1→2 mana, Bonfire Pelting 2→3 |
+| 2 | 4.9 | 3.6 | Moss 43%, Ember 34%, Meadow 15% | 77.7% | 42.5–61.1% | Smoulder Sprouting 2→3, Smoulder Ambush 2→3 |
+| 3 | 4.8 | 2.7 | Moss 60%, Frost 28%, Ember 10% | 71.7% | 44.1–55.7% | Fern Pelting 3→4, Lichen Feeding 1→2 |
+| 4 | 4.4 | 2.9 | Moss 50%, Glow 39% | 74.9% | 45.3–55.8% | Starlit Nurture 1→2, Firefly Growth 2→3 |
+| 5 | 12.5 | 4.6 | Glow 41%, Frost 22%, Moss 13%, Ember 13% | 63.6% | 46.8–53.0% | Cinder Thump 3→4 |
+| final table | 12.4 | 4.0 | Bog 37%, Moss 26%, Frost 19%, Glow 16% | 62.1% (Glow) | 38.4–56.9% | |
+
+Final class means: Bog 56.9%, Moss 52.9%, Frost 52.8%, Glow 51.3%, Ember 47.7%, Meadow 38.4%.
+Each class's best deck: Meadow 44.6%, Ember 54.4%, Frost 58.9%, Moss 59.9%, Bog 61.1%, Glow 62.1%.
+
+- **The same story as the `cjpt` loop:** one class takes the starting mix (Ember here, Bog
+  there), per-card fixes knock each round's leading deck down, and after five rounds the best
+  deck is 62.1% (61.5% there) with no single deck standing out. 9 cards fixed; 165 cards differ
+  from the starting set.
+- **Round 2's deck held on:** the Ember deck's round-1 fixes were worth 6.0 points, but it scored
+  77.7% in round 2: six new best responses joined the table and group prices moved. Two other
+  cards carried it then, and it left the top in round 3.
+- **Damage actions got dearer twice by the most a round allows** (4.81 → 5.87 → 7.01); unit damage
+  got cheaper three rounds running (3.16 → 2.11); crystal units rose four rounds (0.95 → 1.65) until
+  the min-usage guard held them in round 5.
+- **Meadow is still left out**, and further than before (best deck 44.6%, class mean 38.4%):
+  prices alone don't fix a thin class.
+- **Settled equilibrium:** the final table's Nash equilibrium has 6.2 effective decks (7 at 1% or
+  more); the smoothed one 12.3. Replaying every pair moves the Nash mix 51% of its weight, the
+  smoothed 33%.
+- **The play-style measures separate classes less here:** averaged over each class's elites, only
+  growth (Moss) is topped by a class that owns the style (3 of 6 on the `cjpt` search, 4 of 6 on
+  its strongest quarter; 1 of 6 here either way). The search fills the whole ring for every class
+  on purpose, so class averages say little; the measures themselves are unchanged.
+- **Elites are 31% neutral** (31% weighted by the mix).
+
+Set: `cardsets/set_1000_cr.json`. Search: `data/elites/set_1000_cr.tcgnet_v8.json`. Rounds, final
+table and set: `data/price_loop/set_1000_cr_v8/`; log `PythonServer/data/price_loop_cr_v8.log`.
+The server's decks: `data/elites/set_1000_cr_v8.json` and
+`data/metagame/set_1000_cr_v8.tcgnet_v8.json`. The part 2a explainers and the card explorer read
+this run.
+
 ### Jobs in class decks: the same drift (2026-11-24, `set_1000_cjpt`)
 
 Home jobs shape the set but don't hold decks together. In the loop's final set, 64–81% of each

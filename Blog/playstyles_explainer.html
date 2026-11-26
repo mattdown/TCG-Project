@@ -442,13 +442,17 @@ function beats() {
     `Each measure minus its mean, over its spread, both from the ${n(C.initial)} random decks the search started with. Now the six are comparable.`]);
   b.push([T.arrows, "Measuring a deck", "Six arrows, added up",
     "Each z-score is an arrow along its style's spoke: negative points the other way. Where the chain ends is the deck's place on the ring."]);
-  b.push([T.point, "Measuring a deck", `This ${CL[EX.class].name} deck plays aggro`,
-    `Its damage goes at the ${HERO} ${fmt(EX.z[0])} standard deviations more than a random deck's; the rest nearly cancel. The angle is its style, the length how strongly it leans to it.`]);
+  const lead = EX.z.map((z, j) => [z, j]).sort((a, b) => b[0] - a[0]), both = lead[1][0] > 0.6 * lead[0][0];
+  const sn = (k) => ST[lead[k][1]].name.toLowerCase();
+  b.push([T.point, "Measuring a deck", `This ${CL[EX.class].name} deck plays ${both ? `${sn(0)} and ${sn(1)}` : sn(0)}`,
+    `On the ${ST[lead[0][1]].measure}, it's ${fmt(lead[0][0])} standard deviations above a random deck` +
+    (both ? `; on the ${ST[lead[1][1]].measure}, ${fmt(lead[1][0])}` : "") + `. The rest count for less. The angle is its style, the length how strongly it leans to it.`]);
   b.push([T.elites, "Real decks", `${n(EL.length)} elites, every class all round`,
     `MAP-Elites keeps the best deck in each sector and band of the ring, so each class fills it on purpose: ${pct(Math.min(...own))}–${pct(Math.max(...own))} of its decks are in its own arc, near the quarter a random place would give.`]);
   b.push([T.top, "Real decks", "Where the strongest decks are",
     `${byTop.slice(0, 3).map(([v, name]) => `${name} ${pct(v)}`).join(", ")} of the strongest tenth sit in their own arc. ${low[1]}'s strongest don't (${pct(low[0])}): its best deck plays like ${nearest(lowBest.best.a)}.`]);
-  b.push([T.heat, "What the measures miss", `${right} of ${ST.length} measures rank an own class first`,
+  b.push([T.heat, "What the measures miss", `${right} of ${ST.length} measures rank${right === 1 ? "s" : ""} an own class first`,
+    `${right <= ST.length / 2 ? "The search fills the whole ring for every class on purpose, so a class's average over its elites says little about its own styles. " : ""}` +
     `${fortress && !fortress.own ? `The ${list(CL.filter((c) => c.styles.includes("fortress")).map((c) => c.name))} classes score low on Fortress: it counts healing and Guard units soaking damage, and neutral Guard units go in any deck. ` : ""}` +
     `${spells && !spells.own ? `${CL[spells.best].name} tops Spells: it counts every action played, whatever the action does.` : ""}`]);
   return b;

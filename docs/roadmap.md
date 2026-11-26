@@ -5,13 +5,13 @@ Open work only. When something lands, delete its item (git history keeps it), pu
 design doc it belongs to. The design is [technical-plan.md](technical-plan.md); part 2's plan is
 [stage-2-research-plan.md](stage-2-research-plan.md).
 
-Where things stand (2026-11-24): the engine runs rules v2 with generated ability cards, and the
+Where things stand (2026-11-26): the engine runs rules v2 with generated ability cards, and the
 class sets have six classes on a ring of play styles, each with two home jobs. The best agent
 is `tcgnet_v8`; the server's AI searches within its turn. MAP-Elites (surrogate-assisted
 with v8) finds each class's best decks; the price loop prices card groups from the metagame and
 nerfs the cards that carry a dominant deck; the learned cost model values cards from matchups.
-On `set_1000_cjpt` the loop ended with the best deck at 61.5% and class means at 47–53%
-(results.md, 2026-11-24). The Unity client plays all of it, with painted art and a GNN overlay.
+On a clean re-run (`set_1000_cr`, today's generator) the loop ended with the best deck at
+62.1% and 4.0 effective classes (results.md, 2026-11-26); the server plays that set. The Unity client plays all of it, with painted art and a GNN overlay.
 Blog part 1 is published.
 
 **The order (decided 2026-11-19):** the agent, the prices and the metagame depend on each other,
@@ -25,15 +25,16 @@ building are one loop (`src/deck_search/price_loop.py`).
 
 Prices from the metagame are proved as a method and stop here: the price loop with v8 playing
 and searching, then per-card fixes, took the dominant Bog deck from 91% against the population
-to a best deck of 61.5%, with class means at 47–53% (results.md, 2026-11-22 to 2026-11-24;
-the last set is `data/price_loop/set_1000_cjpt_v8b/`). The final balance is done once, on the
+to a best deck of 61.5%, and a clean re-run on today's generator repeated it (77% to 62.1%;
+results.md, 2026-11-22 to 2026-11-26; the set part 2a shows is `data/price_loop/set_1000_cr_v8/`). The final balance is done once, on the
 full set (part 2b). Part 2a writes up what's built:
 
 - [ ] The batched blog corrections and rebuilt demos (Blog, below), since part 2a links to them.
 - [ ] **Part 2a's explainers** (`Blog/`): the play styles and how they're measured, the pricing
   (hand-written prices, group prices from the metagame, per-card fixes), and the equilibrium and
-  double oracle, next to the MAP-Elites explainer and the card explorer. Built 2026-11-25; review
-  them against the post's draft.
+  double oracle, next to the MAP-Elites explainer and the card explorer. Built 2026-11-25 and
+  rebuilt on the clean re-run 2026-11-26; review them against the post's draft. The MAP-Elites
+  explainer still plays its own small run.
 - [ ] **Part 2a:** self-play and balancing as a method. The agent (P1a, v6b to v8), MAP-Elites
   and its explainer, the metagame and its equilibria, the price loop, the deck surrogate, the
   learned cost model (it rediscovers the vanilla line, 2.09 × cost + 1.5), per-card fixes, and the

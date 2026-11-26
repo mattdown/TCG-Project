@@ -512,3 +512,11 @@ for checking the engine and client. It uses the same pipeline.
   deck. The loop's final set had 26 (and 71 copies in its final table's 36 decks: at the summon
   scale, 0.63, "summon a 4/3" costs 2 mana). A new set of 1,000 has none, but 34 of its 250
   actions only summon two units (15 before), since redrawn summons land there.
+- **2026-11-25, every effect at its own scale.** The choose-one fix, generalised: each effect is
+  priced at its own group's scale wherever it is in the tree (`steps_value(..., scales)`), and a
+  card's group stays its main effect, for the loop's correlations. A damage card with a
+  follow-up summon ("deal 2; if it was defeated, summon two 3/1s") had paid the damage scale
+  (4.81) on the summon too: 8 such actions came out at 7–10 mana in the regenerated set, none
+  after. `set_1000_cr`: seed 0 with today's generator (per-effect prices, real choices, no lone
+  summons, the neutral tax), repriced to the last loop's group prices (172 cards moved): actions
+  cost 1–5, 38 choose-ones, no lone summons.

@@ -3,8 +3,8 @@
     uv run --project PythonServer python Blog/card_explorer.py                  # set_1000_c → Blog/build/card_explorer.html
     uv run --project PythonServer python Blog/card_explorer.py --cards PythonServer/data/price_loop/set_1000_c_v7c_best/set_1000_c.json \
         --before PythonServer/cardsets/set_1000_c.json                          # a repriced set, with what changed
-    uv run --project PythonServer python Blog/card_explorer.py --cards PythonServer/data/price_loop/set_1000_cjpt_v8b/set_1000_cjpt.json \
-        --decks PythonServer/data/price_loop/set_1000_cjpt_v8b/final.json     # and the metagame's decks
+    uv run --project PythonServer python Blog/card_explorer.py --cards PythonServer/data/price_loop/set_1000_cr_v8/set_1000_cr.json \
+        --decks PythonServer/data/price_loop/set_1000_cr_v8/final.json     # and the metagame's decks
 
 Run from the repository root. The page is one self-contained file (cards and any painted art baked in). Filters:
 class (each with its two play styles on the ring), card type, cost, ability kind, price group, job and keyword,

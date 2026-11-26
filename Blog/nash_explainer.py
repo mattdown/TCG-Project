@@ -7,13 +7,12 @@ decks with best responses, animated for the blog (part 2a).
 Run from the repository root; it uses PythonServer's environment and takes a few seconds. Everything on the page
 is real except the rock-paper-scissors example, which the page labels as an illustration:
 
-- the table is the final matchup table of the price loop on set_1000_cjpt (data/price_loop/set_1000_cjpt_v8b/
+- the table is the final matchup table of the price loop on set_1000_cr (data/price_loop/set_1000_cr_v8/
   final.json): 36 elite decks, every pair played 20 times by the tcgnet_v8 agent; a cell is the row deck's win rate;
 - its Nash equilibrium (metagame.nash, regret matching+) and the smoothed equilibrium the loop uses
   (metagame.qre, the logit quantal response at temperature 0.02), worked out here on that table. Their
   robustness is shown on noisy copies of the table: each cell redrawn as 20 games at its own win rate;
-- the double-oracle rounds are the loop's own records: the four rounds of set_1000_cjpt_v8, then one more round
-  (set_1000_cjpt_v8b), with each round's table before and after its best responses, the class shares of both
+- the double-oracle rounds are the loop's own records: the five rounds of set_1000_cr_v8, with each round's table before and after its best responses, the class shares of both
   mixes and each best response's win rate against the mix it answered (worked out from the round's table, the
   same games the loop played; the log's "+x against the mix" is the search's own health-difference score).
 
@@ -41,11 +40,9 @@ SUMMARY = ("How an AI-playtested trading card game finds its metagame: a matchup
            "decks and classes as balance targets, and double oracle: search each class's best response to the mix, "
            "add it to the table, solve again, round by round.")
 DATA = Path(__file__).parents[1] / "PythonServer" / "data"
-LOOPS = [("set_1000_cjpt_v8", DATA / "price_loop_cjpt_v8.log"), ("set_1000_cjpt_v8b", DATA / "price_loop_cjpt_v8b.log")]
-CARDS = DATA / "price_loop" / "set_1000_cjpt_v8b" / "set_1000_cjpt.json"
+LOOPS = [("set_1000_cr_v8", DATA / "price_loop_cr_v8.log")]
+CARDS = DATA / "price_loop" / "set_1000_cr_v8" / "set_1000_cr.json"
 TEMPERATURE = 0.02  # the loop's (LoopConfig.temperature)
-# The rounds keep the mixes the loop itself recorded; before 2026-11-25 metagame.qre could cycle at low temperature,
-# so those are a little off its fixed point (the final table's 10.6 effective decks against 11.5 settled).
 GAMES = 20  # games a pair in the loop's tables
 RESAMPLES = 20  # noisy copies of the table
 TOY = [[0.5, 0.3, 0.7], [0.7, 0.5, 0.3], [0.3, 0.7, 0.5]]  # the illustration: each deck beats the next one 70%
@@ -118,7 +115,7 @@ def resampled(table: np.ndarray, rng: np.random.Generator) -> np.ndarray:
 
 def run(seed: int = 0) -> dict:
     card_set = load_card_set(CARDS)
-    final = json.loads((DATA / "price_loop" / "set_1000_cjpt_v8b" / "final.json").read_text())
+    final = json.loads((DATA / "price_loop" / LOOPS[-1][0] / "final.json").read_text())
     table = np.array(final["table"])
     classes = [deck_class([card_set[i] for i in d]) for d in final["decks"]]
     smooth, exact = qre(table, TEMPERATURE), nash(table)
