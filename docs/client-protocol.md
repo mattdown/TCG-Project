@@ -169,7 +169,8 @@ one. Captured on `set_1000_c` with `--elites data/elites/set_1000_c_share.json`:
   AI's deck is never sent.
 - `deck` in the request: optional, the human's deck choice (see `deck_options`). Without it the
   deck is random: one class's cards plus neutral ones on a set with classes, the whole set
-  otherwise. The AI always gets a random deck that way.
+  otherwise. Without an `aspect`, a class choice picks the class at random (for `"best"`, one
+  with a best deck).
 
   ```json
   "deck": {"mode": "random"}                                         random cards from the whole set
@@ -192,6 +193,10 @@ one. Captured on `set_1000_c` with `--elites data/elites/set_1000_c_share.json`:
   ```json
   ← {"status": "error", "msg": "no best deck for Moss: start the server with --elites"}
   ```
+- `opponent_deck` in the request: optional, the AI's deck, a choice like `deck`. The client sends
+  `{"mode": "class", "pick": "best"}` (a random class's best deck) when the deck choice's
+  "Opponent plays a best deck" box is ticked. Without it the AI gets a random class deck. Its
+  `deck_kind` and `aspect` in the state say which.
 - `scenario`: optional, for checking single cards by hand. The game skips both mulligans and
   starts on the human's first turn with chosen cards (IDs from `card_set`):
 
@@ -397,7 +402,7 @@ captured before decks became one aspect plus neutral, so a replay of seed 7 now 
   "game_over": false,
   "winner": null,
   "players": [
-    {"aspect": "aspect_3", "health": 22, "mana": 4, "crystals": 4, "spare_spore": false, "fatigue": 0, "deck_count": 23, "hand_count": 5,
+    {"aspect": "aspect_3", "deck_kind": "best", "health": 22, "mana": 4, "crystals": 4, "spare_spore": false, "fatigue": 0, "deck_count": 23, "hand_count": 5,
      "hand": [{"uid": 29, "card_id": "K1-070", "attacked": false, "fresh": false, "damage": 0, "cost": 4,
                "power": 3, "health": 5, "keywords": {"charge": true}, "can_attack": false, "frozen": false,
                "hidden": false}, …],
@@ -406,7 +411,7 @@ captured before decks became one aspect plus neutral, so a replay of seed 7 now 
                "hidden": false}],
      "discard": [ …1 card… ],
      "mulligan_marked": []},
-    {"aspect": "aspect_2", "health": 21, "mana": 0, "crystals": 3, "spare_spore": false, "fatigue": 0, "deck_count": 23, "hand_count": 4,
+    {"aspect": "aspect_2", "deck_kind": "class", "health": 21, "mana": 0, "crystals": 3, "spare_spore": false, "fatigue": 0, "deck_count": 23, "hand_count": 4,
      "hand": null,
      "play": [{"uid": 53, "card_id": "K1-133", "attacked": true, "fresh": false, "damage": 0, …},
               {"uid": 54, "card_id": "K1-151", "attacked": true, "fresh": false, "damage": 1, …},
@@ -437,7 +442,8 @@ captured before decks became one aspect plus neutral, so a replay of seed 7 now 
 | `decision_player` | who must choose next. If it's `human_seat`, show `legal_actions`; otherwise ask the AI |
 | `winner` | seat number, or `null` for a draw (turn 100) when `game_over` is true |
 | `players[i]` | indexed by seat, not "you / them": use `human_seat` to tell which is the human |
-| `aspect` | the hero's aspect: the deck's most common aspect (`null` if it has only neutral cards). For now aspects are only colours and decks mix them; later a deck will be one aspect plus neutral cards. Use it to tint the hero portrait |
+| `aspect` | the hero's aspect: the deck's most common aspect (`null` if it has only neutral cards). In a class deck it's the class. Use it to tint the hero portrait and name the deck's class (the `card_set` reply's `aspects` has the names) |
+| `deck_kind` | what the player's deck is: `"best"` (the class's best deck from the deck search), `"class"` (a random deck of the class) or `"mixed"` (random cards from the whole set, so `aspect` is only its commonest) |
 | `health` | the hero's health left; 0 loses |
 | `mana` / `crystals` | unspent mana this turn / mana crystals (one more each turn, up to `max_mana`; all refill at the start of your turn) |
 | `spare_spore` | the second player's one-off +1 mana is still available |

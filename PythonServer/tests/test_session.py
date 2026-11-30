@@ -570,6 +570,43 @@ def test_the_best_deck_follows_the_metagame(class_set, elites, tmp_path):
     assert deal(s, {"mode": "class", "aspect": "aspect_2", "pick": "best"})["deck"] == sorted(decks[2])
 
 
+
+@pytest.mark.parametrize("seat", [0, 1])
+def test_each_player_s_deck_kind_is_in_the_state(class_set, elites, seat):
+    s = GameSession(class_set, elites=elites[0])
+    kinds = lambda r: [p["deck_kind"] for p in r["state"]["players"]]
+    ai = 1 - seat
+    response = deal(s, {"mode": "class", "aspect": "aspect_1", "pick": "best"}, seat)
+    assert kinds(response)[seat] == "best" and kinds(response)[ai] == "class"
+    assert response["state"]["players"][seat]["aspect"] == "aspect_1"
+    assert kinds(deal(s, {"mode": "class", "aspect": "aspect_2", "pick": "random"}, seat))[seat] == "class"
+    assert kinds(deal(s, {"mode": "random"}, seat))[seat] == "mixed"
+    assert kinds(deal(s, None, seat)) == ["class", "class"]
+    assert kinds(deal(GameSession(generate_vanilla_set()), None, seat)) == ["mixed", "mixed"]
+
+
+@pytest.mark.parametrize("seat", [0, 1])
+def test_the_ai_can_play_a_best_deck(class_set, elites, seat):
+    s = GameSession(class_set, elites=elites[0])
+    ai = 1 - seat
+    for seed in range(6):
+        response = s.handle({"type": "new_game", "opponent": "random", "human_seat": seat, "seed": seed,
+                             "deck": {"mode": "class", "aspect": "aspect_3"},
+                             "opponent_deck": {"mode": "class", "pick": "best"}})
+        assert response["status"] == "ok", response
+        player = response["state"]["players"][ai]
+        assert player["deck_kind"] == "best" and player["aspect"] in ("aspect_1", "aspect_2")
+        cards = sorted(s.game.card(u).card.id for u in s.game.state.players[ai].deck + s.game.state.players[ai].hand)
+        assert cards == sorted(s.best[player["aspect"]])
+        assert response["state"]["players"][ai]["deck_kind"] == "best"
+        assert response["state"]["players"][seat]["deck_kind"] == "class"
+
+
+def test_a_best_deck_for_the_ai_needs_an_archive(class_set):
+    response = GameSession(class_set).handle({"type": "new_game", "opponent": "random",
+                                              "opponent_deck": {"mode": "class", "pick": "best"}})
+    assert response["status"] == "error"
+
 def test_deck_options(class_set, elites):
     response = GameSession(class_set, elites=elites[0]).handle({"type": "deck_options"})
     assert response["status"] == "ok" and response["random"]

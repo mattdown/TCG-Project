@@ -463,7 +463,7 @@ public static class ClientAssetBuilder
         // The enemy hero's painted panel, top left. The whole panel is the attack_hero target.
         bv.OpponentHero = HeroPanel("Opponent", board, ArtSprite("hero_opponent.png"), HeroInset, HeroInset, false, f,
             out bv.OpponentNameText, out bv.OpponentHealthFill, out bv.OpponentHealthText);
-        bv.OpponentInfoText = Text(Box("OpponentInfo", board, HeroInset + HeroWidth + 6, HeroInset + 4, 160, 40), "", f.BodyBold, 13,
+        bv.OpponentInfoText = Text(Box("OpponentInfo", board, HeroInset + HeroWidth + 6, HeroInset + 4, 220, 60), "", f.BodyBold, 13,
             Palette.SubtleText, TextAlignmentOptions.TopLeft);
         bv.OpponentInfoText.lineSpacing = -8f;
 
@@ -484,8 +484,9 @@ public static class ClientAssetBuilder
         // Your painted panel, bottom left; the deck count beside it is where drawn cards fly from.
         bv.HumanHero = HeroPanel("Human", board, ArtSprite("hero_you.png"), HeroInset, 720 - HeroInset - HeroHeight, true, f,
             out bv.HumanNameText, out bv.HumanHealthFill, out bv.HumanHealthText);
-        bv.HumanInfoText = Text(Box("HumanInfo", board, HeroInset + HeroWidth + 6, 720 - HeroInset - 26, 120, 22, bottom: true), "", f.BodyBold, 13,
+        bv.HumanInfoText = Text(Box("HumanInfo", board, HeroInset + HeroWidth + 6, 720 - HeroInset - 44, 220, 40, bottom: true), "", f.BodyBold, 13,
             Palette.SubtleText, TextAlignmentOptions.BottomLeft);
+        bv.HumanInfoText.lineSpacing = -8f;
     }
 
     // The hero art (Art/Sprites/hero_*.png, 914x1071) and where its banner, bar slot and heart are, in its pixels.

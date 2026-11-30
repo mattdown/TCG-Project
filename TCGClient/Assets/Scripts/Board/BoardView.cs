@@ -149,12 +149,12 @@ namespace Tcg.Board
             _handGroup.blocksRaycasts = !s.InMulligan;
 
             OpponentNameText.text = opponentName;
-            OpponentInfoText.text = $"{UiText.Deck} {opponent.deck_count}\n{UiText.Hand} {opponent.hand_count}";
+            OpponentInfoText.text = $"{DeckLabel(opponent)}\n{UiText.Deck} {opponent.deck_count}\n{UiText.Hand} {opponent.hand_count}";
             SetHealth(OpponentHealthFill, _opponentHealthWidth, OpponentHealthText, opponent.health, animate);
             SetCrystals(OpponentCrystals, OpponentManaText, opponent);
 
             HumanNameText.text = UiText.You;
-            HumanInfoText.text = $"{UiText.Deck} {human.deck_count}";
+            HumanInfoText.text = $"{DeckLabel(human)}\n{UiText.Deck} {human.deck_count}";
             SetHealth(HumanHealthFill, _humanHealthWidth, HumanHealthText, human.health, animate);
             SetCrystals(HumanCrystals, HumanManaText, human);
             TurnText.text = $"{UiText.Turn} {s.turn}";
@@ -163,6 +163,18 @@ namespace Tcg.Board
             SpareSporeButton.gameObject.SetActive(spore != null);
             if (spore != null) SpareSporeLabel.text = spore.text.ToUpperInvariant();
             SetHeroTarget(false, false);
+        }
+
+        /// <summary>The player's deck, e.g. "Moss · best deck", its class's name in the class colour.</summary>
+        static string DeckLabel(PlayerState p)
+        {
+            if (p.deck_kind == "mixed") return UiText.MixedDeckLabel;
+            string name = p.aspect != null && CardText.Aspects.TryGetValue(p.aspect, out var info) ? info.name
+                : CardText.Aspects.TryGetValue("neutral", out var neutral) ? neutral.name : p.aspect;
+            if (string.IsNullOrEmpty(name)) return "";
+            var colour = ColorUtility.ToHtmlStringRGB(Palette.Aspect(Palette.AspectNumber(p.aspect)));
+            return string.Format(p.deck_kind == "best" ? UiText.BestDeckLabel : UiText.ClassDeckLabel,
+                $"<color=#{colour}>{name}</color>");
         }
 
         /// <summary>Re-lays out the current state, e.g. to snap a dropped card back.</summary>

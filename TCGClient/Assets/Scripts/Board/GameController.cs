@@ -40,6 +40,7 @@ namespace Tcg.Board
         GraphOverlay _graph;
         DeckOptionsResponse _deckOptions;  // what the deck choice offers; no classes: no choice
         DeckChoice _deck;                  // the last deck chosen; dev scenarios reuse it
+        DeckChoice _opponentDeck;          // the AI's: a random class's best deck, or null for a random one
         DeckChoiceView _deckChoice;
 
         void Start()
@@ -128,6 +129,7 @@ namespace Tcg.Board
                 _deckChoice.Chosen += deck =>
                 {
                     _deck = deck;
+                    _opponentDeck = _deckChoice.OpponentDeck;
                     NewGame(Opponent);
                 };
             }
@@ -140,7 +142,7 @@ namespace Tcg.Board
         {
             SetBusy(true);
             int? seed = _scenarioSeed ?? (Seed >= 0 ? Seed : (int?)null);
-            Network.Send<StateResponse>(new NewGameRequest(opponent, HumanSeat, seed, _scenario, _deck), r =>
+            Network.Send<StateResponse>(new NewGameRequest(opponent, HumanSeat, seed, _scenario, _deck, _opponentDeck), r =>
             {
                 if (!r.Ok && opponent != FallbackOpponent && !string.IsNullOrEmpty(FallbackOpponent))
                 {

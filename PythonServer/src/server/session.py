@@ -11,6 +11,8 @@ Every request is a JSON object with a "type"; every response has "status" ("ok" 
    "seed": 123,
    "deck": {"mode": "random"}                  → optional: the human's deck, random cards from the whole set,
      or {"mode": "class", "aspect": "aspect_3", "pick": "random"|"best"}   or a class's (see _deck)
+   "opponent_deck": {"mode": "class", "pick": "best"}  → optional: the AI's deck, a choice like "deck" (no aspect:
+                                                 a random class); without it, a random class deck
    "scenario": {...}}                          → optional: skip the mulligan and set up chosen cards (see _set_up)
   {"type": "state"}                            → current state
   {"type": "act", "action_index": 3}           → applies the human's choice from state.legal_actions
@@ -63,6 +65,7 @@ class GameSession:
         self.best = self._load_best(elites, metagame) if elites is not None else {}
         self.game: Game | None = None
         self.human_seat = 0
+        self.deck_kinds = ["class", "class"]  # each seat's deck: "best", "class" (random) or "mixed" (_deck_kind)
         self.ai: Agent | None = None
         self._net = None  # the network the graph overlay runs, loaded on first use
 
@@ -114,10 +117,10 @@ class GameSession:
         self.human_seat = int(request.get("human_seat", 0))
         self.ai = self._make_agent(request.get("opponent", "neural"), rng.randrange(2**31))
         scenario = request.get("scenario")
-        # Seat order, so a game without deck choices deals what it always did. The AI's deck is
-        # random; an "opponent_deck" choice would go in its place.
-        choices = {self.human_seat: request.get("deck"), 1 - self.human_seat: None}
+        # Seat order, so a game without deck choices deals what it always did.
+        choices = {self.human_seat: request.get("deck"), 1 - self.human_seat: request.get("opponent_deck")}
         decks = [self._deck(choices[seat], rng) for seat in (0, 1)]
+        self.deck_kinds = [self._deck_kind(choices[seat]) for seat in (0, 1)]
         self.game = Game(*decks, seed=rng.randrange(2**31), first_player=self.human_seat if scenario else None)
         if scenario:
             self._set_up(scenario)
@@ -127,7 +130,8 @@ class GameSession:
     def _deck(self, choice: dict | None, rng: random.Random) -> list[Card]:
         """A deck from a deck choice: None for the default (a random class deck on a set with
         classes, random cards otherwise), {"mode": "random"} for random cards from the whole set,
-        {"mode": "class", "aspect": ..., "pick": "random"|"best"} for a class's random or best deck."""
+        {"mode": "class", "aspect": ..., "pick": "random"|"best"} for a class's random or best deck
+        (without an aspect, a random class: one with a best deck for "best")."""
         if choice is None:
             return random_deck(self.card_set, rng)
         if not isinstance(choice, dict):
@@ -140,6 +144,10 @@ class GameSession:
         if not has_classes(self.card_set):
             raise ValueError(f"the card set {self.card_set.name} has no classes")
         aspect, pick = choice.get("aspect"), choice.get("pick", "random")
+        if aspect is None:
+            if pick == "best" and not self.best:
+                raise ValueError("no best decks: start the server with --elites")
+            aspect = rng.choice(sorted(self.best) if pick == "best" else ASPECTS)
         if aspect not in ASPECTS:
             raise ValueError(f"unknown class {aspect!r}")
         if pick == "random":
@@ -149,6 +157,15 @@ class GameSession:
         if aspect not in self.best:
             raise ValueError(f"no best deck for {ASPECT_NAMES[aspect]}: start the server with --elites")
         return [self.card_set[i] for i in self.best[aspect]]
+
+    def _deck_kind(self, choice: dict | None) -> str:
+        """What kind of deck a choice deals, for the client's label: a class's best deck, a random
+        class deck, or random cards from the whole set ("mixed", whose aspect is only its commonest)."""
+        if choice is None:
+            return "class" if has_classes(self.card_set) else "mixed"
+        if choice.get("mode") == "random":
+            return "mixed"
+        return "best" if choice.get("pick") == "best" else "class"
 
     def _load_best(self, elites: Path, metagame: Path | None) -> dict[str, list[str]]:
         """Each class's best deck from a MAP-Elites archive (and its metagame table, if given)."""
@@ -287,6 +304,7 @@ class GameSession:
         for p, ps in enumerate(s.players):
             players.append({
                 "aspect": ps.aspect,
+                "deck_kind": self.deck_kinds[p],
                 "health": ps.health,
                 "mana": ps.mana,
                 "crystals": ps.crystals,

@@ -371,17 +371,25 @@ namespace Tcg.Board
     /// <summary>
     /// The deck choice before a game: random cards from every class, or a class (a tile in its
     /// habitat's colour with its two play styles) and then its random deck or the best one the deck
-    /// search found. What's on offer comes from the server's deck_options.
+    /// search found. What's on offer comes from the server's deck_options. A checkbox gives the
+    /// opponent a best deck too (remembered between games).
     /// </summary>
     public class DeckChoiceView : MonoBehaviour
     {
         const float TileW = 360, TileH = 172, Gap = 20, GridX = 80, GridY = 150;
 
+        const string OpponentBestPref = "tcg.opponent_best_deck";
+
         public event Action<DeckChoice> Chosen;
         public bool IsOpen => gameObject.activeSelf;
 
+        /// <summary>The opponent's deck: a random class's best deck when ticked, else null (the server's default, a random one).</summary>
+        public DeckChoice OpponentDeck => _opponentBest && _anyBest ? DeckChoice.Class(null, true) : null;
+
         RectTransform _grid;
         TMP_Text _error;
+        GameObject _opponentRow, _check;
+        bool _opponentBest, _anyBest;
         readonly List<GameObject> _built = new List<GameObject>();
 
         public static DeckChoiceView Create(RectTransform parent)
@@ -403,6 +411,7 @@ namespace Tcg.Board
             var random = Ui.Box("RandomCards", page, 490, GridY + 2 * TileH + Gap + 34, 300, 60);
             Ui.Button(random, UiText.RandomCards, Palette.Lantern, 20, out _, true)
                 .onClick.AddListener(() => view.Choose(DeckChoice.RandomCards()));
+            view.OpponentCheckbox(page);
             view._error = Ui.Text(Ui.Box("Error", page, 0, 652, 1280, 24), "", Ui.Theme.BodyBold, 15,
                 Palette.StatDown, TextAlignmentOptions.Center);
             root.gameObject.SetActive(false);
@@ -418,11 +427,43 @@ namespace Tcg.Board
             transform.SetAsLastSibling();
             _error.text = error ?? "";
             var classes = options.classes ?? new List<DeckClassOption>();
+            _anyBest = classes.Exists(c => c.best);
+            _opponentRow.SetActive(_anyBest);
             for (int i = 0; i < classes.Count; i++)
                 Tile(classes[i], GridX + (i % 3) * (TileW + Gap), GridY + (i / 3) * (TileH + Gap));
         }
 
         public void Hide() => gameObject.SetActive(false);
+
+        /// <summary>A checkbox row under Random cards: tap anywhere on it to toggle.</summary>
+        void OpponentCheckbox(RectTransform page)
+        {
+            const float W = 520, H = 32;
+            var row = Ui.Box("OpponentDeck", page, (1280 - W) / 2, 616, W, H);
+            var hit = Ui.Img(row, null, Color.clear);
+            hit.raycastTarget = true;
+            var box = Ui.Box("Box", row, 0, 2, 28, 28);
+            Ui.Rounded(box, Palette.Glass, 6);
+            Ui.Rim(Ui.Stretch("Rim", box, 0, 0, 0, 0), Palette.Lantern, 6);
+            _check = Ui.Text(Ui.Stretch("Check", box, 0, 0, 0, 2), UiText.Check, Ui.Theme.BodyBold, 20, Palette.Lantern,
+                TextAlignmentOptions.Center).gameObject;
+            Ui.Text(Ui.Box("Label", row, 40, 0, W - 40, H), UiText.OpponentBestDeck, Ui.Theme.BodyBold, 17,
+                Palette.SubtleText, TextAlignmentOptions.Left);
+            var button = row.gameObject.AddComponent<Button>();
+            button.targetGraphic = hit;
+            button.transition = Selectable.Transition.None;
+            button.onClick.AddListener(() => SetOpponentBest(!_opponentBest));
+            _opponentRow = row.gameObject;
+            _opponentBest = PlayerPrefs.GetInt(OpponentBestPref, 0) == 1;
+            SetOpponentBest(_opponentBest);
+        }
+
+        void SetOpponentBest(bool on)
+        {
+            _opponentBest = on;
+            _check.SetActive(on);
+            PlayerPrefs.SetInt(OpponentBestPref, on ? 1 : 0);
+        }
 
         void Choose(DeckChoice choice)
         {

@@ -134,7 +134,13 @@ namespace Tcg.View
         public const string RandomCards = "Random cards";
         public const string RandomDeck = "Random deck";
         public const string BestDeck = "Best deck";
+        public const string OpponentBestDeck = "Opponent plays a best deck (a random class's)";
+        public const string Check = "✓";
         public const string StyleSeparator = " · ";
+        // Each player's deck beside their hero: {0} is the class's name.
+        public const string BestDeckLabel = "{0} · best deck";
+        public const string ClassDeckLabel = "{0} · random deck";
+        public const string MixedDeckLabel = "Mixed deck";
 
         // Mulligan and game over.
         public const string MulliganTitle = "Choose cards to put back";

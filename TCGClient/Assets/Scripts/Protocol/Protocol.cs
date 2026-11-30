@@ -21,7 +21,10 @@ namespace Tcg.Protocol
         public int? seed;
         public JObject scenario;  // optional: chosen cards in hand and in play, mana, hero health
         public DeckChoice deck;   // optional: the human's deck; null for the server's default (a random class deck)
-        public NewGameRequest(string opponent, int humanSeat, int? seed, JObject scenario = null, DeckChoice deck = null)
+        [JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
+        public DeckChoice opponent_deck;  // optional: the AI's deck, likewise
+        public NewGameRequest(string opponent, int humanSeat, int? seed, JObject scenario = null, DeckChoice deck = null,
+            DeckChoice opponentDeck = null)
             : base("new_game")
         {
             this.opponent = opponent;
@@ -29,6 +32,7 @@ namespace Tcg.Protocol
             this.seed = seed;
             this.scenario = scenario;
             this.deck = deck;
+            opponent_deck = opponentDeck;
         }
     }
 
@@ -36,7 +40,7 @@ namespace Tcg.Protocol
     public class DeckChoice
     {
         public string mode;  // "random" or "class"
-        [JsonProperty(NullValueHandling = NullValueHandling.Ignore)] public string aspect;  // class: aspect_1 … aspect_6
+        [JsonProperty(NullValueHandling = NullValueHandling.Ignore)] public string aspect;  // class: aspect_1 … aspect_6; null: a random class
         [JsonProperty(NullValueHandling = NullValueHandling.Ignore)] public string pick;    // class: "random" or "best"
 
         public static DeckChoice RandomCards() => new DeckChoice { mode = "random" };
@@ -190,6 +194,8 @@ namespace Tcg.Protocol
 
     public class PlayerState
     {
+        public string aspect;     // the deck's class (its commonest aspect); null if only neutral cards
+        public string deck_kind;  // "best" (the class's best deck), "class" (a random one) or "mixed" (random cards)
         public int health;        // the hero's health left; 0 loses
         public int mana;          // unspent mana this turn
         public int crystals;      // mana crystals (up to max_mana)
