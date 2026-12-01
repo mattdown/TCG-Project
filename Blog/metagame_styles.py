@@ -17,7 +17,7 @@ on the search's reference the whole metagame would sit in one corner. Centred, a
 compared with the other decks a good player meets.
 
 Each class's centre is its table decks' mean place weighted by their share of the mix; a class the mix hardly
-plays (under 1% in all) is shown unweighted and marked as such.
+plays (under 5% in all) is shown unweighted and marked as such.
 """
 import argparse
 import json
@@ -43,7 +43,7 @@ LOOP = SERVER / "data" / "price_loop" / "set_1000_cr_v8"
 CACHE = SERVER / "data" / "metagame" / "set_1000_cr_v8.styles.json"
 AGENT = SERVER / "models" / "tcgnet_v8.pt"
 OPPONENTS, SEED, WORKERS = 16, 0, 8
-IN_MIX = 0.01  # a class with less of the mix than this is shown unweighted
+IN_MIX = 0.05  # a class with less of the mix than this is barely played: shown unweighted, and not counted
 NAMES = {"aggro": "Aggro", "swarm": "Swarm", "growth": "Growth", "fortress": "Fortress", "control": "Control",
          "spells": "Spells"}
 SUMMARY = ("How the metagame of an AI-playtested trading card game plays: the 36 decks of the final matchup table, "
@@ -91,7 +91,7 @@ def styles_data(replay: bool = False) -> dict:
     radii = [d["r"] for d in decks]
     return {"decks": decks, "classes": classes, "styles": [NAMES[s] for s in cls.STYLES],
             "config": {"decks": len(decks), "opponents": OPPONENTS, "games": 2 * OPPONENTS, "agent": AGENT.stem,
-                       "in_mix": int((mix >= IN_MIX).sum()), "r_max": round(float(max(radii)) * 1.05, 2)},
+                       "in_mix_decks": int((mix >= 0.01).sum()), "r_max": round(float(max(radii)) * 1.05, 2)},
             "shift": {m: [round(reference[m][0], 2), round(float(random_ref[m][0]), 2)] for m in STYLE_MEASURES}}
 
 

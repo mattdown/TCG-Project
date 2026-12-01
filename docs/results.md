@@ -1223,6 +1223,21 @@ Each class's best deck: Meadow 44.6%, Ember 54.4%, Frost 58.9%, Moss 59.9%, Bog 
   on purpose, so class averages say little; the measures themselves are unchanged.
 - **Elites are 31% neutral** (31% weighted by the mix).
 
+**Measured afterwards (2026-12-01), for the blog's review:**
+
+- **The best response against the mix it answered** (each round's smoothed mix of the table before its best
+  responses, on that round's prices; the best of the six new decks): 51.5%, 74.6%, 61.0%, 58.9%, 52.7% in rounds
+  1 to 5. The gap doesn't close steadily: prices move between rounds, so the game changes under the search.
+- **Exploitability within the table** (`metagame.exploitability`: the best table deck against the mix, less 50%)
+  is small every round, 1.1–2.4 points (final table 1.7): the smoothed mix is close to the table's equilibrium.
+  It says nothing about decks outside the table; the best responses above do.
+- **"Best deck vs field" is the number the per-card fixes target** (`table.mean(1).max()`, the best deck's mean
+  against the table, and the fixes nerf the deck above 60% on it), and the table changes every round.
+- **`set_1000_cr` isn't unseen by v8:** it was generated with the same seed as v8's training set
+  (`set_1000_cjp`, seed 0), so 286 of its 768 ability cards (37%) have the same type, ability and keywords as a
+  training card, and 185 name-subtitle pairs are shared. v8's clean held-out number is 78.5% on
+  `heldout_200_cjpt`; its 74.5% on `set_1000_cr` is on partly familiar cards.
+
 Set: `cardsets/set_1000_cr.json`. Search: `data/elites/set_1000_cr.tcgnet_v8.json`. Rounds, final
 table and set: `data/price_loop/set_1000_cr_v8/`; log `PythonServer/data/price_loop_cr_v8.log`.
 The server's decks: `data/elites/set_1000_cr_v8.json` and
