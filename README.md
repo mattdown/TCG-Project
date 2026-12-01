@@ -5,12 +5,13 @@ agent trained by self-play, a graph neural network that reads what each card doe
 can see which cards are too strong or too weak.
 
 This repository goes with a blog series:
-[part 1, generating cards and a GNN agent](https://mattdown.ai/posts/tcg-part-1/). The blog is the short,
+[part 1, generating cards and a GNN agent](https://mattdown.ai/posts/tcg-part-1/), and
+[part 2, balancing against the best decks](https://mattdown.ai/posts/tcg-part-2/). The blog is the short,
 visual version. This README has the details.
 
 - **Part 1:** a card generator, an agent that can play cards it has never seen, and a basic balance pass.
-- **Part 2:** balancing against the best decks rather than the average one, as a method, on a set of 1,000
-  cards ([docs/stage-2-research-plan.md](docs/stage-2-research-plan.md)). Where it stands:
+- **[Part 2](https://mattdown.ai/posts/tcg-part-2/):** balancing against the best decks rather than the average
+  one, as a method, on a set of 1,000 cards ([docs/stage-2-research-plan.md](docs/stage-2-research-plan.md)). Where it stands:
   [docs/roadmap.md](docs/roadmap.md); measurements: [docs/results.md](docs/results.md).
 - **Part 3:** the method on a full set of about 3,000 cards, with the genre's usual mechanics.
 - **Part 4:** using the tools to make an original game of its own.
