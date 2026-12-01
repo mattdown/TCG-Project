@@ -1229,6 +1229,21 @@ The server's decks: `data/elites/set_1000_cr_v8.json` and
 `data/metagame/set_1000_cr_v8.tcgnet_v8.json`. The part 2a explainers and the card explorer read
 this run.
 
+### How the metagame plays (2026-12-01, `set_1000_cr`)
+
+Each of the clean re-run's 36 final-table decks played 32 games (v8, both seats) against 16 decks drawn from the
+table's equilibrium mix, on the final prices (`Blog/metagame_styles.py`; games in
+`data/metagame/set_1000_cr_v8.styles.json`, about 2 minutes).
+
+- **The opponents move every deck:** the table's mean Fortress measure is 12.6 (random decks against random decks:
+  5.65) and Control 3.0 (1.78). On the search's reference the whole metagame sits around Fortress–Control, so the
+  ring is centred on the table's own decks instead.
+- **Centred, and weighted by the mix:** Bog (37% of the mix) leans between control and spells, Glow (16%) between
+  aggro and swarm, Ember (1%) to spells: their own arcs. Moss (26%) leans to control and Frost (19%) between control
+  and spells, both away from fortress. Meadow isn't in the mix.
+- **Against random decks it was different:** each class's strongest tenth in the search put Moss at swarm and the
+  other five in their own arcs (`Blog/playstyles_explainer.py`). The metagame pulls Moss and Frost towards control.
+
 ### Jobs in class decks: the same drift (2026-11-24, `set_1000_cjpt`)
 
 Home jobs shape the set but don't hold decks together. In the loop's final set, 64–81% of each

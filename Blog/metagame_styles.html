@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How the Metagame Plays</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus+SC&family=Outfit:wght@500;700;800&display=swap">
+<style>
+/* The Lantern look (docs/client-design.md), as the other explainers. */
+:root {
+  --shadow: #06100D; --night: #0B1612; --glass: #091310; --lantern: #7EF0D8; --text: #E6FBF4;
+  --gold: #F4C76B; --muted: #A9C9BC; --warn: #FF8A6B;
+}
+html, body { margin: 0; height: 100%; background: #050C0A; overflow: hidden; }
+#stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; overflow: hidden;
+  background: var(--night); font-family: Outfit, system-ui, sans-serif; }
+#bg { position: absolute; inset: -30px; background: center / cover no-repeat; filter: blur(7px) brightness(.26) saturate(.85); }
+.title { position: absolute; left: 64px; top: 50px; font: 400 54px/1 "Marcellus SC", serif; color: var(--text); text-shadow: 0 3px 10px var(--shadow); }
+.title small { display: block; margin-top: 14px; font: 500 24px/1.3 Outfit; color: var(--muted); text-shadow: none; }
+#ring { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+.style-name { font: 400 30px "Marcellus SC", serif; fill: var(--text); paint-order: stroke; stroke: var(--shadow); stroke-width: 6px; }
+.tag { font: 800 21px Outfit; fill: var(--text); paint-order: stroke; stroke: var(--shadow); stroke-width: 6px; }
+.panel { position: absolute; left: 64px; top: 210px; width: 840px; box-sizing: border-box; padding: 24px 30px; border-radius: 22px;
+  background: rgba(9, 19, 16, .82); border: 1.5px solid rgba(126, 240, 216, .3); box-shadow: 0 14px 40px rgba(3, 8, 6, .55); }
+.panel h3 { margin: 0 0 6px; font: 400 34px/1.1 "Marcellus SC", serif; color: var(--text); }
+.note { font: 500 20px/1.35 Outfit; color: var(--muted); }
+table { border-collapse: separate; border-spacing: 4px; font: 500 20px Outfit; color: var(--text); margin-top: 12px; }
+th { font: 700 15px Outfit; color: var(--lantern); letter-spacing: .08em; text-transform: uppercase; text-align: right; padding: 2px 10px; }
+th:first-child, td:first-child { text-align: left; }
+td { padding: 4px 10px; text-align: right; font-variant-numeric: tabular-nums; }
+td.name { font: 400 23px "Marcellus SC", serif; }
+.dot { display: inline-block; width: 13px; height: 13px; border-radius: 50%; background: var(--c); margin-right: 10px; }
+.caption { position: absolute; left: 64px; bottom: 64px; width: 860px; }
+.crumbs { font: 700 18px Outfit; color: var(--lantern); letter-spacing: .12em; text-transform: uppercase; opacity: .85; }
+.what { font: 400 42px/1.15 "Marcellus SC", serif; color: var(--text); margin: 6px 0 8px; text-shadow: 0 3px 10px var(--shadow); }
+.how { font: 500 22px/1.35 Outfit; color: var(--muted); }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="bg"></div>
+  <div class="title">How the metagame plays<small>The final table's decks, measured against the equilibrium, compared with each other</small></div>
+  <svg id="ring" xmlns="http://www.w3.org/2000/svg"></svg>
+  <section class="panel">
+    <h3>Where each class leans</h3>
+    <div class="note" id="note"></div>
+    <table id="table"></table>
+  </section>
+  <div class="caption"><div class="crumbs">The result</div><div class="what" id="what"></div><div class="how" id="how"></div></div>
+</div>
+
+<!--CARD_KIT-->
+<!--PAINTED_CARD-->
+<!--CARD_ART-->
+<!--LAB_DATA-->
+<script>
+// The decks and their places are real (metagame_styles.py): nothing here is made up.
+const D = window.LAB_DATA, C = D.config, W = 1920, H = 1080, NS = "http://www.w3.org/2000/svg";
+const $ = (id) => document.getElementById(id);
+const clamp = (x) => Math.max(0, Math.min(1, x));
+const ease = (x) => x * x * (3 - 2 * x);
+const pct = (x) => `${Math.round(x * 100)}%`;
+const fmt = (x, d = 1) => (+x.toFixed(d) < 0 ? "−" : "") + Math.abs(x).toFixed(d);
+const list = (xs) => xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}`;
+function svg(tag, attrs, parent) {
+  const el = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+  return parent.appendChild(el);
+}
+const COLOURS = { aspect_1: "#F0533A", aspect_2: "#2F86E8", aspect_3: "#43B04F", aspect_4: "#F5B52E", aspect_5: "#9152E0", aspect_6: "#22BCC9" };
+const colourOf = (k) => COLOURS[D.classes[k].aspect];
+// A style, or the pair it sits between (30-degree sectors, as the deck search cuts the ring).
+function sectorName(a) {
+  const k = Math.floor((((a + 15) % 360) + 360) % 360 / 30);
+  return k % 2 === 0 ? D.styles[k / 2] : `${D.styles[(k - 1) / 2]}–${D.styles[((k + 1) / 2) % 6]}`;
+}
+
+// Ring angles are the code's (0 aggro, 60 swarm, … counter-clockwise); on screen aggro is at the top.
+const G = { x: 1420, y: 575, P: 330 };
+const at = (deg, r) => { const a = (deg + 90) * Math.PI / 180; return [G.x + r * Math.cos(a), G.y - r * Math.sin(a)]; };
+const rad = (len) => Math.min(1, len / C.r_max) * G.P;
+const V = {};
+
+function build() {
+  const root = $("ring");
+  svg("circle", { cx: G.x, cy: G.y, r: G.P + 8, fill: "rgba(9, 19, 16, .72)", stroke: "rgba(126, 240, 216, .35)", "stroke-width": 1.5 }, root);
+  D.styles.forEach((s, k) => {
+    const [x, y] = at(60 * k, G.P + 8), [lx, ly] = at(60 * k, G.P + 58);
+    svg("line", { x1: G.x, y1: G.y, x2: x, y2: y, stroke: "rgba(169, 201, 188, .35)", "stroke-width": 2 }, root);
+    svg("text", { class: "style-name", x: lx, y: ly + 10, "text-anchor": "middle" }, root).textContent = s;
+  });
+  // The decks, biggest at the back.
+  V.decks = svg("g", {}, root);
+  V.dots = [...D.decks].sort((a, b) => b.w - a.w).map((d) => {
+    const [x, y] = at(d.a, rad(d.r)), r = 6 + 40 * Math.sqrt(d.w), inMix = d.w >= 0.01;
+    return svg("circle", { cx: x, cy: y, r, fill: inMix ? colourOf(d.c) : "none", "fill-opacity": 0.55,
+      stroke: colourOf(d.c), "stroke-width": inMix ? 2 : 2.5, opacity: 0 }, V.decks);
+  });
+  // Each class's centre, its name beside it, nudged down where names would overlap.
+  V.centres = svg("g", { opacity: 0 }, root);
+  const tags = D.classes.map((c, k) => { const [x, y] = at(c.angle, rad(c.length)); return { k, x, y }; }).sort((a, b) => a.y - b.y);
+  tags.forEach((t, j) => { t.ty = t.y + 7; for (const o of tags.slice(0, j)) if (Math.abs(o.x - t.x) < 140 && t.ty - o.ty < 28) t.ty = o.ty + 28; });
+  tags.forEach(({ k, x, y, ty }) => {
+    const c = D.classes[k], s = 13;
+    svg("path", { d: `M${x},${y - s} L${x + s},${y} L${x},${y + s} L${x - s},${y} Z`, fill: c.in_mix ? colourOf(k) : "#0B1612",
+      stroke: c.own ? "#F4FFFB" : "#FF8A6B", "stroke-width": 3.5 }, V.centres);
+    svg("line", { x1: x + 13, y1: y, x2: x + 34, y2: ty - 7, stroke: "#E6FBF4", "stroke-width": 1.5 }, V.centres);
+    svg("text", { class: "tag", x: x + 38, y: ty }, V.centres).textContent = c.name;
+  });
+
+  $("note").textContent = `Each of the ${C.decks} decks of the final matchup table played ${C.games} games against decks drawn from the equilibrium mix, with ${C.agent}. Circles are decks, sized by how often the equilibrium brings them; hollow ones it doesn't. Diamonds are each class's centre, weighted by those shares. Against strong decks every deck's measures shift (Fortress ${D.shift.fortress[0]} on average, against ${D.shift.fortress[1]} for random decks), so the ring is centred on the metagame's average deck.`;
+  $("table").innerHTML = `<tr><th>Class</th><th>Made for</th><th>Of the mix</th><th>Leans to</th><th>Own arc</th></tr>` +
+    D.classes.map((c, k) => `<tr><td class="name"><span class="dot" style="--c: ${colourOf(k)}"></span>${c.name}</td><td>${c.styles.join(" + ")}</td>` +
+      `<td>${c.in_mix ? pct(c.share) : `<span style="color: var(--muted)">${c.share < 0.005 ? "0%" : pct(c.share)}</span>`}</td><td>${sectorName(c.angle)}</td>` +
+      `<td style="font-weight: 800; color: ${c.own ? "var(--lantern)" : "var(--warn)"}">${c.own ? "Yes" : "No"}</td></tr>`).join("");
+  const inMix = D.classes.filter((c) => c.in_mix), own = inMix.filter((c) => c.own), off = inMix.filter((c) => !c.own);
+  const out = D.classes.filter((c) => !c.in_mix);
+  $("what").textContent = `${own.length} of the ${inMix.length} classes in the mix lean their own way`;
+  $("how").textContent = [off.length ? `${list(off.map((c) => `${c.name} leans to ${sectorName(c.angle)}`))}.` : "",
+    out.length ? `${list(out.map((c) => c.name))} ${out.length === 1 ? "is" : "are"} barely in the mix.` : "",
+    "This is the play-style space that matters: how the decks a good player brings differ from each other."].filter(Boolean).join(" ");
+}
+
+function draw(t) {
+  V.dots.forEach((d, i) => d.setAttribute("opacity", clamp((t - 0.4 - i * 0.06) / 0.5)));
+  V.centres.setAttribute("opacity", ease(clamp((t - 3.2) / 0.8)));
+}
+
+function fitStage() {
+  const s = Math.min(innerWidth / W, innerHeight / H);
+  $("stage").style.transform = `translate(${(innerWidth - W * s) / 2}px, ${(innerHeight - H * s) / 2}px) scale(${s})`;
+}
+
+if (window.CARD_ART && CARD_ART.background) $("bg").style.backgroundImage = `url(${CARD_ART.background})`;
+build();
+fitStage();
+addEventListener("resize", fitStage);
+window.seek = (t) => { still = true; draw(t); };
+let still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+if (still) draw(99);
+else {
+  // Plays once, when the page is first seen (it may sit lower in a post), then holds.
+  let start = null;
+  const go = () => { if (start === null) { start = performance.now(); (function frame(now) { if (still) return; draw((now - start) / 1000); if (now - start < 6000) requestAnimationFrame(frame); })(start); } };
+  new IntersectionObserver((es) => es.some((e) => e.isIntersecting) && go()).observe($("stage"));
+}
+</script>
+</body>
+</html>
