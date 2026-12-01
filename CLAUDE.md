@@ -168,6 +168,7 @@ uv run --project PythonServer python Blog/playstyles_explainer.py        # part 
 uv run --project PythonServer python Blog/pricing_explainer.py            # part 2: card prices, group tuning, per-card fixes
 uv run --project PythonServer python Blog/nash_explainer.py               # part 2: equilibria and double oracle
 uv run --project PythonServer --with playwright python Blog/thumbnail.py  # part 1's thumbnail (cards + state graph), a 1200x630 JPEG
+uv run --project PythonServer --with playwright python Blog/thumbnail_2.py  # part 2's: Ember's MAP-Elites map, simplified, no text
 uv run --project PythonServer --with playwright python Blog/teaser.py    # part 1's teaser video: a clip of each demo, spliced (--pages DIR)
 uv run --project PythonServer pytest Blog/tests
 ```

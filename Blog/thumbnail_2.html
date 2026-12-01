@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Part 2 Thumbnail</title>
+<style>
+/* The Lantern look (docs/client-design.md), as part 1's thumbnail. 1200x630 for sharing; the posts list crops the
+   middle 4:3, so the map sits in the middle. No text. */
+:root { --night: #0B1612; }
+html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; background: var(--night); }
+#bg { position: absolute; inset: -30px; background: center / cover no-repeat; filter: blur(6px) brightness(.34) saturate(.9); }
+#bg::after { content: ""; position: absolute; inset: 0;
+  background: radial-gradient(ellipse at 50% 50%, rgba(11, 22, 18, 0) 0%, rgba(5, 12, 10, .8) 100%); }
+#map { position: absolute; left: 0; top: 0; }
+</style>
+</head>
+<body>
+<div id="bg"></div>
+<svg id="map" width="1200" height="630" xmlns="http://www.w3.org/2000/svg"></svg>
+
+<!--CARD_KIT-->
+<!--PAINTED_CARD-->
+<!--CARD_ART-->
+<!--LAB_DATA-->
+<script>
+const M = window.LAB_DATA.map, NS = "http://www.w3.org/2000/svg";
+function svg(tag, attrs, parent) {
+  const el = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+  return parent.appendChild(el);
+}
+const clamp = (x) => Math.max(0, Math.min(1, x));
+const lerp = (a, b, x) => a + (b - a) * x;
+const COLOURS = { aspect_1: "#F0533A", aspect_2: "#2F86E8", aspect_3: "#43B04F", aspect_4: "#F5B52E", aspect_5: "#9152E0", aspect_6: "#22BCC9" };
+
+// Ring angles are the code's (0 aggro, counter-clockwise); aggro at the top.
+const G = { x: 600, y: 315, P: 232 };
+const at = (deg, r) => { const a = (deg + 90) * Math.PI / 180; return [G.x + r * Math.cos(a), G.y - r * Math.sin(a)]; };
+function arc(r0, r1, a0, a1) {
+  const [x0, y0] = at(a0, r1), [x1, y1] = at(a1, r1), [x2, y2] = at(a1, r0), [x3, y3] = at(a0, r0);
+  return `M${x0},${y0} A${r1},${r1} 0 0 0 ${x1},${y1} L${x2},${y2} A${r0},${r0} 0 0 1 ${x3},${y3} Z`;
+}
+function heat(f) {  // dark teal for the weakest cell, through lantern, to gold for the best
+  const x = clamp((f - M.low) / (M.best - M.low)), stops = [[30, 78, 66], [126, 240, 216], [244, 199, 107]];
+  const [a, b, y] = x < 0.55 ? [stops[0], stops[1], x / 0.55] : [stops[1], stops[2], (x - 0.55) / 0.45];
+  return `rgb(${a.map((v, k) => Math.round(lerp(v, b[k], y))).join(",")})`;
+}
+
+function draw() {
+  const root = document.getElementById("map");
+  svg("defs", {}, root).innerHTML = `<filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="7" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`;
+  svg("circle", { cx: G.x, cy: G.y, r: G.P + 8, fill: "rgba(9, 19, 16, .88)", stroke: "rgba(126, 240, 216, .4)", "stroke-width": 2, filter: "url(#glow)" }, root);
+  // Bands: each gets an equal share of the radius, so the middle isn't crowded.
+  const radii = Array.from({ length: M.cuts.length + 2 }, (_, k) => 14 + (G.P - 14) * k / (M.cuts.length + 1));
+  const width = 360 / M.sectors, gap = 1.6;
+  for (const [s, b, f] of M.cells) {
+    svg("path", { d: arc(radii[b] + 3, radii[b + 1] - 3, s * width - width / 2 + gap, s * width + width / 2 - gap), fill: heat(f) }, root);
+  }
+  // Every class's arc between its two styles, Ember's lit.
+  M.classes.forEach((c, k) => {
+    const a0 = M.styles.findIndex((n) => n.toLowerCase() === c.styles[0]) * 60, lit = k === M.featured;
+    svg("path", { d: arc(G.P + 18, G.P + 34, a0 + 2, a0 + 58), fill: COLOURS[c.aspect], opacity: lit ? 1 : 0.5, filter: lit ? "url(#glow)" : "" }, root);
+  });
+}
+
+if (window.CARD_ART && CARD_ART.background) document.getElementById("bg").style.backgroundImage = `url(${CARD_ART.background})`;
+draw();
+window.ready = true;
+</script>
+</body>
+</html>
