@@ -1,4 +1,4 @@
-"""Pricing explainer: how the cards get their prices, animated for the blog (part 2a).
+"""Pricing explainer: how the cards get their prices, animated for the blog (part 2).
 
     uv run --project PythonServer python Blog/pricing_explainer.py              # Blog/build/pricing_explainer.html, opened
     uv run --project PythonServer --with playwright python Blog/pricing_explainer.py --render   # also the .mp4

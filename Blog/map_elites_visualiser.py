@@ -1,5 +1,5 @@
 """MAP-Elites visualiser: how the deck search finds the best deck of each play style for each class, animated for
-the blog (part 2a).
+the blog (part 2).
 
     uv run --project PythonServer python Blog/map_elites_visualiser.py              # Blog/build/map_elites_visualiser.html, opened
     uv run --project PythonServer --with playwright python Blog/map_elites_visualiser.py --render   # also the .mp4

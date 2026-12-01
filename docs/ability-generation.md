@@ -193,7 +193,7 @@ unit: "for each damaged enemy unit, draw a card"), the durations "until their ne
 "permanent", optional choices ("up to one"), and cost comparisons other than "at most". The
 keyword filter is built but only used for counts, and `repeat` only for split damage.
 
-**What's missing for a richer set** (part 2's grammar work, roughly in order of value):
+**What's missing for a richer set** (the second grammar batch, blog part 3, roughly in order of value):
 
 1. **Durations that fit the effect.** Done differently in P2's first batch: there are no
    temporary health changes at all (a "this turn" health bonus mostly did nothing).
@@ -203,7 +203,7 @@ keyword filter is built but only used for counts, and `repeat` only for split da
 3. **More triggers.** P2's first batch added your own units being defeated, taking damage and
    surviving, playing an action, and summoning a token. Still missing: drawing (it risks loops
    with draw effects) and a unit surviving a fight it started. Triggers are where combos and
-   synergy come from, so this matters most for part 2's synergy work.
+   synergy come from, so this matters most for the synergy work.
 4. **Other zones.** Abilities only touch the board, the hand (discard) and the deck (draw).
    Missing: bringing a unit back from the discard pile, searching the deck for a job, changing
    the cost of cards in hand, copying or transforming a card.
@@ -235,7 +235,7 @@ with placeholder names when built; never copied cards), also missing:
     turn it's played; extra damage on your actions; a delayed cost (locks mana next turn).
 12. **Board position.** Nothing cares about neighbouring units.
 13. **Hero-level play.** No repeatable hero power, no hero weapon or hero attacks, no hero armor.
-    A hero power is a big structural change and a candidate for part 3.
+    A hero power is a big structural change and a candidate for part 4.
 14. **Card kinds.** Weapons for the hero, besides items and traps (6).
 15. **Long-term goals.** Quest-like cards that reward completing a condition over several turns.
 16. **Conditions on hand or deck.** "If you're holding a Baker", conditions on what's in your deck.
@@ -243,8 +243,8 @@ with placeholder names when built; never copied cards), also missing:
 **Priority:** triggers, counting and memory (2, 3, 5) create synergy, so they give deck search
 something to find; P2's first batch (2026-11-17) did the bulk of them, plus randomness (10).
 Interaction and making cards (8, 9) add the most depth and are the obvious second batch. Hero-level play and
-new card kinds (13, 14) change the game itself and probably belong to part 3. Which items go in
-part 2's first batch is decided when that work starts (stage-2 research plan, step P2).
+new card kinds (13, 14) change the game itself and probably belong to part 4. Which items go in
+the first batch is decided when that work starts (stage-2 research plan, step P2).
 
 ## Where it stands
 

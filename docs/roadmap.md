@@ -21,28 +21,27 @@ rarely, and since it sees card features, not IDs, a fine-tune adapts it to repri
 Pricing comes from the equilibrium, not from average decks, and repricing and double-oracle deck
 building are one loop (`src/deck_search/price_loop.py`).
 
-## Now: blog part 2a (decided 2026-11-24)
+## Now: blog part 2 (decided 2026-11-24; numbered 2a until 2026-12-01)
 
 Prices from the metagame are proved as a method and stop here: the price loop with v8 playing
 and searching, then per-card fixes, took the dominant Bog deck from 91% against the population
 to a best deck of 61.5%, and a clean re-run on today's generator repeated it (77% to 62.1%;
-results.md, 2026-11-22 to 2026-11-26; the set part 2a shows is `data/price_loop/set_1000_cr_v8/`). The final balance is done once, on the
-full set (part 2b). Part 2a writes up what's built:
+results.md, 2026-11-22 to 2026-11-26; the set part 2 shows is `data/price_loop/set_1000_cr_v8/`). The final balance is done once, on the
+full set (part 3). Part 2 writes up what's built:
 
-- [ ] The batched blog corrections and rebuilt demos (Blog, below), since part 2a links to them.
-- [ ] **Part 2a's explainers** (`Blog/`): the play styles and how they're measured, the pricing
+- [ ] **Part 2's explainers** (`Blog/`): the play styles and how they're measured, the pricing
   (hand-written prices, group prices from the metagame, per-card fixes), and the equilibrium and
   double oracle, next to the MAP-Elites explainer and the card explorer. Built 2026-11-25 and
   rebuilt on the clean re-run 2026-11-26; review them against the post's draft. The MAP-Elites
   explainer still plays its own small run.
-- [ ] **Part 2a:** self-play and balancing as a method. The agent (P1a, v6b to v8), MAP-Elites
+- [ ] **Part 2:** self-play and balancing as a method. The agent (P1a, v6b to v8), MAP-Elites
   and its explainer, the metagame and its equilibria, the price loop, the deck surrogate, the
   learned cost model (it rediscovers the vanilla line, 2.09 × cost + 1.5), per-card fixes, and the
   neutral drift detour; it ends on the numbers above.
 
-## Next: the full set (blog part 2b)
+## Next: the full set (blog part 3)
 
-The method run on a full ~3,000-card set with the genre's usual mechanics. Part 2b's headline
+The method run on a full ~3,000-card set with the genre's usual mechanics. Part 3's headline
 test: how close to balance does a set priced by the learned cost model start, before any loop?
 
 - [ ] **The second grammar batch** (Card generation, below): interacting with abilities and
@@ -147,15 +146,8 @@ Rule: general tests on the tree's shape, never rules about particular cards.
 
 ## Blog
 
-- [ ] **Batched updates** (do together, not piecemeal):
-  - Part 1 and the README say v4 won 69% "on unseen cards"; that was `set_200`, which v4 trained
-    on. On held-out cards it was 61.8%; v6b now gets 79%.
-  - The README's agent section: 18 card features (8 static, 10 state; it says 24), one
-    self-play process (it says 10), an iteration's time, and v6b's numbers.
-  - Rebuild the demos (GNN visualiser: the card now has 8 static features, not 14) and re-copy
-    them to the blog.
-- [ ] **Part 3:** a game of our own: the twist that makes it its own (Open decisions), on part
-  2b's tools and set.
+- [ ] **Part 4:** a game of our own: the twist that makes it its own (Open decisions), on part
+  3's tools and set.
 
 ## Research questions (later)
 
@@ -175,7 +167,7 @@ Rule: general tests on the tree's shape, never rules about particular cards.
 
 ## Open decisions
 
-- **Part 3 twist:** what makes the game its own (Assist: drag a unit onto your own unit? a
+- **Part 4 twist:** what makes the game its own (Assist: drag a unit onto your own unit? a
   mycelium link between units? something from the dropped v1 mechanics?).
 - **Game name.**
 - **LLM naming pass?** Subtitles and action names come from phrase banks (~290 subtitles, 1,800

@@ -567,7 +567,7 @@ function beats() {
         : `Each round the fixes land on whichever deck now leads. ${fx.map((f) => D.cards[f.card].name).join(" and ")} get dearer.`]);
   }
   b.push([T.result, "3 · One card at a time", `${pct(first.value)} → ${pct(D.finals.at(-1))}`, `The best deck against the population, round by round, and in the final table. Not under the target yet, and no single deck stands out any more.`]);
-  b.push([T.learned, "Next", "Learning the table", `Part 2b prices a new set with the learned cost model instead. Trained on matchups, it found the vanilla rule by itself: ${D.learned.slope} × cost + ${D.learned.intercept}, against the rule's 2 × cost + 1.`]);
+  b.push([T.learned, "Next", "Learning the table", `Part 3 prices a new set with the learned cost model instead. Trained on matchups, it found the vanilla rule by itself: ${D.learned.slope} × cost + ${D.learned.intercept}, against the rule's 2 × cost + 1.`]);
   return b;
 }
 let BEATS = [], shownBeat = -1;

@@ -9,10 +9,11 @@ This repository goes with a blog series:
 visual version. This README has the details.
 
 - **Part 1:** a card generator, an agent that can play cards it has never seen, and a basic balance pass.
-- **Part 2:** balancing the set against the best decks rather than the average one
-  ([docs/stage-2-research-plan.md](docs/stage-2-research-plan.md)). Where it stands:
+- **Part 2:** balancing against the best decks rather than the average one, as a method, on a set of 1,000
+  cards ([docs/stage-2-research-plan.md](docs/stage-2-research-plan.md)). Where it stands:
   [docs/roadmap.md](docs/roadmap.md); measurements: [docs/results.md](docs/results.md).
-- **Part 3:** using the tools to make an original game of its own.
+- **Part 3:** the method on a full set of about 3,000 cards, with the genre's usual mechanics.
+- **Part 4:** using the tools to make an original game of its own.
 
 Everything is synthetic: no real cards, names or text from any existing game. All game terms are
 placeholders, so the game can be renamed in one place (`PythonServer/src/game/terms.py`).
@@ -61,8 +62,8 @@ may still be useful later for naming cards.
 The game state is a heterogeneous graph ([`src/graph/`](PythonServer/src/graph)): nodes for the game,
 each player, each card, and each step of each card's ability tree. Edges say how they relate: a card belongs
 to a player, a unit faces an enemy unit, an ability step is part of a card, "it" refers to an earlier
-choice. A card is described only by what it is (24 features: cost, stats, keywords, state, plus its ability
-graph), never by an ID, so a new card is a new graph built from familiar parts.
+choice. A card is described only by what it is (18 features: cost, stats and keywords, and its state, plus its
+ability graph), never by an ID, so a new card is a new graph built from familiar parts.
 
 The network ([`src/model/gnn.py`](PythonServer/src/model/gnn.py)):
 
@@ -78,22 +79,27 @@ Training is PPO self-play ([`src/training/`](PythonServer/src/training)). The re
 just learn to beat its current self. The hand-written player plays its most expensive affordable card, attacks
 a unit when it can kill it and survive, and otherwise attacks the hero.
 
-It runs on a laptop. Self-play gives roughly 5–10 games a second on an M-series Mac across 10 processes. An
-iteration is 64 games and takes about 20 seconds on MPS, and the agent in the blog had a few hours of
-training.
+It runs on a laptop CPU (faster than the GPU for these small graphs), with self-play in parallel worker
+processes. The best model, `tcgnet_v6b`, trained from scratch for 3,000 iterations, about a day; the server's
+AI, `tcgnet_v8`, is v6b fine-tuned on the class sets. With search within its turn it tries a few lines of play
+before committing, without seeing the opponent's hand.
 
-| Benchmark, `set_200` (never trained on), 400 games | Win rate |
+| Against the hand-written player, 200 cards never trained on, 400 games | Win rate |
 |---|---|
-| GNN agent vs hand-written player | 69% (275–125) |
-| hand-written player vs random | 97% |
-| GNN agent vs random | 99.5% |
+| Part 1's agent (`tcgnet_v4`, `heldout_200`) | 61.8% |
+| `tcgnet_v6b` (`heldout_200`) | 79.0% |
+| `tcgnet_v6b` with search within its turn (`heldout_200`) | 89.5% |
+| `tcgnet_v8`, the server's AI (`heldout_200_cjpt`, the class set's held-out cards) | 78.5% |
+
+Part 1 first said 69%: that was on `set_200`, which the agent had trained on. The hand-written player beats a
+random one 97% of the time. All numbers, dated: [docs/results.md](docs/results.md).
 
 The test cards come from the same grammar as the training cards. A new kind of effect needs the grammar
 extending and the network training on it.
 
 The agent is not superhuman, and doesn't need to be: to measure a design it should play roughly as people
-do. It has no belief model of the opponent's hand. For pricing single cards that's probably fine, and part 2
-needs a stronger player to find the strongest decks.
+do. It has no belief model of the opponent's hand. For pricing single cards that's probably fine; finding the
+strongest decks needed a stronger player, so part 2 added the longer run and search within a turn.
 
 ### Balance pass (part 1)
 

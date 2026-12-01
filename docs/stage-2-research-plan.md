@@ -384,6 +384,6 @@ The frame: **average-case balance versus worst-case balance.** Stage 1 is the av
 and it worked (the hand-written cost table was off by about 2×, and self-play proved it).
 Then the planted-synergy experiment shows why that isn't enough, and the rest of the post is
 the search for the decks that break a set. A MAP-Elites explainer (`Blog/map_elites_visualiser.py`)
-introduces the deck search, and classes with their own play-styles are the natural bridge to part 3.
+introduces the deck search, and classes with their own play-styles are the natural bridge to part 4.
 Close on how classes could emerge instead of being designed (H): archetypes found in self-play,
 then encoded as class vectors.

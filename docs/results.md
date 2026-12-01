@@ -1181,7 +1181,7 @@ Rounds, final table and set: `data/price_loop/set_1000_cjpt_v8b/`; log
 
 ### The clean re-run (2026-11-26, `set_1000_cr`)
 
-Everything again on today's generator, for part 2a: a new set (`generate_card_set(1000, seed=0,
+Everything again on today's generator, for blog part 2: a new set (`generate_card_set(1000, seed=0,
 classes=True)`: per-effect pricing, no lopsided choose-ones, no lone summons, the neutral tax),
 repriced to the last loop's group scales (172 cards moved). v8 needs no retraining: 74.5% against
 the heuristic on it (78.5% on `heldout_200_cjpt`, 400 games each). A fresh per-class v8 search
@@ -1226,7 +1226,7 @@ Each class's best deck: Meadow 44.6%, Ember 54.4%, Frost 58.9%, Moss 59.9%, Bog 
 Set: `cardsets/set_1000_cr.json`. Search: `data/elites/set_1000_cr.tcgnet_v8.json`. Rounds, final
 table and set: `data/price_loop/set_1000_cr_v8/`; log `PythonServer/data/price_loop_cr_v8.log`.
 The server's decks: `data/elites/set_1000_cr_v8.json` and
-`data/metagame/set_1000_cr_v8.tcgnet_v8.json`. The part 2a explainers and the card explorer read
+`data/metagame/set_1000_cr_v8.tcgnet_v8.json`. The part 2 explainers and the card explorer read
 this run.
 
 ### How the metagame plays (2026-12-01, `set_1000_cr`)
@@ -1260,7 +1260,7 @@ evenly over all six. 211 of 704 class cards (30%) name a job, 131 of them only h
   with 35% neutrals that settles at about 57% home jobs, where the elites are.
 - **No pull back:** the share of home jobs correlates −0.22 with fitness. Building around jobs
   doesn't pay yet: the payoffs aren't strong or common enough to beat the best-value cards.
-  Left for part 2b (roadmap): mutations weighted by focus jobs, and more job payoffs.
+  Left for part 3 (roadmap): mutations weighted by focus jobs, and more job payoffs.
 
 ### The smoothed equilibrium didn't settle (2026-11-25)
 
@@ -1271,7 +1271,7 @@ step now halves whenever the iteration stops closing in (it settles exactly). Ev
 far priced against an unsettled mix, so its effective-decks and effective-classes numbers are a
 little off: the last loop's final table is 11.5 effective decks and 4.3 effective classes
 settled, against the 10.6 and 4.2 recorded above. The best deck against the field (61.5%) doesn't
-depend on the mix. Found by the part 2a Nash explainer (`Blog/nash_explainer.py`).
+depend on the mix. Found by the part 2 Nash explainer (`Blog/nash_explainer.py`).
 
 ### Choose one, priced by its first option (2026-11-25, `set_1000_cjpt`)
 

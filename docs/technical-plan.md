@@ -124,14 +124,14 @@ before the class sets give ability cards a random aspect.
 
 **Layered rollout.** Each layer adds DSL building blocks and engine support, and is
 followed by a bootstrapping round (section 10). Done: vanilla units, keywords, triggered and
-static abilities, actions. Still to come: items, then part 3's mechanic of our own.
+static abilities, actions. Still to come: items, then part 4's mechanic of our own.
 
 **Rules v1.** Until 2026-10-21 the rules followed Disney Lorcana: ink and energy sources,
 questing for lore (VP), challenging only exhausted characters, activated (⟳) abilities, sites,
 chants and Evolve, and the keywords Berserk, Inspire, Veiled, Fragile, Chanter and Choir. v2
 switched to Hearthstone's structure because more players and readers know it. VP effects became
 hero damage and healing, "can't ready" became freeze, and the scoring trigger became "whenever this
-unit attacks the enemy hero". Some dropped mechanics may come back as part 3's twist.
+unit attacks the enemy hero". Some dropped mechanics may come back as part 4's twist.
 
 ## 3. Card schema and ability DSL
 

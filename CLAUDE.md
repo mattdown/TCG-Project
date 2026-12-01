@@ -33,11 +33,11 @@ Decisions already made (don't re-open without a reason):
   from the grammar, even for tests (the coverage set), never written by hand.
 - **Rules v2:** Hearthstone-style, chosen because more players and readers know it. Heroes
   with 30 health, mana up to 10, units attack units or the hero. Units only attack.
-- **Blog series:** part 1 setup and card generation; part 2a self-play and balancing as a method
-  (on `set_1000_c*`); part 2b the method on a full ~3,000-card set with the genre's usual
-  mechanics (the second grammar batch), priced by the learned cost model and balanced by the
-  loop (decided 2026-11-24); part 3 a game of our own: parts 1 and 2 are the proof of concept,
-  part 3 adds a twist of its own on part 2b's tools while keeping the usual TCG DNA.
+- **Blog series:** four parts (decided 2026-12-01; it was 1, 2a, 2b, 3). Part 1 setup and card
+  generation; part 2 self-play and balancing as a method (on `set_1000_c*`); part 3 the method on a
+  full ~3,000-card set with the genre's usual mechanics (the second grammar batch), priced by the
+  learned cost model and balanced by the loop; part 4 a game of our own: parts 1 to 3 are the proof
+  of concept, part 4 adds a twist of its own on part 3's tools while keeping the usual TCG DNA.
 - **Model:** PyTorch, with the heterogeneous GNN (`--arch gnn`) as the default model. The
   entity transformer (`--arch transformer`) is kept for accelerators.
 - **TPUs:** no TPU / JAX work until profiling shows the model is the bottleneck.
@@ -107,7 +107,7 @@ Blog/           everything that isn't the game or training: the card lab (card_l
                 card_kit.html), the card explorer (card_explorer.py: every card of a set, filtered by class), card_generation_visualiser (one card's path through the grammar, animated),
                 gnn_visualiser (how the GNN reads the board, one layer, and the policy and value heads, animated), design_loop (the
                 series' generate-playtest-measure-tune loop as one animated panel), map_elites_visualiser (part 2: how
-                MAP-Elites finds each class's best deck of every play style, replaying the real search's history), part 2a's explainers on the
+                MAP-Elites finds each class's best deck of every play style, replaying the real search's history), part 2's explainers on the
                 price loop's real data: spaces_diagram (generation, pricing, card, deck and play-style space, one looping panel), metagame_styles (the final table's decks on the ring, played against the mix), playstyles_explainer (the ring of play styles, what each makes and how
                 it's measured), pricing_explainer (the hand-written price, group prices from the metagame,
                 per-card fixes), nash_explainer (the matchup table, Nash and smoothed equilibria, double
@@ -161,12 +161,12 @@ uv run --project PythonServer python Blog/card_explorer.py   # every card of set
 uv run --project PythonServer python Blog/card_generation_visualiser.py   # --card N (first card of set_200), --count N, --render for an MP4, --refresh-art (with pillow)
 uv run --project PythonServer python Blog/gnn_visualiser.py               # also _1 to _3.html, one per part, for the blog; --render for MP4s
 uv run --project PythonServer python Blog/design_loop.py                  # the design loop panel for the blog
-uv run --project PythonServer python Blog/map_elites_visualiser.py        # part 2a's MAP-Elites explainer; replays a per-class search saved with --history (--archive)
-uv run --project PythonServer python Blog/spaces_diagram.py               # part 2a: the five spaces, one looping panel
-uv run --project PythonServer python Blog/metagame_styles.py              # part 2a: the metagame on the ring (--replay: play its games, ~2 min)
-uv run --project PythonServer python Blog/playstyles_explainer.py        # part 2a: the play styles and their measures (--render for an MP4)
-uv run --project PythonServer python Blog/pricing_explainer.py            # part 2a: card prices, group tuning, per-card fixes
-uv run --project PythonServer python Blog/nash_explainer.py               # part 2a: equilibria and double oracle
+uv run --project PythonServer python Blog/map_elites_visualiser.py        # part 2's MAP-Elites explainer; replays a per-class search saved with --history (--archive)
+uv run --project PythonServer python Blog/spaces_diagram.py               # part 2: the five spaces, one looping panel
+uv run --project PythonServer python Blog/metagame_styles.py              # part 2: the metagame on the ring (--replay: play its games, ~2 min)
+uv run --project PythonServer python Blog/playstyles_explainer.py        # part 2: the play styles and their measures (--render for an MP4)
+uv run --project PythonServer python Blog/pricing_explainer.py            # part 2: card prices, group tuning, per-card fixes
+uv run --project PythonServer python Blog/nash_explainer.py               # part 2: equilibria and double oracle
 uv run --project PythonServer --with playwright python Blog/thumbnail.py  # part 1's thumbnail (cards + state graph), a 1200x630 JPEG
 uv run --project PythonServer --with playwright python Blog/teaser.py    # part 1's teaser video: a clip of each demo, spliced (--pages DIR)
 uv run --project PythonServer pytest Blog/tests

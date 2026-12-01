@@ -1,5 +1,5 @@
 """Five spaces: how generator weights and prices make the cards, and the cards decks and a place on the ring of play styles, as one
-looping panel for the blog (part 2a), in the style of the design loop.
+looping panel for the blog (part 2), in the style of the design loop.
 
     uv run --project PythonServer python Blog/spaces_diagram.py          # Blog/build/spaces_diagram.html, opened
 

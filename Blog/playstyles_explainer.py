@@ -1,5 +1,5 @@
 """Play styles explainer: the six play styles on the ring, what the card generator makes for each, and how each
-is measured in games, animated for the blog (part 2a).
+is measured in games, animated for the blog (part 2).
 
     uv run --project PythonServer python Blog/playstyles_explainer.py              # Blog/build/playstyles_explainer.html, opened
     uv run --project PythonServer --with playwright python Blog/playstyles_explainer.py --render   # also the .mp4

@@ -151,7 +151,7 @@ const T = {
   scale: 11.4, scaleStep: 0.09,        // step 2: each scaled to a number
   collapse: 14.4, collapseEnd: 15.6,   // the numbers become a column
   split: 16.0, splitEnd: 16.6,         // step 3: what it is apart from its state
-  encode: 16.7, encodeEnd: 18.0,       // ... the card encoder: 14 → 128
+  encode: 16.7, encodeEnd: 18.0,       // ... the card encoder: what the card is → 128
   join: 18.0, joinEnd: 18.7,           // ... the state joins on: 138
   project: 18.8, projectEnd: 19.9,     // ... the projection: 138 → 128
   dock: 20.4, dockEnd: 21.8,           // the embedding goes into the node
@@ -385,7 +385,7 @@ function column(t, c) {
   const staticBottom = SPLIT.top + ns * SPLIT.cell, dynTop = staticBottom + SPLIT.gap;
   const joinedH = (EMB.hidden + EMB.dynamic) * JOINED.cell, outTop = 540 - EMB.hidden * OUT.cell / 2;
 
-  // The 24 inputs: rows → one column → split in two; the card's 14 go into the encoder, the state's 10 join its output.
+  // The inputs: rows → one column → split in two; what the card is goes into the encoder, its state joins the output.
   cells.forEach((cell, i) => {
     const s = span(t, T.scale + i * T.scaleStep, T.scale + i * T.scaleStep + 0.35);
     const ry = rowY(rowsEl[i].el);

@@ -1,5 +1,5 @@
 """Nash explainer: the metagame's matchup table, its equilibrium, and how double oracle grows the population of
-decks with best responses, animated for the blog (part 2a).
+decks with best responses, animated for the blog (part 2).
 
     uv run --project PythonServer python Blog/nash_explainer.py            # Blog/build/nash_explainer.html, opened
     uv run --project PythonServer --with playwright python Blog/nash_explainer.py --render   # also the .mp4

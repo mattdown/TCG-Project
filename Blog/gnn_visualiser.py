@@ -12,7 +12,7 @@ Run from the repository root; it uses PythonServer's environment. The art comes 
 A small position from set_200 (two units a side, hands left out) is turned into the state graph
 the GNN reads (src/graph/encode.py, the edges as src/server/graph_view.py sends them to the client's
 overlay). The page shows the board, lays the graph over it, zooms into one card's node, turns the
-card into its 24 input features in two steps (read them off the card, then scale them) as a
+card into its 18 input features in two steps (read them off the card, then scale them) as a
 greyscale column like the client's EmbeddingGlyph, embeds them with the trained model (--model:
 the card encoder, then the projection to the hidden size; src/model/gnn.py), and then brings in the
 node's neighbours, edge type by edge type.
@@ -44,7 +44,7 @@ from src.cards.schema import load_card_set  # noqa: E402
 from src.game.actions import Action, ActionType  # noqa: E402
 from src.game.engine import Game  # noqa: E402
 from src.game.state import CardInstance, Zone  # noqa: E402
-from src.game.terms import ASPECT_NAMES, KEYWORD_NAMES, KEYWORDS, keyword_text  # noqa: E402
+from src.game.terms import KEYWORD_NAMES, KEYWORDS, keyword_text  # noqa: E402
 from src.graph.encode import (CARD_DYNAMIC_DIM, CARD_DYNAMIC_FEATURES, CARD_STATIC_DIM,  # noqa: E402
                               CARD_STATIC_FEATURES, KEYWORD_SCALE, observe)
 from src.model.registry import load_model  # noqa: E402
@@ -82,7 +82,7 @@ STATE_NAMES = {"in_hand": "In hand", "in_play": "In play", "mine": "Yours", "att
                "fresh": "Played this turn", "damage": "Damage", "health_left": "Health left",
                "mulligan_marked": "Marked to swap", "hidden": "Hidden", "frozen": "Frozen"}
 CARD_PART = {"cost": "cost", "power": "power", "health": "health", "damage": "health", "health_left": "health",
-             **{k: "text" for k in KEYWORD_SCALE}, **{a: "art" for a in ASPECT_NAMES}}
+             **{k: "text" for k in KEYWORD_SCALE}}
 
 
 def position() -> tuple[Game, dict[int, int]]:
@@ -122,7 +122,7 @@ def card_view(game: Game, uid: int) -> dict:
 
 
 def features(game: Game, uid: int, values: np.ndarray) -> list[dict]:
-    """The card node's 24 inputs: each feature's name, what it is on the card, the rule that scales it and the
+    """The card node's 18 inputs (8 for what it is, 10 for its state): each feature's name, what it is on the card, the rule that scales it and the
     number the network gets (from observe, so it is exactly what the network reads)."""
     c = game.card(uid)
     card = c.card
@@ -140,8 +140,6 @@ def features(game: Game, uid: int, values: np.ndarray) -> list[dict]:
                 shown, rule = f"+{n}" if n else "none", f"÷ {KEYWORD_SCALE[name]}"
             else:
                 shown, rule = "yes" if n else "no", "1 if yes"
-        elif name in ASPECT_NAMES:
-            label, shown, rule = ASPECT_NAMES[name], "yes" if name in card.aspects else "no", "1 if yes"
         else:
             label, shown, rule = STATE_NAMES[name], "yes" if value else "no", "1 if yes"
         rows.append({"name": name, "label": label, "group": group, "raw": shown, "rule": rule,

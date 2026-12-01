@@ -1,5 +1,5 @@
 """How the metagame plays: the final matchup table's decks on the ring of play styles, measured against the
-equilibrium mix, as one panel for the blog (part 2a's result).
+equilibrium mix, as one panel for the blog (part 2's result).
 
     uv run --project PythonServer python Blog/metagame_styles.py            # Blog/build/metagame_styles.html, opened
     uv run --project PythonServer python Blog/metagame_styles.py --replay   # play the games again (~2 minutes)
