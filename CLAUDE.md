@@ -108,7 +108,7 @@ Blog/           everything that isn't the game or training: the card lab (card_l
                 gnn_visualiser (how the GNN reads the board, one layer, and the policy and value heads, animated), design_loop (the
                 series' generate-playtest-measure-tune loop as one animated panel), map_elites_visualiser (part 2: how
                 MAP-Elites finds each class's best deck of every play style, replaying the real search's history), part 2a's explainers on the
-                price loop's real data: spaces_diagram (generation, card, deck and play-style space, one looping panel), metagame_styles (the final table's decks on the ring, played against the mix), playstyles_explainer (the ring of play styles, what each makes and how
+                price loop's real data: spaces_diagram (generation, pricing, card, deck and play-style space, one looping panel), metagame_styles (the final table's decks on the ring, played against the mix), playstyles_explainer (the ring of play styles, what each makes and how
                 it's measured), pricing_explainer (the hand-written price, group prices from the metagame,
                 per-card fixes), nash_explainer (the matchup table, Nash and smoothed equilibria, double
                 oracle), painted_card.html (the client's card, shared), data/ (set_200's draws, saved before the grammar grew, so
@@ -162,7 +162,7 @@ uv run --project PythonServer python Blog/card_generation_visualiser.py   # --ca
 uv run --project PythonServer python Blog/gnn_visualiser.py               # also _1 to _3.html, one per part, for the blog; --render for MP4s
 uv run --project PythonServer python Blog/design_loop.py                  # the design loop panel for the blog
 uv run --project PythonServer python Blog/map_elites_visualiser.py        # part 2a's MAP-Elites explainer; replays a per-class search saved with --history (--archive)
-uv run --project PythonServer python Blog/spaces_diagram.py               # part 2a: the four spaces, one looping panel
+uv run --project PythonServer python Blog/spaces_diagram.py               # part 2a: the five spaces, one looping panel
 uv run --project PythonServer python Blog/metagame_styles.py              # part 2a: the metagame on the ring (--replay: play its games, ~2 min)
 uv run --project PythonServer python Blog/playstyles_explainer.py        # part 2a: the play styles and their measures (--render for an MP4)
 uv run --project PythonServer python Blog/pricing_explainer.py            # part 2a: card prices, group tuning, per-card fixes

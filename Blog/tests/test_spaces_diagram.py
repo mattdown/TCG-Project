@@ -29,5 +29,8 @@ def test_cards_and_decks_come_from_the_set(data):
 
 
 def test_the_page_bakes(data):
-    html = describe(bake(TEMPLATE, data, set()), "Four spaces", SUMMARY)
+    html = describe(bake(TEMPLATE, data, set()), "Five spaces", SUMMARY)
     assert "<!--LAB_DATA-->" not in html and "<noscript>" in html
+    P = data["pricing"]
+    assert len(P["groups"]) > 10 and all(g["start"] > 0 and g["final"] > 0 for g in P["groups"])
+    assert len(P["fixed"]) == P["fixes"] and all(0 <= k < len(data["cards"]) for k in P["fixed"])
