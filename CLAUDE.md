@@ -37,7 +37,8 @@ Decisions already made (don't re-open without a reason):
   generation; part 2 self-play and balancing as a method (on `set_1000_c*`); part 3 the method on a
   full ~3,000-card set with the genre's usual mechanics (the second grammar batch), priced by the
   learned cost model and balanced by the loop; part 4 a game of our own: parts 1 to 3 are the proof
-  of concept, part 4 adds a twist of its own on part 3's tools while keeping the usual TCG DNA.
+  of concept, part 4 adds a twist of its own on part 3's tools while keeping the usual TCG DNA. Each part ships as a
+  tag on `main` (`part-1`, `part-2`) and a GitHub release with that part's agent as `tcgnet.pt`.
 - **Model:** PyTorch, with the heterogeneous GNN (`--arch gnn`) as the default model. The
   entity transformer (`--arch transformer`) is kept for accelerators.
 - **TPUs:** no TPU / JAX work until profiling shows the model is the bottleneck.

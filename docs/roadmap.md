@@ -5,14 +5,15 @@ Open work only. When something lands, delete its item (git history keeps it), pu
 design doc it belongs to. The design is [technical-plan.md](technical-plan.md); part 2's plan is
 [stage-2-research-plan.md](stage-2-research-plan.md).
 
-Where things stand (2026-11-26): the engine runs rules v2 with generated ability cards, and the
+Where things stand (2026-12-01): the engine runs rules v2 with generated ability cards, and the
 class sets have six classes on a ring of play styles, each with two home jobs. The best agent
 is `tcgnet_v8`; the server's AI searches within its turn. MAP-Elites (surrogate-assisted
 with v8) finds each class's best decks; the price loop prices card groups from the metagame and
 nerfs the cards that carry a dominant deck; the learned cost model values cards from matchups.
 On a clean re-run (`set_1000_cr`, today's generator) the loop ended with the best deck at
-62.1% and 4.0 effective classes (results.md, 2026-11-26); the server plays that set. The Unity client plays all of it, with painted art and a GNN overlay.
-Blog part 1 is published.
+62.1% and 4.0 effective classes (results.md, 2026-11-26); the server plays that set. The Unity
+client plays all of it, with painted art and a GNN overlay. Blog parts 1 and 2 are published (part 2
+on 2026-12-01: the method on `set_1000_cr`; tag `part-2` and its release with v8 as `tcgnet.pt`).
 
 **The order (decided 2026-11-19):** the agent, the prices and the metagame depend on each other,
 so they're iterated together, with the cheap parts inside and the expensive part outside. Prices
@@ -21,25 +22,7 @@ rarely, and since it sees card features, not IDs, a fine-tune adapts it to repri
 Pricing comes from the equilibrium, not from average decks, and repricing and double-oracle deck
 building are one loop (`src/deck_search/price_loop.py`).
 
-## Now: blog part 2 (decided 2026-11-24; numbered 2a until 2026-12-01)
-
-Prices from the metagame are proved as a method and stop here: the price loop with v8 playing
-and searching, then per-card fixes, took the dominant Bog deck from 91% against the population
-to a best deck of 61.5%, and a clean re-run on today's generator repeated it (77% to 62.1%;
-results.md, 2026-11-22 to 2026-11-26; the set part 2 shows is `data/price_loop/set_1000_cr_v8/`). The final balance is done once, on the
-full set (part 3). Part 2 writes up what's built:
-
-- [ ] **Part 2's explainers** (`Blog/`): the play styles and how they're measured, the pricing
-  (hand-written prices, group prices from the metagame, per-card fixes), and the equilibrium and
-  double oracle, next to the MAP-Elites explainer and the card explorer. Built 2026-11-25 and
-  rebuilt on the clean re-run 2026-11-26; review them against the post's draft. The MAP-Elites
-  explainer still plays its own small run.
-- [ ] **Part 2:** self-play and balancing as a method. The agent (P1a, v6b to v8), MAP-Elites
-  and its explainer, the metagame and its equilibria, the price loop, the deck surrogate, the
-  learned cost model (it rediscovers the vanilla line, 2.09 × cost + 1.5), per-card fixes, and the
-  neutral drift detour; it ends on the numbers above.
-
-## Next: the full set (blog part 3)
+## Now: the full set (blog part 3)
 
 The method run on a full ~3,000-card set with the genre's usual mechanics. Part 3's headline
 test: how close to balance does a set priced by the learned cost model start, before any loop?
@@ -69,7 +52,7 @@ test: how close to balance does a set priced by the learned cost model start, be
   space), the price loop with per-card fixes (`--fix-target`) until the best deck stays under
   60%, then a fresh search on the final prices for a deck the loop missed.
 
-## Later: a stronger and faster agent (part 2, plan section 6)
+## Later: a stronger and faster agent (stage 2, plan section 6)
 
 - [ ] **P4, search in training** (expert iteration), once P3 has trained on elite decks.
 - [ ] **Faster learning:** the PPO update is now about 85% of an iteration (results.md, speed), and
@@ -178,8 +161,6 @@ Rule: general tests on the tree's shape, never rules about particular cards.
   reject anything above the top cost.
 - **Sampling weights:** tune by hand, or fit them (keep / reject feedback, self-play measures)?
 - **Complexity budget by rarity?** It's 4 nodes for every card.
-- **Publish trained models?** Checkpoints are gitignored; the README points to the releases page
-  for `tcgnet.pt`. Put v6b there?
 - **When to move the engine off pure Python** (Rust / C# / numba), based on profiling.
 - **DSL granularity:** template-sized building blocks or finer ones (a larger space, harder
   search)?
