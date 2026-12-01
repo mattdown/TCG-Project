@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MAP-Elites Visualiser</title>
+<title>MAP-Elites</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus+SC&family=Outfit:wght@500;700;800&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
@@ -12,7 +12,7 @@
 /* The Lantern look (docs/client-design.md), as in the other explainers. */
 :root {
   --shadow: #06100D; --night: #0B1612; --glass: #091310; --lantern: #7EF0D8; --text: #E6FBF4;
-  --gold: #F4C76B; --muted: #A9C9BC; --parchment: #4A3726; --ink: #1C1209; --warn: #FF8A6B;
+  --gold: #F4C76B; --muted: #A9C9BC; --warn: #FF8A6B;
 }
 html, body { margin: 0; height: 100%; background: #050C0A; overflow: hidden; }
 #stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; overflow: hidden;
@@ -26,58 +26,33 @@ html, body { margin: 0; height: 100%; background: #050C0A; overflow: hidden; }
 .how { font: 500 23px/1.35 Outfit; color: var(--muted); }
 .what .katex { font-size: .9em; } .how .katex { font-size: 1.08em; color: var(--text); }
 
-/* The map, right: descriptor space, its cells and the decks in it. */
 #map { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: visible; }
-.axis { font: 500 18px Outfit; fill: var(--muted); }
-.axis-name { font: 700 20px Outfit; fill: var(--text); }
+.style-name { font: 400 30px "Marcellus SC", serif; fill: var(--text); paint-order: stroke; stroke: var(--shadow); stroke-width: 6px; }
 .tag { font: 800 20px Outfit; fill: var(--text); paint-order: stroke; stroke: var(--shadow); stroke-width: 6px; }
-#legend { position: absolute; left: 1110px; top: 150px; width: 700px; height: 30px; }
-#legend .bar { position: absolute; left: 120px; right: 120px; top: 6px; height: 12px; border-radius: 6px; }
-#legend span { position: absolute; top: 0; font: 700 17px Outfit; color: var(--muted); }
-#legend .title { position: absolute; left: 0; right: 0; top: 22px; text-align: center; font: 700 16px Outfit; color: var(--text); }
+.small { font: 700 17px Outfit; fill: var(--muted); paint-order: stroke; stroke: var(--shadow); stroke-width: 5px; }
+.mini-name { font: 400 26px "Marcellus SC", serif; fill: var(--text); paint-order: stroke; stroke: var(--shadow); stroke-width: 5px; }
 
-/* Left-hand panels, one per part; draw() sets their opacity. */
-.panel { position: absolute; left: 64px; top: 200px; width: 940px; box-sizing: border-box; padding: 24px 30px; border-radius: 22px;
+.panel { position: absolute; left: 64px; top: 200px; width: 900px; box-sizing: border-box; padding: 24px 30px; border-radius: 22px;
   background: rgba(9, 19, 16, .82); border: 1.5px solid rgba(126, 240, 216, .3); box-shadow: 0 14px 40px rgba(3, 8, 6, .55); opacity: 0; }
-.panel h3 { margin: 0 0 6px; font: 400 32px/1.1 "Marcellus SC", serif; color: var(--text); }
+.panel h3 { margin: 0 0 6px; font: 400 34px/1.1 "Marcellus SC", serif; color: var(--text); }
 .panel .note { font: 500 20px/1.35 Outfit; color: var(--muted); }
-.big { font: 800 44px/1 Outfit; color: var(--gold); font-variant-numeric: tabular-nums; }
-.stat { display: inline-block; margin: 14px 46px 0 0; vertical-align: top; }
-.stat .label { font: 700 16px Outfit; color: var(--lantern); letter-spacing: .1em; text-transform: uppercase; margin-bottom: 6px; }
-.stat .katex { font-size: 1.15em; color: var(--text); }
-.formula { margin-top: 18px; font-size: 24px; color: var(--text); }
-.ingredient { position: relative; padding: 4px 0 18px; }
-.ingredient + .ingredient { border-top: 1.5px solid rgba(160, 235, 215, .16); padding-top: 18px; }
-.ingredient .sym { font-size: 30px; color: var(--gold); margin-right: 14px; }
-.ingredient h3 { display: flex; align-items: baseline; }
-.mini { display: flex; gap: 40px; margin-top: 14px; }
-.mini > div { flex: 1; }
-.mini .label { font: 700 18px Outfit; color: var(--text); margin-bottom: 8px; }
-.split { display: flex; height: 26px; border-radius: 6px; overflow: hidden; margin-top: 36px; }
-.split div { display: grid; place-items: center; font: 800 16px Outfit; color: var(--shadow); white-space: nowrap; overflow: hidden; }
-
-/* The loop: its four steps, the parent deck, the swap, the games and the verdict. */
-#steps { display: flex; gap: 12px; margin-bottom: 18px; }
-#steps div { flex: 1; padding: 8px 0; border-radius: 999px; text-align: center; border: 1.5px solid rgba(126, 240, 216, .3);
-  font: 400 21px "Marcellus SC", serif; color: var(--muted); transition: none; }
-#steps div.on { border-color: var(--lantern); color: var(--text); background: rgba(126, 240, 216, .1); box-shadow: 0 0 14px rgba(126, 240, 216, .35); }
-#deck { display: flex; gap: 4px; height: 34px; }
-#deck div { flex: 1; border-radius: 6px; display: grid; place-items: center; font: 800 15px Outfit; color: var(--shadow); }
-.sub { font: 700 16px Outfit; color: var(--lantern); letter-spacing: .1em; text-transform: uppercase; margin: 14px 0 8px; }
-#swap { position: relative; height: 230px; }
-#swap .side { position: absolute; top: 0; display: flex; gap: 10px; }
-#swap .pcard { --w: 130px; }
-#swap .arrow { position: absolute; left: 430px; top: 70px; width: 80px; text-align: center; font: 800 44px Outfit; color: var(--gold); }
-#swap .k { position: absolute; left: 400px; top: 136px; width: 140px; text-align: center; font: 700 22px Outfit; color: var(--text); }
-#games { display: flex; gap: 10px; align-items: center; }
-#games i { width: 30px; height: 30px; border-radius: 50%; border: 2px solid rgba(126, 240, 216, .5); box-sizing: border-box; }
-#games i.on { background: var(--lantern); box-shadow: 0 0 10px rgba(126, 240, 216, .7); }
-#games span { margin-left: 14px; font: 500 20px Outfit; color: var(--muted); }
-#scores { margin-top: 12px; font: 700 24px Outfit; color: var(--text); min-height: 34px; }
-#scores .katex { font-size: 1.05em; }
-#verdict { position: absolute; right: 30px; bottom: 22px; padding: 8px 20px; border-radius: 999px; border: 2px solid; font: 800 22px Outfit; }
-#verdict.keep { color: var(--lantern); border-color: var(--lantern); background: rgba(126, 240, 216, .1); }
-#verdict.drop { color: var(--warn); border-color: var(--warn); background: rgba(255, 138, 107, .1); }
+.sub { font: 700 16px Outfit; color: var(--lantern); letter-spacing: .1em; text-transform: uppercase; margin: 16px 0 8px; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px 20px; margin-top: 10px; }
+.stat .label { font: 700 15px Outfit; color: var(--lantern); letter-spacing: .1em; text-transform: uppercase; }
+.big { font: 800 44px/1.1 Outfit; color: var(--gold); font-variant-numeric: tabular-nums; }
+.formula { margin-top: 10px; font-size: 25px; color: var(--text); }
+ol.steps { margin: 8px 0 0; padding-left: 28px; font: 500 22px/1.5 Outfit; color: var(--muted); }
+ol.steps li.on { color: var(--text); }
+ol.steps li.on::marker { color: var(--gold); }
+.swap { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 20px; margin-top: 8px; }
+.cardchip { padding: 8px 12px; border-radius: 12px; background: rgba(9, 19, 16, .7); border-left: 6px solid var(--c); }
+.cardchip b { font: 400 22px "Marcellus SC", serif; color: var(--text); }
+.cardchip .cost { float: right; font: 800 20px Outfit; color: var(--lantern); }
+.cardchip div { font: 500 16px/1.3 Outfit; color: var(--muted); margin-top: 2px; }
+.out .cardchip { opacity: .65; text-decoration: line-through; text-decoration-color: var(--warn); }
+.verdict { margin-top: 14px; font: 800 26px Outfit; }
+.lineage div { display: flex; gap: 14px; align-items: baseline; font: 500 21px/1.6 Outfit; color: var(--muted); }
+.lineage b { color: var(--gold); font-variant-numeric: tabular-nums; min-width: 80px; }
 
 #controls { position: fixed; left: 0; right: 0; bottom: 0; height: 52px; background: var(--glass); border-top: 1.5px solid rgba(160, 235, 215, .3);
   display: flex; align-items: center; gap: 14px; padding: 0 16px; color: var(--muted); font: 500 14px Outfit, system-ui; }
@@ -92,69 +67,58 @@ body.render #controls { display: none; }
 <body>
 <div id="stage">
   <div id="bg"></div>
-  <div class="title">MAP-Elites<small>Finding the best deck of each kind</small></div>
+  <div class="title">MAP-Elites<small>The best deck of every play style, for every class</small></div>
   <svg id="map" xmlns="http://www.w3.org/2000/svg"></svg>
-  <div id="legend"><span style="left: 0">weaker</span><div class="bar"></div><span style="right: 0">stronger</span><div class="title">f: measured deck strength (average health difference)</div></div>
 
-  <section class="panel" id="p-plain">
-    <h3>A plain search: keep the fittest</h3>
-    <div class="note" id="plain-note"></div>
-    <div class="stat"><div class="label">Generation</div><div class="big" id="plain-gen">0</div></div>
-    <div class="stat"><div class="label">Best fitness</div><div class="big" id="plain-best">0</div></div>
-    <div class="stat"><div class="label">Spread of the decks</div><div class="big" id="plain-spread" style="font-size: 30px; line-height: 44px"></div></div>
-  </section>
-
-  <section class="panel" id="p-ingredients">
-    <div class="ingredient" id="ing-f">
-      <h3><span class="sym" id="sym-f"></span>Fitness: how good?</h3>
-      <div class="note" id="fit-note"></div>
-    </div>
-    <div class="ingredient" id="ing-b">
-      <h3><span class="sym" id="sym-b"></span>Behaviour: what kind?</h3>
-      <div class="mini">
-        <div><div class="label" id="b1-label"></div><svg id="hist" width="400" height="120"></svg></div>
-        <div><div class="label" id="b2-label"></div><div class="split" id="split"></div></div>
-      </div>
+  <section class="panel" id="p-fitness">
+    <h3>Fitness: how strong a deck is</h3>
+    <div class="note" id="fitness-note"></div>
+    <div class="formula" id="fitness-tex"></div>
+    <div class="stats">
+      <div class="stat"><div class="label">Games a deck</div><div class="big" id="f-games"></div></div>
+      <div class="stat"><div class="label">Random decks</div><div class="big" id="f-random"></div></div>
+      <div class="stat"><div class="label">Best found</div><div class="big" id="f-best"></div></div>
     </div>
   </section>
 
-  <section class="panel" id="p-loop" style="height: 590px">
-    <div id="steps"><div>1 · Pick</div><div>2 · Mutate</div><div>3 · Play</div><div>4 · Place</div></div>
-    <div class="sub" id="deck-label">The parent: a random elite</div>
-    <div id="deck"></div>
-    <div class="sub">Swap cards</div>
-    <div id="swap"><div class="side" id="out" style="left: 0"></div><div class="arrow">→</div><div class="k" id="k"></div>
-      <div class="side" id="in" style="left: 520px"></div></div>
-    <div id="games"></div>
-    <div id="scores"></div>
-    <div id="verdict"></div>
+  <section class="panel" id="p-loop">
+    <h3>The loop</h3>
+    <ol class="steps" id="loop-steps">
+      <li>Pick an elite from the map</li>
+      <li>Swap a few cards: its class's or neutrals</li>
+      <li>Play it: 32 games, fitness and place</li>
+      <li>Keep it if its cell is empty, or it beats the elite there</li>
+    </ol>
+    <div id="example">
+      <div class="sub" id="ex-label"></div>
+      <div class="swap"><div class="out" id="ex-out"></div><div id="ex-in"></div></div>
+      <div class="verdict" id="ex-verdict"></div>
+    </div>
   </section>
 
-  <section class="panel" id="p-ff">
-    <h3>Round and round</h3>
-    <div class="stat"><div class="label">Evaluations</div><div class="big" id="ff-n">0</div></div>
-    <div class="stat"><div class="label">Cells filled</div><div class="big" id="ff-cells">0</div></div>
-    <div class="stat"><div class="label">Discarded</div><div class="big" id="ff-drop">0</div></div>
+  <section class="panel" id="p-surrogate">
+    <h3>The surrogate chooses what to play</h3>
+    <div class="note" id="surrogate-note"></div>
+    <svg id="scatter" width="840" height="330" style="margin-top: 10px; overflow: visible"></svg>
   </section>
 
-  <section class="panel" id="p-result">
-    <h3>The illuminated map</h3>
-    <div class="note" id="result-note"></div>
-    <div class="stat"><div class="label">Coverage</div><div class="big" id="cov"></div><div class="formula" id="cov-tex"></div></div>
-    <div class="stat"><div class="label">QD-score</div><div class="big" id="qd"></div><div class="formula" id="qd-tex"></div></div>
+  <section class="panel" id="p-run">
+    <h3>The run</h3>
+    <div class="stats">
+      <div class="stat"><div class="label">Decks played</div><div class="big" id="r-evals"></div></div>
+      <div class="stat"><div class="label">Games</div><div class="big" id="r-games"></div></div>
+      <div class="stat"><div class="label">Elites, all classes</div><div class="big" id="r-elites"></div></div>
+      <div class="stat"><div class="label" id="r-cov-label"></div><div class="big" id="r-cov"></div></div>
+      <div class="stat"><div class="label" id="r-best-label"></div><div class="big" id="r-best"></div></div>
+      <div class="stat"><div class="label">Mean elite, all</div><div class="big" id="r-mean"></div></div>
+    </div>
+    <div class="note" id="run-note" style="margin-top: 14px"></div>
   </section>
 
-  <section class="panel" id="p-stones">
+  <section class="panel" id="p-stone">
     <h3>Stepping stones</h3>
-    <div class="note" id="stones-note"></div>
-  </section>
-
-  <section class="panel" id="p-slide">
-    <h3>Sliding boundaries</h3>
-    <div class="note" id="slide-note"></div>
-    <div class="stat"><div class="label" id="slide-label">Cells holding a deck</div><div class="big" id="slide-cells"></div></div>
-    <div class="stat"><div class="label">Grid</div><div class="big" id="slide-grid"></div></div>
-    <div class="stat"><div class="label">Decks seen</div><div class="big" id="slide-seen"></div></div>
+    <div class="note" id="stone-note"></div>
+    <div class="lineage" id="stone-list" style="margin-top: 10px"></div>
   </section>
 
   <div class="caption" id="caption"><div class="crumbs" id="crumbs"></div><div class="what" id="what"></div><div class="how" id="how"></div></div>
@@ -172,18 +136,18 @@ body.render #controls { display: none; }
 <!--LAB_DATA-->
 <script>
 // Everything on screen is a function of the time t, so the page can be scrubbed and rendered frame by frame.
-// The numbers are a real run (map_elites_visualiser.py): every evaluation, in order, replayed here.
-const D = window.LAB_DATA, C = D.config, S = D.stats, E = D.evals, HERO = D.terms.hero, UNIT = D.terms.unit;
+// The decks are a real search's (map_elites_visualiser.py replays it); nothing here is made up.
+const D = window.LAB_DATA, C = D.config, ST = D.styles, CL = D.classes, E = D.evals, S = D.stats;
 const W = 1920, H = 1080, NS = "http://www.w3.org/2000/svg";
 const $ = (id) => document.getElementById(id);
 const clamp = (x) => Math.max(0, Math.min(1, x));
 const ease = (x) => x * x * (3 - 2 * x);
 const lerp = (a, b, x) => a + (b - a) * x;
 const span = (t, a, b) => ease(clamp((t - a) / (b - a)));
-const fmt = (x, d = 1) => (x < 0 ? "−" : "") + Math.abs(x).toFixed(d);
-const signed = (x, d = 1) => (x > 0 ? "+" : "") + fmt(x, d);
+const fmt = (x, d = 1) => (+x.toFixed(d) < 0 ? "−" : "") + Math.abs(x).toFixed(d);
+const signed = (x, d = 1) => (+x.toFixed(d) > 0 ? "+" : "") + fmt(x, d);
 const pct = (x) => `${Math.round(x * 100)}%`;
-const n = (x) => x.toLocaleString("en-GB");
+const n = (x) => Math.round(x).toLocaleString("en-GB");
 const tex = (src) => (window.katex ? katex.renderToString(src, { throwOnError: false }) : esc(src));
 const rich = (text) => text.split(/\$([^$]+)\$/).map((part, i) => (i % 2 ? tex(part) : esc(part))).join("");
 function svg(tag, attrs, parent) {
@@ -191,406 +155,306 @@ function svg(tag, attrs, parent) {
   for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
   return parent.appendChild(el);
 }
+const COLOURS = { aspect_1: "#F0533A", aspect_2: "#2F86E8", aspect_3: "#43B04F", aspect_4: "#F5B52E", aspect_5: "#9152E0", aspect_6: "#22BCC9" };
+const colourOf = (c) => c < 0 ? "#A9C9BC" : COLOURS[CL[c].aspect];
+const FC = C.featured, FEAT = CL[FC];
+const styleName = (key) => ST.find((s) => s.key === key).name;
 
 // ------------------------------------------------------------------ the map's geometry
-const MAP = { x: 1110, y: 200, size: 680 };
-const [[X0, X1], [Y0, Y1]] = C.bounds, G = C.grid;
-const px = (b) => MAP.x + clamp((b - X0) / (X1 - X0)) * MAP.size;
-const py = (b) => MAP.y + MAP.size - clamp((b - Y0) / (Y1 - Y0)) * MAP.size;
-const CELL = MAP.size / G;
-const cellCentre = ([cx, cy]) => [MAP.x + (cx + 0.5) * CELL, MAP.y + MAP.size - (cy + 0.5) * CELL];
-
-// Fitness colour: dark moss for the weakest elite, through the lantern teal, to gold for the strongest.
-const STOPS = [[0x1F, 0x4A, 0x40], [0x2B, 0xA5, 0x8C], [0x7E, 0xF0, 0xD8], [0xF4, 0xC7, 0x6B]];
-let F_LO = Infinity, F_HI = -Infinity;
-function colour(f) {
-  const x = clamp((f - F_LO) / (F_HI - F_LO)) * (STOPS.length - 1), i = Math.min(STOPS.length - 2, Math.floor(x));
-  return "rgb(" + STOPS[i].map((v, j) => Math.round(lerp(v, STOPS[i + 1][j], x - i))).join(",") + ")";
+// Ring angles are the code's (0 aggro, 60 swarm, … counter-clockwise); on screen aggro is at the top.
+const BIG = { x: 1450, y: 545, P: 330 };
+const SECTOR = 360 / C.sectors;
+const sectorOf = (a) => Math.floor((((a + SECTOR / 2) % 360) + 360) % 360 / SECTOR);
+const bandOf = (r, cuts) => { let k = 0; while (k < cuts.length && r >= cuts[k]) k++; return k; };
+const rad = (len, P) => Math.min(1, len / C.r_max) * P;
+const at = (g, deg, r) => { const a = (deg + 90) * Math.PI / 180; return [g.x + r * Math.cos(a), g.y - r * Math.sin(a)]; };
+function arcPath(g, r0, r1, a0, a1) {
+  const [x0, y0] = at(g, a0, r1), [x1, y1] = at(g, a1, r1), [x2, y2] = at(g, a1, r0), [x3, y3] = at(g, a0, r0);
+  return `M${x0},${y0} A${r1},${r1} 0 0 0 ${x1},${y1} L${x2},${y2} A${r0},${r0} 0 0 1 ${x3},${y3} Z`;
 }
-
-// ------------------------------------------------------------------ the run, replayed
-function archiveAt(count) {
-  // The elite of each cell after `count` evaluations: the same rule as map_elites(), new or strictly better.
-  const elite = new Map();
-  for (let i = 0; i < count; i++) {
-    const key = E[i].c.join(","), old = elite.get(key);
-    if (old === undefined || E[i].f > E[old].f) elite.set(key, i);
+// The cuts in force after evaluation i (the latest recalibration at or before it).
+const cutsAt = (i) => { let k = 0; while (k + 1 < D.calibrations.length && D.calibrations[k + 1].at <= i) k++; return D.calibrations[k].cuts; };
+// The archive after the first i decks: the fittest per cell under the cuts in force (as the search rebuilds it).
+function archive(i) {
+  if (i < C.initial) return new Map();
+  const cuts = cutsAt(i), best = new Map();
+  for (let j = 0; j < i; j++) {
+    const e = E[j];
+    if (e.c < 0) continue;
+    const key = `${e.c},${sectorOf(e.a)},${bandOf(e.r, cuts)}`, old = best.get(key);
+    if (old === undefined || e.f > E[old].f) best.set(key, j);
   }
-  return elite;
+  return best;
 }
-const FINAL = archiveAt(E.length);
-const DISCARDED = (count) => E.slice(0, count).filter((e) => e.o === "worse").length;
-const SHOW = D.showcase, LINEAGE = D.lineage, PLAIN = D.plain;
+const FMIN = -5, FMAX = S.best;
+function heat(f) {  // dark teal for weak elites, through lantern, to gold for the best
+  const x = clamp((f - FMIN) / (FMAX - FMIN)), stops = [[22, 58, 49], [126, 240, 216], [244, 199, 107]];
+  const [a, b, y] = x < 0.6 ? [stops[0], stops[1], x / 0.6] : [stops[1], stops[2], (x - 0.6) / 0.4];
+  return `rgb(${a.map((v, k) => Math.round(lerp(v, b[k], y))).join(",")})`;
+}
 
 // ------------------------------------------------------------------ the timeline (seconds)
-const T = { plain: 0, plainRun: 2.5, plainEnd: 10, want: 11.5,
-  ingredients: 16, fit: 16.5, beh: 20, dot: 24, gridIn: 28.5, gridEnd: 30.5, seed: 32, seedEnd: 36.5, loop: 38.5 };
-// The first worked example is slow, step by step; the others run the same steps faster.
-const ITER = SHOW.map((_, i) => (i === 0 ? 16 : 9));
-const STEP = (i) => (i === 0 ? [0, 2.5, 6.5, 9.5, 12] : [0, 1.5, 3.5, 5.2, 6.6]);  // pick, mutate, play, place, verdict
-const iterStart = (i) => T.loop + ITER.slice(0, i).reduce((a, b) => a + b, 0);
-T.ff = iterStart(SHOW.length); T.ffEnd = T.ff + 10;
-T.result = T.ffEnd + 1; T.qd = T.result + 5; T.stones = T.result + 12; T.stonesLine = T.stones + 1; T.stonesEnd = T.stones + 9;
-T.slide = T.stonesEnd + 1.5; T.slideMove = T.slide + 6; T.slideMoveEnd = T.slideMove + 3;
-T.grow = T.slideMoveEnd + 3; T.growEnd = T.grow + 14; T.end = T.growEnd + 3;
+const T = { intro: 0, fitness: 5, one: 11.5, ring: 18, grid: 24, start: 30, loop: 37, ex: [41.5, 47, 52.5], surrogate: 58.5 };
+T.run = T.surrogate + 7; T.runEnd = T.run + 15; T.slide = T.runEnd + 1; T.six = T.slide + 6.5; T.stone = T.six + 7.5;
+T.next = T.stone + 8; T.end = T.next + 6;
 const DURATION = window.DURATION = T.end;
+const FEAT_TOP = E.map((e, i) => [e, i]).filter(([e]) => e.c === FC).sort((a, b) => b[0].f - a[0].f).slice(0, 20).map(([, i]) => i);
+const TOP_SECTORS = new Set(FEAT_TOP.map((i) => sectorOf(E[i].a)));
 
-// ------------------------------------------------------------------ building the map
-const map = {};
+// How many decks the big map shows at time t.
+function shown(t) {
+  if (t < T.start) return 0;
+  if (t < T.loop) return Math.round(lerp(0, C.initial, span(t, T.start + 0.5, T.start + 3.5)));
+  if (t < T.run) {  // the worked examples: everything before each one, then it
+    const k = D.showcase.findLastIndex((x, j) => t >= T.ex[j]);
+    return k < 0 ? C.initial : D.showcase[k].i + (t >= T.ex[k] + 2 ? 1 : 0);
+  }
+  const from = D.showcase.at(-1).i + 1;
+  return Math.round(lerp(from, C.budget, clamp((t - T.run) / (T.runEnd - T.run))));
+}
+
+// ------------------------------------------------------------------ building
+const m = {};
 function buildMap() {
-  const root = $("map");
-  map.frame = svg("rect", { x: MAP.x, y: MAP.y, width: MAP.size, height: MAP.size, rx: 6, fill: "rgba(9, 19, 16, .78)",
-    stroke: "rgba(126, 240, 216, .45)", "stroke-width": 1.5 }, root);
-  map.cells = svg("g", {}, root);
-  map.cellRects = {};
-  for (let cx = 0; cx < G; cx++) for (let cy = 0; cy < G; cy++) {
-    map.cellRects[`${cx},${cy}`] = svg("rect", { x: MAP.x + cx * CELL + 1, y: MAP.y + MAP.size - (cy + 1) * CELL + 1,
-      width: CELL - 2, height: CELL - 2, rx: 3, fill: "transparent" }, map.cells);
+  const root = $("map"), g = BIG;
+  m.big = svg("g", {}, root);
+  m.disc = svg("circle", { cx: g.x, cy: g.y, r: g.P + 8, fill: "rgba(9, 19, 16, .72)", stroke: "rgba(126, 240, 216, .35)", "stroke-width": 1.5 }, m.big);
+  m.cells = svg("g", {}, m.big);
+  m.grid = svg("g", { stroke: "rgba(126, 240, 216, .28)", "stroke-width": 1.2, fill: "none" }, m.big);
+  m.sectorLines = [];
+  for (let k = 0; k < C.sectors; k++) {
+    const [x, y] = at(g, k * SECTOR + SECTOR / 2, g.P + 8);
+    m.sectorLines.push(svg("line", { x1: g.x, y1: g.y, x2: x, y2: y }, m.grid));
   }
-  map.grid = svg("g", { stroke: "rgba(169, 201, 188, .35)", "stroke-width": 1.2 }, root);
-  map.gridLines = [];
-  for (let k = 1; k < G; k++) {
-    map.gridLines.push(svg("line", { x1: MAP.x + k * CELL, x2: MAP.x + k * CELL, y1: MAP.y, y2: MAP.y + MAP.size }, map.grid));
-    map.gridLines.push(svg("line", { y1: MAP.y + k * CELL, y2: MAP.y + k * CELL, x1: MAP.x, x2: MAP.x + MAP.size }, map.grid));
-  }
-  // Sliding boundaries: 19 lines an axis, moved by draw().
-  map.slide = svg("g", { stroke: "rgba(244, 199, 107, .55)", "stroke-width": 1.2 }, root);
-  map.slideX = [], map.slideY = [];
-  for (let k = 0; k < C.slide_to - 1; k++) {
-    map.slideX.push(svg("line", { y1: MAP.y, y2: MAP.y + MAP.size }, map.slide));
-    map.slideY.push(svg("line", { x1: MAP.x, x2: MAP.x + MAP.size }, map.slide));
-  }
-  map.cloud = svg("g", {}, root);
-  map.cloudDots = E.map((e) => svg("circle", { cx: px(e.b[0]), cy: py(e.b[1]), r: 3.2, fill: "#7EF0D8", opacity: 0 }, map.cloud));
-  map.plain = svg("g", {}, root);
-  map.plainDots = PLAIN.map((gen) => gen.map((x) => svg("circle", { cx: px(x.b[0]), cy: py(x.b[1]), r: 7, fill: "#F4C76B",
-    stroke: "#06100D", "stroke-width": 1.5, opacity: 0 }, map.plain)));
-  map.lineage = svg("g", {}, root);
-  buildLineage();
-  map.mover = svg("circle", { r: 11, fill: "#F4FFFB", stroke: "#06100D", "stroke-width": 2, opacity: 0,
-    filter: "drop-shadow(0 0 10px rgba(126, 240, 216, .9))" }, root);
-  map.ring = svg("rect", { width: CELL + 8, height: CELL + 8, rx: 6, fill: "none", stroke: "#F4FFFB", "stroke-width": 3, opacity: 0 }, root);
-  map.ring2 = svg("rect", { width: CELL + 8, height: CELL + 8, rx: 6, fill: "none", stroke: "#F4C76B", "stroke-width": 3, opacity: 0 }, root);
-  map.tags = svg("g", {}, root);
-  map.tag = svg("text", { class: "tag", opacity: 0 }, map.tags);
-  map.tag2 = svg("text", { class: "tag", opacity: 0 }, map.tags);
-
-  // Axes: ticks under and left of the map, named in the game's terms.
-  const axes = svg("g", {}, root);
-  for (let v = Math.ceil(X0 * 2) / 2; v <= X1 + 1e-9; v += 0.5) {
-    svg("text", { class: "axis", x: px(v), y: MAP.y + MAP.size + 28, "text-anchor": "middle" }, axes).textContent = v.toFixed(1);
-  }
-  for (let v = Y0; v <= Y1 + 1e-9; v += 0.1) {
-    svg("text", { class: "axis", x: MAP.x - 14, y: py(v) + 6, "text-anchor": "end" }, axes).textContent = pct(v);
-  }
-  svg("text", { class: "axis-name", x: MAP.x + MAP.size / 2, y: MAP.y + MAP.size + 62, "text-anchor": "middle" }, axes)
-    .textContent = "b₁: average card cost →";
-  svg("text", { class: "axis-name", x: MAP.x - 66, y: MAP.y + MAP.size / 2, "text-anchor": "middle",
-    transform: `rotate(-90 ${MAP.x - 66} ${MAP.y + MAP.size / 2})` }, axes).textContent = `b₂: damage to enemy ${HERO} vs ${UNIT}s →`;
-  map.axes = axes;
-}
-
-function buildLineage() {
-  // The stepping-stone chain: each deck at its own behaviour, an arrow from parent to child.
-  svg("defs", {}, map.lineage).innerHTML = `<marker id="tip" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5"
-    orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#F4FFFB"/></marker>`;
-  map.links = [], map.stones = [];
-  LINEAGE.forEach((i, k) => {
-    if (k) {
-      const a = E[LINEAGE[k - 1]], b = E[i], dx = px(b.b[0]) - px(a.b[0]), dy = py(b.b[1]) - py(a.b[1]), l = Math.hypot(dx, dy) || 1;
-      map.links.push(svg("line", { x1: px(a.b[0]), y1: py(a.b[1]), x2: px(b.b[0]) - dx / l * 12, y2: py(b.b[1]) - dy / l * 12,
-        stroke: "#F4FFFB", "stroke-width": 3, "marker-end": "url(#tip)", opacity: 0 }, map.lineage));
-    }
+  m.bands = Array.from({ length: C.rings - 1 }, () => svg("circle", { cx: g.x, cy: g.y, r: 0 }, m.grid));
+  m.ghost = svg("g", { stroke: "#F4C76B", "stroke-width": 2, "stroke-dasharray": "6 6", fill: "none", opacity: 0 }, m.big);
+  D.calibrations[0].cuts.forEach((c) => svg("circle", { cx: g.x, cy: g.y, r: rad(c, g.P) }, m.ghost));
+  // The styles around the outside, the featured class's arc between its two.
+  const a0 = ST.find((s) => s.key === FEAT.styles[0]).angle;
+  m.arc = svg("path", { d: arcPath(g, g.P + 14, g.P + 30, a0, a0 + 60), fill: colourOf(FC), opacity: 0 }, m.big);
+  m.styles = ST.map((s) => {
+    const [x, y] = at(g, s.angle, g.P + 62);
+    const el = svg("text", { class: "style-name", x, y: y + 10, "text-anchor": "middle", opacity: 0 }, m.big);
+    el.textContent = s.name;
+    return el;
   });
-  LINEAGE.forEach((i) => map.stones.push(svg("circle", { cx: px(E[i].b[0]), cy: py(E[i].b[1]), r: 10, stroke: "#06100D",
-    "stroke-width": 2, opacity: 0 }, map.lineage)));
+  m.dots = svg("g", {}, m.big);
+  m.dotEls = E.map((e) => {
+    if (e.c !== FC) return null;
+    const [x, y] = at(g, e.a, rad(e.r, g.P));
+    return svg("circle", { cx: x, cy: y, r: 3.2, fill: "#F4FFFB", opacity: 0 }, m.dots);
+  });
+  m.focus = svg("g", {}, m.big);
+  m.parent = svg("circle", { r: 13, fill: "none", stroke: "#7EF0D8", "stroke-width": 3, opacity: 0 }, m.focus);
+  m.child = svg("circle", { r: 11, fill: "#F4C76B", stroke: "#06100D", "stroke-width": 2, opacity: 0 }, m.focus);
+  m.link = svg("line", { stroke: "#F4FFFB", "stroke-width": 2.5, "stroke-dasharray": "5 5", opacity: 0 }, m.focus);
+  m.tops = svg("g", {}, m.big);
+  FEAT_TOP.forEach((i) => { const [x, y] = at(g, E[i].a, rad(E[i].r, g.P));
+    svg("path", { d: star(x, y, 13, 5.5), fill: "#F4C76B", stroke: "#06100D", "stroke-width": 1.5 }, m.tops); });
+  m.tops.setAttribute("opacity", 0);
+  m.stone = svg("g", { opacity: 0 }, m.big);
+  const pts = D.lineage.map((i) => at(g, E[i].a, rad(E[i].r, g.P)));
+  const line = pts.map((p) => p.join(",")).join(" ");
+  svg("polyline", { points: line, fill: "none", stroke: "#06100D", "stroke-width": 9, "stroke-linejoin": "round" }, m.stone);
+  m.stonePath = svg("polyline", { points: line, fill: "none", stroke: "#F4FFFB", "stroke-width": 3.5, "stroke-linejoin": "round" }, m.stone);
+  m.stoneDots = pts.map(([x, y], k) => svg("circle", { cx: x, cy: y, r: k === pts.length - 1 ? 12 : 8, fill: k === pts.length - 1 ? "#F4C76B" : "#0B1612", stroke: "#F4FFFB", "stroke-width": 3.5 }, m.stone));
+  m.label = svg("text", { class: "tag", x: g.x, y: g.y + g.P + 112, "text-anchor": "middle", opacity: 0 }, m.big);
+  m.label.textContent = `${FEAT.name}'s map: ${C.sectors} style sectors × ${C.rings} bands`;
+
+  // Six small maps, for the end.
+  m.minis = svg("g", { opacity: 0 }, root);
+  m.mini = CL.map((c, k) => {
+    const gm = { x: 1080 + (k % 3) * 300, y: 330 + Math.floor(k / 3) * 360, P: 120 };
+    const grp = svg("g", {}, m.minis);
+    svg("circle", { cx: gm.x, cy: gm.y, r: gm.P + 4, fill: "rgba(9, 19, 16, .8)", stroke: colourOf(k), "stroke-width": 3 }, grp);
+    const cells = svg("g", {}, grp);
+    const t = svg("text", { class: "mini-name", x: gm.x, y: gm.y - gm.P - 22, "text-anchor": "middle" }, grp);
+    t.textContent = c.name;
+    const pc = D.per_class[k], s = svg("text", { class: "small", x: gm.x, y: gm.y + gm.P + 36, "text-anchor": "middle" }, grp);
+    s.textContent = `${pct(pc.coverage)} of cells · best ${signed(pc.best)}`;
+    return { g: gm, cells };
+  });
+}
+function star(x, y, r1, r0) {
+  const pts = [];
+  for (let k = 0; k < 10; k++) { const r = k % 2 ? r0 : r1, a = -Math.PI / 2 + k * Math.PI / 5; pts.push(`${x + r * Math.cos(a)},${y + r * Math.sin(a)}`); }
+  return `M${pts.join(" L")} Z`;
+}
+// Cells of one class's archive, drawn into a group (redrawn only when the archive changes).
+function drawCells(group, g, best, cls, cuts, cache) {
+  const sig = `${cuts.join()}|${[...best].filter(([k]) => k.startsWith(cls + ",")).map(([k, i]) => k + i).join()}`;
+  if (cache.sig === sig) return;
+  cache.sig = sig;
+  group.innerHTML = "";
+  const radii = [0, ...cuts.map((c) => rad(c, g.P)), g.P];
+  for (const [key, i] of best) {
+    const [c, sec, band] = key.split(",").map(Number);
+    if (c !== cls) continue;
+    const a = sec * SECTOR;
+    svg("path", { d: arcPath(g, radii[band], radii[band + 1], a - SECTOR / 2, a + SECTOR / 2), fill: heat(E[i].f), opacity: 0.9,
+      stroke: "rgba(11, 22, 18, .8)", "stroke-width": 1 }, group);
+  }
 }
 
-// ------------------------------------------------------------------ building the panels
 function buildPanels() {
-  $("plain-note").innerHTML = rich(`${C.population} decks, each played ${C.games} games. Every generation, mutate the better half and keep the ${C.population} fittest.`);
-  $("sym-f").innerHTML = tex("f(x)");
-  $("sym-b").innerHTML = tex("b(x)");
-  $("fit-note").innerHTML = rich(`Play ${C.games} games against ${C.opponents} fixed decks, going first and second, with a simple rule-based agent in both seats. $f$ is the average health difference at the end: from −30 (lost every game without denting the other ${HERO}) to +30.`);
-  $("b1-label").innerHTML = rich("$b_1$ average card cost");
-  $("b2-label").innerHTML = rich(`$b_2$ share of damage to the enemy ${HERO}`);
-  // The first deck's cost curve, with its average.
-  const costs = D.first_deck.map((c) => D.costs[c]), counts = Array(11).fill(0);
-  costs.forEach((c) => counts[Math.min(10, c)]++);
-  const hist = $("hist"), top = Math.max(...counts);
-  counts.forEach((k, c) => {
-    svg("rect", { x: 10 + c * 35, y: 96 - k / top * 80, width: 28, height: k / top * 80, rx: 3, fill: "#2BA58C" }, hist);
-    svg("text", { class: "axis", x: 24 + c * 35, y: 116, "text-anchor": "middle", style: "font-size: 14px" }, hist).textContent = c;
-  });
-  const mean = E[0].b[0];
-  svg("line", { x1: 24 + mean * 35, x2: 24 + mean * 35, y1: 6, y2: 98, stroke: "#F4C76B", "stroke-width": 3 }, hist);
-  svg("text", { class: "tag", x: 32 + mean * 35, y: 22, style: "font-size: 17px" }, hist).textContent = `average ${mean.toFixed(2)}`;
-  const share = E[0].b[1];
-  $("split").innerHTML = `<div style="width: ${share * 100}%; background: #F4C76B">${HERO} ${pct(share)}</div>
-    <div style="flex: 1; background: #2BA58C">${UNIT}s ${pct(1 - share)}</div>`;
-  $("games").innerHTML = Array(C.games).fill("<i></i>").join("") + `<span>${C.games} games against ${C.opponents} fixed decks</span>`;
-  $("cov-tex").innerHTML = tex("\\frac{\\text{cells with an elite}}{\\text{all cells}}");
-  $("qd-tex").innerHTML = tex("\\sum_{\\text{cells}} \\big(f(\\text{elite}) + 30\\big)");
-  $("cov").textContent = `${FINAL.size} / ${G * G} = ${pct(S.coverage)}`;
-  $("qd").textContent = n(Math.round(S.qd_score));
-  const legend = STOPS.map((s) => `rgb(${s.join(",")})`).join(", ");
-  document.querySelector("#legend .bar").style.background = `linear-gradient(90deg, ${legend})`;
-  $("legend").querySelector("span").textContent = `f = ${fmt(F_LO)}`;
-  $("legend").querySelectorAll("span")[1].textContent = `f = ${signed(F_HI)}`;
-}
-
-// The loop's worked example i: its parent's deck (sorted by cost), the swap and the result.
-let shownExample = -1;
-function showExample(i) {
-  if (i === shownExample) return;
-  shownExample = i;
-  const ex = SHOW[i], deck = [...ex.parent_deck].sort((a, b) => D.costs[a] - D.costs[b] || a - b), out = [...ex.out];
-  $("deck").innerHTML = deck.map((c) => {
-    const k = out.indexOf(c), swapped = k >= 0;
-    if (swapped) out.splice(k, 1);
-    return `<div data-out="${swapped ? 1 : 0}" style="background: ${costColour(D.costs[c])}">${D.costs[c]}</div>`;
+  $("fitness-note").innerHTML = rich(`A deck is ${C.deck_size} cards: its class's and neutrals. It plays ${C.opponents} field decks, once going first and once second, with the ${C.agent} agent in both seats. Its fitness is the mean difference in ${D.terms.hero} health at the end: $-30$ to $+30$.`);
+  $("fitness-tex").innerHTML = tex(`f(\\text{deck}) = \\frac{1}{${C.games}} \\sum_{\\text{games}} \\big(\\text{your health} - \\text{theirs}\\big)`);
+  $("f-games").textContent = C.games; $("f-random").textContent = signed(S.mean_initial); $("f-best").textContent = signed(S.best);
+  $("surrogate-note").innerHTML = rich(`Before each batch, the deck surrogate (a graph neural network over both decks) breeds children of the elites for ${C.generations} generations of ${C.children} on its own predictions. The best ${C.batch - C.explore} are played for real, with ${C.explore} plain mutations. Only real games decide what becomes an elite.`);
+  // Predicted against real fitness, for the decks it picked.
+  const sc = $("scatter"), w = 840, h = 300, x0 = 60, y0 = 10, lo = -20, hi = 30;
+  const X = (v) => x0 + (clamp((v - lo) / (hi - lo))) * (w - x0 - 10), Y = (v) => y0 + (1 - clamp((v - lo) / (hi - lo))) * (h - y0 - 20);
+  svg("line", { x1: X(lo), y1: Y(lo), x2: X(hi), y2: Y(hi), stroke: "rgba(244, 199, 107, .6)", "stroke-width": 2, "stroke-dasharray": "6 6" }, sc);
+  for (const v of [-20, -10, 0, 10, 20, 30]) {
+    svg("text", { class: "small", x: X(v), y: h + 22, "text-anchor": "middle" }, sc).textContent = signed(v, 0);
+    svg("text", { class: "small", x: x0 - 12, y: Y(v) + 6, "text-anchor": "end" }, sc).textContent = signed(v, 0);
+  }
+  m.scatter = svg("g", {}, sc);
+  E.forEach((e) => { if (e.s) svg("circle", { cx: X(e.y), cy: Y(e.f), r: 2.6, fill: colourOf(e.c), opacity: 0.55 }, m.scatter); });
+  svg("text", { class: "small", x: w - 10, y: h - 4, "text-anchor": "end" }, sc).textContent = "predicted →";
+  svg("text", { class: "small", x: x0 + 6, y: y0 + 14 }, sc).textContent = "↑ real fitness";
+  $("r-cov-label").textContent = `${FEAT.name}'s cells filled`; $("r-best-label").textContent = `${FEAT.name}'s best`;
+  $("stone-note").innerHTML = rich(`One of ${FEAT.name}'s best elites, traced back through its parents. On the way it passed through a weak deck in another part of the map: a plain search would have thrown it away.`);
+  $("stone-list").innerHTML = D.lineage.map((i, k) => {
+    const e = E[i], where = `${sectorName(e.a)}, length ${fmt(e.r)}`;
+    return `<div><b>${signed(e.f)}</b><span>${k === 0 ? "a random deck" : `${e.k} card${e.k === 1 ? "" : "s"} swapped`} · ${where}</span></div>`;
   }).join("");
-  const paint = (ids) => ids.map((c) => `<div class="slot">${paintedCard({ ...D.cards[c], art: true }, D.cards[c].kind, D.cards[c].art)}</div>`).join("");
-  $("out").innerHTML = paint(ex.out);
-  $("in").innerHTML = paint(ex.in);
-  $("out").style.left = `${420 - ex.out.length * 140}px`;
-  for (const slot of document.querySelectorAll("#swap .slot")) fitPainted(slot);
-  $("k").innerHTML = rich(`$k = ${ex.out.length}$`);
 }
-const costColour = (c) => colourRamp(c / 8);
-function colourRamp(x) {  // cheap cards light, expensive ones gold, for the deck strip
-  const a = [0xA9, 0xC9, 0xBC], b = [0xF4, 0xC7, 0x6B];
-  return "rgb(" + a.map((v, j) => Math.round(lerp(v, b[j], clamp(x)))).join(",") + ")";
+function sectorName(a) {
+  const k = sectorOf(a);
+  if (k % 2 === 0) return ST[k / 2].name;
+  return `${ST[(k - 1) / 2].name}–${ST[((k + 1) / 2) % 6].name}`;
+}
+function cardChip(id) {
+  const c = D.cards[id];
+  return `<div class="cardchip" style="--c: ${c.class ? COLOURS[c.class] : "#A9C9BC"}"><span class="cost">${c.cost}</span><b>${esc(c.name)}</b>` +
+    `<div>${c.type === "unit" ? `${c.power}/${c.health} ${D.terms.unit}` : "Action"}${c.text ? ": " + esc(c.text) : ""}</div></div>`;
 }
 
 // ------------------------------------------------------------------ drawing
-function paintCells(archive, alpha = 1, highlight = null) {
-  for (const [key, rect] of Object.entries(map.cellRects)) {
-    const i = archive.get(key);
-    rect.setAttribute("fill", i === undefined ? "transparent" : colour(E[i].f));
-    rect.setAttribute("opacity", i === undefined ? 0 : alpha * (highlight && !highlight.has(key) ? 0.25 : 1));
-  }
-}
-
-function placeTag(el, x, y, text, opacity, anchor = "start") {
-  el.textContent = text;
-  el.setAttribute("x", x); el.setAttribute("y", y); el.setAttribute("text-anchor", anchor);
-  el.setAttribute("opacity", opacity);
-}
-function ringAt(el, cell, opacity) {
-  const [cx, cy] = cellCentre(cell);
-  el.setAttribute("x", cx - CELL / 2 - 4); el.setAttribute("y", cy - CELL / 2 - 4); el.setAttribute("opacity", opacity);
-}
-
-function panels(t) {
-  const fadeIn = (a, b) => Math.min(span(t, a, a + 0.6), 1 - span(t, b - 0.6, b));
-  const show = { "p-plain": fadeIn(T.plain, T.ingredients), "p-ingredients": fadeIn(T.ingredients, T.gridIn),
-    "p-loop": fadeIn(T.loop, T.ff), "p-ff": fadeIn(T.ff, T.result), "p-result": fadeIn(T.result, T.stones),
-    "p-stones": fadeIn(T.stones, T.slide), "p-slide": fadeIn(T.slide, T.end + 1) };
-  if (t < 0.3) show["p-plain"] = 1;
-  for (const [id, o] of Object.entries(show)) $(id).style.opacity = o;
-  $("ing-b").style.opacity = span(t, T.beh, T.beh + 0.6);
-}
-
+const caches = { big: {}, mini: CL.map(() => ({})) };
 function draw(t) {
-  panels(t);
-  const hide = [map.tag, map.tag2, map.mover, map.ring, map.ring2];
-  hide.forEach((el) => el.setAttribute("opacity", 0));
-  $("legend").style.opacity = span(t, T.seed, T.seed + 0.6) * (1 - span(t, T.slide, T.slide + 1));
-  map.grid.style.opacity = t < T.slide ? span(t, T.gridIn, T.gridEnd) : 1 - span(t, T.slide, T.slide + 1);
-  map.gridLines.forEach((l, k) => { l.style.opacity = span(t, T.gridIn + k * 0.1, T.gridIn + k * 0.1 + 0.4); });
-  map.slide.style.opacity = span(t, T.slide + 0.5, T.slide + 1.5);
-  map.cloud.style.opacity = span(t, T.slide, T.slide + 1);
-  map.plain.style.opacity = 1 - span(t, T.ingredients, T.ingredients + 1);
-  map.lineage.style.opacity = t >= T.stones && t < T.slide ? 1 - span(t, T.slide - 0.8, T.slide) : 0;
+  const fade = (a, b, out) => Math.min(span(t, a, a + 0.6), 1 - span(t, out, out + 0.6));
+  $("p-fitness").style.opacity = fade(T.fitness, 0, T.one);
+  $("p-loop").style.opacity = fade(T.loop, 0, T.surrogate);
+  $("p-surrogate").style.opacity = fade(T.surrogate, 0, T.run);
+  $("p-run").style.opacity = fade(T.run, 0, T.six);
+  $("p-stone").style.opacity = fade(T.stone, 0, T.next);
 
-  drawPlain(t);
-  drawIngredients(t);
-  // The archive: the initial random decks, the worked examples, the fast-forward, then the final map.
-  let count = 0;
-  if (t >= T.seed) count = Math.round(lerp(0, C.initial, span(t, T.seed, T.seedEnd)));
-  if (t >= T.loop && t < T.ff) count = drawLoop(t);
-  if (t >= T.ff) count = Math.round(lerp(SHOW.at(-1).i + 1, E.length, clamp((t - T.ff) / (T.ffEnd - T.ff - 1))));
-  const archive = count === E.length ? FINAL : archiveAt(count);
-  if (t < T.loop || t >= T.ff) paintCells(archive, t >= T.stones ? 0.35 + 0.65 * (1 - span(t, T.stones, T.stones + 1)) : 1);
-  map.cells.style.opacity = t < T.slide ? 1 : 1 - span(t, T.slide, T.slide + 1);
-  if (t >= T.ff && t < T.result) drawFastForward(count, archive);
-  drawStones(t);
-  drawSlide(t);
+  const bigOn = Math.min(span(t, T.one - 0.5, T.one + 0.5), 1 - span(t, T.six, T.six + 0.8)) + (t >= T.stone ? span(t, T.stone, T.stone + 0.8) : 0);
+  m.big.setAttribute("opacity", clamp(bigOn));
+  const minis = Math.min(span(t, T.six, T.six + 0.8), 1 - span(t, T.stone, T.stone + 0.6));
+  m.minis.setAttribute("opacity", minis);
+
+  // The ring and styles from the start; the grid from "the map".
+  m.styles.forEach((el) => el.setAttribute("opacity", span(t, T.one, T.one + 1)));
+  m.arc.setAttribute("opacity", span(t, T.ring, T.ring + 1));
+  const gridOn = span(t, T.grid, T.grid + 1.5);
+  m.grid.setAttribute("opacity", gridOn);
+  m.label.setAttribute("opacity", gridOn);
+
+  // Decks so far.
+  const i = shown(t), cuts = cutsAt(Math.max(i, C.initial));
+  const radii = cuts.map((c) => rad(c, BIG.P));
+  m.bands.forEach((b, k) => b.setAttribute("r", radii[k]));
+  // "Why not the single best": every deck of the class, faint, and its 20 fittest.
+  const allOn = t >= T.one && t < T.grid ? Math.min(span(t, T.one + 0.5, T.one + 1.5), 1 - span(t, T.grid - 0.6, T.grid)) : 0;
+  m.tops.setAttribute("opacity", allOn);
+  m.dotEls.forEach((d, j) => {
+    if (!d) return;
+    const on = j < i ? (j >= i - 64 && t >= T.run && t < T.runEnd ? 1 : 0.55) : allOn * 0.35;
+    d.setAttribute("opacity", on);
+  });
+  const best = archive(i);
+  if (t >= T.start) drawCells(m.cells, BIG, best, FC, cuts, caches.big);
+  m.cells.setAttribute("opacity", t >= T.start && i >= C.initial ? span(t, T.start + 3, T.start + 4) : 0);
+  m.ghost.setAttribute("opacity", t >= T.slide && t < T.six + 0.5 ? span(t, T.slide, T.slide + 0.8) : 0);
+
+  // The worked examples: the parent elite, the child, where it landed.
+  const k = t >= T.loop && t < T.surrogate ? D.showcase.findLastIndex((x, j) => t >= T.ex[j]) : -1;
+  [...$("loop-steps").children].forEach((li, j) => {
+    const on = k < 0 ? (t >= T.loop ? j <= Math.floor((t - T.loop) / 1) : false) : j === Math.min(3, Math.floor((t - T.ex[k]) / 1.2));
+    li.classList.toggle("on", on);
+  });
+  $("example").style.opacity = k < 0 ? 0 : span(t, T.ex[k], T.ex[k] + 0.5);
+  for (const el of [m.parent, m.child, m.link]) el.setAttribute("opacity", 0);
+  if (k >= 0) {
+    const x = D.showcase[k], p = E[x.parent], c = E[x.i];
+    const [px, py] = at(BIG, p.a, rad(p.r, BIG.P)), [cx, cy] = at(BIG, c.a, rad(c.r, BIG.P));
+    const g = span(t, T.ex[k] + 1.2, T.ex[k] + 2.2);
+    m.parent.setAttribute("cx", px); m.parent.setAttribute("cy", py); m.parent.setAttribute("opacity", 1);
+    m.child.setAttribute("cx", lerp(px, cx, g)); m.child.setAttribute("cy", lerp(py, cy, g)); m.child.setAttribute("opacity", span(t, T.ex[k] + 1, T.ex[k] + 1.3));
+    m.link.setAttribute("x1", px); m.link.setAttribute("y1", py); m.link.setAttribute("x2", lerp(px, cx, g)); m.link.setAttribute("y2", lerp(py, cy, g));
+    m.link.setAttribute("opacity", 0.8);
+    showExample(k, t);
+  }
+
+  // The run's counters.
+  if (t >= T.run) {
+    const all = [...best.values()], mine = [...best.keys()].filter((key) => key.startsWith(FC + ","));
+    $("r-evals").textContent = n(i); $("r-games").textContent = n(i * C.games); $("r-elites").textContent = n(all.length);
+    $("r-cov").textContent = pct(mine.length / (C.sectors * C.rings));
+    $("r-best").textContent = signed(Math.max(...mine.map((key) => E[best.get(key)].f)));
+    $("r-mean").textContent = signed(all.reduce((s, j) => s + E[j].f, 0) / all.length);
+  }
+  if (minis > 0) CL.forEach((c, cls) => drawCells(m.mini[cls].cells, m.mini[cls].g, archive(C.budget), cls, D.calibrations.at(-1).cuts, caches.mini[cls]));
+
+  const stone = t >= T.stone ? span(t, T.stone + 0.5, T.stone + 2) : 0;
+  m.stone.setAttribute("opacity", stone);
   caption(t);
 }
-
-function drawPlain(t) {
-  const g = Math.min(PLAIN.length - 1, Math.floor(lerp(0, PLAIN.length, clamp((t - T.plainRun) / (T.plainEnd - T.plainRun)))));
-  map.plainDots.forEach((dots, k) => dots.forEach((d) => d.setAttribute("opacity", k === g ? 1 : k < g ? Math.max(0, 0.22 - (g - k) * 0.03) : 0)));
-  const pop = PLAIN[g], cost = pop.map((x) => x.b[0]), hero = pop.map((x) => x.b[1]);
-  $("plain-gen").textContent = g;
-  $("plain-best").textContent = signed(Math.max(...pop.map((x) => x.f)));
-  $("plain-spread").textContent = `cost ${Math.min(...cost).toFixed(1)}–${Math.max(...cost).toFixed(1)}, ${HERO} ${pct(Math.min(...hero))}–${pct(Math.max(...hero))}`;
-}
-
-function drawIngredients(t) {
-  if (t < T.dot || t >= T.seed + 0.5) return;
-  const e = E[0], o = span(t, T.dot, T.dot + 0.6) * (1 - span(t, T.seed, T.seed + 0.5));
-  map.mover.setAttribute("cx", px(e.b[0])); map.mover.setAttribute("cy", py(e.b[1])); map.mover.setAttribute("opacity", o);
-  placeTag(map.tag, px(e.b[0]) + 18, py(e.b[1]) - 14, `f = ${signed(e.f)}`, o);
-}
-
-function drawLoop(t) {
-  // Which worked example, and how far into it: pick, mutate, play, place, verdict.
-  let i = 0;
-  while (i < SHOW.length - 1 && t >= iterStart(i + 1)) i++;
-  const ex = SHOW[i], e = E[ex.i], parent = E[ex.parent], local = t - iterStart(i), st = STEP(i);
-  showExample(i);
-  const phase = st.filter((s) => local >= s).length - 1;  // 0 pick … 4 verdict
-  [...$("steps").children].forEach((el, k) => el.classList.toggle("on", k === Math.min(phase, 3)));
-  const placed = phase >= 4 && e.o !== "worse";
-  const archive = archiveAt(ex.i + (placed ? 1 : 0));
-  paintCells(archive);
-
-  // 1. Pick: the parent's cell lights up.
-  ringAt(map.ring, parent.c, phase < 4 ? 1 : 0.4);
-  // 2. Mutate: the deck strip, the swapped cards fade and the new ones arrive.
-  $("deck").style.opacity = span(local, st[0] + 0.4, st[0] + 1);
-  const m = span(local, st[1], st[1] + (st[2] - st[1]) * 0.7);
-  for (const chip of $("deck").children) if (chip.dataset.out === "1") {
-    chip.style.opacity = phase >= 1 ? 1 - 0.75 * m : 1;
-    chip.style.outline = phase >= 1 ? "3px solid #F4FFFB" : "none";
-  }
-  $("swap").style.opacity = phase >= 1 ? 1 : 0;
-  $("out").style.opacity = 1 - 0.55 * m;
-  $("in").style.opacity = m;
-  $("in").style.transform = `translateX(${(1 - m) * 60}px)`;
-  // 3. Play: one pip per game, then f and b.
-  const played = phase >= 2 ? Math.floor(C.games * clamp((local - st[2]) / ((st[3] - st[2]) * 0.8))) : 0;
-  [...$("games").querySelectorAll("i")].forEach((pip, k) => pip.classList.toggle("on", k < played || phase >= 3));
-  $("games").style.opacity = phase >= 2 ? 1 : 0.35;
-  $("scores").innerHTML = phase >= 3 || played === C.games
-    ? rich(`$f = ${fmt(e.f).replace("−", "-")}$   ·   $b = (${e.b[0].toFixed(2)},\\ ${pct(e.b[1]).replace("%", "\\%")})$`) : "";
-  // 4. Place: a dot flies from the parent's cell to the child's, and the verdict.
-  if (phase >= 3) {
-    const [x0, y0] = cellCentre(parent.c), x1 = px(e.b[0]), y1 = py(e.b[1]), k = span(local, st[3], st[4] - 0.2);
-    const drop = e.o === "worse" ? span(local, st[4] + 0.4, st[4] + 2) : 0;
-    map.mover.setAttribute("cx", lerp(x0, x1, k)); map.mover.setAttribute("cy", lerp(y0, y1, k) + drop * 40);
-    map.mover.setAttribute("opacity", 1 - drop);
-    ringAt(map.ring2, e.c, k >= 1 ? 1 : 0);
-  }
-  const old = archiveAt(ex.i).get(e.c.join(","));
-  const verdict = $("verdict");
-  verdict.style.opacity = phase >= 4 ? span(local, st[4], st[4] + 0.4) : 0;
-  if (e.o === "new") { verdict.className = "keep"; verdict.textContent = "Empty cell: it's the elite"; }
-  else if (e.o === "better") { verdict.className = "keep"; verdict.textContent = `${signed(e.f)} beats ${signed(E[old].f)}: it takes the cell`; }
-  else { verdict.className = "drop"; verdict.textContent = `${signed(e.f)} loses to ${signed(E[old].f)}: discarded`; }
-  if (phase >= 4) {
-    const [cx, cy] = cellCentre(e.c);
-    placeTag(map.tag, cx + CELL / 2 + 10, cy + 7, e.o === "worse" ? "discarded" : e.o === "new" ? "new elite" : "new elite", span(local, st[4], st[4] + 0.4));
-  }
-  return ex.i + (placed ? 1 : 0);
-}
-
-function drawFastForward(count, archive) {
-  $("ff-n").textContent = n(count);
-  $("ff-cells").textContent = `${archive.size} / ${G * G}`;
-  $("ff-drop").textContent = n(DISCARDED(count));
-  const e = E[count - 1];
-  if (count < E.length && e) {
-    map.mover.setAttribute("cx", px(e.b[0])); map.mover.setAttribute("cy", py(e.b[1])); map.mover.setAttribute("opacity", 0.9);
-  }
-}
-
-function drawStones(t) {
-  if (!LINEAGE.length || t < T.stones || t >= T.slide) return;
-  const steps = LINEAGE.length - 1, each = (T.stonesEnd - T.stonesLine - 2) / Math.max(1, steps);
-  paintCells(FINAL, 0.35 + 0.65 * (1 - span(t, T.stones, T.stones + 1)), new Set(LINEAGE.map((i) => E[i].c.join(","))));
-  map.stones.forEach((s, k) => {
-    s.setAttribute("fill", colour(E[LINEAGE[k]].f));
-    s.setAttribute("opacity", span(t, T.stonesLine + (k - 0.5) * each, T.stonesLine + (k - 0.5) * each + 0.4) * (k === 0 ? 1 : 1));
-  });
-  map.stones[0].setAttribute("opacity", span(t, T.stonesLine - 0.5, T.stonesLine));
-  map.links.forEach((l, k) => l.setAttribute("opacity", span(t, T.stonesLine + k * each, T.stonesLine + k * each + 0.5)));
-  const a = E[LINEAGE[0]], b = E[LINEAGE[1]], z = E[LINEAGE.at(-1)];
-  placeTag(map.tag, px(a.b[0]) - 18, py(a.b[1]) + 34, `f = ${signed(a.f)}`, span(t, T.stonesLine - 0.5, T.stonesLine), "end");
-  placeTag(map.tag2, px(z.b[0]) + 18, py(z.b[1]) - 16, `f = ${signed(z.f)}`, span(t, T.stonesEnd - 2.5, T.stonesEnd - 2));
-}
-
-// Sliding boundaries: an even 20 × 20 grid over the same decks, the lines sliding to percentiles, then the
-// grid built up the way the method does it, every 100 evaluations.
-function cellsUsed(points, cutsX, cutsY) {
-  const idx = (cuts, v) => { let k = 0; while (k < cuts.length && v >= cuts[k]) k++; return k; };
-  return new Set(points.map((e) => idx(cutsX, e.b[0]) * 100 + idx(cutsY, e.b[1]))).size;
-}
-function drawSlide(t) {
-  if (t < T.slide) { map.slide.style.opacity = 0; return; }
-  const last = D.slides.at(-1), k = span(t, T.slideMove, T.slideMoveEnd);
-  let cutsX = D.even[0].map((v, j) => lerp(v, last.cuts[0][j], k)), cutsY = D.even[1].map((v, j) => lerp(v, last.cuts[1][j], k));
-  let seen = E.length, size = C.slide_to;
-  if (t >= T.grow) {
-    seen = Math.max(C.slide_every, Math.round(lerp(0, E.length, clamp((t - T.grow) / (T.growEnd - T.grow)))));
-    const s = D.slides[Math.min(D.slides.length - 1, Math.floor(seen / C.slide_every) - 1)];
-    cutsX = s.cuts[0]; cutsY = s.cuts[1]; size = s.size;
-  }
-  map.cloudDots.forEach((d, i) => d.setAttribute("opacity", i < seen ? 0.55 : 0));
-  map.slideX.forEach((l, j) => {
-    const on = j < cutsX.length, x = on ? px(cutsX[j]) : 0;
-    l.setAttribute("x1", x); l.setAttribute("x2", x); l.style.opacity = on ? 1 : 0;
-  });
-  map.slideY.forEach((l, j) => {
-    const on = j < cutsY.length, y = on ? py(cutsY[j]) : 0;
-    l.setAttribute("y1", y); l.setAttribute("y2", y); l.style.opacity = on ? 1 : 0;
-  });
-  $("slide-cells").textContent = `${cellsUsed(E.slice(0, seen), cutsX, cutsY)} / ${size * size}`;
-  $("slide-grid").textContent = `${size} × ${size}`;
-  $("slide-seen").textContent = n(seen);
-  $("slide-label").textContent = t < T.slideMove ? "Cells holding a deck (even)" : t < T.grow ? "Cells holding a deck (sliding)" : "Cells holding a deck";
+let shownExample = -1;
+function showExample(k, t) {
+  if (k === shownExample) return;
+  shownExample = k;
+  const x = D.showcase[k], p = E[x.parent], c = E[x.i];
+  $("ex-label").textContent = `Example ${k + 1}: ${x.out.length} card${x.out.length === 1 ? "" : "s"} out, ${x.in.length} in`;
+  $("ex-out").innerHTML = x.out.map(cardChip).join(""); $("ex-in").innerHTML = x.in.map(cardChip).join("");
+  const verdict = { n: ["An empty cell: kept", "#7EF0D8"], w: ["Weaker than the elite there: thrown away", "#FF8A6B"],
+    b: ["Beats the elite there: replaces it", "#F4C76B"] }[c.o];
+  $("ex-verdict").innerHTML = `<span style="color: var(--muted)">${signed(p.f)} → </span><span style="color: ${verdict[1]}">${signed(c.f)}. ${verdict[0]}</span>`;
 }
 
 // ------------------------------------------------------------------ captions
 function beats() {
-  const PN = PLAIN.at(-1), gens = PLAIN.length - 1;
-  const cost = PN.map((x) => x.b[0]), hero = PN.map((x) => x.b[1]), best = Math.max(...PN.map((x) => x.f));
-  const first = SHOW[0], seeded = archiveAt(C.initial).size, dropped = DISCARDED(E.length);
-  const a = E[LINEAGE[0]], b = E[LINEAGE[1]], z = E[LINEAGE.at(-1)];
-  const cellsApart = LINEAGE.length > 1 ? Math.max(Math.abs(a.c[0] - b.c[0]), Math.abs(a.c[1] - b.c[1])) : 0;
-  const b0 = [];
-  b0.push([T.plain, "The problem", "One best deck", `A normal optimiser keeps the fittest decks and breeds from them. Each dot is a deck: where it sits says what kind of deck it is.`]);
-  b0.push([T.plainEnd - 1.5, "The problem", "Every deck ends up the same kind",
-    `After ${gens} generations all ${C.population} decks cost ${Math.min(...cost).toFixed(1)}–${Math.max(...cost).toFixed(1)} on average and send ${pct(Math.min(...hero))}–${pct(Math.max(...hero))} of their damage at the ${HERO}. The best is strong (${signed(best)}), but it's one style.`]);
-  b0.push([T.want, "The idea", "We want the best deck of each kind",
-    "Quality-Diversity search keeps a whole map of decks, one for each style, and improves every one of them. MAP-Elites is the simplest."]);
-  b0.push([T.fit, "Two ingredients · 1", "Fitness $f(x)$: how good is it?", `Play it ${C.games} times against ${C.opponents} fixed decks and average the health difference at the end.`]);
-  b0.push([T.beh, "Two ingredients · 2", "Behaviour $b(x)$: what kind is it?",
-    `Two numbers chosen by a designer: the average card cost, and how much of its damage goes to the enemy ${HERO} rather than ${UNIT}s.`]);
-  b0.push([T.dot, "Two ingredients", "Each deck becomes one point", `This random deck sits at $b = (${E[0].b[0].toFixed(2)}, ${pct(E[0].b[1]).replace("%", "\\%")})$, with $f = ${fmt(E[0].f).replace("−", "-")}$.`]);
-  b0.push([T.gridIn, "The map", "Cut the space into cells", `${G} × ${G} cells. Each keeps one deck, its elite: the best deck of that style found so far.`]);
-  b0.push([T.seed, "The map", "Start with random decks", `${C.initial} random decks fill ${seeded} cells. The colour is the elite's fitness.`]);
-  SHOW.forEach((ex, i) => {
-    const s = iterStart(i), st = STEP(i), e = E[ex.i];
-    const verdict = e.o === "new" ? "No elite there yet, so it takes the empty cell."
-      : e.o === "better" ? "It beats the cell's elite, which is thrown away." : "It's worse than the cell's elite, so it's thrown away.";
-    if (i === 0) {
-      b0.push([s, `The loop · evaluation ${n(ex.i + 1)}`, "1 · Pick a random elite", "Any cell's elite can be a parent, whatever its fitness."]);
-      b0.push([s + st[1], `The loop · evaluation ${n(ex.i + 1)}`, "2 · Mutate it",
-        `Swap $k$ random cards for others from the set. $k$ is 1 half the time, 2 a quarter of the time, and so on: mostly small steps, sometimes a leap.`]);
-      b0.push([s + st[2], `The loop · evaluation ${n(ex.i + 1)}`, "3 · Play it", `${C.games} games give the child its fitness $f$ and its behaviour $b$.`]);
-      b0.push([s + st[3], `The loop · evaluation ${n(ex.i + 1)}`, "4 · Drop it into its cell", "Its behaviour says which cell. It may land far from its parent."]);
-      b0.push([s + st[4], `The loop · evaluation ${n(ex.i + 1)}`, e.o === "worse" ? "Worse: discarded" : "Better: kept", verdict]);
-    } else {
-      b0.push([s, `The loop · evaluation ${n(ex.i + 1)}`, `Again: pick, mutate (k = ${ex.out.length}), play, place`, "The same four steps, every time."]);
-      b0.push([s + st[4], `The loop · evaluation ${n(ex.i + 1)}`, e.o === "new" ? "A new cell: kept" : e.o === "better" ? "Better: kept" : "Worse: discarded", verdict]);
-    }
+  const b = [], first = D.calibrations[0].cuts, last = D.calibrations.at(-1).cuts;
+  const meadow = D.per_class.find((p) => p.aspect === "aspect_4"), meadowName = CL.find((c) => c.aspect === "aspect_4").name;
+  const covs = D.per_class.map((p) => p.coverage), stoneFirst = E[D.lineage[0]], stoneLast = E[D.lineage.at(-1)];
+  const mid = D.lineage.slice(1, -1).reduce((lo, i) => (E[i].f < E[lo].f ? i : lo), D.lineage[1]);
+  b.push([T.intro, "Finding the best decks", "Too many decks to try",
+    `A deck is ${C.deck_size} cards from its class's few hundred and the neutrals. There are far too many to play them all, so the search has to choose which to try.`]);
+  b.push([T.fitness, "Finding the best decks", "Fitness, from real games",
+    `Every deck the search tries is played ${C.games} games by the ${C.agent} agent. Random decks average ${signed(S.mean_initial)}; the best this run found, ${signed(S.best)}.`]);
+  b.push([T.one, "Why not just the best deck?", `${FEAT.name}'s 20 fittest decks`,
+    `Of the ${n(E.filter((e) => e.c === FC).length)} ${FEAT.name} decks this run played, the 20 fittest sit in ${TOP_SECTORS.size} of the map's ${C.sectors} style sectors. A search for the single best deck ends up there, and the metagame needs the best deck of every kind.`]);
+  b.push([T.ring, "Where a deck sits", "On the ring of play styles",
+    `Six measures from its games place each deck on the ring: the angle is its play style, the length how strongly it leans to it. ${FEAT.name} is made to lean to ${styleName(FEAT.styles[0])} and ${styleName(FEAT.styles[1])}: its arc.`]);
+  b.push([T.grid, "The map", `${C.sectors} sectors, ${C.rings} bands, one map per class`,
+    `Sectors of ${SECTOR}°, one on each style and one between each pair; bands cut by length. Every cell holds one deck at most, its elite: the best found there. Six classes, ${C.sectors * C.rings * 6} cells.`]);
+  b.push([T.start, "The map", `${C.initial} random decks to start`,
+    `They set where the bands go: at percentiles of the lengths seen, so each band holds about as many decks. Then each cell keeps its fittest.`]);
+  b.push([T.loop, "The loop", "Pick, swap, play, keep",
+    `That's the whole algorithm. A child that lands in another cell starts a new style; one that lands in its parent's competes with it.`]);
+  D.showcase.forEach((x, k) => {
+    const c = E[x.i], p = E[x.parent];
+    b.push([T.ex[k], `The loop · example ${k + 1}`, { n: "A new cell", w: "Not good enough", b: "A better elite" }[c.o],
+      c.o === "n" ? `Swapping ${x.out.length} card${x.out.length === 1 ? "" : "s"} moved the deck to an empty cell, so it's kept, whatever its fitness.`
+        : c.o === "w" ? `It landed in a cell whose elite scores more than ${signed(c.f)}, so it's thrown away.`
+          : `It landed in an occupied cell and beat its elite, so it takes the cell.`]);
   });
-  b0.push([T.ff, "The loop", `${n(E.length)} evaluations`, `${n(S.games)} games in all. Most children lose to an elite: ${n(dropped)} were discarded. The rest filled empty cells or replaced weaker elites.`]);
-  b0.push([T.result, "The result", "An illuminated map", `The best deck found for each style. Coverage is how much of the map has a deck.`]);
-  b0.push([T.qd, "The result", "One number for the whole map",
-    `The QD-score adds up every elite's fitness (+30, so none counts against). The best elite (${signed(S.best)}) is close to the plain search's ${signed(best)}, and there are ${FINAL.size - 1} other styles too.`]);
-  b0.push([T.stones, "Stepping stones", "Weak decks can lead somewhere",
-    `A deck with $f = ${fmt(a.f).replace("−", "-")}$ was the parent of one with $f = ${fmt(b.f).replace("−", "-")}$, ${cellsApart} cell${cellsApart === 1 ? "" : "s"} away, and its line went on to $f = ${fmt(z.f).replace("−", "-")}$, among the best on the map. A plain search would have thrown the parent out.`]);
-  b0.push([T.slide, "Sliding boundaries", "Decks bunch up", `Every deck the run tried, on an even ${C.slide_to} × ${C.slide_to} grid: most cells are empty, and a few are crowded.`]);
-  b0.push([T.slideMove, "Sliding boundaries", "Put the boundaries where the decks are",
-    "Cut each axis at percentiles of the decks seen so far, so each column and each row holds about as many decks. (Fontaine et al., GECCO 2019.)"]);
-  b0.push([T.grow, "Sliding boundaries", `Recomputed every ${C.slide_every} evaluations`,
-    `The map starts at ${C.slide_from} × ${C.slide_from} and grows to ${C.slide_to} × ${C.slide_to} as the search learns where decks can go. The same decks here, binned the method's way.`]);
-  return b0;
+  b.push([T.surrogate, "Choosing what to play", `The surrogate's predictions: $r = ${S.surrogate_r.toFixed(2)}$`,
+    `Playing a deck takes ${C.games} games, predicting one milliseconds. Decks it picked scored ${signed(S.picked_mean)} on average, plain mutations ${signed(S.plain_mean)}. With a third of the games, an earlier test found decks that beat a plain search's 74% of the time.`]);
+  b.push([T.run, "The run", `${n(C.budget)} decks, ${n(S.games)} games`,
+    `About ${Math.round(C.seconds / 3600)} hours on a laptop. Watch ${FEAT.name}'s map fill and its cells brighten as better elites replace weaker ones.`]);
+  b.push([T.slide, "The run", "The bands slide",
+    `Every ${C.slide_every} decks the bands are recut at the lengths seen so far. Dashed: where they started. The search's decks lean less far than random ones, so the outer band moved in from ${fmt(first.at(-1))} to ${fmt(last.at(-1))}.`]);
+  b.push([T.six, "The illuminated maps", `${S.elites} elites, ${pct(S.coverage)} of the cells`,
+    `${pct(Math.min(...covs))}–${pct(Math.max(...covs))} of each class's cells are filled. ${meadowName} fills ${pct(meadow.coverage)}: its pool has the fewest strong cards, and the map shows it.`]);
+  b.push([T.stone, "Stepping stones", `${signed(stoneFirst.f)} → ${signed(stoneLast.f)}`,
+    `One of ${FEAT.name}'s best elites came from a ${sectorName(E[mid].a)} deck of ${signed(E[mid].f)}, in another part of the map. Keeping a deck of every kind keeps the parents of better ones.`]);
+  b.push([T.next, "Next", "From the map to the metagame",
+    `Each class's best elites play each other in a matchup table. Its equilibrium says which decks a good player would bring, and the cards are priced against those.`]);
+  return b;
 }
 let BEATS = [], shownBeat = -1;
 function caption(t) {
@@ -602,15 +466,6 @@ function caption(t) {
   const [, crumbs, what, how] = BEATS[k];
   $("crumbs").textContent = crumbs; $("what").innerHTML = rich(what); $("how").innerHTML = rich(how);
 }
-
-// The panels' running text, from the run's numbers.
-function notes() {
-  const a = E[LINEAGE[0]], b = E[LINEAGE[1]];
-  $("result-note").innerHTML = rich(`Each cell's colour is its elite's fitness. ${FINAL.size} styles of deck, each the best of ${n(E.length)} tries at that style.`);
-  $("stones-note").innerHTML = LINEAGE.length ? rich(`One family line from the run, oldest first. The first deck was a mediocre elite (rank ${rank(a)} of ${FINAL.size} if it were on the final map); its child landed in another cell and became one of the strongest decks there.`) : "";
-  $("slide-note").innerHTML = rich(`Every one of the run's ${n(E.length)} decks as a dot. With even cells most of the grid is empty; with sliding boundaries the same decks spread over most of it.`);
-}
-const rank = (e) => 1 + [...FINAL.values()].filter((i) => E[i].f > e.f).length;
 
 // ------------------------------------------------------------------ setup and playback
 function fitStage() {
@@ -629,7 +484,6 @@ function seek(t) {
   $("play").textContent = playing ? "Pause" : REDUCED ? "Next" : "Play";
 }
 window.seek = seek;
-// A beat's settled moment: just before the next one starts (or the end), where each step's animation has finished.
 const settled = (k) => Math.min(DURATION, (BEATS[k + 1]?.[0] ?? DURATION + 0.3) - 0.3);  // whole: before the caption's fade
 const beatAt = (t) => Math.max(0, BEATS.findLastIndex((b) => t + 0.02 >= b[0]));
 function step(dir) {
@@ -646,7 +500,7 @@ function tick(ms) {
   requestAnimationFrame(tick);
 }
 function toggle() {
-  if (REDUCED) { step(1); return; }  // no motion: Play steps to the next finished frame instead
+  if (REDUCED) { step(1); return; }
   playing = !playing;
   if (playing) {
     if (now >= DURATION) now = 0;
@@ -659,11 +513,9 @@ function toggle() {
 async function init() {
   if (new URLSearchParams(location.search).has("render")) document.body.classList.add("render");
   await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 3000))]);
-  for (const i of FINAL.values()) { F_LO = Math.min(F_LO, E[i].f); F_HI = Math.max(F_HI, E[i].f); }
-  $("bg").style.backgroundImage = `url(${CARD_ART.background})`;
+  if (window.CARD_ART && CARD_ART.background) $("bg").style.backgroundImage = `url(${CARD_ART.background})`;
   buildMap();
   buildPanels();
-  notes();
   BEATS = beats();
   $("scrub").max = DURATION;
   $("play").addEventListener("click", toggle);

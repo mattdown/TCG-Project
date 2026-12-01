@@ -157,12 +157,22 @@ def elites_data(archive: dict) -> tuple[list[dict], list[dict]]:
     return points, per_class
 
 
-def heat_data(archive: dict) -> list[list[float]]:
-    """Each class's mean measure for each style, in the ring's standard deviations (rows: classes)."""
-    ref, elites = archive["reference"], archive["elites"]
+def fits(archive: dict) -> list[dict]:
+    """A 2D Gaussian over each class's strongest tenth on the ring (x, y = length along 0 and 90 degrees): its mean,
+    covariance, and where the mean points (angle, length, inside the class's own arc or not)."""
+    elites = archive["elites"]
     elites = elites if isinstance(elites, list) else list(elites.values())
-    return [[round(float(np.mean([(e["measures"][m] - ref[m][0]) / ref[m][1] for e in elites if e["class"] == a])), 2)
-             for m in STYLE_MEASURES] for a in ASPECTS]
+    out = []
+    for a in ASPECTS:
+        mine = sorted((e for e in elites if e["class"] == a), key=lambda e: -e["fitness"])
+        top = mine[:max(3, round(TOP * len(mine)))]
+        xy = np.array([[e["radius"] * np.cos(np.radians(e["angle"])), e["radius"] * np.sin(np.radians(e["angle"]))] for e in top])
+        mean, cov = xy.mean(0), np.cov(xy.T)
+        angle = float(np.degrees(np.arctan2(mean[1], mean[0])) % 360)
+        out.append({"aspect": a, "n": len(top), "mean": np.round(mean, 4).tolist(), "cov": np.round(cov, 4).tolist(),
+                    "angle": round(angle, 1), "length": round(float(np.hypot(*mean)), 3),
+                    "own": own_arc(angle, cls.CLASSES[a])})
+    return out
 
 
 def example_deck(archive: dict, aspect: str = "aspect_5") -> dict:
@@ -191,7 +201,7 @@ def run(archive_path: Path = ARCHIVE) -> dict:
                    "r_max": round(float(np.quantile(radii, 0.97)), 2)},
         "terms": {"hero": HERO, "unit": TERMS["unit"]},
         "styles": styles_data(), "classes": classes_data(card_set.notes.get("home_jobs", {})),
-        "elites": points, "per_class": per_class, "heat": heat_data(archive), "example": example_deck(archive),
+        "elites": points, "per_class": per_class, "fits": fits(archive), "example": example_deck(archive),
     }
 
 
@@ -208,6 +218,9 @@ def main():
     for k in data["per_class"]:
         print(f"{ASPECT_NAMES[k['aspect']]:7} {k['n']} elites: {k['own_all']:.0%} in its own arc, "
               f"its top {k['top']}: {k['own_top']:.0%}")
+    for f in data["fits"]:
+        print(f"{ASPECT_NAMES[f['aspect']]:7} best decks centre at {f['angle']:.0f} degrees, length {f['length']:.2f}"
+              f"{', in its own arc' if f['own'] else ''}")
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(describe(bake(TEMPLATE, data, set()), "Play styles", SUMMARY))
     print(f"Wrote {args.out} ({args.out.stat().st_size / 1e6:.1f} MB)")

@@ -107,7 +107,7 @@ Blog/           everything that isn't the game or training: the card lab (card_l
                 card_kit.html), the card explorer (card_explorer.py: every card of a set, filtered by class), card_generation_visualiser (one card's path through the grammar, animated),
                 gnn_visualiser (how the GNN reads the board, one layer, and the policy and value heads, animated), design_loop (the
                 series' generate-playtest-measure-tune loop as one animated panel), map_elites_visualiser (part 2: how
-                MAP-Elites finds the best deck of each kind, from a small real run), part 2a's explainers on the
+                MAP-Elites finds each class's best deck of every play style, replaying the real search's history), part 2a's explainers on the
                 price loop's real data: playstyles_explainer (the ring of play styles, what each makes and how
                 it's measured), pricing_explainer (the hand-written price, group prices from the metagame,
                 per-card fixes), nash_explainer (the matchup table, Nash and smoothed equilibria, double
@@ -161,7 +161,7 @@ uv run --project PythonServer python Blog/card_explorer.py   # every card of set
 uv run --project PythonServer python Blog/card_generation_visualiser.py   # --card N (first card of set_200), --count N, --render for an MP4, --refresh-art (with pillow)
 uv run --project PythonServer python Blog/gnn_visualiser.py               # also _1 to _3.html, one per part, for the blog; --render for MP4s
 uv run --project PythonServer python Blog/design_loop.py                  # the design loop panel for the blog
-uv run --project PythonServer python Blog/map_elites_visualiser.py        # part 2's MAP-Elites explainer; plays a real run first (~2 min, --budget N)
+uv run --project PythonServer python Blog/map_elites_visualiser.py        # part 2a's MAP-Elites explainer; replays a per-class search saved with --history (--archive)
 uv run --project PythonServer python Blog/playstyles_explainer.py        # part 2a: the play styles and their measures (--render for an MP4)
 uv run --project PythonServer python Blog/pricing_explainer.py            # part 2a: card prices, group tuning, per-card fixes
 uv run --project PythonServer python Blog/nash_explainer.py               # part 2a: equilibria and double oracle

@@ -1,4 +1,5 @@
 """The play styles explainer's data: the ring and classes from the generator's code, real decks on the ring."""
+import numpy as np
 import pytest
 
 from playstyles_explainer import ARCHIVE, TEMPLATE, own_arc, run
@@ -33,7 +34,10 @@ def test_real_decks_sit_on_the_ring_with_shares_that_add_up(data):
     assert len(data["elites"]) > 100 and all(0 <= e["a"] < 360 and e["r"] >= 0 for e in data["elites"])
     for k in data["per_class"]:
         assert 0 <= k["own_all"] <= 1 and 0 <= k["own_top"] <= 1 and k["top"] <= k["n"]
-    assert len(data["heat"]) == 6 and all(len(row) == 6 for row in data["heat"])
+    for f in data["fits"]:  # a 2D Gaussian per class: a symmetric, positive covariance; the mean's angle and length
+        (a, b), (c, d) = f["cov"]
+        assert b == c and a > 0 and d > 0 and a * d - b * c > 0
+        assert np.hypot(*f["mean"]) == pytest.approx(f["length"], abs=1e-3)
     ex = data["example"]
     shown = [(m - mu) / sd for m, mu, sd in zip(ex["measures"], ex["mean"], ex["sd"])]  # from the rounded numbers on the page
     assert ex["z"] == pytest.approx(shown, rel=0.02, abs=0.02)

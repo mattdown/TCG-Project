@@ -121,10 +121,10 @@ body.render #controls { display: none; }
     <table id="elites-table"></table>
   </section>
 
-  <section class="panel" id="p-heat">
-    <h3>Do the measures agree?</h3>
-    <div class="note" id="heat-note"></div>
-    <table id="heat-table" style="margin-top: 10px"></table>
+  <section class="panel" id="p-fit">
+    <h3>Where the strongest decks lean</h3>
+    <div class="note" id="fit-note"></div>
+    <table id="fit-table" style="margin-top: 10px"></table>
   </section>
 
   <div class="caption" id="caption"><div class="crumbs" id="crumbs"></div><div class="what" id="what"></div><div class="how" id="how"></div></div>
@@ -186,10 +186,10 @@ const ownArc = (c) => { const [a] = classSpan(c); return [a - 15, a + 75]; };  /
 
 // ------------------------------------------------------------------ the timeline (seconds)
 const STYLE_EACH = 6;
-const T = { ring: 0, classes: 5, share: 11, styles: 16 };
+const T = { ring: 0, spaces: 5, classes: 12, share: 18, styles: 23 };
 T.build = T.styles + ST.length * STYLE_EACH; T.build2 = T.build + 5.5;
 T.measure = T.build + 11; T.z = T.measure + 4; T.arrows = T.z + 4; T.point = T.arrows + 6.5;
-T.elites = T.point + 4; T.top = T.elites + 7; T.heat = T.top + 7.5; T.end = T.heat + 9;
+T.elites = T.point + 4; T.top = T.elites + 7; T.fit = T.top + 7.5; T.fit2 = T.fit + 7; T.end = T.fit2 + 9;
 const DURATION = window.DURATION = T.end;
 const BUILD = CL.find((c) => c.name === "Ember") || CL[0];  // the class taken apart in "How a class is built"
 
@@ -229,25 +229,50 @@ function buildRing() {
   ring.dots = svg("g", {}, root);
   ring.elites = EL.map((e) => { const [x, y] = deckXY(e.a, e.r);
     return svg("circle", { cx: x, cy: y, r: e.top ? 7 : 4.5, fill: colourOf(e.c), stroke: "#06100D", "stroke-width": e.top ? 1.5 : 0.8, opacity: 0 }, ring.dots); });
-  ring.best = PC.map((p, i) => { const [x, y] = deckXY(p.best.a, p.best.r);
-    return svg("path", { d: star(x, y, 15, 6.5), fill: colourOf(i), stroke: "#F4FFFB", "stroke-width": 2, opacity: 0 }, root); });
   svg("defs", {}, root).innerHTML = `<marker id="tip" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4"
     orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#F4FFFB"/></marker>`;
   ring.arrows = svg("g", {}, root);
+  // One scale for the whole chain, so every partial sum stays inside the ring and the chain ends on the deck's point.
+  const unit = (i) => { const a = (ST[i].angle + 90) * Math.PI / 180; return [Math.cos(a), -Math.sin(a)]; };
+  let far = 0, sx = 0, sy = 0;
+  EX.z.forEach((z, i) => { const [ux, uy] = unit(i); sx += z * ux; sy += z * uy; far = Math.max(far, Math.hypot(sx, sy)); });
+  const scale = Math.min(P / C.r_max, 0.92 * P / far);
   let [x, y] = [RING.x, RING.y];
   ring.chain = EX.z.map((z, i) => {
-    const dx = (Math.min(Math.abs(z), C.r_max) * Math.sign(z) / C.r_max) * P, a = (ST[i].angle + 90) * Math.PI / 180;
-    const seg = { x0: x, y0: y, x1: x + dx * Math.cos(a), y1: y - dx * Math.sin(a) };
+    const [ux, uy] = unit(i);
+    const seg = { x0: x, y0: y, x1: x + z * scale * ux, y1: y + z * scale * uy };
     x = seg.x1; y = seg.y1;
     seg.line = svg("line", { stroke: "#F4FFFB", "stroke-width": 4, "marker-end": "url(#tip)", opacity: 0 }, ring.arrows);
     seg.label = svg("text", { class: "small", "text-anchor": "middle", opacity: 0 }, ring.arrows);
     seg.label.textContent = `${ST[i].name} ${signed(z)}`;
     return seg;
   });
-  const [ex, ey] = deckXY(EX.angle, EX.radius);
+  const [ex, ey] = [x, y];  // where the chain ends: the deck's angle, its length at the chain's scale
   ring.exPoint = svg("circle", { cx: ex, cy: ey, r: 12, fill: colourOf(EX.class), stroke: "#F4FFFB", "stroke-width": 3, opacity: 0 }, root);
   ring.exTag = svg("text", { class: "tag", x: ex - 22, y: ey + 7, "text-anchor": "end", opacity: 0 }, root);
   ring.exTag.textContent = `${fmt(EX.angle, 0)}°, length ${fmt(EX.radius)}`;
+
+  // Each class's Gaussian, on screen: ring (x, y) maps to (cx - s y, cy - s x), so the covariance swaps its axes.
+  ring.fits = svg("g", { opacity: 0 }, root);
+  const sc = P / C.r_max;
+  D.fits.forEach((f, i) => {
+    const [[xx, xy], [, yy]] = f.cov, a = sc * sc * yy, b = sc * sc * xx, c = sc * sc * xy;
+    const mid = (a + b) / 2, d = Math.sqrt(((a - b) / 2) ** 2 + c * c), angle = 0.5 * Math.atan2(2 * c, a - b) * 180 / Math.PI;
+    const [mx, my] = [RING.x - sc * f.mean[1], RING.y - sc * f.mean[0]];
+    svg("ellipse", { cx: mx, cy: my, rx: Math.sqrt(mid + d), ry: Math.sqrt(Math.max(mid - d, 1)), transform: `rotate(${angle} ${mx} ${my})`,
+      fill: colourOf(i), "fill-opacity": 0.16, stroke: colourOf(i), "stroke-width": 3 }, ring.fits);
+  });
+  // Names next to the centres, nudged down where they would overlap (several classes centre near Swarm).
+  const tags = D.fits.map((f, i) => ({ i, x: RING.x - sc * f.mean[1], y: RING.y - sc * f.mean[0] })).sort((a, b) => a.y - b.y);
+  tags.forEach((t, k) => {
+    t.ty = t.y + 7;
+    for (const o of tags.slice(0, k)) if (Math.abs(o.x - t.x) < 110 && t.ty - o.ty < 26) t.ty = o.ty + 26;
+  });
+  tags.forEach(({ i, x, y, ty }) => {
+    svg("circle", { cx: x, cy: y, r: 11, fill: colourOf(i), stroke: D.fits[i].own ? "#F4FFFB" : "#FF8A6B", "stroke-width": 3.5 }, ring.fits);
+    if (ty - 7 - y > 4) svg("line", { x1: x + 9, y1: y + 4, x2: x + 16, y2: ty - 6, stroke: "#E6FBF4", "stroke-width": 1.5 }, ring.fits);
+    svg("text", { class: "tag", x: x + 18, y: ty }, ring.fits).textContent = CL[i].name;
+  });
 }
 function star(x, y, r1, r0) {
   const pts = [];
@@ -281,34 +306,22 @@ function buildPanels() {
       <td>${EX.sd[i].toFixed(2)}</td><td style="color: ${EX.z[i] > 0 ? "var(--gold)" : "var(--muted)"}; font-weight: 800">${signed(EX.z[i], 2)}</td></tr>`).join("");
   $("sum-tex").innerHTML = tex("\\vec{p} = \\sum_{i=0}^{5} z_i \\,(\\cos 60i^\\circ,\\ \\sin 60i^\\circ)");
 
-  $("elites-note").innerHTML = rich(`${n(EL.length)} elite decks: one archive per class, ${n(C.budget)} decks played with ${C.agent} on ${C.set}, each against ${C.opponents} decks in both seats. Share of each class's decks in its own arc (its two styles' sectors and the one between, a quarter of the ring):`);
-  $("elites-table").innerHTML = `<tr><th>Class</th><th>Elites</th><th>All</th><th>Top ${pct(C.top)}</th><th>Best deck</th></tr>` +
+  $("elites-note").innerHTML = rich(`${n(EL.length)} decks from the deck search (the next part), the best of each kind for each class: ${n(C.budget)} decks played with ${C.agent} on ${C.set}, each against ${C.opponents} decks in both seats. Share of each class's decks in its own arc (its two styles' sectors and the one between, a quarter of the ring):`);
+  $("elites-table").innerHTML = `<tr><th>Class</th><th>Elites</th><th>All</th><th>Top ${pct(C.top)}</th></tr>` +
     PC.map((p, i) => `<tr data-row="${i}"><td class="name"><span class="dot" style="--c: ${colourOf(i)}"></span>${esc(CL[i].name)}</td>
-      <td>${p.n}</td><td>${pct(p.own_all)}</td><td class="topcol" style="font-weight: 800">${pct(p.own_top)}</td>
-      <td>${fmt(p.best.a, 0)}° · ${nearest(p.best.a)}</td></tr>`).join("");
+      <td>${p.n}</td><td>${pct(p.own_all)}</td><td class="topcol" style="font-weight: 800">${pct(p.own_top)}</td></tr>`).join("");
 
-  const heat = centred(D.heat), top = Math.max(...heat.flat().map(Math.abs));
-  $("heat-note").innerHTML = rich(`Each class's mean measure, in standard deviations, minus the average class's: positive means it scores higher on that measure than the other classes. Gold outlines mark each class's own two styles.`);
-  $("heat-table").innerHTML = `<tr><th>Class</th>${ST.map((s) => `<th>${s.name}</th>`).join("")}</tr>` +
-    heat.map((row, i) => `<tr><td class="name"><span class="dot" style="--c: ${colourOf(i)}"></span>${esc(CL[i].name)}</td>` +
-      row.map((v, j) => `<td class="${CL[i].styles.includes(ST[j].key) ? "own" : ""}" style="background: ${heatColour(v / top)}">${signed(v)}</td>`).join("") + "</tr>").join("");
+  $("fit-note").innerHTML = rich(`A 2D Gaussian fitted to each class's strongest tenth of decks: the ellipse holds about two in five of them, and the dot is its centre, where the class leans on average. The angle is the style, the length how strongly.`);
+  $("fit-table").innerHTML = `<tr><th>Class</th><th>Made for</th><th>Leans to</th><th>Length</th><th>Own arc</th></tr>` +
+    D.fits.map((f, i) => `<tr><td class="name"><span class="dot" style="--c: ${colourOf(i)}"></span>${esc(CL[i].name)}</td>
+      <td>${CL[i].styles.map((k) => ST[styleIndex(k)].name).join(" + ")}</td><td>${sectorName(f.angle)}</td><td>${fmt(f.length)}</td>
+      <td style="font-weight: 800; color: ${f.own ? "var(--lantern)" : "var(--warn)"}">${f.own ? "Yes" : "No"}</td></tr>`).join("");
 }
 const nearest = (a) => ST[Math.round(((a % 360) + 360) % 360 / 60) % 6].name;
-function centred(rows) {
-  const means = rows[0].map((_, j) => rows.reduce((s, r) => s + r[j], 0) / rows.length);
-  return rows.map((r) => r.map((v, j) => v - means[j]));
-}
-function heatColour(x) {  // teal for above the other classes, coral for below
-  const a = Math.min(1, Math.abs(x));
-  return x >= 0 ? `rgba(43, 165, 140, ${0.15 + 0.6 * a})` : `rgba(255, 138, 107, ${0.12 + 0.5 * a})`;
-}
-// Which measures rank one of their own classes first.
-function agreement() {
-  const heat = D.heat;
-  return ST.map((s, j) => {
-    const best = heat.reduce((k, row, i) => (row[j] > heat[k][j] ? i : k), 0), low = heat.reduce((k, row, i) => (row[j] < heat[k][j] ? i : k), 0);
-    return { style: s, best, low, own: CL[best].styles.includes(s.key) };
-  });
+// A style, or the pair it sits between, for an angle (30-degree sectors, as the deck search cuts the ring).
+function sectorName(a) {
+  const k = Math.floor((((a + 15) % 360) + 360) % 360 / 30);
+  return k % 2 === 0 ? ST[k / 2].name : `${ST[(k - 1) / 2].name}–${ST[((k + 1) / 2) % 6].name}`;
 }
 
 // The style panel shows one style at a time: rebuilt only when it changes.
@@ -331,7 +344,7 @@ function showStyle(i) {
 function panels(t) {
   const fadeIn = (a, b) => Math.min(span(t, a, a + 0.6), 1 - span(t, b - 0.6, b));
   const show = { "p-classes": fadeIn(T.classes, T.styles), "p-style": fadeIn(T.styles, T.build), "p-build": fadeIn(T.build, T.measure),
-    "p-measure": fadeIn(T.measure, T.elites), "p-elites": fadeIn(T.elites, T.heat), "p-heat": fadeIn(T.heat, T.end + 1) };
+    "p-measure": fadeIn(T.measure, T.elites), "p-elites": fadeIn(T.elites, T.fit), "p-fit": fadeIn(T.fit, T.end + 1) };
   for (const [id, o] of Object.entries(show)) $(id).style.opacity = o;
   $("build-more").style.opacity = span(t, T.build2, T.build2 + 0.6);
 }
@@ -370,7 +383,7 @@ function draw(t) {
   } else dim(null, null, 0);
 
   // Measures: the sectors, the worked example's arrows and its point.
-  ring.sectors.style.opacity = t >= T.measure ? span(t, T.point, T.point + 1) * (1 - span(t, T.heat, T.heat + 0.6)) : 0;
+  ring.sectors.style.opacity = t >= T.measure ? span(t, T.point, T.point + 1) * (1 - span(t, T.fit, T.fit + 0.6)) : 0;
   const arrowsOn = t >= T.arrows && t < T.elites + 1;
   ring.chain.forEach((seg, i) => {
     const k = arrowsOn ? span(t, T.arrows + i * 0.85, T.arrows + i * 0.85 + 0.7) : 0, fade = 1 - span(t, T.elites, T.elites + 1);
@@ -387,14 +400,14 @@ function draw(t) {
   $("sum-tex").style.opacity = span(t, T.arrows, T.arrows + 0.6);
 
   // Elites: every class's decks, then the strongest tenth and each class's best.
-  const all = span(t, T.elites + 0.5, T.elites + 3), topOnly = span(t, T.top, T.top + 1), gone = span(t, T.heat, T.heat + 0.8);
+  const all = span(t, T.elites + 0.5, T.elites + 3), topOnly = span(t, T.top, T.top + 1), gone = span(t, T.fit, T.fit + 0.8);
   EL.forEach((e, i) => {
     const appear = clamp((all * EL.length - i * 0.6) / 30);
-    ring.elites[i].setAttribute("opacity", appear * (e.top ? 1 : 1 - 0.85 * topOnly) * (1 - gone));
+    ring.elites[i].setAttribute("opacity", appear * (e.top ? 1 - 0.6 * gone : (1 - 0.85 * topOnly) * (1 - gone)));
   });
-  ring.best.forEach((s) => s.setAttribute("opacity", span(t, T.top + 1, T.top + 1.6) * (1 - gone)));
   const wedge = t >= T.top ? span(t, T.top + 2.5, T.top + 3.2) * (1 - gone) : 0;
   ring.wedge.forEach((w) => w.setAttribute("opacity", 0.11 * wedge));
+  ring.fits.setAttribute("opacity", t >= T.fit ? span(t, T.fit + 0.6, T.fit + 1.6) : 0);
   $("elites-table").querySelectorAll(".topcol").forEach((c) => { c.style.opacity = 0.25 + 0.75 * span(t, T.top, T.top + 0.8); });
   caption(t);
 }
@@ -418,12 +431,12 @@ function beats() {
   const ember = classByName("Ember") || CL[0], glow = classByName("Glow") || CL[1], moss = classByName("Moss") || CL[2];
   const shared = ember.styles.filter((s) => glow.styles.includes(s)).map((s) => ST[styleIndex(s)].name);
   const own = PC.map((p) => p.own_all), byTop = PC.map((p, i) => [p.own_top, CL[i].name]).sort((a, b) => b[0] - a[0]);
-  const low = byTop.at(-1), lowBest = PC[CL.findIndex((c) => c.name === low[1])];
-  const agree = agreement(), right = agree.filter((a) => a.own).length, wrong = agree.filter((a) => !a.own);
-  const fortress = agree.find((a) => a.style.key === "fortress"), spells = agree.find((a) => a.style.key === "spells");
+  const low = byTop.at(-1);
   const b = [];
   b.push([T.ring, "Play styles", "Six styles on a ring",
     "Aggro, Swarm, Growth, Fortress, Control and Spells. Each sits between the two it has most in common with, so styles across the ring want opposite things."]);
+  b.push([T.spaces, "Classes", "Built from the bottom up",
+    "A class isn't a list of designed cards. It's a set of weights on the card generator: what to make more of, and what never to make. The weights make the cards, the deck search builds decks from them, and games place each deck on this ring."]);
   b.push([T.classes, "Classes", "Each class is two neighbouring styles",
     "A class is a habitat: its cards are made to lean to its two styles, and a deck is one class plus neutral cards."]);
   b.push([T.share, "Classes", "Neighbours share a style",
@@ -437,7 +450,7 @@ function beats() {
   b.push([T.build2, "How a class is built", "Neighbours halved, bridges, home jobs",
     `The styles next door count half, ${pct(C.bridge)} of cards take both of its styles, and each style brings a job its units share. Prices are the same for every class: a style changes what's made, never what it costs.`]);
   b.push([T.measure, "Measuring a deck", "Six numbers from its games",
-    `MAP-Elites plays every deck ${C.opponents * 2} games, against ${C.opponents} decks in both seats, and records one measure for each style.`]);
+    `The deck search (the next part) plays every deck ${C.opponents * 2} games, against ${C.opponents} decks in both seats, and records one measure for each style.`]);
   b.push([T.z, "Measuring a deck", "In standard deviations",
     `Each measure minus its mean, over its spread, both from the ${n(C.initial)} random decks the search started with. Now the six are comparable.`]);
   b.push([T.arrows, "Measuring a deck", "Six arrows, added up",
@@ -448,13 +461,19 @@ function beats() {
     `On the ${ST[lead[0][1]].measure}, it's ${fmt(lead[0][0])} standard deviations above a random deck` +
     (both ? `; on the ${ST[lead[1][1]].measure}, ${fmt(lead[1][0])}` : "") + `. The rest count for less. The angle is its style, the length how strongly it leans to it.`]);
   b.push([T.elites, "Real decks", `${n(EL.length)} elites, every class all round`,
-    `MAP-Elites keeps the best deck in each sector and band of the ring, so each class fills it on purpose: ${pct(Math.min(...own))}–${pct(Math.max(...own))} of its decks are in its own arc, near the quarter a random place would give.`]);
+    `The deck search, explained in the next part, keeps the best deck it finds for every part of the ring, so each class fills all of it on purpose: ${pct(Math.min(...own))}–${pct(Math.max(...own))} of its decks are in its own arc. To see how a class plays, look at its strongest decks.`]);
   b.push([T.top, "Real decks", "Where the strongest decks are",
-    `${byTop.slice(0, 3).map(([v, name]) => `${name} ${pct(v)}`).join(", ")} of the strongest tenth sit in their own arc. ${low[1]}'s strongest don't (${pct(low[0])}): its best deck plays like ${nearest(lowBest.best.a)}.`]);
-  b.push([T.heat, "What the measures miss", `${right} of ${ST.length} measures rank${right === 1 ? "s" : ""} an own class first`,
-    `${right <= ST.length / 2 ? "The search fills the whole ring for every class on purpose, so a class's average over its elites says little about its own styles. " : ""}` +
-    `${fortress && !fortress.own ? `The ${list(CL.filter((c) => c.styles.includes("fortress")).map((c) => c.name))} classes score low on Fortress: it counts healing and Guard units soaking damage, and neutral Guard units go in any deck. ` : ""}` +
-    `${spells && !spells.own ? `${CL[spells.best].name} tops Spells: it counts every action played, whatever the action does.` : ""}`]);
+    `Each class's strongest tenth, with the rest faded. ${byTop.slice(0, 3).map(([v, name]) => `${name} ${pct(v)}`).join(", ")} of them sit in their own arc; ${low[1]} only ${pct(low[0])}.`]);
+  const fit = D.fits.map((f, i) => ({ ...f, name: CL[i].name })), mine = fit.filter((f) => f.own), off = fit.filter((f) => !f.own);
+  // Two sides of the ring: Aggro to Fortress through Swarm and Growth, and Fortress to Aggro through Control and Spells.
+  const left = fit.filter((f) => f.angle > 0 && f.angle < 180), right = fit.filter((f) => !(f.angle > 0 && f.angle < 180));
+  const lean = (side) => list([...new Set(side.flatMap((f) => sectorName(f.angle).split("–")))]);
+  b.push([T.fit, "Where the strongest decks lean", "The play styles already separate",
+    `${list(right.map((f) => f.name))} lean towards ${lean(right)}; ${list(left.map((f) => f.name))} towards ${lean(left)}. ` +
+    `${mine.length} of ${fit.length} classes centre in their own arc` +
+    (off.length ? `; ${list(off.map((f) => `${f.name} leans to ${sectorName(f.angle)} instead`))}.` : ".")]);
+  b.push([T.fit2, "Where the strongest decks lean", "Against random decks, for now",
+    `These are styles measured against random opponents, before any metagame: the next parts find the decks a good player would bring, and reprice the cards. The generator's weights and prices can still move every ellipse. As a proof of concept, the classes already play differently.`]);
   return b;
 }
 let BEATS = [], shownBeat = -1;
