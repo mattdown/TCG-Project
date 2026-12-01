@@ -3,15 +3,20 @@ looping panel for the blog (part 2a), in the style of the design loop.
 
     uv run --project PythonServer python Blog/spaces_diagram.py          # Blog/build/spaces_diagram.html, opened
 
-Run from the repository root. Everything on it is real: Ember's weights from src/cards/classes.py, three of its
-cards from the final metagame's decks, the deck counts of the v8 search and price loop on set_1000_cr (decks played,
-elites, the final matchup table, the decks its equilibrium plays at 1% or more), and each class's strongest decks on
-the ring (playstyles_explainer.fits). The page plays on a loop with no controls, and holds still for readers who
+Run from the repository root. It's abstract, but drawn from the real thing:
+- generation space: every option weight the card generator consults (counted by generating a set with a recording
+  tracer), and each class's multipliers on them (src/cards/classes.tilt: its two styles and its bridge cards), plus
+  the neutral cards' (one style each, or none), as log2 vectors projected to 3D with PCA;
+- card space: the 1,000 cards of the loop's final set, one rectangle each, coloured by class (grey: neutral);
+- deck space: two decks of the final equilibrium, its two most played, their cards pulled out of the set;
+- play-style space: each class's strongest decks on the ring (playstyles_explainer.fits). The page plays on a loop with no controls, and holds still for readers who
 prefer reduced motion.
 """
 import argparse
 import json
+import random
 import webbrowser
+from collections import defaultdict
 from pathlib import Path
 
 import numpy as np
@@ -20,15 +25,17 @@ from card_generation_visualiser import OUT  # next to this file; it puts PythonS
 from card_lab import bake, describe
 from playstyles_explainer import ARCHIVE, fits, own_arc
 from src.cards import classes as cls  # noqa: E402
-from src.cards.abilities import render as card_text  # noqa: E402
+from src.cards import trace  # noqa: E402
+from src.cards.generate import JOBS, generate_card_set  # noqa: E402
 from src.cards.schema import load_card_set  # noqa: E402
-from src.game.terms import ASPECT_NAMES, ASPECTS, TERMS  # noqa: E402
+from src.game.decks import deck_class  # noqa: E402
+from src.game.terms import ASPECT_NAMES, ASPECTS  # noqa: E402
 
 SERVER = Path(__file__).parents[1] / "PythonServer"
 TEMPLATE = Path(__file__).with_name("spaces_diagram.html")
 LOOP = SERVER / "data" / "price_loop" / "set_1000_cr_v8"
-CLASS = "aspect_1"  # Ember
-CARDS = ("S5-240", "S5-030", "S5-302")  # Chanterelle Scholar, Smoulder Insight, Morel Postman: in Ember's metagame decks
+DECKS = 2  # decks shown in deck space: the most played deck of each of the equilibrium's two most played classes
+FLOOR = 1 / 8  # a weight of 0 (never made) is drawn as 1/8, so its log stays finite
 SUMMARY = ("Four spaces in an AI-playtested trading card game, each made from the one before: generation space (a "
            "class is a set of weights on the card generator), card space (the cards those weights make), deck space "
            "(every deck of a class's cards, narrowed by a deck search and a Nash equilibrium to the decks a good "
@@ -38,41 +45,72 @@ NAMES = {"aggro": "Aggro", "swarm": "Swarm", "growth": "Growth", "fortress": "Fo
          "spells": "Spells"}
 
 
-def weights(aspect: str) -> list[dict]:
-    """What the generator does with each style for this class: its own two get signatures and leans multiplied,
-    the neighbours half of that, the two across the ring never have their signatures made."""
-    own, near, far = cls.CLASSES[aspect], cls.neighbours(aspect), cls.opposite(aspect)
-    out = []
-    for s in cls.STYLES:
-        kind = "own" if s in own else "near" if s in near else "never" if s in far else "other"
-        out.append({"style": NAMES[s], "kind": kind,
-                    "weight": {"own": 1.0, "near": cls.NEIGHBOUR, "never": 0.0}.get(kind, 0.25)})
-    return out
+def generator_options(cards: int = 1000, seed: int = 0) -> list[tuple[str, object]]:
+    """Every (decision, option) weight the generator consults while making a class set: the axes of generation
+    space. Recorded by wrapping the tracer's weighting, which every choice goes through."""
+    seen: dict[str, set] = defaultdict(set)
+    tilted = trace.Tracer._tilted
+
+    def record(self, label, options):
+        seen[label].update(options)
+        return tilted(self, label, options)
+    trace.Tracer._tilted = record
+    try:
+        generate_card_set(cards, seed=seed, classes=True, prefix="G")
+    finally:
+        trace.Tracer._tilted = tilted
+    return [(label, option) for label in sorted(seen) for option in sorted(seen[label], key=repr)]
+
+
+def generation_points(axes: list[tuple[str, object]]) -> list[dict]:
+    """Each class's three kinds of card (one style, the other, both) and the neutrals' (one style each, or plain)
+    as log2 multiplier vectors over the axes, projected to 3D with PCA."""
+    variants = []
+    for k, a in enumerate(ASPECTS):
+        s1, s2 = cls.CLASSES[a]
+        for styles in ((s1,), (s2,), (s1, s2)):
+            variants.append((k, cls.tilt(styles, a, JOBS)))
+    variants += [(-1, cls.tilt((s,))) for s in cls.STYLES] + [(-1, {})]
+    x = np.array([[np.log2(max(t.get(label, {}).get(option, 1.0), FLOOR)) for label, option in axes] for _, t in variants])
+    x -= x.mean(0)
+    _, _, vt = np.linalg.svd(x, full_matrices=False)
+    xyz = x @ vt[:3].T
+    xyz /= np.abs(xyz).max()
+    return [{"c": k, "xyz": np.round(p, 4).tolist()} for (k, _), p in zip(variants, xyz)]
 
 
 def diagram_data() -> dict:
     archive = json.loads(ARCHIVE.read_text())
-    history = json.loads(ARCHIVE.with_suffix(".history.json").read_text())
     final = json.loads((LOOP / "final.json").read_text())
     card_set = load_card_set(LOOP / "set_1000_cr.json")
     mix = np.array(final["mix"])
-    cards = []
-    for i in CARDS:
-        c = card_set[i]
-        cards.append({"name": c.name, "type": c.type, "cost": c.cost, "power": c.power, "health": c.health,
-                      "text": card_text(c.abilities[0], c.type) if c.abilities else ""})
+    axes = generator_options()
+    moved = {(label, option) for s in cls.STYLES for label, options in cls.OFFSETS[s].items() for option in options}
+    ids = [c.id for c in card_set.cards]
+    order = list(range(len(ids)))
+    random.Random(0).shuffle(order)  # the cards' places in the panel: a mixed pool, not sorted by class
+    index = {ids[i]: k for k, i in enumerate(order)}
+    decks, classes = [], set()
+    for d in np.argsort(-mix):  # the most played deck of each of the most played classes
+        deck = final["decks"][d]
+        c = ASPECTS.index(deck_class([card_set[i] for i in deck]))
+        if c in classes:
+            continue
+        classes.add(c)
+        decks.append({"class": c, "share": round(float(mix[d]), 4), "cards": sorted({index[i] for i in deck}),
+                      "size": len(deck)})
+        if len(decks) == DECKS:
+            break
     return {
-        "class": {"aspect": CLASS, "name": ASPECT_NAMES[CLASS], "styles": [NAMES[s] for s in cls.CLASSES[CLASS]]},
-        "signature": cls.SIGNATURE, "lean": cls.LEAN, "neighbour": cls.NEIGHBOUR,
-        "weights": weights(CLASS),
-        "cards": cards,
-        "funnel": {"played": len(history), "elites": len(archive["elites"]), "table": len(final["decks"]),
-                   "equilibrium": int((mix >= 0.01).sum())},
+        "dims": len(axes), "moved": len(moved & set(axes)),
+        "points": generation_points(axes),
+        "cards": [ASPECTS.index(card_set.cards[i].aspects[0]) if card_set.cards[i].aspects else -1 for i in order],
+        "decks": decks,
+        "funnel": {"equilibrium": int((mix >= 0.01).sum()), "table": len(final["decks"])},
         "styles": [NAMES[s] for s in cls.STYLES],
         "fits": [{"aspect": f["aspect"], "name": ASPECT_NAMES[f["aspect"]], "angle": f["angle"], "length": f["length"],
                   "own": own_arc(f["angle"], cls.CLASSES[f["aspect"]])} for f in fits(archive)],
-        "aspects": list(ASPECTS),
-        "terms": {"unit": TERMS["unit"]},
+        "classes": [{"aspect": a, "name": ASPECT_NAMES[a]} for a in ASPECTS],
     }
 
 

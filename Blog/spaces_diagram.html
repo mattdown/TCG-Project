@@ -17,11 +17,13 @@ html, body { margin: 0; height: 100%; background: #050C0A; overflow: hidden; }
   background: var(--night); font-family: Outfit, system-ui, sans-serif; }
 #bg { position: absolute; inset: -30px; background: center / cover no-repeat; filter: blur(7px) brightness(.3) saturate(.85); }
 #bg::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 55%, rgba(11, 22, 18, .1) 0%, rgba(5, 12, 10, .75) 100%); }
-#wires { position: absolute; left: 0; top: 0; }
+#wires, #over { position: absolute; left: 0; top: 0; }
+#over { pointer-events: none; }
 .route { fill: none; stroke: rgba(126, 240, 216, .38); stroke-width: 4; stroke-linecap: round; stroke-dasharray: 2 16; }
 .route.on { stroke: rgba(126, 240, 216, .95); }
 .flow { font: 500 20px Outfit; fill: var(--muted); paint-order: stroke; stroke: var(--shadow); stroke-width: 5px; }
 .flow.on { fill: var(--text); }
+.small { font: 700 16px Outfit; fill: var(--muted); paint-order: stroke; stroke: var(--shadow); stroke-width: 4px; }
 .title { position: absolute; left: 64px; top: 46px; font: 400 54px/1 "Marcellus SC", serif; color: var(--text); text-shadow: 0 3px 10px var(--shadow); }
 .title small { display: block; margin-top: 12px; font: 500 24px/1.3 Outfit; color: var(--muted); text-shadow: none; }
 .panel { position: absolute; top: 230px; width: 370px; height: 580px; box-sizing: border-box; padding: 24px 26px; border-radius: 22px;
@@ -30,31 +32,8 @@ html, body { margin: 0; height: 100%; background: #050C0A; overflow: hidden; }
 .panel.on { opacity: 1; border-color: rgba(126, 240, 216, .8); box-shadow: 0 0 46px rgba(126, 240, 216, .28), 0 14px 40px rgba(3, 8, 6, .55); }
 .crumbs { font: 700 17px Outfit; color: var(--lantern); letter-spacing: .12em; text-transform: uppercase; opacity: .85; }
 .ptitle { margin-top: 6px; font: 400 32px/1.1 "Marcellus SC", serif; color: var(--text); }
-.pnote { margin-top: 8px; font: 500 18px/1.35 Outfit; color: var(--muted); }
-.body { margin-top: 18px; }
-/* 1. Generation: the class's weight on each style. */
-.w { display: grid; grid-template-columns: 92px 1fr 64px; align-items: center; gap: 10px; height: 44px; font: 700 19px Outfit; color: var(--text); }
-.w .track { height: 14px; border-radius: 7px; background: rgba(160, 235, 215, .1); overflow: hidden; }
-.w .track i { display: block; height: 100%; width: 0; border-radius: 7px; background: var(--lantern); }
-.w.own .track i { background: var(--gold); }
-.w .x { font: 800 16px Outfit; color: var(--muted); text-align: right; }
-.w.own .x { color: var(--gold); }
-.w.never { color: var(--warn); }
-.w.never .x { color: var(--warn); }
-/* 2. Cards. */
-.chip { padding: 10px 14px; border-radius: 14px; background: rgba(9, 19, 16, .75); border-left: 6px solid #F0533A; margin-bottom: 12px;
-  transition: opacity .4s, transform .4s; }
-.chip b { font: 400 23px "Marcellus SC", serif; color: var(--text); }
-.chip .cost { float: right; font: 800 21px Outfit; color: var(--lantern); }
-.chip div { font: 500 16px/1.3 Outfit; color: var(--muted); margin-top: 3px; }
-/* 3. Decks: the funnel, and the equilibrium. */
-.funnel div { display: flex; align-items: baseline; gap: 12px; font: 500 18px/1.3 Outfit; color: var(--muted); padding: 3px 0; transition: color .3s; }
-.funnel b { font: 800 24px Outfit; color: var(--muted); min-width: 66px; text-align: right; font-variant-numeric: tabular-nums; transition: color .3s; }
-.funnel div.on, .funnel div.on b { color: var(--text); }
-.funnel div.gold b { color: var(--gold); }
-.nash { margin-top: 12px; padding: 12px 14px; border-radius: 14px; border: 2px solid var(--gold); background: rgba(244, 199, 107, .08);
-  font: 500 17px/1.35 Outfit; color: var(--text); transition: opacity .4s; }
-.nash b { color: var(--gold); }
+.pnote { position: absolute; left: 26px; right: 26px; bottom: 22px; font: 500 18px/1.35 Outfit; color: var(--muted); }
+.pnote b { color: var(--text); }
 </style>
 </head>
 <body>
@@ -70,30 +49,29 @@ html, body { margin: 0; height: 100%; background: #050C0A; overflow: hidden; }
     <text class="flow" id="f0" x="480" y="490" text-anchor="middle">generator</text>
     <text class="flow" id="f1" x="960" y="470" text-anchor="middle"><tspan x="960">search,</tspan><tspan x="960" dy="22">equilibrium</tspan></text>
     <text class="flow" id="f2" x="1440" y="490" text-anchor="middle">games</text>
-    <text class="flow" id="f3" x="965" y="940" text-anchor="middle">Does the class play as intended? If not, change its weights or the prices</text>
+    <text class="flow" id="f3" x="965" y="940" text-anchor="middle">Does each class play as intended? If not, change its weights or the prices</text>
   </svg>
   <div class="title">Four spaces<small>Each made from the one before. A class's design goes in at the first.</small></div>
 
   <section class="panel" id="p0" style="left: 60px">
-    <div class="crumbs">1 · Generation space</div><div class="ptitle" id="gen-title"></div>
+    <div class="crumbs">1 · Generation space</div><div class="ptitle">The generator's weights</div>
     <div class="pnote" id="gen-note"></div>
-    <div class="body" id="weights"></div>
   </section>
   <section class="panel" id="p1" style="left: 540px">
-    <div class="crumbs">2 · Card space</div><div class="ptitle">Cards it makes</div>
+    <div class="crumbs">2 · Card space</div><div class="ptitle">The cards it makes</div>
     <div class="pnote" id="card-note"></div>
-    <div class="body" id="cards"></div>
   </section>
   <section class="panel" id="p2" style="left: 1020px">
     <div class="crumbs">3 · Deck space</div><div class="ptitle">Decks people bring</div>
-    <div class="body funnel" id="funnel"></div>
-    <div class="nash" id="nash"></div>
+    <div class="pnote" id="deck-note"></div>
   </section>
   <section class="panel" id="p3" style="left: 1500px">
     <div class="crumbs">4 · Play-style space</div><div class="ptitle">How they play</div>
     <div class="pnote" id="style-note"></div>
   </section>
-  <svg id="over" width="1920" height="1080" style="position: absolute; left: 0; top: 0; pointer-events: none" xmlns="http://www.w3.org/2000/svg"><g id="ring"></g></svg>
+  <svg id="over" width="1920" height="1080" xmlns="http://www.w3.org/2000/svg">
+    <g id="gen"></g><g id="cards"></g><g id="ring"></g>
+  </svg>
 </div>
 
 <!--CARD_KIT-->
@@ -101,10 +79,13 @@ html, body { margin: 0; height: 100%; background: #050C0A; overflow: hidden; }
 <!--CARD_ART-->
 <!--LAB_DATA-->
 <script>
+// Abstract, but drawn from the real thing (spaces_diagram.py): the generator's weights, the set's cards, two decks
+// of the equilibrium and each class's strongest decks on the ring.
 const W = 1920, H = 1080, D = window.LAB_DATA, NS = "http://www.w3.org/2000/svg";
 const $ = (id) => document.getElementById(id);
 const clamp = (x) => Math.max(0, Math.min(1, x));
 const ease = (x) => x * x * (3 - 2 * x);
+const lerp = (a, b, x) => a + (b - a) * x;
 const n = (x) => x.toLocaleString("en-GB");
 function svg(tag, attrs, parent) {
   const el = document.createElementNS(NS, tag);
@@ -112,63 +93,109 @@ function svg(tag, attrs, parent) {
   return parent.appendChild(el);
 }
 const COLOURS = { aspect_1: "#F0533A", aspect_2: "#2F86E8", aspect_3: "#43B04F", aspect_4: "#F5B52E", aspect_5: "#9152E0", aspect_6: "#22BCC9" };
+const NEUTRAL = "#8FA89E";
+const colourOf = (c) => (c < 0 ? NEUTRAL : COLOURS[D.classes[c].aspect]);
 // Steps: the four panels, then the check back to the start. Seconds each.
-const STEPS = [3.2, 3.2, 5.5, 3.6, 3.6], TOTAL = STEPS.reduce((a, b) => a + b, 0);
+const STEPS = [4, 3.2, 5, 3.6, 3.6], TOTAL = STEPS.reduce((a, b) => a + b, 0);
+const V = {};
 
-function build() {
-  const C = D.class;
-  $("gen-title").textContent = `${C.name}'s weights`;
-  $("gen-note").textContent = `A class is a point here: what the generator makes more of, and what it never makes. ${C.name} is ${C.styles.join(" + ")}.`;
-  $("weights").innerHTML = D.weights.map((w) => `<div class="w ${w.kind}"><span>${w.style}</span><span class="track"><i data-w="${w.weight}"></i></span>` +
-    `<span class="x">${{ own: `×${D.signature}`, near: "half", never: "never", other: "" }[w.kind]}</span></div>`).join("");
-  $("card-note").textContent = `Sampled from the grammar with those weights. Three of ${C.name}'s, from the decks below.`;
-  $("cards").innerHTML = D.cards.map((c) => `<div class="chip"><span class="cost">${c.cost}</span><b>${c.name}</b>` +
-    `<div>${c.type === "unit" ? `${c.power}/${c.health} ${D.terms.unit}` : "Action"}: ${c.text}</div></div>`).join("");
-  const F = D.funnel;
-  $("funnel").innerHTML = [[F.played, "decks played by the deck search"], [F.elites, "elites: the best of every style"],
-    [F.table, "in the metagame's matchup table"], [F.equilibrium, "in its Nash equilibrium"]]
-    .map(([k, label], i) => `<div class="${i === 3 ? "gold" : ""}"><b>${n(k)}</b><span>${label}</span></div>`).join("");
-  $("nash").innerHTML = `<b>The equilibrium</b> is the mix of decks a good player would bring, so nobody gains by switching. Those are the decks whose play styles matter.`;
-  $("style-note").textContent = "Six measures from a deck's games put it on the ring. Dots: each class's strongest decks, on average.";
+// ------------------------------------------------------------------ 1. generation space: points in 3D
+const G3 = { x: 245, y: 470, s: 120 };
+function buildGeneration() {
+  const g = $("gen");
+  V.axes = [[1, 0, 0], [0, 1, 0], [0, 0, 1]].map(() => svg("line", { stroke: "rgba(169, 201, 188, .45)", "stroke-width": 1.5 }, g));
+  V.box = Array.from({ length: 12 }, () => svg("line", { stroke: "rgba(126, 240, 216, .14)", "stroke-width": 1 }, g));
+  V.pts = D.points.map((p) => svg("circle", { r: p.c < 0 ? 6 : 8, fill: colourOf(p.c), stroke: "#06100D", "stroke-width": 1.5 }, g));
+  $("gen-note").innerHTML = `Each class is a set of weights on the generator's choices: <b>${D.dims} dimensions</b>, ${D.moved} of them moved by the play styles. Shown in 3 (PCA): each class's two styles and its bridge cards; grey, the neutrals.`;
+}
+function project([x, y, z], yaw, pitch = 0.42) {
+  const cx = Math.cos(yaw), sx = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+  const x1 = x * cx - y * sx, y1 = x * sx + y * cx;  // spin about z
+  return { x: G3.x + G3.s * x1, y: G3.y - G3.s * (z * cp - y1 * sp), depth: y1 * cp + z * sp };
+}
+function drawGeneration(t, on) {
+  const yaw = 0.6 + t * 0.35;
+  const corner = (i) => [i & 1 ? 1 : -1, i & 2 ? 1 : -1, i & 4 ? 1 : -1];
+  const edges = [[0, 1], [2, 3], [4, 5], [6, 7], [0, 2], [1, 3], [4, 6], [5, 7], [0, 4], [1, 5], [2, 6], [3, 7]];
+  edges.forEach(([a, b], k) => { const p = project(corner(a), yaw), q = project(corner(b), yaw);
+    V.box[k].setAttribute("x1", p.x); V.box[k].setAttribute("y1", p.y); V.box[k].setAttribute("x2", q.x); V.box[k].setAttribute("y2", q.y); });
+  [[1, 0, 0], [0, 1, 0], [0, 0, 1]].forEach((d, k) => { const o = project([0, 0, 0], yaw), p = project(d, yaw);
+    V.axes[k].setAttribute("x1", o.x); V.axes[k].setAttribute("y1", o.y); V.axes[k].setAttribute("x2", p.x); V.axes[k].setAttribute("y2", p.y); });
+  const pts = D.points.map((p, i) => ({ i, ...project(p.xyz, yaw) })).sort((a, b) => b.depth - a.depth);
+  pts.forEach(({ i, x, y, depth }) => {
+    const el = V.pts[i];
+    el.setAttribute("cx", x); el.setAttribute("cy", y);
+    el.setAttribute("opacity", (0.55 + 0.45 * clamp(0.5 - depth / 2)) * on);
+    el.parentNode.appendChild(el);  // nearer points on top
+  });
+}
 
-  // The ring, inside the last panel.
-  const g = { x: 1685, y: 610, R: 128 }, ring = $("ring"), at = (deg, r) => { const a = (deg + 90) * Math.PI / 180; return [g.x + r * Math.cos(a), g.y - r * Math.sin(a)]; };
+// ------------------------------------------------------------------ 2 and 3. cards, then decks among them
+const GRID = { cols: 40, x0: 569, y0: 345, w: 6, h: 9, gx: 1.9, gy: 2.6 };
+function cardXY(k, panel) {
+  const c = k % GRID.cols, r = Math.floor(k / GRID.cols);
+  return [GRID.x0 + panel * 480 + c * (GRID.w + GRID.gx), GRID.y0 + r * (GRID.h + GRID.gy)];
+}
+function buildCards() {
+  const g = $("cards");
+  V.cards = D.cards.map((c, k) => { const [x, y] = cardXY(k, 0);
+    return svg("rect", { x, y, width: GRID.w, height: GRID.h, rx: 1.5, fill: colourOf(c) }, g); });
+  // Deck space: the same pool, dimmed; two decks' cards pulled out into circles.
+  V.pool = svg("g", {}, g);
+  V.poolCards = D.cards.map((c, k) => { const [x, y] = cardXY(k, 1);
+    return svg("rect", { x, y, width: GRID.w, height: GRID.h, rx: 1.5, fill: colourOf(c) }, V.pool); });
+  V.decks = D.decks.map((d, j) => {
+    const centre = { x: 1190, y: 395 + j * 160 }, R = 66, grp = svg("g", {}, g);
+    const ring = svg("circle", { cx: centre.x, cy: centre.y, r: R, fill: "rgba(9, 19, 16, .6)", stroke: colourOf(d.class), "stroke-width": 3 }, grp);
+    const label = svg("text", { class: "small", x: centre.x + R + 10, y: centre.y + 5 }, grp);
+    label.textContent = `${D.classes[d.class].name}`;
+    const moving = d.cards.map((k, i) => {
+      const [x0, y0] = cardXY(k, 1), cols = 6, rows = Math.ceil(d.cards.length / cols);
+      const x1 = centre.x - (cols * (GRID.w + 4)) / 2 + (i % cols) * (GRID.w + 4) + 2, y1 = centre.y - (rows * (GRID.h + 4)) / 2 + Math.floor(i / cols) * (GRID.h + 4) + 2;
+      return { el: svg("rect", { width: GRID.w, height: GRID.h, rx: 1.5, fill: colourOf(D.cards[k]) }, grp), x0, y0, x1, y1 };
+    });
+    return { ring, label, moving };
+  });
+  $("card-note").innerHTML = `<b>${n(D.cards.length)} cards</b>, one rectangle each, in their class's colour; grey are neutral, for any class.`;
+  $("deck-note").innerHTML = `A deck is 30 of them: one class and neutrals. The decks that matter are the ones a good player brings: the <b>Nash equilibrium</b>'s ${D.funnel.equilibrium}. Circled: two of them.`;
+}
+function drawCards(t, cardsOn, deckP) {
+  V.cards.forEach((r, k) => r.setAttribute("opacity", clamp(cardsOn * 1.6 - (k / V.cards.length) * 0.6)));
+  V.pool.setAttribute("opacity", lerp(1, 0.18, ease(clamp(deckP * 2))));
+  V.decks.forEach((d, j) => {
+    const p = ease(clamp(deckP * 2 - 0.4 - j * 0.3));
+    d.moving.forEach((m) => { m.el.setAttribute("x", lerp(m.x0, m.x1, p)); m.el.setAttribute("y", lerp(m.y0, m.y1, p)); m.el.setAttribute("opacity", deckP > 0 ? 1 : 0); });
+    d.ring.setAttribute("opacity", clamp(p * 1.4 - 0.4)); d.label.setAttribute("opacity", clamp(p * 1.4 - 0.4));
+  });
+}
+
+// ------------------------------------------------------------------ 4. play-style space: the ring
+function buildRing() {
+  const g = { x: 1685, y: 515, R: 120 }, ring = $("ring"), at = (deg, r) => { const a = (deg + 90) * Math.PI / 180; return [g.x + r * Math.cos(a), g.y - r * Math.sin(a)]; };
   svg("circle", { cx: g.x, cy: g.y, r: g.R, fill: "rgba(9, 19, 16, .7)", stroke: "rgba(126, 240, 216, .45)", "stroke-width": 2 }, ring);
   D.styles.forEach((s, k) => {
     const [x, y] = at(60 * k, g.R), [lx, ly] = at(60 * k, g.R + 30);
     svg("line", { x1: g.x, y1: g.y, x2: x, y2: y, stroke: "rgba(169, 201, 188, .3)", "stroke-width": 1.5 }, ring);
     svg("text", { class: "flow", x: lx, y: ly + 7, "text-anchor": "middle", style: "font-size: 18px" }, ring).textContent = s;
   });
-  const own = D.fits.find((f) => f.aspect === D.class.aspect);
-  D.dots = D.fits.map((f) => {
+  V.dots = D.fits.map((f, k) => {
     const [x, y] = at(f.angle, Math.min(1, f.length / 3.2) * g.R);
-    return svg("circle", { cx: x, cy: y, r: f === own ? 10 : 7, fill: COLOURS[f.aspect], stroke: f === own ? "#F4FFFB" : "#06100D", "stroke-width": f === own ? 3 : 1.5 }, ring);
+    return svg("circle", { cx: x, cy: y, r: 8, fill: colourOf(k), stroke: "#06100D", "stroke-width": 1.5 }, ring);
   });
-  const [ox, oy] = at(own.angle, Math.min(1, own.length / 3.2) * g.R);
-  D.tag = svg("text", { class: "flow", x: ox - 14, y: oy - 14, "text-anchor": "end", style: "font-weight: 800; fill: #E6FBF4" }, ring);
-  D.tag.textContent = D.class.name;
+  $("style-note").textContent = "Six measures from a deck's games put it on the ring: its angle is its style. Dots: where each class's strongest decks lean.";
 }
 
+// ------------------------------------------------------------------ the loop
 function draw(t) {
-  t %= TOTAL;
+  const tt = t % TOTAL;
   let k = 0, t0 = 0;
-  while (k < STEPS.length - 1 && t >= t0 + STEPS[k]) { t0 += STEPS[k]; k++; }
-  const p = clamp((t - t0) / (STEPS[k] * 0.8)), done = (j) => (j < k ? 1 : j === k ? p : k === 4 ? 1 : 0);
+  while (k < STEPS.length - 1 && tt >= t0 + STEPS[k]) { t0 += STEPS[k]; k++; }
+  const p = clamp((tt - t0) / (STEPS[k] * 0.8)), done = (j) => (j < k ? 1 : j === k ? p : k === 4 ? 1 : 0);
   for (let j = 0; j < 4; j++) $(`p${j}`).classList.toggle("on", j === k || (k === 4 && (j === 0 || j === 3)));
   for (let j = 0; j < 4; j++) { $(`r${j}`).classList.toggle("on", j === k - 1 || (j === 3 && k === 4)); $(`f${j}`).classList.toggle("on", j === k - 1 || (j === 3 && k === 4)); }
-  // 1. Weights grow.
-  const g0 = ease(done(0));
-  document.querySelectorAll("#weights i").forEach((i) => { i.style.width = `${100 * i.dataset.w * g0}%`; });
-  // 2. Cards dealt.
-  document.querySelectorAll("#cards .chip").forEach((c, i) => { const o = clamp(done(1) * 3 - i); c.style.opacity = o; c.style.transform = `translateY(${(1 - ease(o)) * 16}px)`; });
-  // 3. The funnel, row by row, then the equilibrium.
-  const f = done(2);
-  [...$("funnel").children].forEach((row, i) => row.classList.toggle("on", f * 5 >= i + 0.2));
-  $("nash").style.opacity = clamp(f * 5 - 3.6);
-  // 4. Decks land on the ring.
-  const s = done(3);
-  D.dots.forEach((d, i) => d.setAttribute("opacity", clamp(s * 7 - i)));
-  D.tag.setAttribute("opacity", clamp(s * 7 - 6));
+  drawGeneration(t, clamp(done(0) * 2));
+  drawCards(t, done(1), done(2));
+  V.dots.forEach((d, i) => d.setAttribute("opacity", clamp(done(3) * 7 - i)));
   for (const route of document.querySelectorAll(".route")) route.setAttribute("stroke-dashoffset", -t * 36);
 }
 
@@ -178,7 +205,7 @@ function fitStage() {
 }
 
 if (window.CARD_ART && CARD_ART.background) $("bg").style.backgroundImage = `url(${CARD_ART.background})`;
-build();
+buildGeneration(); buildCards(); buildRing();
 fitStage();
 addEventListener("resize", fitStage);
 window.seek = (t) => { still = true; draw(t); };  // for checking a moment by hand; stops the animation
