@@ -79,6 +79,7 @@ def rounds_data(card_set) -> list[dict]:
     out = []
     for name, log in LOOPS:
         found = best_responses(log)
+        repriced = [int(x) for x in re.findall(r"repriced (\d+) cards", log.read_text())]
         files = sorted((DATA / "price_loop" / name).glob("round_*.json"))
         for path, brs in zip(files, found):
             r = json.loads(path.read_text())
@@ -91,7 +92,8 @@ def rounds_data(card_set) -> list[dict]:
             out.append({"loop": name, "round": len(out) + 1, "population": n, "added": len(table) - n,
                         "before": mix_stats(table[:n, :n], before, classes[:n]),
                         "after": mix_stats(table, after, classes), "responses": responses,
-                        "fixes": [f["card"] for f in r["fixes"]]})
+                        "fixes": [card_set[f["card"]].name for f in r["fixes"]], "groups": len(r["changed"]),
+                        "repriced": repriced[len(out)] if len(out) < len(repriced) else None})
         final = json.loads((DATA / "price_loop" / name / "final.json").read_text())
         table = np.array(final["table"])
         classes = [deck_class([card_set[i] for i in d]) for d in final["decks"]]

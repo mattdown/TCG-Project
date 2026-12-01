@@ -197,7 +197,7 @@ function heat(v) {
 
 // ------------------------------------------------------------------ the timeline (seconds)
 const T = { table: 0, cell: 5, field: 9.5, toy: 14, toyAvg: 18.5, toyMix: 23, nash: 28, nashVs: 32, brittle: 36,
-  smooth: 40.5, targets: 46, oracle: 52, r1: 57, r1br: 61, r1add: 65, rounds: 69, perRound: 4 };
+  smooth: 40.5, targets: 46, oracle: 52, r1: 57, r1br: 61, r1add: 65, r1price: 69.5, rounds: 75, perRound: 4 };
 T.final = T.rounds + (R.length - 1) * T.perRound; T.stop = T.final + 6; T.end = T.stop + 7;
 const DURATION = window.DURATION = T.end;
 
@@ -435,8 +435,9 @@ function drawOracle(t) {
   if (t >= T.oracle && t < T.r1) step = Math.min(3, Math.floor((t - T.oracle) / 1.25));
   else if (t >= T.r1 && t < T.r1br) step = 0;
   else if (t >= T.r1br && t < T.r1add) step = 1;
-  else if (t >= T.r1add && t < T.rounds) step = 2;
-  else if (t >= T.rounds && t < T.final) step = ((t - T.rounds) % T.perRound) < T.perRound / 2 ? 1 : 2;
+  else if (t >= T.r1add && t < T.r1price) step = 2;
+  else if (t >= T.r1price && t < T.rounds) step = 3;
+  else if (t >= T.rounds && t < T.final) step = Math.floor(((t - T.rounds) % T.perRound) / T.perRound * 4);
   [...$("loop").children].forEach((el, j) => el.classList.toggle("on", j === step));
 
   const round = r ? R[r - 1] : null;
@@ -513,9 +514,11 @@ function beats() {
   b.push([T.r1br, `Double oracle · round 1`, "Search each class's best response",
     `A deck search for each class, playing against the mix. The best ${cname(r1best.class)} deck wins ${pct(r1best.win)} against it.`]);
   b.push([T.r1add, `Double oracle · round 1`, "Add them, solve again",
-    `With the new decks in the table, the mix is ${topClasses(r1.after.classes)}. The best deck wins ${pct(r1.after.best_vs_field, 1)} against the field. Then prices change before the next round.`]);
+    `With the new decks in the table, the mix is ${topClasses(r1.after.classes)}. The best deck wins ${pct(r1.after.best_vs_field, 1)} against the field.`]);
+  b.push([T.r1price, `Double oracle · round 1`, "Reprice against the mix",
+    `Before the next round, the cards are repriced against this mix: ${r1.groups} card groups move${r1.repriced ? ` (${r1.repriced} cards)` : ""}, and ${r1.fixes.join(" and ")} get dearer for carrying the strongest deck. The pricing explainer shows how. The whole table is then replayed on the new prices.`]);
   b.push([T.rounds, "Double oracle", "Round after round",
-    "Each round the table is replayed on the new prices, the mix solved, and six best responses added. A deck that took over gets answered."]);
+    "Each round: solve the mix, add each class's best response, reprice the cards, replay. A deck that took over gets answered, and the cards that carried it cost more."]);
   b.push([T.final, "Double oracle", `${R.length} rounds`,
     `From ${pct(r1.after.classes[topOf(r1.after.classes)])} ${cname(topOf(r1.after.classes))} to ${fin.effective_classes.toFixed(1)} effective classes; the best deck against the field from ${pct(r1.after.best_vs_field, 1)} to ${pct(fin.best_vs_field, 1)}.`]);
   b.push([T.stop, "Double oracle", "When does it stop?",
