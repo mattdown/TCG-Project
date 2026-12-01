@@ -62,7 +62,7 @@ html, body { margin: 0; height: 100%; background: #050C0A; overflow: hidden; }
     <div class="pnote" id="card-note"></div>
   </section>
   <section class="panel" id="p2" style="left: 1020px">
-    <div class="crumbs">3 · Deck space</div><div class="ptitle">Decks people bring</div>
+    <div class="crumbs">3 · Deck space</div><div class="ptitle">The strongest decks</div>
     <div class="pnote" id="deck-note"></div>
   </section>
   <section class="panel" id="p3" style="left: 1500px">
@@ -121,7 +121,8 @@ function drawGeneration(t, on) {
     V.box[k].setAttribute("x1", p.x); V.box[k].setAttribute("y1", p.y); V.box[k].setAttribute("x2", q.x); V.box[k].setAttribute("y2", q.y); });
   [[1, 0, 0], [0, 1, 0], [0, 0, 1]].forEach((d, k) => { const o = project([0, 0, 0], yaw), p = project(d, yaw);
     V.axes[k].setAttribute("x1", o.x); V.axes[k].setAttribute("y1", o.y); V.axes[k].setAttribute("x2", p.x); V.axes[k].setAttribute("y2", p.y); });
-  const pts = D.points.map((p, i) => ({ i, ...project(p.xyz, yaw) })).sort((a, b) => b.depth - a.depth);
+  // The neutrals always at the back, then the classes far to near.
+  const pts = D.points.map((p, i) => ({ i, neutral: p.c < 0, ...project(p.xyz, yaw) })).sort((a, b) => (b.neutral - a.neutral) || (b.depth - a.depth));
   pts.forEach(({ i, x, y, depth }) => {
     const el = V.pts[i];
     el.setAttribute("cx", x); el.setAttribute("cy", y);
