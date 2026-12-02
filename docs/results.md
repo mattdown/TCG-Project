@@ -1400,6 +1400,75 @@ Elite decks are often over 40% neutral (the set is 30%). In the heuristic search
   The best 10% of each class are no more neutral than the rest (28–38%). Coverage 86% (84.5%
   before), mean elite +14.6 (+16.1; the sets differ, so not comparable). 7,640 s.
 
+### How deck search scores and places decks: three checks (2026-12-02)
+
+Before changing deck search (roadmap, "One search, not two"): do the style measures fit on the ring,
+is hero-health difference a good fitness, and can the deck surrogate already score a card's
+synergy?
+
+**The six style measures don't fit on the ring.** Each measure standardised over a search's decks;
+the participation ratio of their correlation matrix counts the independent dimensions, and "the
+ring keeps" is the share of their variance recovered from the ring's point (least squares):
+
+| History | Decks | Dimensions (of 6) | Largest component | The ring keeps |
+|---|---|---|---|---|
+| v8 search, `set_1000_cr` | 2,500 | 4.8 | 32% | 30% |
+| Heuristic search, `set_1000_cjp` | 30,000 | 4.9 | 31% | 46% |
+
+- **About five independent dimensions.** No two measures correlate beyond ±0.32 in the v8 search
+  (aggro and control −0.51 in the heuristic's). On the ring, opposite styles cancel: a deck high in
+  both aggro and fortress sits near the centre.
+- **Aggro goes with winning:** its correlation with fitness is +0.75 (v8; heuristic +0.57), and
+  control's +0.49 (v8). A deck that wins deals more of its damage to the hero, so the measure is
+  partly quality. `aggro` and `hero_share` are the same formula.
+
+**Fitness: health difference against win rate and the value head.** Decks played 32 games each, two
+against each of 16 random decks (a fresh field, seed 7), on `set_1000_cr`. Each half of the field's
+games (16) predicts the other half's win rate; rank correlation, the mean of both directions:
+
+| Score from 16 games | Heuristic, 300 decks of the v8 search's history | v8, 60 of its elites |
+|---|---|---|
+| Win rate | 0.58 | 0.59 |
+| Hero-health difference (the fitness now) | **0.62** | **0.64** |
+| Health difference clipped to ±5 | 0.59 | 0.60 |
+| Win rate + α × health difference / 30, α 0.5–4 | 0.61–0.62 | 0.62–0.64 |
+| The value head's estimate at each turn's start, averaged | | 0.46 |
+| The TD(λ) return from the first turn, λ 0.9 / 0.7 | | 0.51 / 0.19 |
+
+- **Health difference stays.** It counts blowouts more (wins average +21.7 / +25.4 health, losses
+  −16.0 / −17.9, heuristic / v8), but at 32 games it predicts a deck's win rate on unseen opponents
+  better than its own win rate does. It ranks decks nearly as win rate does: rank r 0.95 / 0.94,
+  0.77 / 0.84 within the strongest third.
+- **The value head's average is repeatable but measures something else.** Its two halves agree more
+  (r 0.74, win rate's 0.59), yet it predicts wins worse. The head never sees a deck list, so the
+  first turn's value says little about the deck (mean 0.42, sd 0.14, for decks that won 69%). Later
+  it's calibrated: mid-game values of 0–0.2, 0.2–0.4, 0.4–0.6, 0.6–0.8 and 0.8–1 won 13%, 36%, 48%,
+  72% and 86%. A search on its average would find decks the head overrates. Worth re-checking once
+  the agent sees deck lists or has trained on elite decks.
+
+**Can the deck surrogate score a card's synergy?** `surrogate_gnn_120k_v8.pt` on its own set,
+`set_1000_cjp`: each class card swapped into 48 random decks of its class (a neutral into 8 of
+each class) in place of one card, against the same swap with a plain neutral (Lion's-mane
+Lamplighter, 3 mana 4/3); the profile head's predicted fitness difference. Its mean is the card's
+value; its spread over the decks, how much that value depends on the deck:
+
+| Cards | Count | Mean value | Spread (sd) |
+|---|---|---|---|
+| Class, names a job | 211 | +0.25 | 0.20 |
+| Class, scales with a count | 79 | +0.47 | 0.36 |
+| Class, other ability | 414 | +0.55 | 0.26 |
+| Neutral, vanilla or keywords | 207 | −0.01 | 0.24 |
+| Neutral, ability | 89 | −0.20 | 0.28 |
+
+- **Values agree with the cost model** (v8 + jitter): r 0.61 with its surplus.
+- **The spread doesn't single out payoffs.** Plain neutrals vary as much as ability cards, and job
+  payoffs least: Waxcap Baker (+1 power while attacking for each of your Bakers, up to +3) is among
+  the least deck-dependent cards (0.07). Count scalers vary most. So the surrogate isn't a synergy
+  measure as it stands (or random class decks don't vary their job counts enough to show one).
+
+Scripts and games: `PythonServer/data/checks_2026-12-02/` (`measures_pca.py`, `fitness_signals.py` and
+`analyse.py`, `synergy_probe.py`).
+
 ## Training findings
 
 - **The eval curve flattens, slowly rising.** v6b's 100-game evals averaged a score (held-out and

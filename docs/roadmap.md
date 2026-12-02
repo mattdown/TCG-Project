@@ -27,6 +27,25 @@ building are one loop (`src/deck_search/price_loop.py`).
 The method run on a full ~3,000-card set with the genre's usual mechanics. Part 3's headline
 test: how close to balance does a set priced by the learned cost model start, before any loop?
 
+- [ ] **One search, not two** (agreed 2026-12-02; results.md, 2026-12-02): the search against
+  random decks becomes the price loop's round 0 (random decks are the mix before there is a
+  metagame), and a deck's play style becomes the six measures themselves, not its point on the
+  ring (which keeps 30–46% of them). Build it on `set_1000_cr`, alongside the grammar batch, and
+  judge it against part 2's run there (best deck 62.1%, 4.0 effective classes), so the new set's
+  first run uses the new method and the two changes aren't confused:
+  - a CVT archive per class over the six measures; the ring stays as the picture;
+  - one reference per metagame: measures taken against the current mix and centred on the table's
+    decks (as `Blog/metagame_styles.py` does), not re-scaled at the start of every search;
+  - keep each round's maps: add each class's best deck from every region within a few points of
+    its best, not only its single best (`best_responses`); the last round's maps are the classes'
+    viability maps (how far each style's best deck is from the class's best, against the mix);
+  - the surrogate's matchup head also predicts the six measures per matchup, so a deck's style
+    against any mix is a weighted average, like its win rate, and repricing needs no games to
+    re-place a map;
+  - an aggro measure that doesn't rise with winning (+0.75 with fitness now), and a less noisy
+    fortress one (neutral Guard units take hits in every class);
+  - after the grammar batch: check that the new mechanics register in the measures (a card made
+    in play, an ability interacted with).
 - [ ] **The second grammar batch** (Card generation, below): interacting with abilities and
   making cards, with their engine rules, graph encoding and client text.
 - [ ] **Generate the ~3,000-card class set,** and check that each class gets enough strong class
@@ -48,9 +67,9 @@ test: how close to balance does a set priced by the learned cost model start, be
 - [ ] **Card ablations, near the final set:** take a kind of card out (actions that only summon,
   say) and check whether play and deckbuilding still look the same (the metagame, the style
   measures, what decks are built from). Cards that change nothing can go.
-- [ ] **The final balance:** MAP-Elites (surrogate-assisted, a bigger budget for the bigger deck
-  space), the price loop with per-card fixes (`--fix-target`) until the best deck stays under
-  60%, then a fresh search on the final prices for a deck the loop missed.
+- [ ] **The final balance:** the one loop (surrogate-assisted, a bigger budget for the bigger deck
+  space), with per-card fixes (`--fix-target`) until the best deck stays under 60%, then a fresh
+  search against the final mix for a deck the loop missed.
 
 ## Later: a stronger and faster agent (stage 2, plan section 6)
 
@@ -74,17 +93,20 @@ test: how close to balance does a set priced by the learned cost model start, be
   has enough enablers, e.g. token payoffs and summoners, action_played and actions); put the
   class on the hero only (cards keep their aspect as data, not a network feature); the client
   (class on the hero, neutral grey).
-- [ ] **Check the ring map's measures** (built 2026-11-18: six style measures projected onto the
-  ring, `--axes ring`, the default): with 65% class decks every class's best decks land in or
-  next to its own sectors (results.md, 2026-11-19). The fortress measure is still noisy (neutral
-  Guard units take hits in every class) and the spells sectors fill least; refine them if classes
-  overlap. A CVT archive over all six measures is the fallback if different decks share
-  cells.
+- [ ] **A synergy measure for the enabler checks:** the deck surrogate's card swaps don't show
+  synergy (job payoffs vary with the deck less than vanilla units; results.md, 2026-12-02). A
+  second-order term in the learned cost model instead: each card also gets an "offers" and a
+  "wants" vector, and a pair's synergy is one's offers times the other's wants. Enablers,
+  payoffs and filler can then be counted per class, and pairs with synergy but no filter between
+  them are synergies nobody wrote. Checked on the planted synergies (M0).
 - [ ] **M0 / M1, planted synergies:** a planted-synergy benchmark, and does the search find the
   planted combos within a known budget? Re-evaluate elites on fresh games (their search scores
   are a maximum over noisy evaluations).
 - [ ] Play-style space (plan 4H): generation → card statistics → play style; a synergy graph
-  and community detection for emergent archetypes.
+  and community detection for emergent archetypes. A card's own style from a model shaped like
+  the cost model (a deck's six measures as the sum of its cards'), set against the style the
+  generator gave it: do cards play as designed? With the cost model it's a card designer's
+  readout (price and style), a candidate for part 4.
 
 ## Card generation
 
