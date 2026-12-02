@@ -1,11 +1,19 @@
 """Prices from the metagame: repricing and double-oracle deck building as one loop
 (docs/roadmap.md, step 3; docs/stage-2-research-plan.md, F2 and 3B).
 
+Without starting decks the loop begins with round 0: random decks are the metagame before there is
+one, so a per-class search against a field of random decks gives the first table its decks (each
+class's best of `round0_decks` regions). That's the search against random decks, as the loop's
+first round rather than a stage of its own (results.md, 2026-12-02).
+
 Each round:
 1. play the matchup table between the population of decks on the current prices (Matchups);
-2. find the best response to the population's smoothed equilibrium: a per-class MAP-Elites run
-   whose field is drawn from the mix, started from the population's decks (double oracle); add
-   each class's best new deck and play only its new pairs;
+2. find the best responses to the population's smoothed equilibrium: a per-class MAP-Elites run
+   whose field is drawn from the mix, started from the population's decks (double oracle), on a
+   map of the six style measures (`axes`, "cvt") centred on those decks against the mix; add each
+   class's best new deck and its best new decks of other regions within `response_margin` of it
+   (up to `responses`), and play only their new pairs. The map is saved each round: how close each
+   region's best deck comes to its class's best, against this metagame (`viability`);
 3. read each deck's value: its win rate against the mix. Across the population, a price group
    whose card count goes with a higher value gives decks an edge, so it's underpriced; one that
    goes with a lower value is overpriced;
@@ -29,7 +37,7 @@ ability (vanilla and keyword units) and small groups keep their prices.
 import json
 import math
 import random
-from collections import Counter
+from collections import Counter, defaultdict
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
@@ -38,7 +46,7 @@ import numpy as np
 from src.cards.reprice import reprice, scales_of
 from src.cards.schema import CardSet, save_card_set
 from src.deck_search.card_fixes import FixConfig, fix_cards
-from src.deck_search.map_elites import Config, Deck, Evaluator, map_elites
+from src.deck_search.map_elites import Config, Deck, Evaluation, Evaluator, Result, field_decks, map_elites
 from src.deck_search.metagame import Matchups, balance, card_group, class_table, qre
 from src.game.decks import deck_class
 
@@ -57,6 +65,12 @@ class LoopConfig:
     population: int = 72  # decks kept between rounds
     keep_per_class: int = 3  # every class keeps at least its best this many
     search_budget: int = 3000  # MAP-Elites evaluations for each best response
+    round0_budget: int = 0  # round 0's search against random decks (0: search_budget)
+    round0_decks: int = 6  # round 0: decks per class for the first table, the best of different regions
+    axes: str = "cvt"  # the search's map: "cvt" (the six style measures) or "ring"
+    cells: int = 200  # cvt centroids per class
+    responses: int = 3  # new decks per class a round: its best, then the best of other regions
+    response_margin: float = 2.0  # … within this much fitness (hero health) of the class's best new deck
     surrogate: str = ""  # a deck surrogate to screen the search with (a checkpoint, or "gnn"/"sets": a new one)
     retrain_every: int = 250  # the surrogate's fine-tunes, in real evaluations
     opponents: int = 16  # field decks drawn from the mix
@@ -126,30 +140,83 @@ def load_surrogate(spec: str):
     return Surrogate(DeckSurrogateNet(spec)) if spec in ("gnn", "sets") else Surrogate.load(Path(spec))
 
 
-def best_responses(card_set: CardSet, decks: list[Deck], mix: np.ndarray, cfg: LoopConfig, rng: random.Random,
-                   log, surrogate=None) -> list[Deck]:
-    """Each class's best deck against a field drawn from the mix, searched from the population
-    (screened by `surrogate`, if given)."""
-    field_ = mix_field(decks, mix, cfg.opponents, rng)
-    search = Config(budget=cfg.search_budget, initial=max(200, len(decks)), opponents=cfg.opponents, per_class=True,
-                    rings=4, seed=rng.randrange(2**31))
+def class_search(card_set: CardSet, field_: list[Deck], start: list[Deck], cfg: LoopConfig, rng: random.Random,
+                 log, surrogate=None, budget: int = 0) -> Result:
+    """A per-class MAP-Elites run against `field_`, started from `start` (screened by `surrogate`, if
+    given). With start decks, the style measures are centred on them against this field."""
+    search = Config(budget=budget or cfg.search_budget, initial=max(200, len(start)), opponents=len(field_),
+                    per_class=True, axes=(cfg.axes,), cells=cfg.cells, rings=4, seed=rng.randrange(2**31))
     proposer = None
     if surrogate is not None:
         from src.deck_search.assisted import AssistConfig, SurrogateProposer
         from src.graph.deck_graph import DeckEncoder
         proposer = SurrogateProposer(surrogate, DeckEncoder(card_set), AssistConfig(retrain_every=cfg.retrain_every))
     with Evaluator(card_set, field_, cfg.search_agent or cfg.agent, cfg.workers) as evaluate:
-        result = map_elites(card_set, evaluate, search, log=None, start=list(decks), proposer=proposer)
+        result = map_elites(card_set, evaluate, search, log=None, start=list(start), proposer=proposer)
     if proposer:
         log(f"    surrogate: {proposer.report()}")
-    best = {}
+    return result
+
+
+def by_class(card_set: CardSet, result: Result) -> dict[str, list[Evaluation]]:
+    """Each class's elites, fittest first."""
+    out = defaultdict(list)
     for _, e in result.elites():
+        out[deck_class([card_set[i] for i in e.deck])].append(e)
+    return {c: sorted(es, key=lambda e: -e.fitness) for c, es in sorted(out.items(), key=lambda kv: str(kv[0]))}
+
+
+def region_elites(card_set: CardSet, result: Result, exclude: set, per_class: int,
+                  margin: float = math.inf) -> list[Evaluation]:
+    """Each class's fittest new deck, then its fittest new decks of other regions (cells) within
+    `margin` of it, up to `per_class`."""
+    out = []
+    for es in by_class(card_set, result).values():
+        new = [e for e in es if e.deck not in exclude]
+        out += [e for e in new[:per_class] if new[0].fitness - e.fitness <= margin]
+    return out
+
+
+def viability(card_set: CardSet, result: Result, margins: tuple[float, ...] = (2.0, 5.0)) -> dict:
+    """Per class: its best fitness, how many regions it holds, and how many of them have a deck
+    within each margin of its best: how many play styles are viable for it against this field."""
+    return {str(c): {"best": round(es[0].fitness, 2), "regions": len(es),
+                     **{f"within_{m:g}": sum(es[0].fitness - e.fitness <= m for e in es) for m in margins}}
+            for c, es in by_class(card_set, result).items()}
+
+
+def save_map(card_set: CardSet, result: Result, path: Path):
+    out = result.to_json()
+    for e in out["elites"]:
+        e["class"] = deck_class([card_set[i] for i in e["deck"]])
+    out["cards"] = card_set.name
+    path.write_text(json.dumps(out))
+
+
+def best_responses(card_set: CardSet, decks: list[Deck], mix: np.ndarray, cfg: LoopConfig, rng: random.Random,
+                   log, surrogate=None) -> tuple[list[Deck], Result]:
+    """Each class's best decks against a field drawn from the mix (region_elites), searched from the
+    population, and the search's map."""
+    result = class_search(card_set, mix_field(decks, mix, cfg.opponents, rng), decks, cfg, rng, log, surrogate)
+    picked, seen = region_elites(card_set, result, set(decks), cfg.responses, cfg.response_margin), set()
+    for e in picked:
         c = deck_class([card_set[i] for i in e.deck])
-        if e.deck not in decks and (c not in best or e.fitness > best[c].fitness):
-            best[c] = e
-    for c, e in sorted(best.items(), key=lambda kv: str(kv[0])):
-        log(f"    best response {c}: {e.fitness:+.1f} against the mix")
-    return [e.deck for e in best.values()]
+        log(f"    {'best response' if c not in seen else '  and another region of'} {c}: {e.fitness:+.1f} against the mix")
+        seen.add(c)
+    return [e.deck for e in picked], result
+
+
+def round_zero(card_set: CardSet, cfg: LoopConfig, rng: random.Random, log, out_dir: Path,
+               surrogate=None) -> list[Deck]:
+    """The first table's decks: each class's best of `round0_decks` regions against random decks
+    (the metagame before there is one)."""
+    field_ = field_decks(card_set, cfg.opponents, rng.randrange(2**31))
+    result = class_search(card_set, field_, [], cfg, rng, log, surrogate, cfg.round0_budget)
+    save_map(card_set, result, out_dir / "round_00.map.json")
+    via = viability(card_set, result)
+    log("round 0, against random decks: " + ", ".join(f"{c} best {v['best']:+.1f} ({v['within_2']} regions within 2)"
+                                                       for c, v in via.items()))
+    return [e.deck for e in region_elites(card_set, result, set(), cfg.round0_decks)]
 
 
 def summary(card_set: CardSet, decks: list[Deck], table: np.ndarray, mix: np.ndarray) -> dict:
@@ -159,20 +226,27 @@ def summary(card_set: CardSet, decks: list[Deck], table: np.ndarray, mix: np.nda
     return {"balance": b.to_json(), "class_means": {str(n): round(float(r.mean()), 4) for n, r in zip(names, ct)}}
 
 
-def run(card_set: CardSet, decks: list[Deck], cfg: LoopConfig, out_dir: Path, log=print) -> CardSet:
-    """Runs the loop from `decks` (e.g. the top elites per class); writes each round to `out_dir`."""
+def run(card_set: CardSet, decks: list[Deck] | None, cfg: LoopConfig, out_dir: Path, log=print) -> CardSet:
+    """Runs the loop from `decks` (e.g. the top elites per class), or from round 0 without them;
+    writes each round to `out_dir`."""
     out_dir.mkdir(parents=True, exist_ok=True)
     rng = random.Random(cfg.seed)
-    decks = list(dict.fromkeys(decks))
     sizes = Counter(card_group(c) for c in card_set.cards)
     surrogate = load_surrogate(cfg.surrogate) if cfg.surrogate else None
+    if not decks:
+        decks = round_zero(card_set, cfg, rng, log, out_dir, surrogate)
+    decks = list(dict.fromkeys(decks))
     for r in range(cfg.rounds):
         with Matchups(card_set, cfg.agent, cfg.games, cfg.workers, cfg.seed) as m:
             table = m.table(decks)
             mix = qre(table, cfg.temperature)
             before = summary(card_set, decks, table, mix)
-            new = best_responses(card_set, decks, mix, cfg, rng, log, surrogate)
+            new, search = best_responses(card_set, decks, mix, cfg, rng, log, surrogate)
             table = m.extend(decks, table, new)
+        save_map(card_set, search, out_dir / f"round_{r + 1:02d}.map.json")
+        via = viability(card_set, search)
+        log("  viable regions against the mix (within 2 of the class's best): "
+            + ", ".join(f"{c} {v['within_2']}" for c, v in via.items()))
         decks = decks + new
         mix = qre(table, cfg.temperature)
         after = summary(card_set, decks, table, mix)
@@ -197,6 +271,7 @@ def run(card_set: CardSet, decks: list[Deck], cfg: LoopConfig, out_dir: Path, lo
             card_set = fixed
         record = {"round": r + 1, "config": asdict(cfg), "scales": scales, "changed": changed, "correlation": corr,
                   "fixes": [asdict(f) for f in fixes],
+                  "reference": search.space.reference, "viability": via,
                   "before": before,
                   "after": after, "decks": [list(d) for d in decks], "classes": classes,
                   "table": np.round(table, 4).tolist(), "mix": np.round(mix, 5).tolist()}

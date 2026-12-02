@@ -3,17 +3,25 @@
 The archive keeps the best deck in each cell of a grid over behaviour descriptors, so the search
 maps the space of *different* strong decks instead of converging on one. A deck is a sorted tuple
 of card IDs. Its fitness is the average hero-health difference at the end of its games against a
-fixed field of random decks, played in both seats; its descriptors are measured from the same
-games (`MEASURES`).
+fixed field (random decks, or decks drawn from a metagame's mix), played in both seats; its
+descriptors are measured from the same games (`MEASURES`).
 
-The map (Space) is the ring of play styles by default: six measures, one per style, each in
-standard deviations from the first (random) decks' mean, summed as vectors 60 degrees apart in
-the ring's order (src/cards/classes.py). The angle is the deck's play style and the radius how
-strongly it leans to it; cells are 30-degree sectors times radius bands. A grid over chosen
-measures is the other option. Boundaries slide: every `slide_every` evaluations the radius bands
-(or the grid's cuts) are set at percentiles of every deck evaluated so far, and the archive is
-rebuilt from the whole history, because decks bunch up and even cells waste most of the map. Evaluations run in batches across
-worker processes; a batch's parents are picked from the archive as it was when the batch started.
+The map (Space) works on the six style measures, one per play style, each in standard deviations
+from a reference: the start decks' mean when there are any (in the price loop, the metagame
+table's decks against the mix), else the first random decks', or a fixed one (`Config.reference`).
+Three maps:
+  ring  the default: the six summed as vectors 60 degrees apart in the ring's order
+        (src/cards/classes.py); the angle is the deck's play style and the radius how strongly it
+        leans to it; cells are 30-degree sectors times radius bands. A 2-D picture: it keeps 30-46%
+        of the six measures' variance (results.md, 2026-12-02);
+  cvt   the six measures themselves: cells are the nearest of `cells` centroids in 6-D (a centroidal
+        Voronoi tessellation, Vassiliades et al. 2017), found by k-means over the decks seen;
+  grid  a grid over chosen measures.
+Boundaries slide: every `slide_every` evaluations the radius bands, the centroids (warm-started)
+or the grid's cuts are set from every deck evaluated so far, and the archive is rebuilt from the
+whole history, because decks bunch up and even cells waste most of the map. Evaluations run in
+batches across worker processes; a batch's parents are picked from the archive as it was when the
+batch started.
 """
 import math
 import multiprocessing as mp
@@ -42,7 +50,9 @@ class Config:
     budget: int = 10_000  # evaluations in all
     initial: int = 200  # random decks first
     opponents: int = 16  # field decks, each played in both seats (8 overfit the field more)
-    axes: tuple[str, ...] = ("ring",)  # ("ring",): the style measures on the ring (Space); else measures for a grid
+    axes: tuple[str, ...] = ("ring",)  # ("ring",) or ("cvt",): the style measures (Space); else measures for a grid
+    cells: int = 200  # cvt: centroids (per class, with per_class)
+    reference: dict | None = None  # ring / cvt: fixed (mean, sd) per style measure instead of calibrating one
     grid: int = 10  # cells per axis (grid axes)
     sectors: int = 12  # ring: 30-degree sectors, one centred on each style and one between each neighbouring pair
     rings: int = 8  # ring: radius bands, sliding like the grid's boundaries
@@ -85,12 +95,20 @@ class Result:
                 "best": max(fit), "mean_elite": round(sum(fit) / len(fit), 2)}
 
     def to_json(self) -> dict:
-        ring = self.space is not None and self.space.ring
+        styled = self.space is not None and self.space.styled
+        cvt = styled and self.space.kind == "cvt"
+
+        def place(e: Evaluation) -> dict:
+            if not styled:
+                return {}
+            ring = dict(zip(("angle", "radius"), ring_point(e.measures, self.space.reference)))
+            return {**ring, "point": [round(v, 4) for v in self.space.point(e)]} if cvt else ring
+
         return {"config": asdict(self.config), "cuts": self.cuts, "stats": self.stats(),
-                "reference": self.space.reference if ring else None,
+                "reference": self.space.reference if styled else None,
+                **({"centroids": np.round(self.space.centroids, 4).tolist()} if cvt else {}),
                 "elites": [{"cell": list(cell[1:] if self.classes else cell), "fitness": e.fitness,
-                            "measures": e.measures, "deck": list(e.deck),
-                            **(dict(zip(("angle", "radius"), self.space.point(e))) if ring else {})}
+                            "measures": e.measures, "deck": list(e.deck), **place(e)}
                            for cell, e in self.elites()]}
 
 
@@ -291,31 +309,79 @@ def sector(angle: float, sectors: int) -> int:
     return int(((angle + width / 2) % 360) // width)
 
 
+def nearest(points: np.ndarray, centres: np.ndarray) -> np.ndarray:
+    """Each point's nearest centre (index)."""
+    return np.concatenate([((points[k:k + 2048, None, :] - centres[None]) ** 2).sum(-1).argmin(1)
+                           for k in range(0, len(points), 2048)]) if len(points) else np.zeros(0, dtype=int)
+
+
+def kmeans(points: np.ndarray, k: int, init: np.ndarray | None = None, iterations: int = 20,
+           seed: int = 0) -> np.ndarray:
+    """k centroids by Lloyd's algorithm, from k-means++ seeds or from `init` (warm-started, so the
+    cells move a little between calibrations instead of being redrawn)."""
+    rng = np.random.default_rng(seed)
+    if init is not None and len(init) == k:
+        centres = init.astype(float).copy()
+    else:
+        centres = [points[rng.integers(len(points))]]
+        d2 = ((points - centres[0]) ** 2).sum(1)
+        for _ in range(1, k):
+            centres.append(points[rng.choice(len(points), p=d2 / d2.sum() if d2.sum() > 0 else None)])
+            d2 = np.minimum(d2, ((points - centres[-1]) ** 2).sum(1))
+        centres = np.array(centres, dtype=float)
+    for _ in range(iterations):
+        labels = nearest(points, centres)
+        moved = False
+        for j in range(k):
+            members = points[labels == j]
+            if len(members):
+                mean = members.mean(0)
+                moved |= not np.allclose(mean, centres[j])
+                centres[j] = mean
+        if not moved:
+            break
+    return centres
+
+
 class Space:
-    """Where a deck goes: a grid over the chosen measures, or ("ring",) the six style measures
-    projected onto the ring, cut into fixed angle sectors and sliding radius bands."""
+    """Where a deck goes: ("ring",) the six style measures projected onto the ring, cut into fixed
+    angle sectors and sliding radius bands; ("cvt",) the six measures themselves, cut into the cells
+    of sliding centroids; or a grid over the chosen measures."""
 
     def __init__(self, cfg: Config):
         self.cfg = cfg
-        self.ring = tuple(cfg.axes) == ("ring",)
-        self.reference: dict[str, tuple[float, float]] = {}
+        axes = tuple(cfg.axes)
+        self.kind = "ring" if axes == ("ring",) else "cvt" if axes == ("cvt",) else "grid"
+        self.ring = self.kind == "ring"
+        self.styled = self.kind != "grid"  # on the style measures, with a reference
+        self.reference: dict[str, tuple[float, float]] = {m: tuple(v) for m, v in (cfg.reference or {}).items()}
         self.cuts: list[list[float]] = []
+        self.centroids: np.ndarray | None = None
+
+    def z(self, measures: dict[str, float]) -> tuple[float, ...]:
+        """The style measures in standard deviations from the reference."""
+        return tuple((measures[m] - self.reference[m][0]) / self.reference[m][1] for m in STYLE_MEASURES)
 
     def point(self, e: Evaluation) -> tuple[float, ...]:
         if self.ring:
             return ring_point(e.measures, self.reference)
+        if self.kind == "cvt":
+            return self.z(e.measures)
         return tuple(e.measures[a] for a in self.cfg.axes)
 
-    def calibrate(self, history: list[Evaluation], first: bool = False):
-        """Sets the boundaries from the decks seen so far; the first call (the random decks) also
-        fixes the ring's reference, so points stay comparable through the run."""
-        if self.ring and first:
+    def calibrate(self, history: list[Evaluation], first: bool = False, reference: list[Evaluation] | None = None):
+        """Sets the boundaries from the decks seen so far. The first call also fixes the reference
+        (unless the config gives one), from the `reference` decks or else these, so points stay
+        comparable through the run."""
+        if self.styled and first and not self.cfg.reference:
             for m in STYLE_MEASURES:
-                values = np.array([e.measures[m] for e in history])
+                values = np.array([e.measures[m] for e in (reference or history)])
                 self.reference[m] = (float(values.mean()), float(values.std()) or 1.0)
         points = np.array([self.point(e) for e in history])
         if self.ring:
             self.cuts = [[], percentile_cuts(points[:, 1:], self.cfg.rings)[0]]
+        elif self.kind == "cvt":
+            self.centroids = kmeans(points, min(self.cfg.cells, len(points)), self.centroids, seed=self.cfg.seed)
         else:
             self.cuts = percentile_cuts(points, self.cfg.grid)
 
@@ -323,9 +389,13 @@ class Space:
         p = self.point(e)
         if self.ring:
             return sector(p[0], self.cfg.sectors), int(np.searchsorted(self.cuts[1], p[1], side="right"))
+        if self.kind == "cvt":
+            return (int(nearest(np.array([p]), self.centroids)[0]),)
         return cell_of(p, self.cuts)
 
     def size(self) -> int:
+        if self.kind == "cvt":
+            return self.cfg.cells
         return self.cfg.sectors * self.cfg.rings if self.ring else self.cfg.grid ** len(self.cfg.axes)
 
 
@@ -343,7 +413,8 @@ def map_elites(card_set: CardSet, evaluate, cfg: Config, log=print, start: list[
                proposer=None) -> Result:
     """Runs the search; `evaluate` maps a list of decks (and game seeds) to (fitness, measures) for each,
     or (fitness, measures, result against each field deck).
-    `start` decks are evaluated first, in place of that many of the initial random decks.
+    `start` decks are evaluated first, in place of that many of the initial random decks; two or
+    more of them also set the style measures' reference (the decks they play against are the field).
     `proposer` (src/deck_search/assisted.py) picks each batch's decks instead of plain mutations of
     random elites; it's told every batch's results."""
     rng = random.Random(cfg.seed)
@@ -370,10 +441,10 @@ def map_elites(card_set: CardSet, evaluate, cfg: Config, log=print, start: list[
             history.append(Evaluation(d, f, m, p, k, vs[0] if vs else None, y))
 
     first = list(start) + [deck_of(random_deck(card_set, rng)) for _ in range(max(0, cfg.initial - len(start)))]
-    for start in range(0, len(first), cfg.batch):
-        part = first[start:start + cfg.batch]
+    for b in range(0, len(first), cfg.batch):
+        part = first[b:b + cfg.batch]
         add(part, [None] * len(part), [0] * len(part))
-    space.calibrate(history, first=True)
+    space.calibrate(history, first=True, reference=history[:len(start)] if len(start) > 1 else None)
     archive = build_archive(history, key)
     slid = len(history)
     result = lambda: Result(cfg, space.cuts, archive, history, group is not None, space)

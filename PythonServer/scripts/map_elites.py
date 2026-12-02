@@ -2,6 +2,7 @@
 
     uv run python -m scripts.map_elites --cards cardsets/set_1000_g2.json --workers 8
     uv run python -m scripts.map_elites --cards cardsets/set_1000_cjp.json --per-class --surrogate models/surrogate_gnn_120k.pt
+    uv run python -m scripts.map_elites --cards cardsets/set_1000_cr.json --per-class --axes cvt --cells 200
     uv run python -m scripts.map_elites --rescore data/elites/set_1000_g2.json --agent models/tcgnet_v6b.pt --workers 8
 
 The search writes the archive (its elites, cell boundaries and settings) as JSON; --history also
@@ -24,7 +25,7 @@ from src.deck_search.map_elites import MEASURES, Config, Evaluator, field_decks,
 def search(args):
     card_set = load_card_set(args.cards)
     cfg = Config(budget=args.budget, initial=args.initial, opponents=args.opponents, axes=tuple(args.axes),
-                 grid=args.grid, per_class=args.per_class, slide_every=args.slide_every, batch=args.batch, fixed_seeds=args.fixed_seeds, seed=args.seed)
+                 grid=args.grid, cells=args.cells, per_class=args.per_class, slide_every=args.slide_every, batch=args.batch, fixed_seeds=args.fixed_seeds, seed=args.seed)
     field = field_decks(card_set, cfg.opponents, cfg.seed)
     start = time.perf_counter()
     proposer = None
@@ -93,8 +94,10 @@ def main():
     parser.add_argument("--budget", type=int, default=Config.budget)
     parser.add_argument("--initial", type=int, default=Config.initial)
     parser.add_argument("--opponents", type=int, default=Config.opponents)
-    parser.add_argument("--axes", nargs="+", choices=("ring", *MEASURES), default=list(Config.axes),
-                        help='"ring" (the six style measures on the ring of play styles) or measures for a grid')
+    parser.add_argument("--axes", nargs="+", choices=("ring", "cvt", *MEASURES), default=list(Config.axes),
+                        help='"ring" (the six style measures on the ring of play styles), "cvt" (the six measures '
+                             'themselves, in --cells centroids) or measures for a grid')
+    parser.add_argument("--cells", type=int, default=Config.cells, help="cvt: centroids (per class with --per-class)")
     parser.add_argument("--per-class", action="store_true", help="class sets: an archive per class")
     parser.add_argument("--grid", type=int, default=Config.grid)
     parser.add_argument("--slide-every", type=int, default=Config.slide_every)

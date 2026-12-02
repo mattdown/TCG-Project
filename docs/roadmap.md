@@ -32,13 +32,13 @@ test: how close to balance does a set priced by the learned cost model start, be
   metagame), and a deck's play style becomes the six measures themselves, not its point on the
   ring (which keeps 30–46% of them). Build it on `set_1000_cr`, alongside the grammar batch, and
   judge it against part 2's run there (best deck 62.1%, 4.0 effective classes), so the new set's
-  first run uses the new method and the two changes aren't confused:
-  - a CVT archive per class over the six measures; the ring stays as the picture;
-  - one reference per metagame: measures taken against the current mix and centred on the table's
-    decks (as `Blog/metagame_styles.py` does), not re-scaled at the start of every search;
-  - keep each round's maps: add each class's best deck from every region within a few points of
-    its best, not only its single best (`best_responses`); the last round's maps are the classes'
-    viability maps (how far each style's best deck is from the class's best, against the mix);
+  first run uses the new method and the two changes aren't confused. Built (2026-12-02): round 0,
+  the CVT map over the six measures centred on the table's decks against the mix, and up to 3
+  decks a class a round from regions within 2 points of its best, with each round's map saved
+  (`round_NN.map.json`, `viability`). Left:
+  - the full run on `set_1000_cr` with v8 and the surrogate, against part 2's;
+  - a viability-map picture for the blog (each class's regions against its best, the ring as
+    the projection);
   - the surrogate's matchup head also predicts the six measures per matchup, so a deck's style
     against any mix is a weighted average, like its win rate, and repricing needs no games to
     re-place a map;
@@ -47,7 +47,8 @@ test: how close to balance does a set priced by the learned cost model start, be
   - after the grammar batch: check that the new mechanics register in the measures (a card made
     in play, an ability interacted with).
 - [ ] **The second grammar batch** (Card generation, below): interacting with abilities and
-  making cards, with their engine rules, graph encoding and client text.
+  making cards, with their engine rules, graph encoding and client text. With it, class units
+  across the whole cost curve (Card generation, below), since both need a new set.
 - [ ] **Generate the ~3,000-card class set,** and check that each class gets enough strong class
   cards: Meadow had 7 against Bog's 37 on `set_1000_cjp`, and was left out of the final mix with
   a best deck of 50%.
@@ -115,6 +116,13 @@ Rule: general tests on the tree's shape, never rules about particular cards.
 - [ ] **Second grammar batch:** interacting with abilities and making cards (ability-generation.md,
   "What's missing" 8 and 9), and what's left of 2, 3, 5 and 10 (split damage that can hit the
   hero, a draw trigger).
+- [ ] **Class units across the whole cost curve, with the grammar batch:** an ability unit's
+  starting cost is `randint(1, 5)` (`_build` in `src/cards/generate.py`), raised only when the
+  ability doesn't fit, and abilities are cheap, so class sets have no class unit above 5 mana. A
+  class deck's top end is all neutral plain units (in the `set_1000_cr_v8` table, every
+  best deck's 6+ mana cards are neutral Guard or Charge units). Draw the starting cost from
+  `COST_WEIGHTS` as plain units do, keep the raise, and check that each class gets big units
+  with abilities and that the best decks play some of them.
 - [ ] **Choose-one options that fit each other:** the sampler draws the second option as any
   effect, so most draws are lopsided and the quality test throws them away (88 choose-ones in a
   set of 1,000 before it, 36 after). Draw the second option's amount to match the first's price

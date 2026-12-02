@@ -2,6 +2,7 @@ import random
 from collections import Counter
 
 import numpy as np
+import pytest
 
 from src.cards.vanilla import generate_vanilla_set
 from src.deck_search.map_elites import (NEUTRAL_PICK, STYLE_MEASURES, Config, Evaluation, Evaluator, build_archive, cell_of,
@@ -128,3 +129,44 @@ def test_without_selection_a_class_deck_drifts_to_the_neutral_pick_not_to_half()
         if step >= 1000:
             shares.append(sum(c.startswith("n") for c in deck) / len(deck))
     assert abs(np.mean(shares) - NEUTRAL_PICK) < 0.05
+
+
+def test_kmeans_finds_separate_clusters_and_warm_starts_in_place():
+    from src.deck_search.map_elites import kmeans, nearest
+    rng = np.random.default_rng(0)
+    centres = np.array([[0.0] * 6, [5.0] * 6, [-5.0] * 6])
+    points = np.concatenate([c + rng.normal(scale=0.3, size=(100, 6)) for c in centres])
+    found = kmeans(points, 3, seed=0)
+    assert sorted(np.round(found[:, 0]).astype(int)) == [-5, 0, 5]
+    labels = nearest(points, found)
+    assert len(set(labels[:100])) == len(set(labels[100:200])) == 1 and len(set(labels)) == 3
+    again = kmeans(points, 3, init=found)
+    assert np.allclose(again, found)  # already settled: warm-starting moves nothing
+
+
+def test_a_cvt_search_places_decks_in_six_dimensions():
+    from src.cards.generate import generate_card_set
+    cards = generate_card_set(300, seed=1, classes=True, prefix="T")
+    cfg = Config(budget=100, initial=40, opponents=1, axes=("cvt",), cells=8, slide_every=40, batch=20, per_class=True)
+    with Evaluator(cards, field_decks(cards, 1, 0)) as evaluate:
+        result = map_elites(cards, evaluate, cfg, log=None)
+    out = result.to_json()
+    assert len(out["centroids"]) == 8 and all(len(c) == 6 for c in out["centroids"])
+    assert all(len(e["point"]) == 6 and 0 <= e["cell"][0] < 8 and "angle" in e for e in out["elites"])
+    keys = [(result.history[i].deck, cell) for cell, i in result.archive.items()]
+    assert len({cell for _, cell in keys}) == len(keys) > 6  # one elite per class and cell
+
+
+def test_start_decks_set_the_reference_and_a_fixed_one_wins():
+    from src.cards.generate import generate_card_set
+    cards = generate_card_set(300, seed=1, classes=True, prefix="T")
+    rng = random.Random(3)
+    start = [deck_of(random_deck(cards, rng)) for _ in range(5)]
+    cfg = Config(budget=30, initial=30, opponents=1, axes=("cvt",), cells=4, batch=10)
+    with Evaluator(cards, field_decks(cards, 1, 0)) as evaluate:
+        result = map_elites(cards, evaluate, cfg, log=None, start=start)
+        values = np.array([result.history[i].measures["swarm"] for i in range(len(start))])
+        assert result.space.reference["swarm"][0] == pytest.approx(values.mean())  # the start decks', not all 30
+        fixed = {m: (1.0, 2.0) for m in STYLE_MEASURES}
+        again = map_elites(cards, evaluate, Config(**{**cfg.__dict__, "reference": fixed}), log=None, start=start)
+    assert again.space.reference == fixed

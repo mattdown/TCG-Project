@@ -83,8 +83,16 @@ first results in results.md):
   variance of cost). Keep mean cost for comparison, and add at least one measured from play
   (share of damage to the hero rather than units, game length, board width), so the archive
   maps play-styles, not mana curves.
-- **Sliding boundaries:** cell edges at percentiles of the decks seen so far, recomputed every
-  100 evaluations, because decks bunch up and an even grid wastes most cells.
+- **Six measures, not the ring (built 2026-12-02, `--axes cvt`, the price loop's map):** the six
+  measures span about five independent dimensions and the ring's point keeps 30–46% of them
+  (results.md, 2026-12-02), so the archive's cells are the nearest of 200 centroids per class in
+  6-D (CVT-MAP-Elites, Vassiliades et al. 2017), found by k-means over the decks seen; the ring
+  stays as the picture. The measures are centred on the search's start decks against its field:
+  in the price loop, the metagame table's decks against the mix, so each round's map shows how
+  decks differ within that metagame.
+- **Sliding boundaries:** cell edges at percentiles of the decks seen so far (or the centroids,
+  warm-started), recomputed every 100 evaluations, because decks bunch up and an even grid wastes
+  most cells.
 - **Which agent:** the GNN is the judge, but at 5–10 games a second the paper's budget (about
   2 million games) would take days. Build and tune the loop with the heuristic agent, then
   either batch the GNN's inference across games or search with the heuristic and re-score
@@ -99,7 +107,11 @@ first results in results.md):
 
 Treat deck choice as a game between players and solve it:
 - **Double oracle / PSRO:** keep a population of decks, compute the equilibrium mixture of
-  the matchup table, add the best response to that mixture (found with A), repeat.
+  the matchup table, add the best response to that mixture (found with A), repeat. Built in
+  `src/deck_search/price_loop.py`; since 2026-12-02 the search against random decks is the loop's
+  round 0 (random decks are the mix before there is a metagame), and each round adds each class's
+  best deck of a few regions within 2 points of its best, not only its single best, so the table
+  holds its viable play styles.
 - The equilibrium gives the balance targets directly: how many decks it uses, whether one
   dominates, which cards appear in it.
 

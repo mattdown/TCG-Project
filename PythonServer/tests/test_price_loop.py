@@ -7,7 +7,7 @@ import pytest
 from src.cards.generate import generate_card_set
 from src.deck_search.map_elites import deck_of
 from src.deck_search.price_loop import LoopConfig, group_counts, mix_field, price_step, prune, run
-from src.game.decks import random_deck
+from src.game.decks import deck_class, random_deck
 
 
 def test_groups_that_go_with_winning_get_dearer_and_losing_ones_cheaper():
@@ -80,3 +80,33 @@ def test_a_group_the_mix_hardly_plays_isnt_raised_but_can_still_get_cheaper():
     assert corr["unit, discard"] > 0.15 and "unit, discard" not in new
     assert new["action, summon"] < 1.0
     assert "unit, discard" in price_step(counts, value, {}, sizes, cfg)[0]  # without the mix it would be
+
+
+def test_region_elites_take_each_classs_best_and_close_regions_only():
+    from src.deck_search.map_elites import Evaluation, Result
+    from src.deck_search.price_loop import region_elites, viability
+    cards = generate_card_set(300, seed=1, classes=True, prefix="T")
+    rng = random.Random(0)
+    decks = [deck_of(random_deck(cards, rng)) for _ in range(40)]
+    classes = {}
+    for d in decks:
+        classes.setdefault(deck_class([cards[i] for i in d]), []).append(d)
+    c, mine = next((c, ds) for c, ds in classes.items() if len(ds) >= 4)
+    history = [Evaluation(d, f, {}) for d, f in zip(mine[:4], (10.0, 9.0, 3.0, 8.5))]
+    result = Result(None, [], {(c, k): k for k in range(4)}, history, classes=True)
+    picked = region_elites(cards, result, exclude={mine[3]}, per_class=3, margin=2.0)
+    assert [e.fitness for e in picked] == [10.0, 9.0]  # 8.5 is a table deck; 3.0 is too far behind
+    assert viability(cards, result)[str(c)] == {"best": 10.0, "regions": 4, "within_2": 3, "within_5": 3}
+
+
+def test_without_decks_the_loop_starts_with_round_zero_against_random_decks(tmp_path):
+    cards = generate_card_set(300, seed=1, classes=True, prefix="T")
+    cfg = LoopConfig(rounds=1, games=2, search_budget=240, round0_decks=2, cells=6, opponents=1, workers=0,
+                     population=24, min_cards=3, fix_target=0.0)
+    log = []
+    run(cards, None, cfg, tmp_path, log=log.append)
+    first = json.loads((tmp_path / "round_01.json").read_text())
+    zero = json.loads((tmp_path / "round_00.map.json").read_text())
+    assert {e["class"] for e in zero["elites"]} >= set(first["classes"]) - {None}
+    assert set(first["reference"]) and first["viability"]
+    assert (tmp_path / "round_01.map.json").exists() and any(line.startswith("round 0") for line in log)

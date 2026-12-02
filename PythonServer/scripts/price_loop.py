@@ -1,10 +1,16 @@
 """Prices from the metagame (src/deck_search/price_loop.py): the matchup table, the best response
 to its smoothed equilibrium, and a market step on group prices, repeated.
 
+    uv run python -m scripts.price_loop --cards cardsets/set_1000_cr.json --rounds 8
+
+With --cards alone the loop starts from round 0: a per-class search against random decks gives
+the first table its decks. With an archive it starts from the archive's --top elites per class on
+the archive's set instead:
+
     uv run python -m scripts.price_loop data/elites/set_1000_c_share.json --rounds 8
 
-Starts from the archive's --top elites per class on the archive's set; writes each round, the
-final table and the repriced set to data/price_loop/<archive>/. --resume DIR starts instead from a
+It writes each round (with its search's map, round_NN.map.json), the final table and the repriced
+set to data/price_loop/<archive>/ (<set>_loop/ from round 0). --resume DIR starts instead from a
 finished loop's repriced set and decks (the --population its final mix uses most), e.g. to go on
 with a model playing the table:
 
@@ -34,6 +40,7 @@ from src.paths import ROOT
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("archive", type=Path, nargs="?")
+    parser.add_argument("--cards", type=Path, help="start from round 0 on this set")
     parser.add_argument("--resume", type=Path)
     parser.add_argument("--top", type=int, default=10)
     parser.add_argument("--out", type=Path)
@@ -50,6 +57,10 @@ def main():
         classes = [deck_class([card_set[i] for i in d]) for d in decks]
         decks = [decks[k] for k in prune(decks, np.array(final["mix"]), classes, cfg.population, cfg.keep_per_class)]
         out = args.out or args.resume.with_name(args.resume.name + "_resumed")
+    elif args.cards:
+        card_set = load_card_set(args.cards)
+        decks = None
+        out = args.out or Path("data/price_loop") / f"{card_set.name}_loop"
     else:
         archive = json.loads(args.archive.read_text())
         card_set = load_card_set(ROOT / archive["cards"])

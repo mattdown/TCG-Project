@@ -1469,6 +1469,33 @@ value; its spread over the decks, how much that value depends on the deck:
 Scripts and games: `PythonServer/data/checks_2026-12-02/` (`measures_pca.py`, `fitness_signals.py` and
 `analyse.py`, `synergy_probe.py`).
 
+### One search, not two: a first check (2026-12-02, heuristic, `set_1000_cr`)
+
+The price loop from round 0 (`scripts.price_loop --cards`): a per-class search against random decks
+(3,000 evaluations) gives the first table each class's best decks of 6 regions; then two rounds,
+each search on the CVT map (200 centroids per class over the six measures, centred on the table's
+decks against the mix) adding up to 3 decks a class from regions within 2 points of its best. The
+heuristic plays everything, with the default settings; about 14 minutes. A check that it runs,
+not a comparison with part 2's v8 run.
+
+| | Decks | Effective decks | Effective classes | Top class | Best deck vs table |
+|---|---|---|---|---|---|
+| Round 1 | 50 | 5.2 | 2.0 | 80% (Glow) | 73.5% |
+| Round 2 | 62 | 4.7 | 2.1 | 72% (Ember) | 70.0% |
+| Final table | 62 | 7.8 | 2.7 | 66% | 69.6% |
+
+- **Classes have several near-best regions:** 14 extra region decks joined the tables, and against
+  the mix 1–6 regions per class were within 2 points of its best.
+- **Bog is the thin class here, not Meadow:** best +9.8 against random decks in round 0 (the others
+  +15 to +20; one region near its best), and its best responses lose to the mix (−3.5) in both
+  rounds. In part 2's v8 run Bog led the final mix and Meadow was left out: the heuristic and v8
+  disagree about these classes.
+- **The map is sparse:** 426 of 1,200 cells (36%) after 3,000 evaluations; the table's decks set the
+  centre, so many centroids sit where few decks of a class go.
+
+Run: `data/price_loop/set_1000_cr_loop_check/` (each round's map in `round_NN.map.json`); log
+`PythonServer/data/price_loop_cr_loop_check.log`.
+
 ## Training findings
 
 - **The eval curve flattens, slowly rising.** v6b's 100-game evals averaged a score (held-out and

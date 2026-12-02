@@ -137,8 +137,9 @@ uv run python -m scripts.map_elites --cards cardsets/set_1000_g2.json   # deck s
                                             # --surrogate models/surrogate_gnn_120k.pt: screens each batch with it
 uv run python -m scripts.metagame data/elites/heldout_200_c.json   # matchup table of the top elites per class,
                                             # its equilibria and balance targets (~1 min; --agent MODEL, --load)
-uv run python -m scripts.price_loop data/elites/set_1000_c_share.json --rounds 8   # prices from the metagame
-                                            # (~6 min a round); writes data/price_loop/<archive>/;
+uv run python -m scripts.price_loop --cards cardsets/set_1000_cr.json --rounds 8   # prices from the metagame,
+                                            # from round 0 (a search against random decks); or an ARCHIVE's top elites;
+                                            # (~6 min a round); writes data/price_loop/<set>_loop/ with each round's map;
                                             # --agent MODEL --surrogate CKPT: the model plays the table and the search
 uv run python -m scripts.matchups data/elites/set_1000_cjp.json --pairs 40000   # deck pairs from a search's
                                             # history, 8 games each (~5 min; --agent MODEL is ~100x slower)
