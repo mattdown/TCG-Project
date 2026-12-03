@@ -1496,6 +1496,42 @@ not a comparison with part 2's v8 run.
 Run: `data/price_loop/set_1000_cr_loop_check/` (each round's map in `round_NN.map.json`); log
 `PythonServer/data/price_loop_cr_loop_check.log`.
 
+### One search, not two: the full v8 run (2026-12-03, `set_1000_cr`)
+
+The same loop with v8 playing everything, set against part 2's v8 run: round 0 a per-class search
+against random decks (2,500 evaluations), then 5 rounds (1,500 evaluations each), CVT map of 200
+centroids per class, up to 3 region decks a class, surrogate-assisted, 20 games a pairing,
+population 36, 8 workers. About 12 hours.
+
+| Round | Effective decks | Effective classes | Mix | Best deck vs field | Class means | Fixed |
+|---|---|---|---|---|---|---|
+| 1 | 4.4 | 1.3 | Ember 94% | 81.6% | 39.1–71.1% | Ember Insight 3→4 mana, Smoulder Insight 2→3 |
+| 2 | 11.1 | 4.2 | Ember 33%, Bog 24%, Meadow 22%, Glow 19% | 66.3% | 44.4–57.2% | Bog Ambush 3→4, Lion's-mane Baker 3/6→2/5 |
+| 3 | 7.2 | 3.5 | Ember 44%, Glow 35%, Bog 15% | 68.6% | 41.5–55.6% | Morel Postman 2→3, Smoulder Ambush 2→3 |
+| 4 | 10.4 | 4.3 | Ember 32%, Glow 32%, Meadow 18%, Bog 14% | 67.3% | 43.4–55.7% | Clover Mulching 1→2, Clover Colony 2→3 |
+| 5 | 14.0 | 3.7 | Glow 52%, Ember 22%, Meadow 16%, Moss 7% | 66.3% | 46.1–60.7% | Portobello Chef 4/2→3/1, Oyster Baker 3/3→2/2 |
+| final table | 12.7 | 4.0 | Glow 39%, Ember 30%, Bog 17%, Frost 10% | 63.9% | 36.3–58.4% | |
+
+Final class means: Frost 58.4%, Bog 54.8%, Ember 52.0%, Glow 49.6%, Moss 48.9%, Meadow 36.3%.
+Part 2's run ended at 12.4 effective decks, 4.0 effective classes and a 62.1% best deck.
+
+- **About the same end point as part 2, from one search instead of two:** 12.7 effective decks and
+  4.0 effective classes (12.4 and 4.0 there), best deck 63.9% (62.1%). It gets there faster: round 2
+  already had 4.2 effective classes and a 66.3% best deck, where part 2's run was at 3.6 and 77.7%.
+  10 cards fixed; 197 cards differ from the starting set (165 there).
+- **More than one deck per class from the map:** each round added 3–6 region decks beside the
+  classes' best, and against the mix 1–5 regions per class came within 2 points of its best.
+- **Meadow is still left out** (class mean 36.3%, 0.2% of the final mix), as in part 2 (38.4%), and
+  the heuristic check left out Bog instead. Meadow did lead round 4 on two cheap Clover cards; one
+  mana each on them dropped it out of the mix. Moss was the weak class for most rounds (best
+  responses −2.1 to +1.3 against the mix in rounds 1–3) and recovered to 48.9% by the end.
+- **Some group prices haven't settled:** draw actions went 4.15 → 4.64 → 4.09 → 4.81 → 5.23 → 5.72
+  and damage actions 4.81 → 5.87 → 6.37 → 5.81. Five rounds swing rather than converge for these
+  groups: a smaller step in later rounds would show whether they have a fixed point.
+
+Run: `data/price_loop/set_1000_cr_v8_loop/` (`final.json`, each round's table and map, the
+repriced set); log `PythonServer/data/price_loop_cr_v8_loop.log`.
+
 ## Training findings
 
 - **The eval curve flattens, slowly rising.** v6b's 100-game evals averaged a score (held-out and
