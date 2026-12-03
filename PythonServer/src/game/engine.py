@@ -130,6 +130,11 @@ class Game:
             value += sum(m.get("value", 1) for _, _, m in self._statics_on(uid) if m.get("keyword") == name)
         return value if KEYWORDS[name] else min(value, 1)
 
+    def buffed(self, uid: int) -> bool:
+        """Has a lasting bonus from an ability ("grown"): a buff, not a "this turn" bonus or a static."""
+        return any(e.kind == "stat" and e.value > 0 and e.expires_turn is None and e.source is None
+                   for e in self._effects_on(uid))
+
     def frozen(self, uid: int) -> bool:
         """An ability stops this unit attacking until the end of its owner's next turn."""
         return any(e.uid == uid and e.kind == "freeze" for e in self.state.effects)
@@ -186,6 +191,9 @@ class Game:
         zone = f.get("zone", "play")
         return ((c.zone in SEEN_ZONES if zone == "any" else c.zone == ZONES[zone])
                 and (not f.get("played_this_turn") or c.played_turn == self.state.turn)
+                and (not f.get("drawn_this_turn") or c.drawn_turn == self.state.turn)
+                and (not f.get("defeated_this_turn") or c.defeated_turn == self.state.turn)
+                and (not f.get("buffed") or self.buffed(uid))
                 and (f.get("type", "unit") == "any" or c.card.type == f.get("type", "unit"))
                 and (owner == "any" or (c.owner == controller) == (owner == "you"))
                 and ("trait" not in f or f["trait"] in c.card.traits)
@@ -305,6 +313,9 @@ class Game:
                 s.pending.append(Continuation("end_turn", (p,)))
                 for uid in ps.play:
                     self._trigger(uid, "end_of_turn")
+                for q in (p, 1 - p):
+                    for uid in s.players[q].play:
+                        self._trigger(uid, "end_of_each_turn")
             case ActionType.CHOOSE_TARGET | ActionType.ACCEPT | ActionType.DECLINE | ActionType.CHOOSE_OPTION:
                 self._decide(action)
 
@@ -436,8 +447,12 @@ class Game:
         dest = Zone.HAND if len(ps.hand) < self.config.max_hand else Zone.DISCARD  # a full hand burns the card
         self._zone_lists(p)[dest].append(uid)
         self.card(uid).zone = dest
+        self.card(uid).drawn_turn = self.state.turn
         if self._result:
             self._result.moves.append(Move(uid, p, Zone.DECK, dest))
+        if dest == Zone.HAND:
+            for other in ps.play:
+                self._trigger(other, "card_drawn")
 
     def _pay(self, p: int, cost: int):
         ps = self.state.players[p]
@@ -572,6 +587,8 @@ class Game:
                     self._damage(attacker, to_attacker)
                     self._damage(defender, to_defender)
                     self._check_defeats()
+                if self.card(attacker).zone == Zone.PLAY:
+                    self._trigger(attacker, "attack_survived")
             case "end_turn":
                 self._end_turn(*step.args)
             case "draw":
@@ -641,7 +658,8 @@ class Game:
             return amount
         if "per" in amount:
             return min(amount["cap"], amount.get("k", 1) * len(self.candidates(amount["per"], controller, source)))
-        bound = [u for u in (bindings or {}).get(amount["stat_of"], []) if self.card(u).zone == Zone.PLAY]
+        bound = [source] if amount["stat_of"] == "this" else (bindings or {}).get(amount["stat_of"], [])
+        bound = [u for u in bound if self.card(u).zone == Zone.PLAY]
         return self.stat(bound[0], amount["stat"]) if bound else 0
 
     def _condition(self, cond: dict | None, controller: int, source: int, bindings: dict | None = None) -> bool:
@@ -701,9 +719,19 @@ class Game:
                     if step["delta"] * amount:
                         self._add_effect(lasting(t, kind="stat", stat=step["stat"], value=step["delta"] * amount))
                 case "buff":  # lasts until the unit leaves play; a scaling amount multiplies it
+                    gained = False
                     for stat in ("power", "health"):
                         if step[stat] * amount:
                             self._add_effect(ActiveEffect("stat", t, stat=stat, value=step[stat] * amount))
+                            gained = True
+                    if gained:
+                        for other in s.players[self.card(t).owner].play:
+                            if other != t:
+                                self._trigger(other, "ally_buffed", about=t)
+                case "weaken" | "decay":  # a lasting loss: the opposite of a buff (decay is on this unit)
+                    for stat in ("power", "health"):
+                        if step[stat] * amount:
+                            self._add_effect(ActiveEffect("stat", t, stat=stat, value=-step[stat] * amount))
                 case "grant_keyword":
                     self._add_effect(lasting(t, kind="keyword", keyword=step["keyword"], value=step.get("value", 1)))
                 case "draw":
@@ -807,6 +835,7 @@ class Game:
         if self._result:
             self._result.defeated.append(uid)
         self._move(uid, Zone.DISCARD)
+        self.card(uid).defeated_turn = self.state.turn
         self._trigger(uid, "on_defeated")
         for other in self.state.players[1 - owner].play:
             self._trigger(other, "opposing_defeated")

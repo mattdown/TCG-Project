@@ -55,6 +55,7 @@ FEATURES = (
     + ["op:summon", "token_power", "token_health"]
     + [f"event:{e}" for e in TRIGGERS if e not in FIRST_EVENTS]
     + ["chooser:random", "filter:keyword", "filter:played", "filter:any_zone"]
+    + ["op:weaken", "op:decay", "filter:drawn", "filter:defeated", "filter:buffed", "amount_stat_of"]
 )
 INDEX = {name: i for i, name in enumerate(FEATURES)}
 NODE_DIM = len(FEATURES)
@@ -86,6 +87,9 @@ def _filter(vec: np.ndarray, f: dict):
     _set(vec, "filter:keyword", float("keyword" in f))
     _set(vec, "filter:played", float(bool(f.get("played_this_turn"))))
     _set(vec, "filter:any_zone", float(f.get("zone") == "any"))
+    _set(vec, "filter:drawn", float(bool(f.get("drawn_this_turn"))))
+    _set(vec, "filter:defeated", float(bool(f.get("defeated_this_turn"))))
+    _set(vec, "filter:buffed", float(bool(f.get("buffed"))))
 
 
 def _condition(vec: np.ndarray, cond: dict | None) -> dict | None:
@@ -111,6 +115,9 @@ def _amount(vec: np.ndarray, amount) -> dict | None:
         _set(vec, "amount", amount.get("k", 1) / 5)
         _set(vec, "amount_cap", amount["cap"] / 5)
         return amount["per"]
+    elif isinstance(amount, dict) and "stat_of" in amount:  # "equal to this unit's power"
+        _set(vec, "amount_stat_of")
+        _set(vec, f"stat:{amount['stat']}")
     return None
 
 
@@ -129,9 +136,10 @@ def _effect(vec: np.ndarray, step: dict) -> list[dict]:
         for keyword, value in token.get("keywords", {}).items():
             _set(vec, f"keyword:{keyword}")
             _set(vec, "keyword_value", value / 3)
-    if step["effect"] == "buff":
-        _set(vec, "buff_power", step["power"] / 3)
-        _set(vec, "buff_health", step["health"] / 3)
+    if step["effect"] in ("buff", "weaken", "decay"):  # a loss reads as a negative buff
+        sign = 1 if step["effect"] == "buff" else -1
+        _set(vec, "buff_power", sign * step["power"] / 3)
+        _set(vec, "buff_health", sign * step["health"] / 3)
         _set(vec, "duration:permanent")
     if "keyword" in step:
         _set(vec, f"keyword:{step['keyword']}")

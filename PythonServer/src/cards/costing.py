@@ -27,7 +27,9 @@ REMOVE_ALL_DAMAGE = 3  # treated as removing this much
 # narrowed (its rate here is that divided by narrowed "when played", 0.73).
 TRIGGER_USES = {"on_play": 1.0, "on_defeated": 0.77, "on_attack_hero": 0.43, "on_attack": 0.79,
                 "start_of_turn": 0.64, "end_of_turn": 1.31, "another_played": 0.33, "opposing_defeated": 1.26,
-                "ally_defeated": 0.87, "damaged": 0.43, "action_played": 0.51, "token_summoned": 0.32}
+                "ally_defeated": 0.87, "damaged": 0.43, "action_played": 0.51, "token_summoned": 0.32,
+                # The second grammar batch, measured with v8 (`experiments.py fire`, set_1000_cbr, 2026-12-03).
+                "card_drawn": 1.28, "attack_survived": 0.77, "ally_buffed": 0.10, "end_of_each_turn": 1.82}
 NARROW_FACTOR = 0.5  # per condition or restriction (quality.narrowing): each about halved the hits measured
 IF_FACTOR = 0.5  # "if it was defeated, …"
 CHOICE_PREMIUM = 1.1  # a choose one is worth a little more than its best option: you pick the one that fits
@@ -57,8 +59,12 @@ def effect_value(step: dict, card_type: str | None = None) -> float:
         value = BUFF_VALUE * (step["power"] + step["health"]) * _amount(step.get("amount"))
     elif op == "summon":  # a body in play, like a unit's own stats and keywords
         token = step["token"]
-        value = step["amount"] * (BUFF_VALUE * (token["power"] + token["health"])
-                                  + keyword_value(token.get("keywords", {})))
+        value = _amount(step["amount"]) * (BUFF_VALUE * (token["power"] + token["health"])
+                                           + keyword_value(token.get("keywords", {})))
+    elif op == "weaken":  # a lasting point taken from an enemy unit is worth what a buff point gives
+        value = BUFF_VALUE * (step["power"] + step["health"]) * _amount(step.get("amount"))
+    elif op == "decay":  # a drawback: the points this unit loses, priced below zero
+        value = -BUFF_VALUE * (step["power"] + step["health"])
     elif op == "grant_keyword":
         value = KEYWORD_VALUE[step["keyword"]] * step.get("value", 1) * 0.5  # for one turn
     else:
@@ -84,7 +90,10 @@ def steps_value(steps: list, card_type: str | None = None, random_names: frozens
         elif "effect" in step:
             target = step["target"]
             random_ = isinstance(target, dict) and target.get("ref") in random_names
-            scale = scales.get(f"{card_type}, {step['effect']}", 1.0) if scales is not None else 1.0
+            # Decay's price is below zero, where a group scale would work backwards (a lower price, more stats):
+            # it keeps the table's price and per-card fixes adjust its cards.
+            scale = (scales.get(f"{card_type}, {step['effect']}", 1.0)
+                     if scales is not None and step["effect"] != "decay" else 1.0)
             total += effect_value(step, card_type) * (RANDOM_TARGET if random_ else 1.0) * scale
         elif "if" in step:
             total += IF_FACTOR * steps_value(step["then"], card_type, random_names, scales)
@@ -123,7 +132,7 @@ def ability_value(ability: dict, card_type: str | None = None, scales: dict[str,
         value *= NARROW_FACTOR ** narrowing(ability)
     elif kind == "triggered":
         value *= TRIGGER_USES[ability["trigger"]["event"]] * NARROW_FACTOR ** narrowing(ability)
-    return max(value, 0.5)
+    return value if value < 0 else max(value, 0.5)  # below zero only for a drawback (decay)
 
 
 # What a card pays for its ability, as a share of the rough value above: units pay in stats,
@@ -134,7 +143,7 @@ def ability_value(ability: dict, card_type: str | None = None, scales: dict[str,
 # whose actions were swapped for vanilla units (actions) at about these shares. The learned cost
 # model replaces both.
 PRICE_SCALE = {"unit": 0.4, "action": 0.2}
-STAT_RATE = ("buff", "summon")
+STAT_RATE = ("buff", "summon", "weaken", "decay")
 
 
 # Each group's own correction on top: the price at which a deck with 10 cards of the group ties

@@ -182,7 +182,9 @@ Step       := choose(count, chooser, Filter, optional?) as Name    // decision p
             | repeat(n) Steps                                // a random choice and one effect, n times (split damage)
 Effect     := op(Amount?, Target, [Duration])
             | buff(power +n, health +n, Target)              // lasting, until the unit leaves play
-            | summon(n, Token)                               // tokens enter play for you, fresh
+            | weaken(power −n, health −n, Target)            // a lasting loss on enemy units: the opposite of buff
+            | decay(power −1 | health −1, this)              // a drawback: this unit loses a stat on a repeating trigger
+            | summon(Amount, Token)                          // tokens enter play for you, fresh
 Token      := {name, power, health, keyword?, trait?}       // a unit defined inside the ability (src/cards/tokens.py)
 Target     := Name | this | all(Filter) | you | opponent | owner_of(Name)
 Trigger    := event + source (this | Filter)
@@ -192,8 +194,9 @@ Modifier   := Subject gets stat ±Amount [while Condition]
             | Subject gains Keyword [while Condition]
             | cost(−1) for Filter
 Subject    := this | all(Filter)
-Amount     := n | k per count(Filter), up to cap | stat_of(Name)
-Filter     := {type?, owner?, zone?, trait?, cost_cmp?, damaged?, keyword?, played_this_turn?, not_this?}
+Amount     := n | k per count(Filter), up to cap | stat_of(Name | this)
+Filter     := {type?, owner?, zone?, trait?, cost_cmp?, damaged?, keyword?, played_this_turn?, drawn_this_turn?,
+               defeated_this_turn?, buffed?, not_this?}   // buffed: has a lasting bonus ("grown")
                                                              // zone: play | hand | discard | any (not the deck)
 Duration   := this_turn | until_your_next_turn | until_their_next_turn | while_this_in_play | permanent
 ```
@@ -204,7 +207,9 @@ choices and `cost_cmp` aren't built yet: see "What the generator can say" in
 [ability-generation.md](ability-generation.md). Triggers (events) are when played, attacking,
 attacking the hero, defeated, start and end of your turn, another of your units played, an enemy
 unit defeated, another of your units defeated, this unit takes damage and survives, you play an
-action, and you summon a token.
+action, you summon a token, you draw a card, this unit attacks and survives, another of your units gets
+a lasting bonus, and the end of each turn (both players'). Cards remember the turn they were played,
+drawn and defeated, which is what "this turn" filters read.
 
 **Randomness.** A random choice (`chooser: random`) is made by the engine's seeded random numbers,
 not by a player, so it never becomes a decision. Previews of an action (the network's
@@ -250,7 +255,13 @@ card is accepted:
   - Health never changes for one turn: "this turn" bonuses and penalties are power only, and
     health comes from lasting buffs. A unit never heals itself whenever it's damaged, and health
     never scales with the number of damaged units.
-  - "When you summon a token" never summons (it would trigger itself).
+  - An ability never sets off its own trigger: "when you summon a token" never summons, "when you
+    draw a card" never draws, and "when another of your units gets a lasting bonus" never buffs.
+  - "At the end of each turn" has no "this turn" bonuses or keyword grants: they would end at once or
+    on the wrong player's turn.
+  - Decay is a whole ability on a repeating trigger (start or end of turn, end of each turn, when this
+    attacks), priced below zero so the unit gets more stats; a unit that loses health this way needs at
+    least 3. An amount equal to this unit's stat needs a repeating trigger, so the unit can have grown.
   - Granted Guard and Armor protect against the opponent, so they last until the start of
     your next turn. Granted Duelist lasts this turn. Charge and Elusive are never granted:
     they only matter before a unit first acts.
@@ -373,7 +384,7 @@ One heterogeneous graph per player per decision point (`torch_geometric.data.Het
 | Node type | Features |
 |---|---|
 | `card` (each card instance that is visible) | card embedding from the card encoder (cost, power, health, keywords; no aspect, since aspects are only colours for now) + zone, attacked, damage, fresh, hidden (Elusive), frozen, owner (relative: you / opponent) |
-| `ability` (`src/graph/abilities.py`): one per step of each visible card's abilities: `entry`, `choose`, `may`, `choose_one`, `if`, `effect`, `end`, and one `modifier` per static modifier | node kind + ability kind + trigger event + condition + parameters (op, amount, scaling, stat and delta, buff power and health, token power and health, keyword, duration, target kind, count, chooser) + the fields of the node's Filter, numbers normalised; a flag on the node currently being resolved. 90 features; new ones are appended, so older checkpoints load with zero weights for them |
+| `ability` (`src/graph/abilities.py`): one per step of each visible card's abilities: `entry`, `choose`, `may`, `choose_one`, `if`, `effect`, `end`, and one `modifier` per static modifier | node kind + ability kind + trigger event + condition + parameters (op, amount, scaling, stat and delta, buff power and health, token power and health, keyword, duration, target kind, count, chooser) + the fields of the node's Filter, numbers normalised; a flag on the node currently being resolved. 102 features; new ones are appended, so older checkpoints load with zero weights for them. Weaken and decay read as negative buff amounts |
 | `player` (you, opponent): the heroes | health, mana, crystals, hand size, deck size, units and how many can attack, Spare Spore, fatigue, aspect (the class, once aspects are classes) |
 | `global` | turn number, phase, whose turn |
 | actions (scored by the policy head, not graph nodes) | action type, actor, target, context and option nodes, plus **action outcomes**: the action tried on a copy of the game, keeping only what's visible on the board (damage dealt and taken, units defeated and summoned, stat changes, hero damage and healing, win or loss). Ending the turn, the mulligan and Spare Spore aren't tried |

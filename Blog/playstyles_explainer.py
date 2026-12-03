@@ -90,6 +90,16 @@ READABLE = {
     ("Step pattern", "choose_one"): "“choose one”",
     ("Starting cost", 1): "cheap cards", ("Starting cost", 2): "cheap cards",
     ("Starting cost", 4): "4–5 mana cards", ("Starting cost", 5): "4–5 mana cards",
+    # The second grammar batch (2026-12-03).
+    ("Effect", "weaken"): "lasting losses on enemy units", ("Trigger", "card_drawn"): "“when you draw a card”",
+    ("Trigger", "attack_survived"): "“after this attacks and survives”",
+    ("Trigger", "ally_buffed"): "“when another unit of yours grows”", ("Trigger", "end_of_each_turn"): "“at the end of each turn”",
+    ("Count what", "buffed"): "“for each grown unit”", ("Count what", "defeated"): "“for each unit defeated this turn”",
+    ("Count what", "drawn"): "“for each card you drew this turn”", ("Condition", "buffed"): "“if you have N grown units”",
+    ("Condition", "defeated"): "“if a unit was defeated this turn”", ("Target", "this"): "units that grow themselves",
+    ("Equal to this unit's stat?", "yes"): "“equal to this unit's power”", ("Stat", "both"): "lords of both stats",
+    ("Lord of", "all your units"): "lords of all your units", ("Step pattern", "decay"): "big units that fade",
+    ("How many", "one for each"): "“summon one for each…”", ("How many", "two"): "summoning pairs",
 }
 
 
@@ -104,6 +114,8 @@ def leans(style: str) -> tuple[list[str], list[str]]:
     sig, lean = [], []
     for label, options in cls.OFFSETS[style].items():
         for option, factor in options.items():
+            if factor < 1:  # a lean away from an option ("when played" for growth) isn't something the style makes
+                continue
             text = readable(label, option)
             target = sig if factor >= cls.SIGNATURE else lean
             if text not in sig and text not in lean:

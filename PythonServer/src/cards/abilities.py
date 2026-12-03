@@ -27,7 +27,7 @@ import random
 from src.cards.quality import quality_problems
 from src.cards.trace import Tracer
 from src.cards.theme import JOBS, TOKEN_NAMES
-from src.game.terms import KEYWORD_NAMES, KEYWORDS, keyword_text
+from src.game.terms import KEYWORD_NAMES, KEYWORDS, TERMS, keyword_text
 
 TRAITS = JOBS  # traits are jobs (docs/theme.md)
 HELPS, HURTS = "helps", "hurts"
@@ -49,10 +49,12 @@ EFFECTS = {
     "damage_hero": ("player", HURTS, (1, 3)),
     "gain_crystal": ("player", HELPS, None),
     "summon": ("player", HELPS, None),  # puts tokens (src/cards/tokens.py) into play: the amount is how many
+    "weaken": ("unit", HURTS, None),  # lasting −power / −health on enemy units: the opposite of a buff
+    "decay": ("unit", None, None),  # a lasting loss on this unit from a repeating trigger: a drawback that buys stats
 }
 EFFECT_WEIGHTS = {"deal_damage": 10, "remove_damage": 3, "defeat": 2, "return_to_hand": 3, "freeze": 4,
                   "modify_stat": 8, "buff": 6, "grant_keyword": 4, "draw": 8, "discard": 3, "heal_hero": 5, "damage_hero": 5,
-                  "gain_crystal": 2, "summon": 6}
+                  "gain_crystal": 2, "summon": 6, "weaken": 4, "decay": 0}  # decay only comes from its own step pattern
 OWN_JOB = 0.75  # chance a job reference is the unit's own job
 # An action is only its ability and spends a whole card, so its numbers run higher: amounts start
 # one above the effect's range and go ACTION_EXTRA above it; stat bonuses and tokens grow too.
@@ -68,17 +70,31 @@ GRANT_DURATION = {"guard": "until_your_next_turn", "elusive": "until_your_next_t
 DURATION_TEXT = {"this_turn": "this turn", "until_your_next_turn": "until the start of your next turn"}
 TRIGGERS = {"on_play": 10, "on_attack_hero": 3, "on_attack": 3, "on_defeated": 3, "start_of_turn": 3, "end_of_turn": 2,
             "another_played": 2, "opposing_defeated": 2, "ally_defeated": 2, "damaged": 2, "action_played": 2,
-            "token_summoned": 2}
+            "token_summoned": 2, "card_drawn": 2, "attack_survived": 2, "ally_buffed": 2, "end_of_each_turn": 1}
+# Triggers that fire once per card at most; the others repeat while the unit is in play, so a buff or a stat
+# from them grows the unit.
+ONCE = ("on_play", "on_defeated")
+# A "this turn" effect would end as soon as these resolve.
+TURN_END = ("end_of_turn", "end_of_each_turn")
+# Repeating triggers a decaying unit loses stats on ("this unit loses 1 health at the end of your turn").
+DECAY_TRIGGERS = ("start_of_turn", "end_of_turn", "end_of_each_turn", "on_attack")
 # What a scaling amount can count (_count_filter), and how often each comes up.
-COUNTS = {"job": 4, "damaged": 2, "keyword": 2, "hand": 1, "played": 2}
+COUNTS = {"job": 4, "damaged": 2, "keyword": 2, "hand": 1, "played": 2, "defeated": 2, "drawn": 2, "buffed": 2}
 COUNTED_KEYWORDS = ("guard", "armor", "duelist", "charge")
 PLAYED = {"owner": "you", "played_this_turn": True, "zone": "any", "type": "any"}  # cards you played this turn
+DRAWN = {"owner": "you", "drawn_this_turn": True, "zone": "any", "type": "any"}  # cards you drew this turn
+BUFFED = {"owner": "you", "buffed": True}  # your units with a lasting bonus ("grown")
 SITUATIONS = ("attacking", "defending", "damaged")
 SPLIT_MAX = 5  # damage split at random: up to this many points (more on actions)
 RESTRICTING = {"cost_max", "damaged"}  # filter fields that limit how strong a defeat target can be
+# Effects whose amount can be one of this unit's stats ("deal damage equal to this unit's power"): the
+# payoff for a unit that grows.
+STAT_AMOUNTS = {"deal_damage": "power", "damage_hero": "power", "heal_hero": "health"}
 
 
 def polarity(step: dict) -> str:
+    if step["effect"] == "decay":
+        return HURTS
     _, pol, _ = EFFECTS[step["effect"]]
     if pol is None:
         return HELPS if step["delta"] > 0 else HURTS
@@ -148,6 +164,8 @@ class AbilitySampler:
                 trigger["filter"] = {"owner": "you", "zone": "discard"}  # it's left play by the time it triggers
                 if t.chance("Only units of one job?", 0.5):
                     trigger["filter"]["trait"] = self._job("Which job")
+            elif event == "ally_buffed" and t.chance("Only units of one job?", 0.4):
+                trigger["filter"] = {"owner": "you", "trait": self._job("Which job")}
         return trigger
 
     def _job(self, label: str) -> str:
@@ -177,13 +195,21 @@ class AbilitySampler:
 
     def _condition(self) -> dict:
         t = self.trace
-        kind = t.weighted("Condition", {"count": 3, "played": 2, "behind_on_health": 1})
+        kind = t.weighted("Condition", {"count": 3, "played": 2, "behind_on_health": 1, "defeated": 1, "buffed": 1})
         if kind == "count":
             return {"count": {"owner": "you", "trait": self._job("Count which job"), "not_this": True},
                     "at_least": t.choice("At least", (2, 3))}
         if kind == "played":
             return {"count": {**PLAYED, "not_this": True}, "at_least": t.choice("At least", (2, 3))}
+        if kind == "defeated":
+            return {"count": self._defeated_filter("Count whose defeated units"), "at_least": t.choice("At least", (1, 2))}
+        if kind == "buffed":
+            return {"count": {**BUFFED, "not_this": True}, "at_least": t.choice("At least", (2, 3))}
         return {"behind_on_health": True}
+
+    def _defeated_filter(self, label: str) -> dict:
+        return {"owner": self.trace.choice(label, ("you", "opponent", "any")), "zone": "discard",
+                "defeated_this_turn": True}
 
     def _count_filter(self, health: bool = False) -> dict:
         """What a scaling amount counts. Not damaged units for a health bonus: damage that buys
@@ -199,10 +225,16 @@ class AbilitySampler:
             return {"owner": "you", "keyword": t.choice("Count your units with", COUNTED_KEYWORDS)}
         if kind == "hand":
             return {"owner": "you", "zone": "hand", "type": "any"}
+        if kind == "defeated":
+            return self._defeated_filter("Count whose units defeated this turn")
+        if kind == "drawn":
+            return dict(DRAWN)
+        if kind == "buffed":
+            return {**BUFFED, **({"not_this": True} if self.card_type == "unit" else {})}
         return {**PLAYED, **({"not_this": True} if self.card_type == "action" else {})}
 
-    def _scaling(self, health: bool = False) -> dict:
-        return {"per": self._count_filter(health), "k": 1, "cap": self.trace.choice("Up to", (3, 4, 5))}
+    def _scaling(self, health: bool = False, cap: tuple = (3, 4, 5)) -> dict:
+        return {"per": self._count_filter(health), "k": 1, "cap": self.trace.choice("Up to", cap)}
 
     def _filter(self, owner: str, extra_chance: float = 0.35) -> dict:
         t = self.trace
@@ -230,9 +262,18 @@ class AbilitySampler:
     def _steps(self, ability: dict) -> list:
         t = self.trace
         action = ability["kind"] == "on_resolve"
+        event = ability.get("trigger", {}).get("event")
+        can_decay = event in DECAY_TRIGGERS and not ability.get("condition")
         pattern = t.weighted("Step pattern", {"single": 7, "double": 3, "follow_up": 3, "may": 0 if action else 3,
-                                              "choose_one": 2},
-                             "no \"you may\" on actions: you play an action to use it" if action else "")
+                                              "choose_one": 2, "decay": 1.5 if can_decay else 0},
+                             "; ".join(w for w, on in (("no \"you may\" on actions: you play an action to use it", action),
+                                                       ("decay needs a repeating trigger and no condition", not can_decay))
+                                       if on))
+        if pattern == "decay":
+            with t.section("decay"):
+                stat = t.weighted("Loses", {"power": 1, "health": 2})
+                return [{"effect": "decay", "target": "this", "power": int(stat == "power"),
+                         "health": int(stat == "health")}]
         if pattern == "single":
             with t.section("effect"):
                 return self._effect(ability)
@@ -275,12 +316,18 @@ class AbilitySampler:
     def _effect(self, ability: dict, op: str | None = None, player_only=False, helps_only=False, choose=False,
                 strong=False, exclude: str | None = None) -> list:
         t = self.trace
-        loop = ability.get("trigger", {}).get("event") == "token_summoned"
+        event = ability.get("trigger", {}).get("event")
+        # An effect that would set off its own trigger again: summons on "when you summon a token", draws on
+        # "when you draw", buffs on "when one of your units gets a buff".
+        loop = {"token_summoned": "summon", "card_drawn": "draw", "ally_buffed": "buff"}.get(event)
+        no_turn_bonus = event == "end_of_each_turn"  # a "this turn" bonus would end at once (or on their turn)
         options = {o: (w if (not player_only or EFFECTS[o][0] == "player") and (not helps_only or EFFECTS[o][1] != HURTS)
-                       and o != exclude and not (loop and o == "summon") else 0)
+                       and o != exclude and o != loop
+                       and not (no_turn_bonus and o in ("modify_stat", "grant_keyword")) else 0)
                    for o, w in EFFECT_WEIGHTS.items()}
         why = [w for w, on in (("player effects only", player_only), ("helpful effects only", helps_only),
-                               (f"not {exclude} again", exclude), ("no summons: they'd trigger it again", loop)) if on]
+                               (f"not {exclude} again", exclude), (f"no {loop}: it would set off the trigger again", loop),
+                               ("no \"this turn\" bonuses at the end of each turn", no_turn_bonus)) if on]
         if op:
             t.fixed("Effect", op, "this step pattern always deals damage first")
         else:
@@ -298,8 +345,8 @@ class AbilitySampler:
             pol = HELPS if sign > 0 else HURTS
             if t.chance("Scale with a count instead?", 0.15):
                 step.update(delta=sign, amount=self._scaling())
-        elif op == "buff":
-            shape = t.weighted("Buff", {"power": 2, "health": 2, "both": 3})
+        elif op in ("buff", "weaken"):
+            shape = t.weighted("Buff" if op == "buff" else "Weaken", {"power": 2, "health": 2, "both": 3})
             big = strong or self.card_type == "action"
             n = t.small("By", 1 + (self.card_type == "action"), (3 if big else 2) + (self.card_type == "action"),
                         "an action spends a whole card" if self.card_type == "action" else "")
@@ -311,7 +358,10 @@ class AbilitySampler:
             step["token"] = self._token()
             action = self.card_type == "action"
             small = step["token"]["power"] + step["token"]["health"] <= 3 + action
-            step["amount"] = 2 if small and t.chance("Two of them?", 0.5 if action else 0.35) else 1
+            how_many = t.weighted("How many", {"one": 1.0, "two": (1.0 if action else 0.55) if small else 0,
+                                               "one for each": 0.35 if small else 0},
+                                  "" if small else "only small tokens come in pairs or more")
+            step["amount"] = {"one": 1, "two": 2}.get(how_many) or self._scaling(cap=(2, 3))
         elif op == "grant_keyword":
             keyword, value = t.choice("Keyword", GRANTABLE_KEYWORDS)
             step.update(keyword=keyword, value=value, duration=GRANT_DURATION[keyword])
@@ -328,6 +378,10 @@ class AbilitySampler:
                 step["amount"] = "all"
             elif op in ("deal_damage", "draw", "heal_hero") and t.chance("Scale with a count instead?", 0.15):
                 step["amount"] = self._scaling()
+            elif (op in STAT_AMOUNTS and self.card_type == "unit" and ability.get("kind") == "triggered"
+                  and event not in ONCE
+                  and t.weighted("Equal to this unit's stat?", {"no": 7, "yes": 1}) == "yes"):
+                step["amount"] = {"stat_of": "this", "stat": STAT_AMOUNTS[op]}
 
         side = "you" if pol == HELPS else "opponent"
         if kind == "player":
@@ -352,7 +406,9 @@ class AbilitySampler:
                 how = t.weighted("Target", {"choose": 3, "random": 1}, "defeat always targets a restricted unit"
                                  if op == "defeat" else "the follow-up needs a unit to refer to")
             else:
-                how = t.weighted("Target", {"choose": 6, "random": 2, "all": 2, "this": 2 if can_use_this else 0,
+                grows = op == "buff" and event not in ONCE  # a unit that grows: a buff on itself from a repeating trigger
+                how = t.weighted("Target", {"choose": 6, "random": 2, "all": 2,
+                                            "this": (6 if grows else 2) if can_use_this else 0,
                                             "split": 3 if can_split else 0},
                                  "" if can_use_this else "'this' isn't possible here")
             if how == "split":
@@ -367,6 +423,9 @@ class AbilitySampler:
                 if isinstance(step.get("amount"), int) and op == "deal_damage" and step["amount"] > 2:
                     t.fixed("Amount", 2, "area damage stays small")
                     step["amount"] = 2
+                if op == "weaken" and step["power"] + step["health"] > 2:
+                    t.fixed("By", 1, "an area loss stays small")
+                    step.update(power=min(step["power"], 1), health=min(step["health"], 1))
                 return [step]
             name = "it" if not any(n == "it" for n, _ in self.names) else "other"
             self.names.append((name, side))
@@ -396,8 +455,14 @@ class AbilitySampler:
             return {"condition": {"this_is": situation},
                     "modifiers": [{"subject": "this", "stat": stat, "amount": amount}]}
         if kind == "lord":
-            return {"condition": None, "modifiers": [{"subject": {"all": {"owner": "you", "trait": trait, "not_this": True}},
-                                                      "stat": t.choice("Stat", ("power", "health")), "amount": 1}]}
+            # +1 to one stat, or to both; usually for one job, sometimes for all your other units.
+            who = {"owner": "you", "not_this": True}
+            if t.weighted("Lord of", {"one job": 3, "all your units": 1}) == "one job":
+                who["trait"] = trait
+            stats = {"power": ("power",), "health": ("health",), "both": ("power", "health")}[
+                t.weighted("Stat", {"power": 2, "health": 2, "both": 2})]
+            return {"condition": None, "modifiers": [{"subject": {"all": who}, "stat": stat, "amount": 1}
+                                                     for stat in stats]}
         if kind == "self_keyword":
             condition = t.choice("While", ({"this_is": "damaged"},
                                            {"count": {"owner": "you", "trait": trait, "not_this": True}, "at_least": 2}))
@@ -479,6 +544,23 @@ def validate(ability: dict, card_type: str = "unit") -> list[str]:
             problems.append("this unit heals whenever it's damaged")
         if event == "token_summoned" and op == "summon":
             problems.append("summons tokens whenever you summon a token")
+        if event == "card_drawn" and op == "draw":
+            problems.append("draws whenever you draw")
+        if event == "ally_buffed" and op == "buff":
+            problems.append("buffs whenever one of your units gets a buff")
+        if event == "end_of_each_turn" and op in ("modify_stat", "grant_keyword"):
+            problems.append("a temporary effect at the end of each turn ends at once or on the wrong turn")
+        if isinstance(amount, dict) and "stat_of" in amount:
+            if amount["stat_of"] == "this" and (card_type != "unit" or ability["kind"] != "triggered" or event in ONCE):
+                problems.append("an amount from this unit's stat needs a unit with a repeating trigger")
+            if op not in STAT_AMOUNTS:
+                problems.append(f"{op} can't take its amount from a stat")
+        if op == "decay":
+            if target != "this" or card_type != "unit":
+                problems.append("decay is a loss on this unit")
+            if event not in DECAY_TRIGGERS or len(ability["steps"]) != 1:
+                problems.append("decay is the whole ability, on a repeating trigger")
+            return
         if op == "grant_keyword":
             if step["keyword"] in ("charge", "elusive"):
                 problems.append(f"{step['keyword']} can't be granted (it only matters before a unit first acts)")
@@ -509,7 +591,7 @@ def validate(ability: dict, card_type: str = "unit") -> list[str]:
         top = rng_[1] + ACTION_EXTRA * (card_type == "action") if rng_ else None
         if isinstance(amount, int) and rng_ and not rng_[0] <= amount <= top:
             problems.append(f"{op} amount {amount} outside {rng_}")
-        if isinstance(amount, dict) and "cap" not in amount:
+        if isinstance(amount, dict) and "per" in amount and "cap" not in amount:
             problems.append("scaling amount without a cap")
 
     event = ability.get("trigger", {}).get("event")
@@ -547,6 +629,9 @@ def card_problems(card_type: str, health: int, keywords: dict, abilities) -> lis
                 or any(e["effect"] == "remove_damage" for e in on_this)
                 or ability.get("trigger", {}).get("event") == "damaged"):
             problems.append("only matters once this unit is damaged, but 1 damage defeats it")
+        # Decay that takes the last of its health in a turn or two is a unit that barely exists.
+        if any(e["effect"] == "decay" and e["health"] for e in effects) and health < 3:
+            problems.append("loses health every turn but has under 3 to lose")
         # Keywords without a number don't stack, so giving this unit one it already has does nothing.
         given = [m for m in ability.get("modifiers", []) if m.get("subject") == "this" and "keyword" in m]
         given += [e for e in on_this if e["effect"] == "grant_keyword"]
@@ -587,6 +672,8 @@ def _adjectives(f: dict) -> str:
         words.append("other")
     if f.get("damaged"):
         words.append("damaged")
+    if f.get("buffed"):
+        words.append(TERMS["buffed"])
     if f.get("trait"):
         words.append(f["trait"])
     return " ".join(words)
@@ -615,6 +702,11 @@ def _all_phrase(f: dict) -> str:
 def _count_phrase(f: dict) -> str:
     if f.get("played_this_turn"):
         return f"each {'other ' if f.get('not_this') else ''}card you played this turn"
+    if f.get("drawn_this_turn"):
+        return "each card you drew this turn"
+    if f.get("defeated_this_turn"):
+        return {"you": "each of your units defeated this turn", "opponent": "each enemy unit defeated this turn",
+                "any": "each unit defeated this turn"}[f["owner"]]
     if f.get("zone") == "hand":
         return "each card in your hand"
     adj = _adjectives(f)
@@ -649,9 +741,16 @@ def _among_phrase(f: dict) -> str:
 
 
 def _amount_suffix(amount, unit_word: str = "") -> str:
-    if isinstance(amount, dict):
+    if isinstance(amount, dict) and "per" in amount:
         return f" for each {_count_phrase(amount['per']).removeprefix('each ')} (up to {amount['cap']}{unit_word})"
     return ""
+
+
+def _stat_amount(amount) -> str | None:
+    """"this unit's power", for an amount equal to one of this unit's stats."""
+    if isinstance(amount, dict) and amount.get("stat_of") == "this":
+        return f"this unit's {amount['stat']}"
+    return None
 
 
 def _token_text(token: dict, n: int) -> str:
@@ -697,17 +796,23 @@ class Renderer:
                 cards = "a card" if n == 1 else f"{n} cards"
                 return f"Discard {cards}." if you else f"Your opponent discards {cards} at random."
             if op == "heal_hero":
+                if stat := _stat_amount(amount):
+                    return f"Heal your hero for as much as {stat}."
                 return f"Heal your hero for {n if isinstance(amount, int) else 1}{_amount_suffix(amount)}."
             if op == "damage_hero":
+                if stat := _stat_amount(amount):
+                    return f"Deal damage equal to {stat} to {'your' if you else 'the enemy'} hero."
                 return f"Deal {n} damage to {'your' if you else 'the enemy'} hero."
             if op == "summon":
-                return f"Summon {_token_text(s['token'], n)}."
+                return f"Summon {_token_text(s['token'], n)}{_amount_suffix(amount)}."
             return "Gain an empty mana crystal."
 
         t, plural = self.target(s["target"])
         s_ = "" if plural else "s"
         its = "their" if plural else "its"
         if op == "deal_damage":
+            if stat := _stat_amount(amount):
+                return f"Deal damage equal to {stat} to {t}."
             n = amount if isinstance(amount, int) else 1
             return f"Deal {n} damage to {t}{_amount_suffix(amount)}."
         if op == "remove_damage":
@@ -725,6 +830,9 @@ class Renderer:
         if op == "buff":
             gains = " and ".join(f"+{s[stat]} {stat}" for stat in ("power", "health") if s[stat])
             return f"{_cap(t)} get{s_} {gains}{_amount_suffix(amount)}."
+        if op in ("weaken", "decay"):
+            losses = " and ".join(f"{s[stat]} {stat}" for stat in ("power", "health") if s[stat])
+            return f"{_cap(t)} lose{s_} {losses}{_amount_suffix(amount)}."
         if op == "grant_keyword":
             duration = DURATION_TEXT[s.get("duration", "this_turn")]
             return f"{_cap(t)} gain{s_} {keyword_text(s['keyword'], s.get('value', 1))} {duration}."
@@ -759,6 +867,11 @@ def _condition_text(c: dict, card_type: str) -> str:
         f = c["count"]
         if f.get("played_this_turn"):
             return f"you've played {c['at_least']} or more {'other ' if f.get('not_this') else ''}cards this turn"
+        if f.get("defeated_this_turn"):
+            whose = {"you": "of your units", "opponent": "enemy units", "any": "units"}[f["owner"]]
+            n = c["at_least"]
+            return (f"{'a unit' if f['owner'] == 'any' else 'an enemy unit' if f['owner'] == 'opponent' else 'one of your units'}"
+                    " was defeated this turn" if n == 1 else f"{n} or more {whose} were defeated this turn")
         return f"you have {c['at_least']} or more {_adjectives(f)} units in play"
     if "behind_on_health" in c:
         return "your hero has less health than the enemy hero"
@@ -779,12 +892,21 @@ def _trigger_text(t: dict) -> str:
         "damaged": "Whenever this unit takes damage and survives",
         "action_played": "Whenever you play an action",
         "token_summoned": "Whenever you summon a token",
+        "card_drawn": "Whenever you draw a card",
+        "attack_survived": "After this unit attacks, if it survives",
+        "ally_buffed": f"Whenever another of your {t.get('filter', {}).get('trait', '') + ' ' if t.get('filter', {}).get('trait') else ''}units gets a lasting bonus",
+        "end_of_each_turn": "At the end of each turn",
     }[t["event"]]
 
 
 def render(ability: dict, card_type: str = "unit") -> str:
     kind = ability["kind"]
     if kind == "static":
+        mods = ability["modifiers"]
+        if (len(mods) == 2 and all(m.get("stat") and m.get("amount") == 1 for m in mods)
+                and mods[0]["subject"] == mods[1]["subject"] and mods[0]["subject"] != "this"
+                and not ability.get("condition")):
+            return _cap(f"{_all_phrase(mods[0]['subject']['all'])} get +1 power and +1 health.")
         parts = []
         for m in ability["modifiers"]:
             cond = ability.get("condition")

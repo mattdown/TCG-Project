@@ -1532,6 +1532,93 @@ Part 2's run ended at 12.4 effective decks, 4.0 effective classes and a 62.1% be
 Run: `data/price_loop/set_1000_cr_v8_loop/` (`final.json`, each round's table and map, the
 repriced set); log `PythonServer/data/price_loop_cr_v8_loop.log`.
 
+### The second grammar batch, first half: a heuristic check (2026-12-03, `set_1000_cb`)
+
+Items 2, 3 and 5 of ability-generation.md and bigger lords (its log, 2026-12-03), meant to give the
+growth classes strong abilities. `set_1000_cb` is `generate_card_set(1000, seed=0, classes=True)` on
+the new grammar. Mean price of each class's ability cards (`costing.price` at `GROUP_SCALE`):
+
+| | Ember | Bog | Frost | Moss | Meadow | Glow |
+|---|---|---|---|---|---|---|
+| `set_1000_cr` | 1.87 | 1.85 | 1.33 | 1.02 | 1.47 | 1.57 |
+| `set_1000_cb` | 1.77 | 1.77 | 1.43 | 1.05 | 1.63 | 1.62 |
+
+Then the same quick loop as the `set_1000_cr` check above (heuristic, round 0 and 2 rounds, default
+settings, about 15 minutes). Class means against the table:
+
+| | Round 1, `cr` | Round 1, `cb` | Round 2, `cr` | Round 2, `cb` |
+|---|---|---|---|---|
+| Ember | 52.8% | 65.0% | 56.2% | 59.5% |
+| Frost | 51.9% | 55.8% | 54.0% | 51.5% |
+| Glow | 61.2% | 49.7% | 53.6% | 52.1% |
+| Meadow | 52.5% | 46.6% | 50.1% | 49.5% |
+| Bog | 35.1% | 43.9% | 37.4% | 45.4% |
+| Moss | 46.5% | 39.0% | 48.6% | 42.1% |
+
+Final table: 22.8 effective decks, 4.2 effective classes, best deck 61.4% (`cr`: 7.8, 2.7, 69.6%).
+
+- **The heuristic doesn't show the growth classes catching up:** Meadow is about where it was, and
+  Moss is lower (42.1% against 48.6% in round 2). The table is more even overall, mostly because
+  Bog rose.
+- **The heuristic is the wrong judge for growth:** it plays the most expensive card it can afford
+  and trades when it wins the fight, so it never plans a unit's growth or holds back a payoff. The
+  v8 tables already disagreed with it about which classes are weak (Meadow and Moss for v8, Bog for
+  the heuristic). It's also a different random set, so some of the change is the draw.
+- **Moss's prices barely moved** (1.02 to 1.05): it gets fewer of the new growth cards than Meadow,
+  since its other style (fortress) doesn't use them, and its lords are still about a fifth of its
+  ability cards.
+- Each growth class has about 5 self-growing units and 3–8 payoffs for growth ("whenever another of
+  your units gets a lasting bonus", "for each grown unit"); the new mechanics are a small share of a
+  class's cards.
+
+Next (roadmap): measure the new triggers' rates, fine-tune v8 on the new features, and judge the
+growth classes with v8. Run: `data/price_loop/set_1000_cb_loop_check/`; log
+`PythonServer/data/price_loop_cb_loop_check.log`.
+
+### Fine-tuning v8 on the second batch (2026-12-03, set_1000_cbr)
+
+v8 fine-tuned for 300 iterations on `set_1000_cbr` (`--init models/tcgnet_v8.pt --seed 5`, about
+75 min; log `PythonServer/data/train_v9.log`) as `tcgnet_v9`. 400 paired games on `heldout_200_cbr`
+(log `PythonServer/data/bench_v9_cbr.log`; the first draw of the set, before the fire rates below
+regenerated it):
+
+| | vs heuristic | vs v8 |
+|---|---|---|
+| v8 | 74.5% | |
+| v9 (final = best) | 72.0% | 46.0% |
+
+- **v8 already plays the new cards well:** its 74.5% equals its rate on `set_1000_cr`, even though
+  its weights for the six new ability features start at zero. Generalising from card features
+  works for this batch.
+- **The fine-tune didn't help:** v9 is a little worse on both measures (46% head to head is about 1.6
+  standard errors below even). The training evals stayed flat (67–74% on the held-out set). v8
+  stays the judge.
+
+### Fire rates for the second batch's triggers (2026-12-03, v8, `set_1000_cbr`, 800 games)
+
+`experiments.py fire`, as for P2's grammar: hits per card played, relative to an un-narrowed "when
+played" unit (1.12 hits a play); narrowed rows relative to narrowed "when played" (0.62).
+
+| Trigger | Played | Measured | Narrowed | Guessed |
+|---|---|---|---|---|
+| card_drawn | 101 | 1.28 | 1.21 | 1.4 |
+| attack_survived | 139 | 0.77 | 0.73 | 0.5 |
+| ally_buffed | 178 | 0.10 | 0.02 | 0.3 |
+| end_of_each_turn | 84 | 1.82 | 0.84 | 2.4 |
+
+- **"Whenever another of your units gets a lasting bonus" almost never fires:** 4% of the units
+  played saw it once: lasting buffs on your other units are rare, on random decks at least. It's
+  priced as a tenth of a use now, so these cards are cheap, but they're also nearly blank: the
+  growth classes need more buffs to feed it, or a trigger that's easier to meet.
+- Surviving an attack is more common than guessed (0.77, close to "on attack"'s 0.87). Each turn's
+  end is a bit under twice a turn's own end, since units die between the two.
+- The old triggers moved under v8 too (end of turn 1.57 against 1.31, damaged 0.90 against 0.43,
+  ally defeated 0.39 against 0.87), but on 60–500 plays each; left as they are.
+
+`costing.TRIGGER_USES` takes the four measured rates; `set_1000_cb`, `heldout_200_cb` and their
+repriced `_cbr` copies were regenerated with them (every draw changes, so it's a new set: 261 and
+66 cards repriced). Log: `PythonServer/data/fire_v8cb.log`.
+
 ## Training findings
 
 - **The eval curve flattens, slowly rising.** v6b's 100-game evals averaged a score (held-out and

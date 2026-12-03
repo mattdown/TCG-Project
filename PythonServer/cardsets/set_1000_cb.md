@@ -1,0 +1,1779 @@
+# set_1000: checklist
+
+1000 cards (unit 543, keywords 197, action 232, vanilla 28; seed 0, jobs: Scholar, Miner, Baker, Lamplighter, Chef, Postman). 9001 draws from the grammar; stopped at: variety 2325, card 2948, quality 2524, duplicate 202, grammar 2. Costs are rough (src/cards/costing.py).
+
+- [ ] **S1-001 Ghost Chef – Reporting for Duty** (cost 2, 1 power · 3 health, Moss)
+  - When you play this unit, if you have 2 or more other Postman units in play, heal your hero for 5.
+- [ ] **S1-002 Porcini Baker – No Time to Wait** (cost 5, 4 power · 6 health, Meadow)
+  - Whenever this unit attacks, gain an empty mana crystal.
+- [ ] **S1-003 Inkcap Lamplighter – Old Habits** (cost 4, 2 power · 7 health, Frost)
+  - While this unit is damaged, it has Duelist +2.
+- [ ] **S1-004 Puffball Lamplighter – Tough Skin** (cost 6, 3 power · 6 health, Armor +1, Guard, Neutral)
+- [ ] **S1-005 Marsh Pummel** (cost 2, action, Bog)
+  - Deal 5 damage to chosen enemy unit.
+- [ ] **S1-006 Truffle Lamplighter – Rises to the Occasion** (cost 2, 1 power · 4 health, Glow)
+  - While this unit is defending, it gets +1 health for each Lamplighter unit in play (up to +3).
+- [ ] **S1-007 Smoulder Insight** (cost 2, action, Ember)
+  - Draw 5 cards.
+- [ ] **S1-008 Mire Rot** (cost 1, action, Bog)
+  - Chosen damaged enemy unit loses 2 power and 2 health.
+- [ ] **S1-009 Icicle Volley** (cost 1, action, Frost)
+  - Deal 2 damage to chosen enemy unit. If it was defeated, draw 3 cards.
+- [ ] **S1-010 Porcini Scholar – Plated** (cost 6, 3 power · 5 health, Armor +2, Neutral)
+- [ ] **S1-011 Porcini Lamplighter – In a Hurry** (cost 7, 8 power · 5 health, Charge, Neutral)
+- [ ] **S1-012 Portobello Miner – Holds the Line** (cost 9, 8 power · 9 health, Guard, Neutral)
+- [ ] **S1-013 Button Miner – Mean Streak** (cost 3, 1 power · 3 health, Duelist +3, Glow)
+  - While this unit is attacking, it gets +1 power for each of your Miner units (up to +3).
+- [ ] **S1-014 Turkey-tail Baker – Big Family** (cost 2, 1 power · 3 health, Meadow)
+  - Whenever this unit attacks, if you have 3 or more other Baker units in play, summon a 3/1 Mycelium Mite.
+- [ ] **S1-015 Cinder Pelting** (cost 1, action, Ember)
+  - Deal 6 damage to chosen damaged enemy unit.
+- [ ] **S1-016 Shiitake Lamplighter – Leaves Something Behind** (cost 3, 1 power · 2 health, Moss)
+  - When this unit is defeated, deal 4 damage to chosen enemy unit. If it was defeated, heal your hero for 5.
+- [ ] **S1-017 Inkcap Chef – Stubborn Streak** (cost 4, 5 power · 4 health, Frost)
+  - While this unit is attacking, it gets +1 power for each Chef unit in play (up to +4).
+- [ ] **S1-018 Turkey-tail Postman – Stands Tall** (cost 3, 5 power · 2 health, Bog)
+  - While this unit is attacking, it gets +1 power.
+- [ ] **S1-019 Enoki Baker – Turning Up** (cost 5, 3 power · 5 health, Guard, Neutral)
+  - When you play this unit, deal 1 damage to chosen enemy unit with cost 4 or less. If it was defeated, heal your hero for 5.
+- [ ] **S1-020 Shiitake Lamplighter – Seed Saver** (cost 1, 1 power · 1 health, Moss)
+  - After this unit attacks, if it survives, you may deal 2 damage to another chosen unit of yours. If you do, gain an empty mana crystal.
+- [ ] **S1-021 Portobello Chef – Padded Coat** (cost 6, 4 power · 4 health, Armor +2, Neutral)
+- [ ] **S1-022 Cinder Thump** (cost 1, action, Ember)
+  - Deal 1 damage to chosen enemy unit for each other card you played this turn (up to 3). If it was defeated, draw 4 cards.
+- [ ] **S1-023 Inkcap Chef – Rush Job** (cost 4, 5 power · 2 health, Charge, Neutral)
+- [ ] **S1-024 Ghost Miner – Captain of the Crew** (cost 3, 2 power · 3 health, Charge, Neutral)
+  - Your other Miner units get +1 power.
+- [ ] **S1-025 Shiitake Postman – Shortcut Taker** (cost 3, 3 power · 2 health, Neutral)
+  - Whenever this unit attacks the enemy hero, if an enemy unit was defeated this turn, heal your hero for 2.
+- [ ] **S1-026 Firefly Colony** (cost 2, action, Glow)
+  - Summon a 3/1 Toadstool Tot for each unit defeated this turn (up to 3).
+- [ ] **S1-027 Fly-agaric Miner – Last Bloom** (cost 3, 5 power · 3 health, Meadow)
+  - Whenever this unit attacks, this unit loses 1 power.
+- [ ] **S1-028 Truffle Chef – Thick Stalk** (cost 2, 1 power · 4 health, Frost)
+  - While this unit is attacking, it gets +1 power for each Postman unit in play (up to +4).
+- [ ] **S1-029 Morel Baker – Heads for Home** (cost 3, 2 power · 1 health, Duelist +2, Neutral)
+  - Whenever this unit attacks the enemy hero, if you've played 2 or more other cards this turn, you may deal 3 damage to your hero. If you do, draw a card for each of your units defeated this turn (up to 3).
+- [ ] **S1-030 Morel Scholar – Stubborn Streak** (cost 3, 2 power · 4 health, Charge, Ember)
+  - While this unit is attacking, it gets +2 power.
+- [ ] **S1-031 Root Thump** (cost 2, action, Moss)
+  - Deal 6 damage split at random among enemy units.
+- [ ] **S1-032 Fly-agaric Baker – Coupon Clipper** (cost 5, 3 power · 8 health, Meadow)
+  - Postman cards you play cost 1 less.
+- [ ] **S1-033 Turkey-tail Scholar – Two for One** (cost 5, 7 power · 4 health, Glow)
+  - Miner cards you play cost 1 less.
+- [ ] **S1-034 Truffle Scholar – Rush Job** (cost 4, 1 power · 6 health, Charge, Neutral)
+- [ ] **S1-035 Murk Pelting** (cost 1, action, Bog)
+  - Deal 5 damage to chosen damaged enemy unit. If it was defeated, draw 5 cards.
+- [ ] **S1-036 Bog Forecast** (cost 1, action, Bog)
+  - Draw 3 cards.
+- [ ] **S1-037 Ghost Chef – Picks Fights** (cost 8, 10 power · 3 health, Duelist +3, Neutral)
+- [ ] **S1-038 Waxcap Baker – Bounces Back** (cost 4, 5 power · 3 health, Moss)
+  - Whenever this unit takes damage and survives, remove 1 damage from another chosen unit of yours.
+- [ ] **S1-039 Turkey-tail Postman – Sneaky Swipe** (cost 5, 2 power · 5 health, Ember)
+  - When you play this unit, your opponent discards 2 cards at random.
+- [ ] **S1-040 Shiitake Miner – Light on Feet** (cost 4, 5 power · 3 health, Duelist +1, Glow)
+  - While you have 2 or more other Miner units in play, this unit has Duelist +2.
+- [ ] **S1-041 Hayfield Colony** (cost 2, action, Meadow)
+  - Summon a 1/2 Spore Cloud with Guard for each of your Chef units (up to 2).
+- [ ] **S1-042 Porcini Chef – Fights Dirty** (cost 3, 2 power · 4 health, Guard, Frost)
+  - While this unit is attacking, it gets +1 power.
+- [ ] **S1-043 Cinder Ambush** (cost 1, action, Ember)
+  - Deal 2 damage to chosen enemy unit. If it was defeated, summon a 2/1 Toadstool Tot.
+- [ ] **S1-044 Honey Scholar – Mean Streak** (cost 1, 1 power · 2 health, Frost)
+  - While this unit is attacking, it gets +2 power.
+- [ ] **S1-045 Turkey-tail Postman – Part-Timer** (cost 6, 5 power · 7 health, Neutral)
+- [ ] **S1-046 Glow Forecast** (cost 1, action, Glow)
+  - Draw 3 cards.
+- [ ] **S1-047 Enoki Baker – Knows the Ropes** (cost 3, 2 power · 5 health, Meadow)
+  - While you have 2 or more other Baker units in play, this unit has Duelist +2.
+- [ ] **S1-048 Waxcap Postman – First Out the Door** (cost 5, 6 power · 3 health, Charge, Neutral)
+- [ ] **S1-049 Turkey-tail Baker – New in Town** (cost 5, 2 power · 8 health, Moss)
+  - When you play this unit, defeat chosen damaged enemy unit.
+- [ ] **S1-050 Murk Barrage** (cost 2, action, Bog)
+  - Deal 4 damage to a random enemy unit. If it was defeated, draw 5 cards.
+- [ ] **S1-051 Button Lamplighter – Light on Feet** (cost 4, 3 power · 5 health, Guard, Moss)
+  - While this unit is damaged, it has Duelist +2.
+- [ ] **S1-052 Bonfire Barrage** (cost 3, action, Ember)
+  - Deal 6 damage to a random enemy unit. If it was defeated, summon two 1/2 Buttons.
+- [ ] **S1-053 Inkcap Chef – Do Over** (cost 3, 2 power · 1 health, Duelist +2, Bog)
+  - Whenever this unit attacks, return all damaged enemy units to their owners’ hands.
+- [ ] **S1-054 Honey Postman – Off Like a Shot** (cost 5, 5 power · 1 health, Charge, Duelist +3, Neutral)
+- [ ] **S1-055 Truffle Chef – Gatekeeper** (cost 5, 4 power · 5 health, Guard, Neutral)
+- [ ] **S1-056 Enoki Chef – In a Hurry** (cost 7, 7 power · 6 health, Charge, Neutral)
+- [ ] **S1-057 Truffle Miner – Mean Streak** (cost 5, 7 power · 4 health, Meadow)
+  - While this unit is attacking, it gets +1 power.
+- [ ] **S1-058 Chanterelle Lamplighter – Holds the Line** (cost 3, 2 power · 3 health, Guard, Neutral)
+- [ ] **S1-059 Icicle Thump** (cost 1, action, Frost)
+  - Deal 3 damage to chosen enemy unit. If it was defeated, heal your hero for 3.
+- [ ] **S1-060 Turkey-tail Lamplighter – Knows the Ropes** (cost 4, 1 power · 7 health, Neutral)
+  - While this unit is damaged, it has Guard.
+- [ ] **S1-061 Chanterelle Chef – Retired (Mostly)** (cost 2, 2 power · 2 health, Neutral)
+- [ ] **S1-062 Starlit Gossip** (cost 1, action, Glow)
+  - Draw 4 cards.
+- [ ] **S1-063 Ghost Baker – Rolling Up Sleeves** (cost 5, 3 power · 7 health, Glow)
+  - Whenever this unit attacks, if 2 or more of your units were defeated this turn, another chosen unit of yours gets +1 power this turn.
+- [ ] **S1-064 Portobello Miner – Proud Teacher** (cost 3, 1 power · 4 health, Neutral)
+  - Your other units get +1 power.
+- [ ] **S1-065 Morel Lamplighter – Reporting for Duty** (cost 4, 2 power · 6 health, Frost)
+  - When you play this unit, deal 1 damage to a random enemy unit. If it was defeated, heal your hero for 3.
+- [ ] **S1-066 Button Postman – Off Like a Shot** (cost 7, 5 power · 8 health, Charge, Neutral)
+- [ ] **S1-067 Fly-agaric Baker – Turning Up** (cost 3, 1 power · 4 health, Moss)
+  - When you play this unit, deal 3 damage to chosen enemy unit with cost 3 or less.
+- [ ] **S1-068 Puffball Postman – Hard Cap** (cost 3, 2 power · 4 health, Neutral)
+  - While this unit is attacking, it gets +1 power.
+- [ ] **S1-069 Button Baker – Deep Roots** (cost 4, 5 power · 1 health, Duelist +2, Meadow)
+  - When you play this unit, gain an empty mana crystal.
+- [ ] **S1-070 Cinder Gossip** (cost 1, action, Ember)
+  - Draw 4 cards.
+- [ ] **S1-071 Portobello Chef – Holds the Line** (cost 4, 4 power · 3 health, Guard, Neutral)
+- [ ] **S1-072 Honey Chef – Spoiling for a Duel** (cost 2, 2 power · 1 health, Duelist +1, Neutral)
+- [ ] **S1-073 Ghost Baker – Full Speed** (cost 2, 2 power · 1 health, Charge, Neutral)
+- [ ] **S1-074 Murk Volley** (cost 1, action, Bog)
+  - Deal 2 damage to chosen enemy unit. If it was defeated, draw 4 cards.
+- [ ] **S1-075 Enoki Chef – Trade Discount** (cost 3, 2 power · 4 health, Guard, Frost)
+  - Chef cards you play cost 1 less.
+- [ ] **S1-076 Bonfire Thump** (cost 1, action, Ember)
+  - Deal 2 damage to all enemy units.
+- [ ] **S1-077 Bog Pelting** (cost 1, action, Bog)
+  - Deal 3 damage to chosen enemy unit. If it was defeated, heal your hero for 5.
+- [ ] **S1-078 Ghost Baker – Union Leader** (cost 1, 1 power · 1 health, Meadow)
+  - Your other Baker units get +1 power and +1 health.
+- [ ] **S1-079 Firefly Letters** (cost 1, action, Glow)
+  - Draw 3 cards.
+- [ ] **S1-080 Moss Feeding** (cost 1, action, Moss)
+  - Your damaged units get +1 power and +1 health for each enemy unit defeated this turn (up to 4).
+- [ ] **S1-081 Chanterelle Postman – Second Post** (cost 2, 2 power · 2 health, Bog)
+  - Whenever you draw a card, you may deal 3 damage to your hero. If you do, another chosen unit of yours gains Armor +1 until the start of your next turn.
+- [ ] **S1-082 Morel Scholar – Clocking Off** (cost 3, 2 power · 3 health, Ember)
+  - At the end of your turn, deal 1 damage to a random damaged enemy unit. If it was defeated, draw 3 cards.
+- [ ] **S1-083 Buttercup Nurture** (cost 1, action, Meadow)
+  - A random unit of yours gets +2 power and +2 health.
+- [ ] **S1-084 Enoki Miner – Hide and Seek** (cost 3, 3 power · 1 health, Elusive, Neutral)
+- [ ] **S1-085 Fly-agaric Chef – On a Roll** (cost 2, 2 power · 1 health, Neutral)
+  - Whenever this unit attacks, you may deal 2 damage to your hero. If you do, this unit gets +1 power this turn.
+- [ ] **S1-086 Ghost Baker – Weathered** (cost 6, 5 power · 5 health, Armor +1, Neutral)
+- [ ] **S1-087 Root Fortifying** (cost 1, action, Moss)
+  - Your units get +2 health.
+- [ ] **S1-088 Rime Thump** (cost 1, action, Frost)
+  - Deal 4 damage to chosen enemy unit.
+- [ ] **S1-089 Lantern Colony** (cost 2, action, Glow)
+  - Summon a 1/2 Sprout with Charge for each card you drew this turn (up to 2).
+- [ ] **S1-090 Snowcap Postman – Opening Shift** (cost 2, 1 power · 1 health, Duelist +2, Bog)
+  - At the start of your turn, deal 1 damage to chosen enemy unit. If it was defeated, draw a card.
+- [ ] **S1-091 Shiitake Postman – Understudy** (cost 7, 9 power · 5 health, Neutral)
+- [ ] **S1-092 Fly-agaric Miner – No Time to Lose** (cost 3, 2 power · 3 health, Charge, Neutral)
+- [ ] **S1-093 Honey Miner – Fresh Out of the Ground** (cost 2, 1 power · 3 health, Frost)
+  - When you play this unit, freeze chosen enemy unit with cost 4 or less: it can’t attack on its next turn.
+- [ ] **S1-094 Firefly Muster** (cost 2, action, Glow)
+  - Summon two 2/1 Fruiting Buds.
+- [ ] **S1-095 Honey Baker – Clocking Off** (cost 2, 1 power · 1 health, Armor +1, Meadow)
+  - At the end of your turn, heal your hero for as much as this unit's health.
+- [ ] **S1-096 Chanterelle Scholar – Off Like a Shot** (cost 4, 3 power · 4 health, Charge, Neutral)
+- [ ] **S1-097 Waxcap Scholar – Welcome Party** (cost 2, 1 power · 2 health, Neutral)
+  - Whenever you summon a token, choose one: • Deal 3 damage to the enemy hero. • Return chosen enemy unit to its owner’s hand.
+- [ ] **S1-098 Porcini Lamplighter – Captain of the Crew** (cost 4, 2 power · 1 health, Armor +2, Moss)
+  - Your other units get +1 power and +1 health.
+- [ ] **S1-099 Chanterelle Baker – Thick Cap** (cost 7, 3 power · 6 health, Armor +2, Guard, Neutral)
+- [ ] **S1-100 Ghost Chef – Steady Under Pressure** (cost 5, 5 power · 5 health, Charge, Ember)
+  - While this unit is attacking, it gets +1 power for each of your Scholar units (up to +3).
+- [ ] **S1-101 Honey Baker – Hard Shell** (cost 4, 1 power · 4 health, Armor +1, Guard, Neutral)
+- [ ] **S1-102 Waxcap Baker – Stands Guard** (cost 6, 4 power · 7 health, Guard, Neutral)
+- [ ] **S1-103 Truffle Lamplighter – Still Standing** (cost 4, 1 power · 3 health, Armor +2, Moss)
+  - After this unit attacks, if it survives, you may discard a card. If you do, summon a 1/2 Toadstool Tot.
+- [ ] **S1-104 Icicle Ambush** (cost 2, action, Frost)
+  - Deal 7 damage to a random enemy unit. If it was defeated, heal your hero for 4.
+- [ ] **S1-105 Portobello Chef – In a Hurry** (cost 10, 11 power · 8 health, Charge, Neutral)
+- [ ] **S1-106 Waxcap Postman – Tin Hat** (cost 5, 1 power · 6 health, Armor +1, Guard, Neutral)
+- [ ] **S1-107 Button Baker – Planting Season** (cost 5, 6 power · 1 health, Elusive, Neutral)
+  - When you play this unit, gain an empty mana crystal.
+- [ ] **S1-108 Oyster Scholar – Bigger Than Looks** (cost 5, 5 power · 4 health, Charge, Neutral)
+  - While this unit is attacking, it gets +1 power for each Scholar unit in play (up to +4).
+- [ ] **S1-109 Fly-agaric Chef – Fashionably Early** (cost 3, 1 power · 3 health, Bog)
+  - When you play this unit, deal 1 damage to all enemy units.
+- [ ] **S1-110 Enoki Chef – Sharp Tongue** (cost 5, 3 power · 6 health, Neutral)
+  - Whenever you play another Chef unit, deal 3 damage to chosen enemy unit. If it was defeated, summon two 1/1 Fruiting Buds.
+- [ ] **S1-111 Porcini Chef – Nursery Keeper** (cost 5, 3 power · 6 health, Guard, Meadow)
+  - Whenever you summon a token, if you have 2 or more other grown units in play, gain an empty mana crystal.
+- [ ] **S1-112 Cinder Almanac** (cost 1, action, Ember)
+  - Choose one: • Draw a card for each other card you played this turn (up to 5). • Deal 4 damage split at random among enemy units.
+- [ ] **S1-113 Starlit Spore Burst** (cost 2, action, Glow)
+  - Summon two 1/2 Sporelings.
+- [ ] **S1-114 Chanterelle Postman – Gatekeeper** (cost 2, 1 power · 2 health, Guard, Neutral)
+- [ ] **S1-115 Snowcap Lamplighter – Master of Disguise** (cost 3, 1 power · 3 health, Elusive, Neutral)
+- [ ] **S1-116 Puffball Scholar – Unflappable** (cost 5, 6 power · 5 health, Meadow)
+  - While this unit is attacking, it gets +1 power.
+- [ ] **S1-117 Bog Thump** (cost 1, action, Bog)
+  - Deal 2 damage to chosen enemy unit. If it was defeated, draw 2 cards.
+- [ ] **S1-118 Lion's-mane Chef – Closing Time** (cost 3, 2 power · 2 health, Guard, Frost)
+  - At the end of your turn, deal 2 damage to chosen damaged enemy unit. If it was defeated, heal your hero for as much as this unit's health.
+- [ ] **S1-119 Morel Lamplighter – Workshop Owner** (cost 4, 2 power · 6 health, Moss)
+  - Your other units get +1 power.
+- [ ] **S1-120 Fly-agaric Scholar – Straight for the Top** (cost 1, 1 power · 1 health, Ember)
+  - Whenever this unit attacks the enemy hero, draw 2 cards.
+- [ ] **S1-121 Honey Scholar – Big Family** (cost 3, 3 power · 2 health, Charge, Glow)
+  - At the start of your turn, if you have 2 or more other Scholar units in play, summon two 1/1 Scholar Cap Kids with Charge.
+- [ ] **S1-122 Morel Chef – Bigger Than Looks** (cost 4, 4 power · 5 health, Frost)
+  - While this unit is defending, it gets +1 health for each Chef unit in play (up to +4).
+- [ ] **S1-123 Bonfire Insight** (cost 1, action, Ember)
+  - Draw 4 cards.
+- [ ] **S1-124 Button Scholar – Bodyguard** (cost 5, 3 power · 6 health, Guard, Neutral)
+- [ ] **S1-125 Inkcap Scholar – Captain of the Crew** (cost 2, 1 power · 1 health, Elusive, Neutral)
+  - Your other Postman units get +1 health.
+- [ ] **S1-126 Lichen Growth** (cost 1, action, Moss)
+  - A chosen unit of yours gets +2 power and +2 health.
+- [ ] **S1-127 Murk Letters** (cost 1, action, Bog)
+  - Choose one: • Draw a card for each other card you played this turn (up to 4). • Draw 4 cards.
+- [ ] **S1-128 Honey Lamplighter – Full Speed** (cost 8, 7 power · 7 health, Charge, Guard, Neutral)
+- [ ] **S1-129 Chanterelle Postman – Rush Job** (cost 4, 4 power · 1 health, Charge, Duelist +2, Neutral)
+- [ ] **S1-130 Snowcap Postman – Old Soldier** (cost 4, 6 power · 1 health, Charge, Glow)
+  - After this unit attacks, if it survives, your other damaged units get +1 power this turn.
+- [ ] **S1-131 Meadow Sprouting** (cost 1, action, Meadow)
+  - Summon a 1/2 Button for each enemy unit defeated this turn (up to 2).
+- [ ] **S1-132 Cinder Sapping** (cost 1, action, Ember)
+  - Chosen damaged enemy unit loses 2 power and 2 health.
+- [ ] **S1-133 Morel Baker – Padded Coat** (cost 5, 2 power · 6 health, Armor +1, Neutral)
+- [ ] **S1-134 Morel Miner – Unflappable** (cost 4, 4 power · 4 health, Neutral)
+  - While this unit is defending, it gets +1 health for each Miner unit in play (up to +4).
+- [ ] **S1-135 Inkcap Postman – No Time to Lose** (cost 7, 5 power · 5 health, Charge, Duelist +3, Neutral)
+- [ ] **S1-136 Truffle Miner – Knuckle Duster** (cost 4, 4 power · 3 health, Duelist +1, Neutral)
+- [ ] **S1-137 Waxcap Miner – Picking a Fight** (cost 2, 1 power · 1 health, Armor +1, Meadow)
+  - Whenever this unit attacks, another chosen unit of yours with cost 4 or less gets +2 power.
+- [ ] **S1-138 Snowcap Baker – Foreman** (cost 5, 5 power · 6 health, Moss)
+  - Your other Chef units get +1 power.
+- [ ] **S1-139 Chanterelle Baker – Gatekeeper** (cost 10, 9 power · 10 health, Guard, Neutral)
+- [ ] **S1-140 Waxcap Baker – Trainee** (cost 2, 3 power · 1 health, Neutral)
+- [ ] **S1-141 Enoki Miner – Hard Cap** (cost 4, 5 power · 4 health, Glow)
+  - While this unit is attacking, it gets +1 power for each of your Miner units (up to +4).
+- [ ] **S1-142 Lion's-mane Chef – Head of the Guild** (cost 3, 4 power · 2 health, Frost)
+  - Your other Chef units get +1 power and +1 health.
+- [ ] **S1-143 Marsh Volley** (cost 1, action, Bog)
+  - Deal 5 damage to a random enemy unit.
+- [ ] **S1-144 Puffball Chef – Growing Season** (cost 2, 1 power · 2 health, Neutral)
+  - When you play this unit, a random other Chef unit of yours gets +1 power.
+- [ ] **S1-145 Moss Nurture** (cost 1, action, Moss)
+  - A chosen unit of yours gets +2 power and +2 health.
+- [ ] **S1-146 Puffball Baker – Shift Supervisor** (cost 4, 5 power · 2 health, Meadow)
+  - Your other units get +1 power and +1 health.
+- [ ] **S1-147 Murk Scouting** (cost 1, action, Bog)
+  - Choose one: • Draw 3 cards. • Your opponent discards 4 cards at random.
+- [ ] **S1-148 Porcini Baker – Reporting for Duty** (cost 3, 3 power · 3 health, Glow)
+  - When you play this unit, your other damaged units get +1 power and +1 health.
+- [ ] **S1-149 Button Chef – Unflappable** (cost 1, 2 power · 1 health, Frost)
+  - While this unit is attacking, it gets +1 power for each of your Chef units (up to +4).
+- [ ] **S1-150 Porcini Scholar – Stretching Out** (cost 1, 1 power · 1 health, Ember)
+  - Whenever this unit attacks, you may deal 2 damage to your hero. If you do, another chosen unit of yours gets +1 power this turn for each Scholar unit in play (up to 4).
+- [ ] **S1-151 Shiitake Chef – Thick Skin** (cost 3, 3 power · 2 health, Armor +1, Bog)
+  - While this unit is damaged, it has Duelist +1.
+- [ ] **S1-152 Snowcap Miner – Brawler** (cost 5, 3 power · 4 health, Duelist +3, Neutral)
+- [ ] **S1-153 Waxcap Chef – Quiet Feet** (cost 6, 6 power · 4 health, Elusive, Neutral)
+- [ ] **S1-154 Oyster Postman – Proud Teacher** (cost 4, 3 power · 4 health, Guard, Moss)
+  - Your other Postman units get +1 power and +1 health.
+- [ ] **S1-155 Button Baker – Hot off the Cart** (cost 2, 3 power · 1 health, Meadow)
+  - When you play this unit, your other damaged units get +1 power this turn for each of your Miner units (up to 4).
+- [ ] **S1-156 Enoki Miner – In the Fog** (cost 5, 3 power · 5 health, Elusive, Neutral)
+- [ ] **S1-157 Cinder Forecast** (cost 1, action, Ember)
+  - Draw 3 cards.
+- [ ] **S1-158 Ghost Chef – Full Speed** (cost 2, 1 power · 2 health, Charge, Neutral)
+- [ ] **S1-159 Snowcap Lamplighter – Knuckle Duster** (cost 7, 8 power · 3 health, Duelist +3, Neutral)
+- [ ] **S1-160 Enoki Lamplighter – Gets Back Up** (cost 5, 4 power · 5 health, Frost)
+  - Whenever this unit takes damage and survives, your opponent discards 2 cards at random.
+- [ ] **S1-161 Morel Miner – Grumbler** (cost 2, 2 power · 1 health, Charge, Glow)
+  - Whenever this unit attacks the enemy hero, deal 1 damage to the enemy hero.
+- [ ] **S1-162 Fly-agaric Baker – Captain of the Crew** (cost 3, 2 power · 3 health, Neutral)
+  - Your other units get +1 power.
+- [ ] **S1-163 Waxcap Miner – Bark Armour** (cost 6, 3 power · 4 health, Armor +1, Duelist +3, Neutral)
+- [ ] **S1-164 Lion's-mane Baker – Steady Under Pressure** (cost 2, 1 power · 4 health, Frost)
+  - While this unit is attacking, it gets +1 power for each of your Baker units (up to +3).
+- [ ] **S1-165 Ghost Postman – Fencing Champion** (cost 5, 4 power · 3 health, Duelist +3, Neutral)
+- [ ] **S1-166 Chanterelle Scholar – Spoilsport** (cost 2, 1 power · 2 health, Charge, Ember)
+  - When you play this unit, deal 1 damage to the enemy hero.
+- [ ] **S1-167 Bog Scouting** (cost 2, action, Bog)
+  - Choose one: • Draw 4 cards. • Deal 2 damage to all enemy units.
+- [ ] **S1-168 Enoki Lamplighter – Twilight Watch** (cost 3, 1 power · 1 health, Glow)
+  - At the end of your turn, choose one: • Summon a 2/2 Gill Grub. • Summon two 1/2 Lamplighter Fruiting Buds.
+- [ ] **S1-169 Oyster Baker – Comfort Food** (cost 3, 3 power · 3 health, Moss)
+  - When you play this unit, heal your hero for 3.
+- [ ] **S1-170 Oyster Lamplighter – Bargain Hunter** (cost 2, 2 power · 1 health, Duelist +2, Meadow)
+  - Miner cards you play cost 1 less.
+- [ ] **S1-171 Porcini Lamplighter – Battle Scarred** (cost 2, 1 power · 2 health, Armor +1, Moss)
+  - While you have 2 or more other Lamplighter units in play, this unit has Guard.
+- [ ] **S1-172 Button Scholar – Going Soft** (cost 3, 5 power · 3 health, Ember)
+  - At the start of your turn, this unit loses 1 power.
+- [ ] **S1-173 Ghost Baker – Village Favourite** (cost 4, 5 power · 3 health, Neutral)
+- [ ] **S1-174 Waxcap Chef – Fast Learner** (cost 3, 3 power · 1 health, Bog)
+  - Whenever you draw a card, choose one: • Your opponent discards a card at random. • Chosen enemy unit loses 2 health.
+- [ ] **S1-175 Puffball Postman – Rises to the Occasion** (cost 1, 1 power · 1 health, Charge, Meadow)
+  - While this unit is defending, it gets +1 health.
+- [ ] **S1-176 Morel Scholar – Inspiring Boss** (cost 2, 1 power · 2 health, Charge, Glow)
+  - Your other units get +1 health.
+- [ ] **S1-177 Puffball Postman – Battle Scarred** (cost 2, 1 power · 2 health, Armor +1, Frost)
+  - While this unit is damaged, it has Duelist +1.
+- [ ] **S1-178 Glow Gathering** (cost 1, action, Glow)
+  - Summon a 2/1 Sporeling for each Miner unit in play (up to 2).
+- [ ] **S1-179 Fly-agaric Chef – Lends a Hand** (cost 3, 4 power · 2 health, Frost)
+  - Whenever you draw a card, another chosen unit of yours gains Duelist +1 this turn.
+- [ ] **S1-180 Ember Scouting** (cost 1, action, Ember)
+  - Draw 3 cards.
+- [ ] **S1-181 Truffle Miner – Unflappable** (cost 2, 1 power · 4 health, Meadow)
+  - While this unit is defending, it gets +1 health for each of your Miner units (up to +4).
+- [ ] **S1-182 Chanterelle Lamplighter – Hard Cap** (cost 2, 2 power · 1 health, Elusive, Bog)
+  - While this unit is attacking, it gets +2 power.
+- [ ] **S1-183 Turkey-tail Lamplighter – Union Leader** (cost 5, 2 power · 9 health, Moss)
+  - Your other Lamplighter units get +1 health.
+- [ ] **S1-184 Snowcap Baker – Off Like a Shot** (cost 3, 1 power · 1 health, Charge, Duelist +3, Neutral)
+- [ ] **S1-185 Portobello Chef – Turning Up** (cost 4, 4 power · 4 health, Frost)
+  - When you play this unit, you may discard a card. If you do, another chosen unit of yours gets +1 power this turn for each of your damaged units (up to 5).
+- [ ] **S1-186 Morel Chef – Battle Scarred** (cost 5, 3 power · 3 health, Armor +2, Bog)
+  - Whenever this unit takes damage and survives, you may discard a card. If you do, draw 3 cards.
+- [ ] **S1-187 Lion's-mane Lamplighter – Thorn in the Side** (cost 3, 1 power · 2 health, Moss)
+  - When this unit is defeated, deal 4 damage to a random enemy unit. If it was defeated, heal your hero for 2.
+- [ ] **S1-188 Waxcap Baker – Village Favourite** (cost 1, 1 power · 1 health, Neutral)
+- [ ] **S1-189 Lion's-mane Miner – Thick Stalk** (cost 2, 3 power · 2 health, Meadow)
+  - While this unit is attacking, it gets +1 power.
+- [ ] **S1-190 Cinder Scouting** (cost 2, action, Ember)
+  - Draw 5 cards.
+- [ ] **S1-191 Glow Letters** (cost 1, action, Glow)
+  - Draw 3 cards.
+- [ ] **S1-192 Button Lamplighter – Final Word** (cost 2, 1 power · 3 health, Frost)
+  - When this unit is defeated, defeat chosen enemy unit with cost 2 or less.
+- [ ] **S1-193 Snowcap Miner – Weathered** (cost 4, 3 power · 1 health, Armor +2, Neutral)
+- [ ] **S1-194 Portobello Scholar – Holds the Line** (cost 8, 9 power · 6 health, Guard, Neutral)
+- [ ] **S1-195 Hayfield Gathering** (cost 2, action, Meadow)
+  - Summon a 2/1 Fruiting Bud for each Baker unit in play (up to 3).
+- [ ] **S1-196 Bog Ambush** (cost 1, action, Bog)
+  - Deal 2 damage to a random enemy unit. If it was defeated, draw a card for each card in your hand (up to 5).
+- [ ] **S1-197 Porcini Lamplighter – Party of Many** (cost 5, 3 power · 3 health, Armor +2, Moss)
+  - Whenever another of your units gets a lasting bonus, if you have 2 or more other Lamplighter units in play, summon a 1/1 Lamplighter Gill Grub.
+- [ ] **S1-198 Waxcap Chef – Letter Opener** (cost 5, 5 power · 3 health, Elusive, Ember)
+  - Whenever you play an action, if an enemy unit was defeated this turn, you may deal 2 damage to your hero. If you do, draw 2 cards.
+- [ ] **S1-199 Fly-agaric Scholar – In Their Memory** (cost 1, 1 power · 1 health, Glow)
+  - Whenever another of your Scholar units is defeated, summon a 1/3 Scholar Spore Cloud.
+- [ ] **S1-200 Puffball Postman – Stubborn Streak** (cost 1, 1 power · 1 health, Duelist +1, Ember)
+  - While this unit is attacking, it gets +1 power for each Postman unit in play (up to +3).
+- [ ] **S1-201 Clover Spore Burst** (cost 2, action, Meadow)
+  - Summon a 1/2 Gill Grub for each Miner unit in play (up to 3).
+- [ ] **S1-202 Mire Pelting** (cost 1, action, Bog)
+  - Deal 2 damage to chosen enemy unit. If it was defeated, draw a card for each card you drew this turn (up to 5).
+- [ ] **S1-203 Oyster Miner – All Hours** (cost 4, 3 power · 4 health, Neutral)
+  - At the end of each turn, remove all damage from this unit.
+- [ ] **S1-204 Inkcap Chef – Steady Under Pressure** (cost 5, 6 power · 4 health, Neutral)
+  - While this unit is defending, it gets +2 health.
+- [ ] **S1-205 Chanterelle Postman – Old Hand** (cost 5, 4 power · 5 health, Moss)
+  - Your other units get +1 power and +1 health.
+- [ ] **S1-206 Enoki Lamplighter – Never Backs Down** (cost 5, 4 power · 6 health, Frost)
+  - Whenever this unit attacks, chosen enemy unit gets −2 power this turn.
+- [ ] **S1-207 Morel Miner – Fights Dirty** (cost 4, 4 power · 2 health, Duelist +3, Glow)
+  - While this unit is attacking, it gets +1 power for each Miner unit in play (up to +4).
+- [ ] **S1-208 Moss Sting** (cost 2, action, Moss)
+  - Deal 7 damage split at random among enemy units.
+- [ ] **S1-209 Smoulder Pummel** (cost 1, action, Ember)
+  - Deal 1 damage to a random enemy unit for each card you drew this turn (up to 5). If it was defeated, draw a card for each of your units with Duelist (up to 4).
+- [ ] **S1-210 Enoki Baker – Green Thumb** (cost 4, 1 power · 2 health, Armor +2, Neutral)
+  - Whenever another of your units gets a lasting bonus, you may discard a card. If you do, gain an empty mana crystal.
+- [ ] **S1-211 Snowdrift Barrage** (cost 1, action, Frost)
+  - Deal 4 damage to chosen enemy unit with cost 4 or less. If it was defeated, draw 4 cards.
+- [ ] **S1-212 Morel Miner – Cast Iron** (cost 3, 1 power · 1 health, Armor +2, Neutral)
+- [ ] **S1-213 Oyster Chef – Pumped Up** (cost 2, 2 power · 1 health, Charge, Glow)
+  - Whenever this unit attacks, a random enemy unit gets −2 power this turn.
+- [ ] **S1-214 Lion's-mane Miner – Training Day** (cost 1, 1 power · 1 health, Meadow)
+  - Whenever this unit attacks, your other Miner units gain Armor +1 until the start of your next turn.
+- [ ] **S1-215 Murk Ambush** (cost 1, action, Bog)
+  - Deal 3 damage to a random enemy unit. If it was defeated, draw 3 cards.
+- [ ] **S1-216 Truffle Chef – Brave to a Fault** (cost 5, 4 power · 5 health, Frost)
+  - Whenever this unit attacks, deal 3 damage to chosen damaged enemy unit. If it was defeated, heal your hero for 2.
+- [ ] **S1-217 Ghost Scholar – Rush Job** (cost 3, 3 power · 2 health, Charge, Neutral)
+- [ ] **S1-218 Ember Almanac** (cost 1, action, Ember)
+  - Choose one: • Draw a card for each of your units with Charge (up to 5). • Draw 3 cards.
+- [ ] **S1-219 Inkcap Lamplighter – Spoiling for a Duel** (cost 7, 6 power · 6 health, Duelist +2, Neutral)
+- [ ] **S1-220 Lion's-mane Postman – Holds the Line** (cost 7, 4 power · 9 health, Guard, Neutral)
+- [ ] **S1-221 Shiitake Baker – Bouncer** (cost 7, 3 power · 10 health, Guard, Neutral)
+- [ ] **S1-222 Puffball Baker – Unflappable** (cost 3, 4 power · 3 health, Glow)
+  - While this unit is attacking, it gets +1 power.
+- [ ] **S1-223 Button Baker – Growth Spurt** (cost 2, 2 power · 1 health, Charge, Meadow)
+  - Whenever another of your Baker units gets a lasting bonus, a random enemy unit gets −1 power this turn.
+- [ ] **S1-224 Fly-agaric Lamplighter – Knows the Ropes** (cost 4, 6 power · 3 health, Moss)
+  - While you have 2 or more other Lamplighter units in play, this unit has Guard.
+- [ ] **S1-225 Portobello Lamplighter – Prickly Customer** (cost 4, 1 power · 1 health, Bog)
+  - Whenever an enemy unit is defeated, deal 4 damage to chosen enemy unit. If it was defeated, draw a card.
+- [ ] **S1-226 Morel Miner – Bigger Than Looks** (cost 5, 5 power · 6 health, Frost)
+  - While this unit is defending, it gets +1 health for each of your Miner units (up to +3).
+- [ ] **S1-227 Inkcap Lamplighter – Closing Time** (cost 5, 7 power · 5 health, Bog)
+  - At the end of your turn, this unit loses 1 health.
+- [ ] **S1-228 Lion's-mane Scholar – Deep Roots** (cost 3, 3 power · 3 health, Moss)
+  - Whenever this unit takes damage and survives, gain an empty mana crystal.
+- [ ] **S1-229 Puffball Postman – Rookie** (cost 2, 1 power · 3 health, Neutral)
+- [ ] **S1-230 Enoki Baker – Foreman** (cost 4, 1 power · 3 health, Armor +2, Meadow)
+  - Your other units get +1 power.
+- [ ] **S1-231 Morel Scholar – Thick Cap** (cost 4, 1 power · 2 health, Armor +2, Guard, Neutral)
+- [ ] **S1-232 Inkcap Lamplighter – Paperwork Pro** (cost 3, 2 power · 1 health, Elusive, Neutral)
+  - Whenever you play an action, draw a card.
+- [ ] **S1-233 Ember Sting** (cost 2, action, Ember)
+  - Deal 4 damage to chosen enemy unit. If it was defeated, draw 4 cards.
+- [ ] **S1-234 Ghost Scholar – Bigger Than Looks** (cost 2, 1 power · 1 health, Duelist +3, Glow)
+  - While this unit is defending, it gets +1 health for each of your Scholar units (up to +3).
+- [ ] **S1-235 Snowcap Chef – Stubborn Streak** (cost 2, 2 power · 2 health, Guard, Frost)
+  - While this unit is defending, it gets +1 health for each Chef unit in play (up to +4).
+- [ ] **S1-236 Lion's-mane Postman – Old Hand** (cost 1, 1 power · 1 health, Guard, Meadow)
+  - Your other Baker units get +1 health.
+- [ ] **S1-237 Enoki Miner – Mean Streak** (cost 4, 6 power · 3 health, Bog)
+  - While this unit is defending, it gets +1 health.
+- [ ] **S1-238 Puffball Miner – Grand Master** (cost 2, 2 power · 2 health, Glow)
+  - Your other Chef units get +1 power and +1 health.
+- [ ] **S1-239 Puffball Miner – Steady Hand** (cost 4, 2 power · 5 health, Guard, Moss)
+  - Whenever you summon a token, you may discard a card. If you do, heal your hero for 4.
+- [ ] **S1-240 Fly-agaric Miner – Running Start** (cost 8, 10 power · 5 health, Charge, Neutral)
+- [ ] **S1-241 Chanterelle Postman – Steady Under Pressure** (cost 1, 2 power · 1 health, Ember)
+  - While this unit is attacking, it gets +1 power for each of your Chef units (up to +3).
+- [ ] **S1-242 Honey Chef – Sturdy Cap** (cost 2, 2 power · 1 health, Neutral)
+  - When this unit is defeated, a random other Miner unit of yours gets +2 health.
+- [ ] **S1-243 Marsh Letters** (cost 1, action, Bog)
+  - Choose one: • Draw 2 cards. • Chosen damaged enemy unit loses 4 health.
+- [ ] **S1-244 Shiitake Chef – Rises to the Occasion** (cost 3, 2 power · 5 health, Moss)
+  - While this unit is attacking, it gets +1 power for each Chef unit in play (up to +3).
+- [ ] **S1-245 Puffball Chef – Working Late** (cost 4, 1 power · 2 health, Armor +1, Neutral)
+  - At the end of your turn, draw a card for each of your Chef units (up to 4).
+- [ ] **S1-246 Waxcap Scholar – Stubborn Streak** (cost 5, 7 power · 4 health, Glow)
+  - While this unit is attacking, it gets +1 power for each Scholar unit in play (up to +4).
+- [ ] **S1-247 Oyster Chef – Running Start** (cost 3, 3 power · 1 health, Charge, Guard, Neutral)
+- [ ] **S1-248 Ember Forecast** (cost 1, action, Ember)
+  - Draw 3 cards.
+- [ ] **S1-249 Inkcap Scholar – Cast Iron** (cost 5, 5 power · 3 health, Armor +1, Neutral)
+- [ ] **S1-250 Turkey-tail Baker – Team Spirit** (cost 2, 1 power · 1 health, Duelist +2, Meadow)
+  - Whenever another of your units gets a lasting bonus, gain an empty mana crystal.
+- [ ] **S1-251 Portobello Lamplighter – Burning Bright** (cost 2, 1 power · 3 health, Armor +1, Frost)
+  - Whenever this unit attacks, this unit loses 1 power.
+- [ ] **S1-252 Ghost Chef – Spoilsport** (cost 1, 1 power · 1 health, Glow)
+  - Whenever you play an action, deal 1 damage to the enemy hero.
+- [ ] **S1-253 Clover Gathering** (cost 3, action, Meadow)
+  - Summon a 1/3 Puffling with Charge for each of your Miner units (up to 3).
+- [ ] **S1-254 Inkcap Lamplighter – Off the Boat** (cost 3, 1 power · 1 health, Armor +2, Moss)
+  - When you play this unit, if you have 3 or more other Chef units in play, your other units gain Armor +1 until the start of your next turn.
+- [ ] **S1-255 Porcini Miner – Tin Hat** (cost 8, 3 power · 9 health, Armor +2, Neutral)
+- [ ] **S1-256 Enoki Postman – Stormcloud** (cost 3, 4 power · 3 health, Bog)
+  - All damaged enemy units get −1 power.
+- [ ] **S1-257 Portobello Baker – Thorn in the Side** (cost 4, 3 power · 5 health, Frost)
+  - Whenever this unit takes damage and survives, deal 3 damage to a random enemy unit with cost 4 or less.
+- [ ] **S1-258 Bonfire Sting** (cost 1, action, Ember)
+  - Deal 2 damage to chosen enemy unit. If it was defeated, draw 2 cards.
+- [ ] **S1-259 Clover Mulching** (cost 1, action, Meadow)
+  - Your units get +1 health for each of your Miner units (up to 4).
+- [ ] **S1-260 Truffle Scholar – Stands Tall** (cost 3, 5 power · 1 health, Duelist +1, Glow)
+  - While this unit is defending, it gets +1 health.
+- [ ] **S1-261 Button Baker – Spoiling for a Duel** (cost 3, 3 power · 1 health, Duelist +2, Neutral)
+- [ ] **S1-262 Chanterelle Chef – Stubborn Streak** (cost 2, 2 power · 1 health, Charge, Neutral)
+  - While this unit is attacking, it gets +2 power.
+- [ ] **S1-263 Snowdrift Pelting** (cost 1, action, Frost)
+  - Deal 2 damage to all enemy units.
+- [ ] **S1-264 Smoulder Ambush** (cost 1, action, Ember)
+  - Deal 6 damage to chosen enemy unit with cost 2 or less. If it was defeated, draw 2 cards.
+- [ ] **S1-265 Shiitake Chef – Lingering Gloom** (cost 2, 2 power · 1 health, Elusive, Bog)
+  - All damaged enemy units get −1 power.
+- [ ] **S1-266 Root Volley** (cost 3, action, Moss)
+  - Deal 7 damage to chosen enemy unit. If it was defeated, summon a 2/2 Spore Cloud.
+- [ ] **S1-267 Button Baker – Spore Spreader** (cost 5, 4 power · 4 health, Armor +1, Meadow)
+  - Whenever this unit takes damage and survives, summon a 1/1 Baker Puffling with Charge.
+- [ ] **S1-268 Inkcap Chef – Grits Its Gills** (cost 4, 4 power · 3 health, Bog)
+  - Whenever this unit takes damage and survives, deal 3 damage to a random enemy unit. If it was defeated, draw 2 cards.
+- [ ] **S1-269 Enoki Lamplighter – Head of the Guild** (cost 4, 3 power · 3 health, Neutral)
+  - Your other units get +1 power and +1 health.
+- [ ] **S1-270 Fly-agaric Scholar – Prickly Customer** (cost 2, 1 power · 3 health, Frost)
+  - At the start of your turn, deal 1 damage to chosen enemy unit with cost 4 or less. If it was defeated, heal your hero for as much as this unit's health.
+- [ ] **S1-271 Root Feeding** (cost 1, action, Moss)
+  - Your units get +2 power.
+- [ ] **S1-272 Bonfire Pummel** (cost 2, action, Ember)
+  - Deal 5 damage to chosen enemy unit. If it was defeated, draw a card for each unit defeated this turn (up to 3).
+- [ ] **S1-273 Inkcap Miner – Brings Friends** (cost 1, 1 power · 1 health, Glow)
+  - After this unit attacks, if it survives, if you have 2 or more other Miner units in play, you may deal 2 damage to your hero. If you do, summon a 2/1 Button for each unit defeated this turn (up to 2).
+- [ ] **S1-274 Shiitake Baker – Stout Defender** (cost 4, 3 power · 4 health, Guard, Neutral)
+- [ ] **S1-275 Shiitake Baker – Running Start** (cost 7, 9 power · 4 health, Charge, Neutral)
+- [ ] **S1-276 Puffball Baker – Fencing Champion** (cost 2, 1 power · 1 health, Duelist +2, Neutral)
+- [ ] **S1-277 Inkcap Baker – Stands Tall** (cost 2, 1 power · 2 health, Armor +1, Frost)
+  - While this unit is attacking, it gets +1 power for each of your Baker units (up to +4).
+- [ ] **S1-278 Murk Sting** (cost 1, action, Bog)
+  - Deal 3 damage to chosen enemy unit. If it was defeated, draw a card for each of your units defeated this turn (up to 4).
+- [ ] **S1-279 Shiitake Miner – Tough Critic** (cost 1, 1 power · 1 health, Glow)
+  - Whenever this unit attacks the enemy hero, if 2 or more of your units were defeated this turn, deal 3 damage to the enemy hero.
+- [ ] **S1-280 Hayfield Fortifying** (cost 2, action, Meadow)
+  - A random unit of yours gets +3 power and +3 health.
+- [ ] **S1-281 Ember Rot** (cost 2, action, Ember)
+  - All enemy units lose 1 power and 1 health.
+- [ ] **S1-282 Snowcap Lamplighter – Spiky Temper** (cost 2, 1 power · 1 health, Guard, Moss)
+  - At the start of your turn, deal 5 damage to a random damaged enemy unit. If it was defeated, heal your hero for 2.
+- [ ] **S1-283 Shiitake Lamplighter – Showing Off** (cost 3, 1 power · 5 health, Ember)
+  - Whenever this unit attacks, chosen damaged enemy unit gets −1 power this turn.
+- [ ] **S1-284 Puffball Scholar – Coupon Clipper** (cost 4, 6 power · 3 health, Meadow)
+  - Miner cards you play cost 1 less.
+- [ ] **S1-285 Mire Barrage** (cost 2, action, Bog)
+  - Deal 1 damage to chosen enemy unit for each unit defeated this turn (up to 5). If it was defeated, draw 5 cards.
+- [ ] **S1-286 Snowcap Chef – Doorstop** (cost 6, 5 power · 6 health, Guard, Neutral)
+- [ ] **S1-287 Lichen Feeding** (cost 1, action, Moss)
+  - A chosen unit of yours gets +4 health.
+- [ ] **S1-288 Ghost Baker – Bargain Hunter** (cost 4, 6 power · 2 health, Charge, Glow)
+  - Baker cards you play cost 1 less.
+- [ ] **S1-289 Snowdrift Ambush** (cost 1, action, Frost)
+  - Deal 6 damage to chosen enemy unit with cost 4 or less. If it was defeated, draw a card for each of your units with Duelist (up to 4).
+- [ ] **S1-290 Turkey-tail Scholar – New in Town** (cost 1, 1 power · 1 health, Ember)
+  - When you play this unit, if you have 2 or more other Scholar units in play, draw 3 cards.
+- [ ] **S1-291 Honey Baker – Little League Coach** (cost 5, 6 power · 3 health, Neutral)
+  - Whenever you summon a token, you may deal 2 damage to your hero. If you do, a random other unit of yours gets +1 power this turn.
+- [ ] **S1-292 Truffle Miner – Stretching Out** (cost 4, 4 power · 1 health, Duelist +3, Glow)
+  - Whenever this unit attacks the enemy hero, this unit gets +1 power this turn.
+- [ ] **S1-293 Waxcap Chef – Steady Under Pressure** (cost 2, 3 power · 2 health, Moss)
+  - While this unit is attacking, it gets +2 power.
+- [ ] **S1-294 Porcini Baker – Stands Tall** (cost 5, 5 power · 6 health, Frost)
+  - While this unit is defending, it gets +1 health.
+- [ ] **S1-295 Bog Volley** (cost 1, action, Bog)
+  - Deal 2 damage to all enemy units.
+- [ ] **S1-296 Honey Scholar – Little League Coach** (cost 5, 3 power · 7 health, Meadow)
+  - Whenever you summon a token, this unit gets +1 health.
+- [ ] **S1-297 Starlit Gathering** (cost 3, action, Glow)
+  - Summon two 1/3 Buttons.
+- [ ] **S1-298 Chanterelle Lamplighter – Still Standing** (cost 4, 3 power · 5 health, Frost)
+  - After this unit attacks, if it survives, heal your hero for 2.
+- [ ] **S1-299 Shiitake Postman – Avid Reader** (cost 5, 6 power · 4 health, Ember)
+  - At the end of your turn, you may discard a card. If you do, draw 2 cards.
+- [ ] **S1-300 Puffball Chef – Full Speed** (cost 5, 2 power · 5 health, Charge, Elusive, Neutral)
+- [ ] **S1-301 Portobello Scholar – Thick Stalk** (cost 4, 2 power · 4 health, Armor +1, Neutral)
+  - While this unit is attacking, it gets +1 power for each Lamplighter unit in play (up to +4).
+- [ ] **S1-302 Inkcap Baker – Short Season** (cost 5, 6 power · 6 health, Meadow)
+  - At the end of your turn, this unit loses 1 health.
+- [ ] **S1-303 Puffball Postman – Stands Tall** (cost 2, 1 power · 1 health, Duelist +2, Neutral)
+  - While this unit is attacking, it gets +1 power for each of your Postman units (up to +3).
+- [ ] **S1-304 Waxcap Lamplighter – Prickly Customer** (cost 5, 4 power · 5 health, Moss)
+  - After this unit attacks, if it survives, deal 1 damage to chosen enemy unit for each enemy unit defeated this turn (up to 3). If it was defeated, heal your hero for 5.
+- [ ] **S1-305 Inkcap Miner – Plated** (cost 3, 1 power · 3 health, Armor +1, Neutral)
+- [ ] **S1-306 Mire Letters** (cost 2, action, Bog)
+  - Choose one: • Draw 5 cards. • All enemy units lose 2 health.
+- [ ] **S1-307 Oyster Chef – Prickly Customer** (cost 5, 2 power · 3 health, Armor +2, Frost)
+  - When you play this unit, deal 1 damage to chosen enemy unit for each card you drew this turn (up to 3). If it was defeated, draw a card.
+- [ ] **S1-308 Ghost Baker – Leaves Something Behind** (cost 2, 2 power · 1 health, Neutral)
+  - When this unit is defeated, choose one: • Deal 1 damage to the enemy hero. • Heal your hero for 4.
+- [ ] **S1-309 Chanterelle Scholar – Ring Fighter** (cost 3, 3 power · 2 health, Duelist +1, Neutral)
+- [ ] **S1-310 Ghost Lamplighter – Hard to Squash** (cost 3, 1 power · 5 health, Moss)
+  - Whenever this unit takes damage and survives, if you have 3 or more other Lamplighter units in play, you may discard a card. If you do, this unit gets +1 power for each of your other grown units (up to 5).
+- [ ] **S1-311 Chanterelle Miner – Full Speed** (cost 8, 11 power · 4 health, Charge, Neutral)
+- [ ] **S1-312 Bonfire Mildew** (cost 2, action, Ember)
+  - Chosen enemy unit loses 3 health.
+- [ ] **S1-313 Truffle Postman – Workshop Owner** (cost 1, 1 power · 1 health, Glow)
+  - Your other Postman units get +1 power and +1 health.
+- [ ] **S1-314 Inkcap Lamplighter – Rises to the Occasion** (cost 3, 4 power · 3 health, Bog)
+  - While this unit is attacking, it gets +1 power for each of your Postman units (up to +3).
+- [ ] **S1-315 Buttercup Gathering** (cost 3, action, Meadow)
+  - Summon two 3/1 Cap Kids.
+- [ ] **S1-316 Portobello Baker – Thick Stalk** (cost 3, 2 power · 5 health, Moss)
+  - While this unit is attacking, it gets +1 power.
+- [ ] **S1-317 Chanterelle Scholar – Rush Job** (cost 5, 4 power · 2 health, Charge, Duelist +3, Neutral)
+- [ ] **S1-318 Truffle Chef – Bodyguard** (cost 4, 2 power · 5 health, Guard, Neutral)
+- [ ] **S1-319 Waxcap Miner – Steady Under Pressure** (cost 2, 2 power · 3 health, Glow)
+  - While this unit is attacking, it gets +1 power for each of your Miner units (up to +3).
+- [ ] **S1-320 Truffle Postman – Steady Under Pressure** (cost 4, 7 power · 2 health, Bog)
+  - While this unit is attacking, it gets +1 power for each of your Miner units (up to +3).
+- [ ] **S1-321 Lion's-mane Scholar – Thick Stalk** (cost 2, 2 power · 1 health, Neutral)
+  - Whenever you summon a token, your other units get +1 power and +1 health.
+- [ ] **S1-322 Chanterelle Postman – Grumbler** (cost 5, 4 power · 6 health, Ember)
+  - Whenever this unit attacks the enemy hero, choose one: • Deal 1 damage to the enemy hero. • Draw 2 cards.
+- [ ] **S1-323 Oyster Baker – Captain of the Crew** (cost 2, 3 power · 1 health, Guard, Meadow)
+  - Your other Baker units get +1 health.
+- [ ] **S1-324 Inkcap Chef – Grand Master** (cost 4, 2 power · 5 health, Guard, Frost)
+  - Your other Chef units get +1 power and +1 health.
+- [ ] **S1-325 Ghost Chef – Off Like a Shot** (cost 9, 8 power · 7 health, Charge, Elusive, Neutral)
+- [ ] **S1-326 Inkcap Lamplighter – Picks Fights** (cost 8, 9 power · 4 health, Duelist +3, Neutral)
+- [ ] **S1-327 Oyster Baker – Rush Job** (cost 5, 5 power · 2 health, Charge, Duelist +2, Neutral)
+- [ ] **S1-328 Truffle Baker – Knuckle Duster** (cost 7, 6 power · 5 health, Duelist +3, Neutral)
+- [ ] **S1-329 Inkcap Baker – Shared Harvest** (cost 4, 5 power · 2 health, Neutral)
+  - Whenever another of your units gets a lasting bonus, deal 1 damage to chosen enemy unit for each Baker unit in play (up to 5).
+- [ ] **S1-330 Ghost Miner – Borrowed Time** (cost 5, 6 power · 6 health, Moss)
+  - At the start of your turn, this unit loses 1 health.
+- [ ] **S1-331 Glow Colony** (cost 3, action, Glow)
+  - Summon two 2/1 Pufflings with Charge.
+- [ ] **S1-332 Waxcap Lamplighter – Plated** (cost 5, 3 power · 5 health, Armor +1, Neutral)
+- [ ] **S1-333 Meadow Colony** (cost 2, action, Meadow)
+  - Summon two 2/1 Mycelium Mites.
+- [ ] **S1-334 Fly-agaric Postman – Picnic Basket** (cost 1, 1 power · 1 health, Bog)
+  - At the end of your turn, heal your hero for 3.
+- [ ] **S1-335 Enoki Chef – Lends a Hand** (cost 4, 3 power · 4 health, Guard, Frost)
+  - Whenever you draw a card, you may discard a card. If you do, another chosen unit of yours gains Guard until the start of your next turn.
+- [ ] **S1-336 Porcini Scholar – Never Backs Down** (cost 4, 4 power · 4 health, Ember)
+  - Whenever this unit attacks, deal 1 damage to the enemy hero.
+- [ ] **S1-337 Puffball Postman – Here to Help** (cost 2, 2 power · 1 health, Neutral)
+  - When you play this unit, return chosen damaged enemy unit to its owner’s hand.
+- [ ] **S1-338 Inkcap Chef – Running Start** (cost 5, 7 power · 2 health, Charge, Neutral)
+- [ ] **S1-339 Hayfield Muster** (cost 1, action, Meadow)
+  - Summon a 2/1 Toadstool Tot for each of your Baker units (up to 2).
+- [ ] **S1-340 Cinder Sting** (cost 3, action, Ember)
+  - Deal 5 damage to a random enemy unit. If it was defeated, summon two 2/1 Fruiting Buds.
+- [ ] **S1-341 Truffle Lamplighter – Old Habits** (cost 4, 5 power · 4 health, Moss)
+  - While this unit is damaged, it has Armor +1.
+- [ ] **S1-342 Enoki Postman – Big Day** (cost 2, 3 power · 1 health, Glow)
+  - At the start of your turn, you may deal 3 damage to your hero. If you do, another chosen unit of yours gets +1 power this turn.
+- [ ] **S1-343 Murk Thump** (cost 1, action, Bog)
+  - Deal 7 damage to a random enemy unit with cost 3 or less. If it was defeated, draw 2 cards.
+- [ ] **S1-344 Porcini Chef – Fresh Out of the Ground** (cost 2, 2 power · 2 health, Frost)
+  - When you play this unit, if your hero has less health than the enemy hero, draw a card.
+- [ ] **S1-345 Marsh Thump** (cost 2, action, Bog)
+  - Deal 4 damage to chosen enemy unit. If it was defeated, draw a card for each card you drew this turn (up to 5).
+- [ ] **S1-346 Moss Thump** (cost 2, action, Moss)
+  - Deal 5 damage to a random enemy unit. If it was defeated, heal your hero for 4.
+- [ ] **S1-347 Fly-agaric Lamplighter – Shift Supervisor** (cost 4, 2 power · 5 health, Meadow)
+  - Your other units get +1 power and +1 health.
+- [ ] **S1-348 Frost Volley** (cost 2, action, Frost)
+  - Deal 7 damage to a random enemy unit.
+- [ ] **S1-349 Smoulder Letters** (cost 1, action, Ember)
+  - Draw 4 cards.
+- [ ] **S1-350 Enoki Postman – Plated** (cost 4, 1 power · 5 health, Armor +1, Neutral)
+- [ ] **S1-351 Firefly Gathering** (cost 1, action, Glow)
+  - Choose one: • Summon a 2/1 Puffling. • Summon a 2/1 Toadstool Tot.
+- [ ] **S1-352 Bog Insight** (cost 1, action, Bog)
+  - Draw 3 cards.
+- [ ] **S1-353 Waxcap Postman – Retired (Mostly)** (cost 5, 5 power · 5 health, Neutral)
+- [ ] **S1-354 Puffball Scholar – Hard Shell** (cost 4, 2 power · 2 health, Armor +2, Neutral)
+- [ ] **S1-355 Portobello Baker – Steady Under Pressure** (cost 1, 1 power · 2 health, Meadow)
+  - While this unit is attacking, it gets +1 power for each of your Miner units (up to +4).
+- [ ] **S1-356 Button Chef – Mulch Master** (cost 5, 4 power · 5 health, Neutral)
+  - When this unit is defeated, if you have 3 or more other Chef units in play, gain an empty mana crystal.
+- [ ] **S1-357 Button Postman – Early Riser** (cost 1, 1 power · 3 health, Ember)
+  - At the start of your turn, this unit loses 1 health.
+- [ ] **S1-358 Shiitake Postman – Knuckle Duster** (cost 4, 2 power · 4 health, Duelist +2, Neutral)
+- [ ] **S1-359 Portobello Miner – Stands Tall** (cost 2, 3 power · 1 health, Charge, Glow)
+  - While this unit is attacking, it gets +2 power.
+- [ ] **S1-360 Moss Mulching** (cost 1, action, Moss)
+  - A random unit of yours gets +2 power and +2 health.
+- [ ] **S1-361 Morel Postman – Just Sprouted** (cost 5, 6 power · 2 health, Neutral)
+  - When you play this unit, deal 1 damage to a random enemy unit. If it was defeated, summon a 1/1 Toadstool Tot.
+- [ ] **S1-362 Ghost Scholar – Hard Knocks** (cost 2, 1 power · 1 health, Charge, Neutral)
+  - Whenever this unit attacks the enemy hero, deal 5 damage to chosen damaged enemy unit. If it was defeated, heal your hero for 1 for each of your Baker units (up to 4).
+- [ ] **S1-363 Waxcap Scholar – Weathered** (cost 5, 3 power · 3 health, Armor +2, Neutral)
+- [ ] **S1-364 Oyster Lamplighter – Mean Streak** (cost 5, 5 power · 6 health, Frost)
+  - While this unit is attacking, it gets +1 power for each of your Chef units (up to +3).
+- [ ] **S1-365 Button Miner – Knows the Ropes** (cost 2, 1 power · 1 health, Elusive, Neutral)
+  - While you have 2 or more other Postman units in play, this unit has Armor +1.
+- [ ] **S1-366 Inkcap Lamplighter – Bodyguard** (cost 8, 3 power · 12 health, Guard, Neutral)
+- [ ] **S1-367 Waxcap Lamplighter – Fencing Champion** (cost 5, 8 power · 1 health, Duelist +1, Neutral)
+- [ ] **S1-368 Fly-agaric Baker – Fed Well** (cost 2, 1 power · 3 health, Glow)
+  - Whenever this unit attacks the enemy hero, if you have 2 or more other Baker units in play, you may deal 2 damage to your hero. If you do, your other units get +1 power and +1 health.
+- [ ] **S1-369 Cinder Colony** (cost 2, action, Ember)
+  - Choose one: • Summon a 1/2 Fruiting Bud. • Summon a 2/1 Mycelium Mite for each card in your hand (up to 3).
+- [ ] **S1-370 Shiitake Baker – Rolling Up Sleeves** (cost 4, 4 power · 4 health, Meadow)
+  - Whenever this unit attacks, this unit gets +2 health.
+- [ ] **S1-371 Lion's-mane Lamplighter – Back to the Soil** (cost 4, 3 power · 5 health, Moss)
+  - When this unit is defeated, freeze chosen enemy unit: it can’t attack on its next turn.
+- [ ] **S1-372 Porcini Postman – Not Forgotten** (cost 3, 4 power · 2 health, Bog)
+  - When this unit is defeated, deal 1 damage to chosen enemy unit.
+- [ ] **S1-373 Fly-agaric Chef – New in Town** (cost 4, 1 power · 2 health, Armor +2, Frost)
+  - When you play this unit, all damaged enemy units lose 1 power and 1 health.
+- [ ] **S1-374 Ghost Baker – Workshop Owner** (cost 1, 1 power · 1 health, Moss)
+  - Your other Chef units get +1 power and +1 health.
+- [ ] **S1-375 Portobello Postman – Quick Jab** (cost 6, 4 power · 6 health, Duelist +2, Neutral)
+- [ ] **S1-376 Fly-agaric Miner – Harvest Moon** (cost 5, 4 power · 6 health, Meadow)
+  - At the start of your turn, gain an empty mana crystal.
+- [ ] **S1-377 Mire Ambush** (cost 1, action, Bog)
+  - Deal 2 damage to chosen enemy unit. If it was defeated, draw 3 cards.
+- [ ] **S1-378 Shiitake Postman – Gatecrasher** (cost 4, 5 power · 3 health, Ember)
+  - Whenever this unit attacks the enemy hero, another chosen unit of yours gains Duelist +1 this turn.
+- [ ] **S1-379 Waxcap Miner – Seasoned Pro** (cost 4, 5 power · 3 health, Duelist +1, Glow)
+  - While this unit is damaged, it has Duelist +1.
+- [ ] **S1-380 Morel Lamplighter – Stubborn Streak** (cost 5, 5 power · 6 health, Frost)
+  - While this unit is defending, it gets +1 health for each Lamplighter unit in play (up to +3).
+- [ ] **S1-381 Honey Baker – Compost Keeper** (cost 3, 2 power · 1 health, Duelist +3, Meadow)
+  - At the end of your turn, gain an empty mana crystal.
+- [ ] **S1-382 Button Lamplighter – Wet Blanket** (cost 2, 2 power · 1 health, Charge, Glow)
+  - At the start of your turn, deal 1 damage to the enemy hero.
+- [ ] **S1-383 Ember Pummel** (cost 2, action, Ember)
+  - Deal 1 damage to chosen enemy unit for each damaged enemy unit (up to 3). If it was defeated, summon a 1/4 Cap Kid with Charge.
+- [ ] **S1-384 Bog Pummel** (cost 1, action, Bog)
+  - Deal 6 damage to chosen enemy unit with cost 2 or less.
+- [ ] **S1-385 Puffball Lamplighter – Heavy Handed** (cost 2, 2 power · 1 health, Frost)
+  - Whenever another of your units is defeated, deal 1 damage to chosen enemy unit with cost 2 or less for each card you played this turn (up to 4). If it was defeated, draw 2 cards.
+- [ ] **S1-386 Shiitake Scholar – Brave to a Fault** (cost 2, 1 power · 2 health, Guard, Moss)
+  - Whenever this unit attacks, you may discard a card. If you do, this unit gets +1 power and +1 health.
+- [ ] **S1-387 Glow Muster** (cost 2, action, Glow)
+  - Summon two 2/1 Toadstool Tots.
+- [ ] **S1-388 Shiitake Baker – Here to Help** (cost 5, 8 power · 2 health, Bog)
+  - When you play this unit, you may discard a card. If you do, another chosen Postman unit of yours gets +2 power this turn.
+- [ ] **S1-389 Honey Miner – Flexing** (cost 3, 1 power · 3 health, Armor +1, Moss)
+  - When this unit is defeated, your other damaged units get +1 power this turn.
+- [ ] **S1-390 Fly-agaric Chef – Old Habits** (cost 4, 3 power · 5 health, Neutral)
+  - While this unit is damaged, it has Guard.
+- [ ] **S1-391 Bonfire Gossip** (cost 1, action, Ember)
+  - Draw 3 cards.
+- [ ] **S1-392 Button Postman – Mates' Rates** (cost 1, 1 power · 2 health, Frost)
+  - Postman cards you play cost 1 less.
+- [ ] **S1-393 Morel Chef – Daydreamer** (cost 5, 4 power · 6 health, Neutral)
+- [ ] **S1-394 Ghost Scholar – Old Habits** (cost 1, 1 power · 1 health, Neutral)
+  - While you have 2 or more other Scholar units in play, this unit has Duelist +2.
+- [ ] **S1-395 Clover Fortifying** (cost 1, action, Meadow)
+  - A random unit of yours gets +2 power and +2 health.
+- [ ] **S1-396 Inkcap Miner – Hard Cap** (cost 2, 2 power · 2 health, Guard, Frost)
+  - While this unit is attacking, it gets +1 power for each Miner unit in play (up to +4).
+- [ ] **S1-397 Portobello Miner – Unflappable** (cost 4, 7 power · 2 health, Ember)
+  - While this unit is attacking, it gets +1 power for each Miner unit in play (up to +3).
+- [ ] **S1-398 Turkey-tail Chef – Sharp Tongue** (cost 3, 2 power · 1 health, Elusive, Bog)
+  - Whenever an enemy unit is defeated, deal 1 damage to chosen damaged enemy unit for each of your units defeated this turn (up to 4). If it was defeated, draw 2 cards.
+- [ ] **S1-399 Waxcap Baker – Kindred Spores** (cost 2, 1 power · 2 health, Guard, Meadow)
+  - Whenever another of your units gets a lasting bonus, summon two 1/1 Baker Sprouts with Duelist +1.
+- [ ] **S1-400 Oyster Postman – Shield Wall** (cost 9, 5 power · 12 health, Guard, Neutral)
+- [ ] **S1-401 Truffle Postman – Shift Supervisor** (cost 2, 1 power · 2 health, Moss)
+  - Your other units get +1 power and +1 health.
+- [ ] **S1-402 Enoki Postman – Mean Streak** (cost 4, 7 power · 2 health, Glow)
+  - While this unit is attacking, it gets +1 power.
+- [ ] **S1-403 Rime Pummel** (cost 1, action, Frost)
+  - Deal 6 damage to chosen enemy unit with cost 3 or less. If it was defeated, heal your hero for 3.
+- [ ] **S1-404 Truffle Baker – Spore Doctor** (cost 4, 1 power · 7 health, Moss)
+  - Whenever this unit takes damage and survives, you may discard a card. If you do, heal your hero for 3.
+- [ ] **S1-405 Honey Miner – Hard to Pin Down** (cost 2, 2 power · 3 health, Glow)
+  - While this unit is damaged, it has Duelist +2.
+- [ ] **S1-406 Button Postman – Rises to the Occasion** (cost 1, 1 power · 1 health, Charge, Ember)
+  - While this unit is defending, it gets +1 health for each of your Postman units (up to +3).
+- [ ] **S1-407 Enoki Miner – Leading the Charge** (cost 2, 1 power · 2 health, Neutral)
+  - Whenever this unit attacks, defeat chosen enemy unit with cost 3 or less.
+- [ ] **S1-408 Inkcap Postman – Rises to the Occasion** (cost 5, 6 power · 5 health, Bog)
+  - While this unit is attacking, it gets +2 power.
+- [ ] **S1-409 Inkcap Postman – Proud Teacher** (cost 4, 1 power · 7 health, Meadow)
+  - Your other Miner units get +1 power and +1 health.
+- [ ] **S1-410 Puffball Baker – Proud Teacher** (cost 3, 1 power · 2 health, Armor +2, Meadow)
+  - Your other Baker units get +1 health.
+- [ ] **S1-411 Enoki Miner – Avid Reader** (cost 2, 2 power · 1 health, Neutral)
+  - When you play this unit, if you've played 3 or more other cards this turn, choose one: • Draw a card for each card you played this turn (up to 5). • Your opponent discards a card at random.
+- [ ] **S1-412 Marsh Ambush** (cost 2, action, Bog)
+  - Deal 5 damage to a random enemy unit. If it was defeated, heal your hero for 5.
+- [ ] **S1-413 Turkey-tail Postman – Hard Cap** (cost 2, 1 power · 2 health, Armor +1, Moss)
+  - While this unit is attacking, it gets +1 power for each of your Miner units (up to +4).
+- [ ] **S1-414 Oyster Chef – Light on Feet** (cost 2, 2 power · 3 health, Frost)
+  - While this unit is damaged, it has Guard.
+- [ ] **S1-415 Cinder Barrage** (cost 2, action, Ember)
+  - Deal 3 damage to chosen enemy unit. If it was defeated, summon a 6/1 Cap Kid.
+- [ ] **S1-416 Firefly Mulching** (cost 2, action, Glow)
+  - Your units get +2 power and +2 health.
+- [ ] **S1-417 Truffle Baker – Bigger Than Looks** (cost 3, 2 power · 5 health, Moss)
+  - While this unit is defending, it gets +1 health for each of your Baker units (up to +4).
+- [ ] **S1-418 Clover Sprouting** (cost 2, action, Meadow)
+  - Summon a 1/2 Cap Kid for each Miner unit in play (up to 3).
+- [ ] **S1-419 Enoki Postman – Sharp Tongue** (cost 4, 1 power · 6 health, Neutral)
+  - Whenever another of your units gets a lasting bonus, deal 1 damage to chosen enemy unit. If it was defeated, draw 2 cards.
+- [ ] **S1-420 Bonfire Scouting** (cost 1, action, Ember)
+  - Draw 3 cards.
+- [ ] **S1-421 Enoki Miner – Union Rep** (cost 2, 2 power · 2 health, Glow)
+  - Whenever you play another Miner unit, draw 3 cards.
+- [ ] **S1-422 Puffball Lamplighter – Last One Standing** (cost 5, 7 power · 2 health, Neutral)
+  - Whenever another of your units is defeated, this unit gains Armor +1 until the start of your next turn.
+- [ ] **S1-423 Ghost Lamplighter – Fights Dirty** (cost 3, 2 power · 4 health, Guard, Frost)
+  - While this unit is attacking, it gets +1 power for each of your Lamplighter units (up to +3).
+- [ ] **S1-424 Fly-agaric Chef – Thick Stalk** (cost 5, 2 power · 7 health, Armor +1, Bog)
+  - While this unit is defending, it gets +1 health.
+- [ ] **S1-425 Morel Miner – Light on Feet** (cost 1, 2 power · 1 health, Meadow)
+  - While you have 2 or more other Baker units in play, this unit has Guard.
+- [ ] **S1-426 Murk Almanac** (cost 2, action, Bog)
+  - Choose one: • Draw 4 cards. • Deal 1 damage to all enemy units for each card you drew this turn (up to 5).
+- [ ] **S1-427 Frost Barrage** (cost 2, action, Frost)
+  - Deal 6 damage to chosen enemy unit. If it was defeated, gain an empty mana crystal.
+- [ ] **S1-428 Honey Scholar – Showing Off** (cost 3, 3 power · 3 health, Glow)
+  - When you play this unit, your other units with cost 2 or less get +2 power this turn.
+- [ ] **S1-429 Oyster Chef – No Time to Lose** (cost 6, 4 power · 4 health, Charge, Duelist +3, Neutral)
+- [ ] **S1-430 Ghost Postman – Tough Skin** (cost 5, 1 power · 7 health, Armor +1, Neutral)
+- [ ] **S1-431 Honey Lamplighter – Sunrise Watch** (cost 4, 2 power · 1 health, Guard, Neutral)
+  - At the start of your turn, deal 4 damage to chosen enemy unit. If it was defeated, draw a card.
+- [ ] **S1-432 Turkey-tail Postman – Shift Supervisor** (cost 5, 5 power · 3 health, Charge, Neutral)
+  - Your other Postman units get +1 power and +1 health.
+- [ ] **S1-433 Fly-agaric Postman – Fights Dirty** (cost 2, 2 power · 3 health, Ember)
+  - While this unit is attacking, it gets +1 power.
+- [ ] **S1-434 Waxcap Scholar – Knows the Ropes** (cost 5, 5 power · 6 health, Moss)
+  - While this unit is damaged, it has Guard.
+- [ ] **S1-435 Marsh Pelting** (cost 2, action, Bog)
+  - Deal 1 damage to chosen enemy unit for each damaged unit in play (up to 5). If it was defeated, draw 4 cards.
+- [ ] **S1-436 Morel Lamplighter – Late for Work** (cost 4, 2 power · 3 health, Charge, Elusive, Neutral)
+- [ ] **S1-437 Truffle Miner – Bouncer** (cost 6, 8 power · 3 health, Guard, Neutral)
+- [ ] **S1-438 Morel Miner – Den Mother** (cost 3, 2 power · 3 health, Charge, Glow)
+  - Whenever you summon a token, deal 2 damage to the enemy hero.
+- [ ] **S1-439 Waxcap Scholar – Weekend Helper** (cost 5, 6 power · 4 health, Neutral)
+- [ ] **S1-440 Oyster Lamplighter – Steady Under Pressure** (cost 5, 5 power · 6 health, Frost)
+  - While this unit is defending, it gets +1 health for each of your Chef units (up to +3).
+- [ ] **S1-441 Shiitake Miner – Swashbuckler** (cost 5, 5 power · 2 health, Duelist +3, Neutral)
+- [ ] **S1-442 Ghost Chef – Master of Disguise** (cost 2, 1 power · 1 health, Elusive, Neutral)
+- [ ] **S1-443 Lion's-mane Scholar – Rises to the Occasion** (cost 2, 1 power · 4 health, Moss)
+  - While this unit is defending, it gets +2 health.
+- [ ] **S1-444 Shiitake Chef – Bigger Than Looks** (cost 1, 1 power · 2 health, Ember)
+  - While this unit is defending, it gets +1 health for each of your Postman units (up to +4).
+- [ ] **S1-445 Button Scholar – Head Start** (cost 5, 4 power · 5 health, Charge, Neutral)
+- [ ] **S1-446 Button Miner – Handy Tips** (cost 2, 2 power · 1 health, Neutral)
+  - Whenever this unit attacks the enemy hero, a random other unit of yours gains Armor +1 until the start of your next turn.
+- [ ] **S1-447 Snowcap Baker – Steady Under Pressure** (cost 3, 3 power · 4 health, Meadow)
+  - While this unit is defending, it gets +1 health.
+- [ ] **S1-448 Snowcap Lamplighter – Goes for the Gills** (cost 4, 1 power · 2 health, Armor +2, Neutral)
+  - Whenever this unit attacks the enemy hero, you may discard a card. If you do, heal your hero for 3.
+- [ ] **S1-449 Morel Lamplighter – Under the Leaves** (cost 4, 3 power · 3 health, Elusive, Neutral)
+- [ ] **S1-450 Rime Pelting** (cost 1, action, Frost)
+  - Deal 3 damage to a random enemy unit. If it was defeated, draw a card for each enemy unit defeated this turn (up to 3).
+- [ ] **S1-451 Meadow Muster** (cost 4, action, Meadow)
+  - Summon two 1/2 Toadstool Tots with Armor +1.
+- [ ] **S1-452 Shiitake Miner – Stormcloud** (cost 4, 5 power · 3 health, Neutral)
+  - All damaged enemy units get −1 power.
+- [ ] **S1-453 Truffle Lamplighter – Knows the Ropes** (cost 4, 4 power · 5 health, Moss)
+  - While this unit is damaged, it has Guard.
+- [ ] **S1-454 Enoki Scholar – Volunteer** (cost 9, 12 power · 6 health, Neutral)
+- [ ] **S1-455 Porcini Miner – Shift Supervisor** (cost 3, 2 power · 3 health, Neutral)
+  - Your other Miner units get +1 power and +1 health.
+- [ ] **S1-456 Chanterelle Postman – Weekend Helper** (cost 6, 7 power · 5 health, Neutral)
+- [ ] **S1-457 Waxcap Baker – Unflappable** (cost 5, 6 power · 4 health, Neutral)
+  - While this unit is attacking, it gets +1 power for each of your Baker units (up to +4).
+- [ ] **S1-458 Button Miner – Rises to the Occasion** (cost 1, 1 power · 1 health, Charge, Glow)
+  - While this unit is defending, it gets +2 health.
+- [ ] **S1-459 Waxcap Baker – Sharp Elbows** (cost 4, 3 power · 3 health, Duelist +2, Neutral)
+- [ ] **S1-460 Ember Ambush** (cost 1, action, Ember)
+  - Deal 1 damage to chosen enemy unit for each other card you played this turn (up to 5). If it was defeated, draw 2 cards.
+- [ ] **S1-461 Portobello Postman – Sword Hand** (cost 4, 4 power · 2 health, Duelist +2, Neutral)
+- [ ] **S1-462 Oyster Baker – Stepping Up** (cost 4, 1 power · 7 health, Bog)
+  - Whenever another of your Baker units is defeated, deal 1 damage to chosen enemy unit.
+- [ ] **S1-463 Waxcap Baker – Thick Skin** (cost 2, 1 power · 2 health, Guard, Neutral)
+  - While you have 2 or more other Baker units in play, this unit has Duelist +1.
+- [ ] **S1-464 Fly-agaric Lamplighter – Pointy End** (cost 3, 3 power · 3 health, Frost)
+  - Whenever this unit attacks, deal 1 damage to chosen enemy unit. If it was defeated, heal your hero for 4.
+- [ ] **S1-465 Shiitake Postman – Shadow Walker** (cost 4, 4 power · 2 health, Elusive, Neutral)
+- [ ] **S1-466 Portobello Chef – Bramble Brawler** (cost 2, 1 power · 3 health, Bog)
+  - Whenever this unit attacks the enemy hero, deal 3 damage to chosen damaged enemy unit. If it was defeated, heal your hero for 3.
+- [ ] **S1-467 Root Pelting** (cost 1, action, Moss)
+  - Deal 7 damage to chosen damaged enemy unit. If it was defeated, heal your hero for 4.
+- [ ] **S1-468 Lion's-mane Lamplighter – First Out the Door** (cost 3, 1 power · 3 health, Charge, Duelist +1, Neutral)
+- [ ] **S1-469 Starlit Colony** (cost 2, action, Glow)
+  - Summon two 2/1 Mycelium Mites.
+- [ ] **S1-470 Truffle Miner – Big Day** (cost 4, 1 power · 4 health, Armor +1, Neutral)
+  - When you play this unit, you may deal 1 damage to another chosen unit of yours. If you do, your other units with cost 4 or less get +2 power this turn.
+- [ ] **S1-471 Snowcap Baker – Stands Tall** (cost 2, 3 power · 2 health, Meadow)
+  - While this unit is attacking, it gets +1 power for each of your Scholar units (up to +4).
+- [ ] **S1-472 Cinder Pummel** (cost 2, action, Ember)
+  - Deal 1 damage to chosen enemy unit for each of your units defeated this turn (up to 4). If it was defeated, summon a 1/5 Toadstool Tot.
+- [ ] **S1-473 Shiitake Scholar – Stands Tall** (cost 1, 2 power · 1 health, Ember)
+  - While this unit is defending, it gets +1 health.
+- [ ] **S1-474 Inkcap Miner – Seed Saver** (cost 2, 2 power · 1 health, Neutral)
+  - Whenever you summon a token, choose one: • Gain an empty mana crystal. • Heal your hero for 3.
+- [ ] **S1-475 Button Miner – Short Fuse** (cost 5, 3 power · 4 health, Moss)
+  - At the end of your turn, deal 2 damage to a random enemy unit. If it was defeated, gain an empty mana crystal.
+- [ ] **S1-476 Snowcap Postman – Follows Orders** (cost 3, 3 power · 3 health, Bog)
+  - Whenever you play an action, deal 2 damage to all damaged enemy units.
+- [ ] **S1-477 Enoki Lamplighter – Rises to the Occasion** (cost 3, 4 power · 3 health, Frost)
+  - While this unit is attacking, it gets +1 power for each Lamplighter unit in play (up to +4).
+- [ ] **S1-478 Honey Baker – Plus Ones** (cost 2, 2 power · 1 health, Meadow)
+  - Whenever this unit attacks, summon a 2/1 Fruiting Bud with Charge for each Baker unit in play (up to 2).
+- [ ] **S1-479 Fly-agaric Chef – Part-Timer** (cost 4, 2 power · 6 health, Neutral)
+- [ ] **S1-480 Chanterelle Scholar – Fresh Out of the Ground** (cost 2, 1 power · 1 health, Charge, Glow)
+  - When you play this unit, summon a 1/2 Mycelium Mite with Duelist +1.
+- [ ] **S1-481 Mire Pummel** (cost 1, action, Bog)
+  - Deal 7 damage split at random among damaged enemy units.
+- [ ] **S1-482 Ghost Lamplighter – Clocking In** (cost 4, 4 power · 3 health, Moss)
+  - At the start of your turn, deal damage equal to this unit's power to chosen enemy unit. If it was defeated, summon a 1/1 Sporeling.
+- [ ] **S1-483 Honey Scholar – Stepping Up** (cost 3, 4 power · 2 health, Glow)
+  - Whenever another of your units is defeated, you may deal 3 damage to your hero. If you do, another chosen unit of yours gets +1 power and +1 health.
+- [ ] **S1-484 Snowcap Chef – Master of Disguise** (cost 5, 4 power · 4 health, Elusive, Neutral)
+- [ ] **S1-485 Ember Pelting** (cost 2, action, Ember)
+  - Deal 4 damage to a random enemy unit. If it was defeated, draw 4 cards.
+- [ ] **S1-486 Puffball Baker – Turning Up** (cost 2, 1 power · 2 health, Guard, Meadow)
+  - When you play this unit, if you have 2 or more other Baker units in play, summon a 1/1 Baker Fruiting Bud for each of your Baker units (up to 3).
+- [ ] **S1-487 Honey Lamplighter – Good Advice** (cost 3, 2 power · 4 health, Frost)
+  - Whenever this unit takes damage and survives, your other units with cost 3 or less gain Armor +1 until the start of your next turn.
+- [ ] **S1-488 Button Lamplighter – Thick Skin** (cost 2, 2 power · 3 health, Meadow)
+  - While you have 2 or more other Lamplighter units in play, this unit has Duelist +1.
+- [ ] **S1-489 Puffball Postman – Mean Streak** (cost 4, 3 power · 6 health, Moss)
+  - While this unit is attacking, it gets +1 power for each Postman unit in play (up to +3).
+- [ ] **S1-490 Mire Thump** (cost 2, action, Bog)
+  - Deal 5 damage to chosen enemy unit. If it was defeated, heal your hero for 4.
+- [ ] **S1-491 Honey Baker – Bark Armour** (cost 2, 1 power · 1 health, Armor +1, Neutral)
+- [ ] **S1-492 Waxcap Scholar – Big Brother** (cost 2, 2 power · 1 health, Guard, Neutral)
+- [ ] **S1-493 Smoulder Gossip** (cost 1, action, Ember)
+  - Choose one: • Draw 3 cards. • Draw a card for each card in your hand (up to 4).
+- [ ] **S1-494 Button Baker – Map Maker** (cost 5, 5 power · 3 health, Neutral)
+  - Whenever you play an action, choose one: • Draw 2 cards. • Summon a 4/1 Fruiting Bud.
+- [ ] **S1-495 Fly-agaric Miner – Victory Lap** (cost 2, 1 power · 1 health, Guard, Neutral)
+  - Whenever an enemy unit is defeated, draw a card.
+- [ ] **S1-496 Puffball Scholar – Straight for the Top** (cost 2, 3 power · 1 health, Glow)
+  - Whenever this unit attacks the enemy hero, chosen enemy unit gets −2 power this turn.
+- [ ] **S1-497 Snowcap Chef – Lingering Gloom** (cost 3, 2 power · 5 health, Frost)
+  - All damaged enemy units get −1 power.
+- [ ] **S1-498 Chanterelle Scholar – Goes for the Gills** (cost 2, 1 power · 1 health, Elusive, Ember)
+  - Whenever this unit attacks the enemy hero, you may deal 2 damage to your hero. If you do, draw 3 cards.
+- [ ] **S1-499 Morel Baker – Stands Tall** (cost 1, 2 power · 1 health, Meadow)
+  - While this unit is attacking, it gets +2 power.
+- [ ] **S1-500 Enoki Lamplighter – Battle Scarred** (cost 2, 2 power · 3 health, Moss)
+  - While this unit is damaged, it has Duelist +1.
+- [ ] **S1-501 Icicle Barrage** (cost 1, action, Frost)
+  - Deal 4 damage to chosen enemy unit.
+- [ ] **S1-502 Snowcap Miner – Family Business** (cost 5, 7 power · 2 health, Charge, Glow)
+  - Whenever you play another Miner unit, another chosen unit of yours gets +1 power this turn.
+- [ ] **S1-503 Puffball Postman – Avid Reader** (cost 3, 2 power · 2 health, Elusive, Bog)
+  - After this unit attacks, if it survives, choose one: • Draw a card. • A random other damaged unit of yours gains Guard until the start of your next turn.
+- [ ] **S1-504 Frost Ambush** (cost 1, action, Frost)
+  - Deal 6 damage to chosen enemy unit with cost 3 or less. If it was defeated, heal your hero for 3.
+- [ ] **S1-505 Truffle Baker – Shift Supervisor** (cost 5, 3 power · 8 health, Meadow)
+  - Your other Lamplighter units get +1 power.
+- [ ] **S1-506 Snowcap Miner – Plated** (cost 3, 2 power · 1 health, Armor +1, Charge, Neutral)
+- [ ] **S1-507 Porcini Postman – Swashbuckler** (cost 8, 5 power · 9 health, Duelist +2, Neutral)
+- [ ] **S1-508 Chanterelle Baker – Knows a Guy** (cost 5, 5 power · 6 health, Moss)
+  - Lamplighter cards you play cost 1 less.
+- [ ] **S1-509 Oyster Postman – Tough Critic** (cost 2, 1 power · 1 health, Duelist +2, Glow)
+  - Whenever you summon a token, deal 1 damage to the enemy hero.
+- [ ] **S1-510 Honey Baker – Spoilsport** (cost 4, 5 power · 3 health, Ember)
+  - At the end of your turn, deal 2 damage to the enemy hero.
+- [ ] **S1-511 Enoki Chef – Hard Knocks** (cost 2, 1 power · 1 health, Elusive, Bog)
+  - Whenever this unit attacks, deal 2 damage to chosen enemy unit with cost 2 or less. If it was defeated, draw a card for each of your units with Duelist (up to 3).
+- [ ] **S1-512 Smoulder Forecast** (cost 2, action, Ember)
+  - Choose one: • Draw 5 cards. • Summon a 2/3 Sporeling.
+- [ ] **S1-513 Puffball Postman – Tin Hat** (cost 4, 2 power · 4 health, Armor +1, Neutral)
+- [ ] **S1-514 Porcini Chef – Knows the Ropes** (cost 5, 5 power · 6 health, Frost)
+  - While this unit is damaged, it has Guard.
+- [ ] **S1-515 Oyster Lamplighter – Battle Scarred** (cost 2, 3 power · 2 health, Glow)
+  - While this unit is damaged, it has Duelist +1.
+- [ ] **S1-516 Honey Baker – Spiky Temper** (cost 5, 4 power · 6 health, Moss)
+  - Whenever another of your Baker units is defeated, deal 1 damage to chosen enemy unit for each Miner unit in play (up to 4). If it was defeated, gain an empty mana crystal.
+- [ ] **S1-517 Inkcap Baker – Doorstop** (cost 5, 2 power · 7 health, Guard, Neutral)
+- [ ] **S1-518 Enoki Lamplighter – Cast Iron** (cost 5, 3 power · 4 health, Armor +1, Guard, Neutral)
+- [ ] **S1-519 Fly-agaric Chef – Knows a Thing** (cost 5, 5 power · 5 health, Bog)
+  - When you play this unit, choose one: • Draw a card. • Heal your hero for 2.
+- [ ] **S1-520 Truffle Postman – Late for Work** (cost 4, 4 power · 3 health, Charge, Neutral)
+- [ ] **S1-521 Ghost Lamplighter – Party of Many** (cost 2, 1 power · 3 health, Meadow)
+  - When you play this unit, summon a 1/1 Lamplighter Toadstool Tot.
+- [ ] **S1-522 Bonfire Letters** (cost 2, action, Ember)
+  - Draw 5 cards.
+- [ ] **S1-523 Honey Lamplighter – Friends and Family Rate** (cost 5, 7 power · 4 health, Meadow)
+  - Miner cards you play cost 1 less.
+- [ ] **S1-524 Puffball Postman – Bigger Than Looks** (cost 3, 4 power · 3 health, Glow)
+  - While this unit is defending, it gets +1 health.
+- [ ] **S1-525 Lion's-mane Miner – Weathered** (cost 7, 6 power · 6 health, Armor +1, Neutral)
+- [ ] **S1-526 Button Miner – Sharp Tongue** (cost 3, 1 power · 1 health, Duelist +3, Neutral)
+  - Whenever this unit attacks the enemy hero, deal damage equal to this unit's power to chosen damaged enemy unit.
+- [ ] **S1-527 Turkey-tail Chef – Tin Hat** (cost 5, 1 power · 5 health, Armor +2, Neutral)
+- [ ] **S1-528 Mire Volley** (cost 1, action, Bog)
+  - Deal 2 damage to chosen enemy unit. If it was defeated, draw a card for each of your units with Duelist (up to 5).
+- [ ] **S1-529 Lion's-mane Chef – Unflappable** (cost 4, 3 power · 4 health, Armor +1, Frost)
+  - While this unit is attacking, it gets +1 power for each of your Chef units (up to +4).
+- [ ] **S1-530 Enoki Miner – Head of the Guild** (cost 3, 1 power · 5 health, Guard, Moss)
+  - Your other Miner units get +1 health.
+- [ ] **S1-531 Waxcap Scholar – Hard Cap** (cost 5, 5 power · 5 health, Neutral)
+  - While this unit is defending, it gets +1 health for each Scholar unit in play (up to +3).
+- [ ] **S1-532 Puffball Lamplighter – Holds the Line** (cost 5, 3 power · 7 health, Frost)
+  - Whenever another of your units is defeated, another chosen unit of yours gets +1 power this turn.
+- [ ] **S1-533 Truffle Miner – Hard Knocks** (cost 5, 3 power · 2 health, Duelist +3, Neutral)
+  - Whenever another of your Miner units is defeated, deal 4 damage to chosen enemy unit. If it was defeated, heal your hero for 2.
+- [ ] **S1-534 Morel Chef – Safety First** (cost 1, 1 power · 1 health, Moss)
+  - At the start of your turn, if your hero has less health than the enemy hero, your other units gain Guard until the start of your next turn.
+- [ ] **S1-535 Marsh Barrage** (cost 1, action, Bog)
+  - Deal 2 damage to all enemy units.
+- [ ] **S1-536 Portobello Lamplighter – Showing Off** (cost 2, 2 power · 1 health, Charge, Ember)
+  - Whenever this unit attacks the enemy hero, if you have 2 or more other Chef units in play, another chosen unit of yours gets +1 power this turn.
+- [ ] **S1-537 Inkcap Chef – Chicken Soup** (cost 2, 2 power · 1 health, Neutral)
+  - Whenever you play another Chef unit, choose one: • Heal your hero for 2. • Remove 1 damage from another chosen unit of yours.
+- [ ] **S1-538 Shiitake Miner – Spore Shepherd** (cost 5, 3 power · 7 health, Meadow)
+  - Whenever you summon a token, a random other Miner unit of yours gets +2 power this turn.
+- [ ] **S1-539 Lantern Muster** (cost 3, action, Glow)
+  - Summon two 2/2 Gill Grubs.
+- [ ] **S1-540 Bonfire Sprouting** (cost 3, action, Ember)
+  - Choose one: • Summon two 1/2 Sprouts. • Draw 4 cards.
+- [ ] **S1-541 Lion's-mane Miner – Steady Under Pressure** (cost 4, 6 power · 3 health, Meadow)
+  - While this unit is attacking, it gets +1 power.
+- [ ] **S1-542 Portobello Lamplighter – Odd Job** (cost 8, 6 power · 10 health, Neutral)
+- [ ] **S1-543 Ghost Miner – Rises to the Occasion** (cost 3, 2 power · 2 health, Duelist +3, Glow)
+  - While this unit is attacking, it gets +1 power for each Miner unit in play (up to +4).
+- [ ] **S1-544 Enoki Miner – Doorstop** (cost 7, 2 power · 11 health, Guard, Neutral)
+- [ ] **S1-545 Waxcap Chef – Scrapper** (cost 4, 2 power · 4 health, Bog)
+  - After this unit attacks, if it survives, deal 3 damage to chosen enemy unit. If it was defeated, draw a card.
+- [ ] **S1-546 Porcini Postman – Old Hand** (cost 5, 5 power · 5 health, Guard, Moss)
+  - Your other Scholar units get +1 power.
+- [ ] **S1-547 Rime Sting** (cost 1, action, Frost)
+  - Deal 6 damage to chosen damaged enemy unit. If it was defeated, draw 3 cards.
+- [ ] **S1-548 Honey Miner – Workshop Owner** (cost 5, 3 power · 5 health, Elusive, Glow)
+  - Your other units get +1 health.
+- [ ] **S1-549 Honey Lamplighter – Crowd Pleaser** (cost 4, 2 power · 5 health, Guard, Meadow)
+  - At the start of your turn, summon two 1/1 Spore Clouds.
+- [ ] **S1-550 Oyster Miner – Full Speed** (cost 6, 8 power · 3 health, Charge, Neutral)
+- [ ] **S1-551 Oyster Chef – Letter Opener** (cost 5, 6 power · 4 health, Ember)
+  - Whenever this unit attacks the enemy hero, draw 2 cards.
+- [ ] **S1-552 Enoki Lamplighter – Behind You** (cost 5, 2 power · 6 health, Elusive, Neutral)
+- [ ] **S1-553 Morel Lamplighter – Thick Stalk** (cost 4, 6 power · 2 health, Moss)
+  - At the end of your turn, you may discard a card. If you do, this unit gets +1 power and +1 health.
+- [ ] **S1-554 Puffball Chef – Thorn in the Side** (cost 5, 2 power · 4 health, Armor +2, Frost)
+  - Whenever another of your units is defeated, deal 1 damage to a random enemy unit with cost 3 or less.
+- [ ] **S1-555 Portobello Baker – Spoiling for a Duel** (cost 3, 2 power · 2 health, Duelist +2, Neutral)
+- [ ] **S1-556 Murk Insight** (cost 1, action, Bog)
+  - Draw 4 cards.
+- [ ] **S1-557 Puffball Baker – Inspiring Boss** (cost 3, 3 power · 4 health, Moss)
+  - Your other Baker units get +1 power.
+- [ ] **S1-558 Lion's-mane Postman – Last One Standing** (cost 3, 3 power · 1 health, Bog)
+  - Whenever another of your units is defeated, deal 5 damage to chosen enemy unit with cost 3 or less. If it was defeated, draw a card.
+- [ ] **S1-559 Button Postman – Still Standing** (cost 4, 4 power · 2 health, Elusive, Ember)
+  - After this unit attacks, if it survives, draw a card.
+- [ ] **S1-560 Chanterelle Miner – Second Nature** (cost 5, 4 power · 6 health, Guard, Meadow)
+  - While this unit is damaged, it has Duelist +1.
+- [ ] **S1-561 Porcini Baker – Big Day** (cost 2, 1 power · 2 health, Charge, Glow)
+  - Whenever you draw a card, chosen enemy unit gets −1 power this turn for each Baker unit in play (up to 5).
+- [ ] **S1-562 Icicle Pelting** (cost 1, action, Frost)
+  - Deal 4 damage to a random enemy unit.
+- [ ] **S1-563 Enoki Scholar – Do Over** (cost 2, 2 power · 1 health, Ember)
+  - At the end of your turn, return a random enemy unit with cost 4 or less to its owner’s hand.
+- [ ] **S1-564 Enoki Scholar – Tough Critic** (cost 2, 1 power · 3 health, Glow)
+  - After this unit attacks, if it survives, deal 1 damage to the enemy hero.
+- [ ] **S1-565 Porcini Chef – Shift Supervisor** (cost 2, 2 power · 3 health, Moss)
+  - Your other Chef units get +1 power.
+- [ ] **S1-566 Chanterelle Postman – Here to Help** (cost 3, 2 power · 1 health, Neutral)
+  - When you play this unit, summon a 1/1 Spore Cloud with Charge for each of your units defeated this turn (up to 3).
+- [ ] **S1-567 Honey Scholar – Bramble Brawler** (cost 3, 1 power · 3 health, Charge, Bog)
+  - Whenever you play an action, deal 1 damage to chosen enemy unit for each enemy unit defeated this turn (up to 3). If it was defeated, draw 2 cards.
+- [ ] **S1-568 Enoki Scholar – Hard Shell** (cost 5, 4 power · 2 health, Armor +2, Neutral)
+- [ ] **S1-569 Rime Volley** (cost 1, action, Frost)
+  - Deal 1 damage to chosen enemy unit for each other card you played this turn (up to 5). If it was defeated, heal your hero for 7.
+- [ ] **S1-570 Fly-agaric Postman – Rush Job** (cost 6, 6 power · 3 health, Charge, Elusive, Neutral)
+- [ ] **S1-571 Inkcap Postman – Puffed Up** (cost 5, 2 power · 7 health, Neutral)
+  - When you play this unit, another chosen unit of yours gets +1 power this turn.
+- [ ] **S1-572 Button Baker – Union Leader** (cost 3, 4 power · 1 health, Neutral)
+  - Your other units get +1 health.
+- [ ] **S1-573 Buttercup Mulching** (cost 2, action, Meadow)
+  - Your units get +2 power and +2 health.
+- [ ] **S1-574 Puffball Scholar – Stretching Out** (cost 4, 5 power · 3 health, Glow)
+  - When you play this unit, all enemy units get −1 power this turn.
+- [ ] **S1-575 Morel Baker – Tin Hat** (cost 7, 4 power · 6 health, Armor +1, Elusive, Neutral)
+- [ ] **S1-576 Puffball Chef – Weekend Helper** (cost 3, 2 power · 4 health, Neutral)
+- [ ] **S1-577 Puffball Lamplighter – Rummages Through** (cost 5, 2 power · 4 health, Elusive, Neutral)
+  - When you play this unit, choose one: • Your opponent discards a card at random. • All damaged enemy units lose 2 health.
+- [ ] **S1-578 Honey Miner – Mildew** (cost 2, 1 power · 1 health, Duelist +2, Bog)
+  - Whenever you play an action, chosen enemy unit loses 1 power.
+- [ ] **S1-579 Truffle Postman – Rookie** (cost 3, 3 power · 3 health, Neutral)
+- [ ] **S1-580 Truffle Postman – Mean Streak** (cost 5, 8 power · 3 health, Ember)
+  - While this unit is attacking, it gets +1 power for each Postman unit in play (up to +4).
+- [ ] **S1-581 Lichen Mulching** (cost 1, action, Moss)
+  - Your Lamplighter units get +2 power and +2 health.
+- [ ] **S1-582 Meadow Growth** (cost 2, action, Meadow)
+  - A random unit of yours gets +4 power and +4 health.
+- [ ] **S1-583 Shiitake Chef – Mean Streak** (cost 3, 3 power · 3 health, Guard, Frost)
+  - While this unit is attacking, it gets +1 power for each of your Chef units (up to +4).
+- [ ] **S1-584 Snowcap Lamplighter – Stubborn Streak** (cost 3, 5 power · 2 health, Frost)
+  - While this unit is attacking, it gets +2 power.
+- [ ] **S1-585 Fly-agaric Scholar – Head Start** (cost 5, 3 power · 6 health, Charge, Neutral)
+- [ ] **S1-586 Portobello Chef – Express Delivery** (cost 4, 2 power · 5 health, Charge, Neutral)
+- [ ] **S1-587 Ghost Scholar – Night Shift** (cost 3, 2 power · 3 health, Meadow)
+  - At the end of your turn, you may deal 3 damage to your hero. If you do, summon two 1/1 Mycelium Mites.
+- [ ] **S1-588 Oyster Scholar – Steady Under Pressure** (cost 3, 4 power · 2 health, Charge, Ember)
+  - While this unit is attacking, it gets +1 power for each Scholar unit in play (up to +3).
+- [ ] **S1-589 Oyster Scholar – Rises to the Occasion** (cost 1, 1 power · 1 health, Neutral)
+  - While this unit is attacking, it gets +1 power for each of your Postman units (up to +3).
+- [ ] **S1-590 Turkey-tail Lamplighter – Express Delivery** (cost 7, 10 power · 3 health, Charge, Neutral)
+- [ ] **S1-591 Snowcap Chef – Thick Skin** (cost 1, 1 power · 2 health, Bog)
+  - While this unit is damaged, it has Duelist +1.
+- [ ] **S1-592 Truffle Lamplighter – Quick Jab** (cost 7, 8 power · 4 health, Duelist +2, Neutral)
+- [ ] **S1-593 Puffball Baker – First Day on the Job** (cost 2, 3 power · 1 health, Glow)
+  - When you play this unit, you may deal 3 damage to your hero. If you do, draw 2 cards.
+- [ ] **S1-594 Honey Lamplighter – Proud Teacher** (cost 2, 1 power · 2 health, Armor +1, Moss)
+  - Your other Lamplighter units get +1 health.
+- [ ] **S1-595 Bonfire Almanac** (cost 1, action, Ember)
+  - Draw 3 cards.
+- [ ] **S1-596 Morel Miner – Up Before Dawn** (cost 3, 3 power · 5 health, Meadow)
+  - At the start of your turn, this unit loses 1 health.
+- [ ] **S1-597 Ghost Chef – Spoiling for a Duel** (cost 3, 2 power · 3 health, Duelist +1, Neutral)
+- [ ] **S1-598 Morel Chef – Stubborn Streak** (cost 2, 1 power · 1 health, Elusive, Neutral)
+  - While this unit is defending, it gets +1 health for each of your Chef units (up to +3).
+- [ ] **S1-599 Ghost Lamplighter – No Time to Wait** (cost 5, 3 power · 7 health, Moss)
+  - Whenever this unit attacks, remove 5 damage from this unit.
+- [ ] **S1-600 Turkey-tail Scholar – Thick Stalk** (cost 4, 1 power · 7 health, Neutral)
+  - While this unit is defending, it gets +1 health for each of your Chef units (up to +3).
+- [ ] **S1-601 Morel Chef – Good as New** (cost 3, 1 power · 1 health, Armor +2, Frost)
+  - At the end of your turn, you may discard a card. If you do, remove 3 damage from another chosen damaged unit of yours.
+- [ ] **S1-602 Honey Lamplighter – Quick Jab** (cost 4, 5 power · 1 health, Duelist +2, Neutral)
+- [ ] **S1-603 Turkey-tail Lamplighter – Not Forgotten** (cost 2, 1 power · 3 health, Bog)
+  - When this unit is defeated, deal 1 damage to chosen enemy unit with cost 3 or less for each card you drew this turn (up to 5). If it was defeated, heal your hero for 2.
+- [ ] **S1-604 Honey Postman – Loose Pages** (cost 2, 2 power · 1 health, Neutral)
+  - When you play this unit, choose one: • Draw a card. • Chosen enemy unit gets −1 power this turn.
+- [ ] **S1-605 Firefly Scouting** (cost 1, action, Glow)
+  - Draw 3 cards.
+- [ ] **S1-606 Root Sting** (cost 1, action, Moss)
+  - Deal 3 damage to a random enemy unit. If it was defeated, heal your hero for 5.
+- [ ] **S1-607 Lion's-mane Miner – Sword Hand** (cost 5, 2 power · 5 health, Duelist +3, Neutral)
+- [ ] **S1-608 Morel Postman – Tough Skin** (cost 3, 2 power · 2 health, Armor +1, Neutral)
+- [ ] **S1-609 Ghost Lamplighter – Crowd Herder** (cost 3, 5 power · 1 health, Glow)
+  - Whenever you summon a token, if you have 2 or more other Scholar units in play, your other units get +2 power this turn.
+- [ ] **S1-610 Enoki Lamplighter – Hard Shell** (cost 5, 1 power · 3 health, Armor +2, Elusive, Neutral)
+- [ ] **S1-611 Portobello Miner – Inspiring Boss** (cost 2, 2 power · 1 health, Neutral)
+  - Your other Miner units get +1 power and +1 health.
+- [ ] **S1-612 Porcini Chef – First Day on the Job** (cost 3, 1 power · 4 health, Bog)
+  - When you play this unit, deal 1 damage to chosen enemy unit. If it was defeated, draw a card.
+- [ ] **S1-613 Smoulder Mischief** (cost 1, action, Ember)
+  - Choose one: • Your opponent discards 4 cards at random. • Draw 3 cards.
+- [ ] **S1-614 Shiitake Lamplighter – Fights Dirty** (cost 1, 1 power · 1 health, Guard, Frost)
+  - While this unit is defending, it gets +1 health for each of your Scholar units (up to +4).
+- [ ] **S1-615 Hayfield Growth** (cost 1, action, Meadow)
+  - Your damaged units get +2 power and +2 health.
+- [ ] **S1-616 Inkcap Chef – Weathered** (cost 5, 2 power · 4 health, Armor +2, Neutral)
+- [ ] **S1-617 Oyster Scholar – Tough Skin** (cost 6, 4 power · 3 health, Armor +2, Guard, Neutral)
+- [ ] **S1-618 Clover Feeding** (cost 1, action, Meadow)
+  - A random damaged unit of yours gets +4 power and +4 health.
+- [ ] **S1-619 Porcini Baker – Fruiting Body** (cost 5, 6 power · 4 health, Moss)
+  - After this unit attacks, if it survives, if you have 2 or more other Baker units in play, this unit gets +2 power and +2 health.
+- [ ] **S1-620 Murk Gossip** (cost 1, action, Bog)
+  - Choose one: • Draw 2 cards. • Deal 4 damage to a random enemy unit.
+- [ ] **S1-621 Portobello Chef – Iron Stalk** (cost 7, 3 power · 8 health, Armor +1, Duelist +1, Neutral)
+- [ ] **S1-622 Glow Sprouting** (cost 1, action, Glow)
+  - Summon a 1/2 Cap Kid for each of your grown units (up to 2).
+- [ ] **S1-623 Snowdrift Thump** (cost 1, action, Frost)
+  - Deal 6 damage to chosen damaged enemy unit. If it was defeated, heal your hero for 1 for each enemy unit defeated this turn (up to 4).
+- [ ] **S1-624 Bonfire Forecast** (cost 1, action, Ember)
+  - Draw 4 cards.
+- [ ] **S1-625 Clover Colony** (cost 1, action, Meadow)
+  - Summon a 1/2 Sporeling for each of your Miner units (up to 2).
+- [ ] **S1-626 Button Lamplighter – Workshop Owner** (cost 5, 6 power · 5 health, Moss)
+  - Your other Lamplighter units get +1 power.
+- [ ] **S1-627 Waxcap Baker – Steady Under Pressure** (cost 4, 8 power · 1 health, Glow)
+  - While this unit is attacking, it gets +2 power.
+- [ ] **S1-628 Chanterelle Miner – Sword Hand** (cost 3, 1 power · 2 health, Duelist +3, Neutral)
+- [ ] **S1-629 Cinder Insight** (cost 1, action, Ember)
+  - Choose one: • Draw a card for each of your units with Duelist (up to 4). • Draw 3 cards.
+- [ ] **S1-630 Oyster Chef – Hot off the Cart** (cost 4, 2 power · 1 health, Armor +2, Bog)
+  - When you play this unit, deal 2 damage to a random enemy unit.
+- [ ] **S1-631 Lion's-mane Chef – Seasoned Pro** (cost 4, 3 power · 5 health, Guard, Frost)
+  - While this unit is damaged, it has Armor +1.
+- [ ] **S1-632 Truffle Postman – Thick Stalk** (cost 2, 2 power · 1 health, Duelist +2, Meadow)
+  - While this unit is attacking, it gets +1 power for each of your Chef units (up to +4).
+- [ ] **S1-633 Morel Postman – Grits Its Gills** (cost 2, 2 power · 2 health, Frost)
+  - Whenever this unit takes damage and survives, another chosen damaged unit of yours gets +1 power this turn.
+- [ ] **S1-634 Shiitake Baker – Rookie** (cost 4, 6 power · 2 health, Neutral)
+- [ ] **S1-635 Chanterelle Baker – In a Hurry** (cost 2, 1 power · 1 health, Charge, Duelist +1, Neutral)
+- [ ] **S1-636 Button Baker – Sword Hand** (cost 7, 7 power · 6 health, Duelist +1, Neutral)
+- [ ] **S1-637 Fly-agaric Baker – Sharp Elbows** (cost 9, 9 power · 8 health, Duelist +1, Neutral)
+- [ ] **S1-638 Honey Postman – Bodyguard** (cost 9, 6 power · 11 health, Guard, Neutral)
+- [ ] **S1-639 Lion's-mane Lamplighter – Full House** (cost 2, 3 power · 1 health, Glow)
+  - Whenever this unit attacks the enemy hero, summon a 1/1 Cap Kid.
+- [ ] **S1-640 Shiitake Postman – Sharp Tongue** (cost 4, 3 power · 2 health, Elusive, Ember)
+  - Whenever you draw a card, deal 2 damage to a random enemy unit with cost 3 or less. If it was defeated, summon a 2/1 Sprout.
+- [ ] **S1-641 Puffball Chef – Shift Supervisor** (cost 3, 3 power · 3 health, Neutral)
+  - Your other Baker units get +1 health.
+- [ ] **S1-642 Porcini Baker – Express Delivery** (cost 6, 5 power · 6 health, Charge, Neutral)
+- [ ] **S1-643 Snowcap Scholar – On a Roll** (cost 3, 2 power · 1 health, Duelist +3, Moss)
+  - Whenever you summon a token, another chosen unit of yours gets +1 power this turn.
+- [ ] **S1-644 Bog Almanac** (cost 1, action, Bog)
+  - Choose one: • Draw 3 cards. • Draw a card for each card you drew this turn (up to 4).
+- [ ] **S1-645 Shiitake Postman – Rookie** (cost 7, 6 power · 8 health, Neutral)
+- [ ] **S1-646 Shiitake Postman – Padded Coat** (cost 3, 2 power · 1 health, Armor +1, Guard, Neutral)
+- [ ] **S1-647 Ember Letters** (cost 1, action, Ember)
+  - Draw 3 cards.
+- [ ] **S1-648 Firefly Almanac** (cost 1, action, Glow)
+  - Draw 3 cards.
+- [ ] **S1-649 Ghost Chef – Knows the Ropes** (cost 2, 2 power · 3 health, Frost)
+  - While you have 2 or more other Chef units in play, this unit has Guard.
+- [ ] **S1-650 Snowcap Baker – Rises to the Occasion** (cost 5, 3 power · 7 health, Charge, Meadow)
+  - While this unit is attacking, it gets +1 power for each of your Miner units (up to +4).
+- [ ] **S1-651 Morel Miner – Hard to Pin Down** (cost 4, 5 power · 2 health, Duelist +2, Bog)
+  - While this unit is damaged, it has Armor +1.
+- [ ] **S1-652 Portobello Baker – Clockwork** (cost 1, 1 power · 3 health, Duelist +1, Moss)
+  - At the end of each turn, this unit loses 1 health.
+- [ ] **S1-653 Porcini Postman – Parting Gift** (cost 3, 2 power · 2 health, Bog)
+  - When this unit is defeated, deal 3 damage to a random enemy unit.
+- [ ] **S1-654 Snowcap Scholar – Rises to the Occasion** (cost 2, 2 power · 2 health, Duelist +1, Glow)
+  - While this unit is defending, it gets +1 health.
+- [ ] **S1-655 Smoulder Almanac** (cost 1, action, Ember)
+  - Draw 4 cards.
+- [ ] **S1-656 Shiitake Baker – Carries On** (cost 4, 5 power · 3 health, Meadow)
+  - Whenever another of your Baker units is defeated, this unit gets +1 power.
+- [ ] **S1-657 Oyster Baker – Opening Shift** (cost 5, 4 power · 5 health, Guard, Moss)
+  - At the start of your turn, you may deal 2 damage to another chosen unit of yours. If you do, remove 3 damage from this unit.
+- [ ] **S1-658 Truffle Lamplighter – New in Town** (cost 4, 1 power · 6 health, Frost)
+  - When you play this unit, deal 2 damage to a random enemy unit. If it was defeated, heal your hero for 2.
+- [ ] **S1-659 Button Baker – Famous Last Words** (cost 2, 2 power · 1 health, Duelist +1, Meadow)
+  - When this unit is defeated, your other units gain Duelist +2 this turn.
+- [ ] **S1-660 Bonfire Wilting** (cost 1, action, Ember)
+  - A random damaged enemy unit loses 3 power and 3 health.
+- [ ] **S1-661 Fern Volley** (cost 2, action, Moss)
+  - Deal 5 damage to chosen enemy unit. If it was defeated, heal your hero for 4.
+- [ ] **S1-662 Waxcap Postman – Weathered** (cost 8, 5 power · 7 health, Armor +2, Neutral)
+- [ ] **S1-663 Marsh Almanac** (cost 1, action, Bog)
+  - Choose one: • Draw 3 cards. • Draw a card for each card you drew this turn (up to 5).
+- [ ] **S1-664 Portobello Baker – Hearty Meal** (cost 3, 2 power · 3 health, Neutral)
+  - Whenever you draw a card, you may deal 2 damage to another chosen unit of yours. If you do, your other units get +1 health.
+- [ ] **S1-665 Frost Pummel** (cost 2, action, Frost)
+  - Deal 6 damage to chosen enemy unit. If it was defeated, heal your hero for 1 for each other card you played this turn (up to 4).
+- [ ] **S1-666 Lantern Gathering** (cost 2, action, Glow)
+  - Summon two 1/2 Spore Clouds.
+- [ ] **S1-667 Button Lamplighter – Rush Job** (cost 3, 4 power · 1 health, Charge, Neutral)
+- [ ] **S1-668 Chanterelle Postman – No Time to Wait** (cost 3, 1 power · 1 health, Guard, Neutral)
+  - Whenever this unit attacks, deal 2 damage to chosen enemy unit. If it was defeated, draw 2 cards.
+- [ ] **S1-669 Ghost Lamplighter – Up Before Dawn** (cost 4, 1 power · 5 health, Armor +1, Moss)
+  - At the start of your turn, if you have 3 or more other Chef units in play, this unit gets +1 power and +1 health.
+- [ ] **S1-670 Porcini Chef – Short Fuse** (cost 4, 3 power · 2 health, Neutral)
+  - Whenever this unit attacks, deal 2 damage to chosen enemy unit. If it was defeated, summon a 1/1 Toadstool Tot.
+- [ ] **S1-671 Snowcap Lamplighter – Wanderer** (cost 4, 4 power · 4 health, Neutral)
+- [ ] **S1-672 Bog Sapping** (cost 2, action, Bog)
+  - Chosen enemy unit loses 3 power.
+- [ ] **S1-673 Chanterelle Chef – Old Habits** (cost 5, 4 power · 6 health, Neutral)
+  - While this unit is damaged, it has Guard.
+- [ ] **S1-674 Portobello Scholar – Brawler** (cost 7, 5 power · 5 health, Duelist +2, Elusive, Neutral)
+- [ ] **S1-675 Enoki Baker – Morning Rounds** (cost 4, 6 power · 2 health, Meadow)
+  - At the start of your turn, all damaged enemy units get −1 power this turn.
+- [ ] **S1-676 Glow Feeding** (cost 2, action, Glow)
+  - Your units get +2 power and +2 health.
+- [ ] **S1-677 Frost Pelting** (cost 1, action, Frost)
+  - Deal 6 damage to chosen damaged enemy unit. If it was defeated, draw 5 cards.
+- [ ] **S1-678 Cinder Letters** (cost 2, action, Ember)
+  - Draw 5 cards.
+- [ ] **S1-679 Hayfield Sprouting** (cost 1, action, Meadow)
+  - Summon a 2/1 Sprout for each of your Baker units (up to 2).
+- [ ] **S1-680 Truffle Scholar – Heads for Home** (cost 5, 6 power · 3 health, Duelist +1, Glow)
+  - Whenever this unit attacks the enemy hero, you may deal 2 damage to your hero. If you do, summon two 1/1 Toadstool Tots with Charge.
+- [ ] **S1-681 Icicle Sting** (cost 2, action, Frost)
+  - Deal 6 damage split at random among enemy units.
+- [ ] **S1-682 Mire Sting** (cost 2, action, Bog)
+  - Deal 4 damage to chosen enemy unit. If it was defeated, draw 3 cards.
+- [ ] **S1-683 Chanterelle Lamplighter – Bouncer** (cost 3, 1 power · 4 health, Guard, Neutral)
+- [ ] **S1-684 Ember Insight** (cost 1, action, Ember)
+  - Draw 4 cards.
+- [ ] **S1-685 Oyster Miner – Knuckle Duster** (cost 5, 6 power · 2 health, Duelist +2, Neutral)
+- [ ] **S1-686 Honey Lamplighter – Prickly Customer** (cost 4, 4 power · 4 health, Moss)
+  - Whenever another of your units gets a lasting bonus, deal damage equal to this unit's power to a random enemy unit. If it was defeated, gain an empty mana crystal.
+- [ ] **S1-687 Lion's-mane Scholar – Hard Cap** (cost 2, 2 power · 1 health, Elusive, Ember)
+  - While this unit is attacking, it gets +1 power.
+- [ ] **S1-688 Enoki Miner – Weekend Helper** (cost 3, 5 power · 1 health, Neutral)
+- [ ] **S1-689 Porcini Miner – Fresh Out of the Ground** (cost 1, 1 power · 1 health, Glow)
+  - When you play this unit, you may deal 2 damage to your hero. If you do, another chosen unit of yours gets +1 power this turn.
+- [ ] **S1-690 Portobello Baker – Rises to the Occasion** (cost 3, 1 power · 3 health, Elusive, Neutral)
+  - While this unit is defending, it gets +2 health.
+- [ ] **S1-691 Inkcap Scholar – Steady Under Pressure** (cost 5, 4 power · 5 health, Guard, Neutral)
+  - While this unit is attacking, it gets +1 power.
+- [ ] **S1-692 Truffle Miner – Leaves Something Behind** (cost 3, 1 power · 2 health, Duelist +3, Meadow)
+  - When this unit is defeated, your other units get +1 health.
+- [ ] **S1-693 Marsh Sting** (cost 2, action, Bog)
+  - Deal 1 damage to chosen enemy unit for each card in your hand (up to 5). If it was defeated, draw 5 cards.
+- [ ] **S1-694 Enoki Miner – Express Delivery** (cost 5, 5 power · 4 health, Charge, Neutral)
+- [ ] **S1-695 Enoki Scholar – Knows a Guy** (cost 5, 4 power · 7 health, Moss)
+  - Scholar cards you play cost 1 less.
+- [ ] **S1-696 Lion's-mane Scholar – Weathered** (cost 10, 7 power · 11 health, Armor +1, Neutral)
+- [ ] **S1-697 Enoki Postman – Shift Supervisor** (cost 3, 3 power · 2 health, Neutral)
+  - Your other units get +1 health.
+- [ ] **S1-698 Turkey-tail Miner – Chicken Soup** (cost 4, 1 power · 2 health, Armor +2, Neutral)
+  - Whenever this unit takes damage and survives, you may deal 1 damage to another chosen unit of yours. If you do, heal your hero for 1 for each damaged enemy unit (up to 3).
+- [ ] **S1-699 Oyster Postman – Odd Job** (cost 6, 10 power · 2 health, Neutral)
+- [ ] **S1-700 Oyster Chef – Rises to the Occasion** (cost 3, 2 power · 5 health, Frost)
+  - While this unit is defending, it gets +1 health for each Chef unit in play (up to +3).
+- [ ] **S1-701 Meadow Mulching** (cost 1, action, Meadow)
+  - A chosen unit of yours gets +2 power and +2 health.
+- [ ] **S1-702 Enoki Lamplighter – Thick Cap** (cost 10, 6 power · 10 health, Armor +2, Neutral)
+- [ ] **S1-703 Waxcap Chef – Iron Stalk** (cost 9, 6 power · 8 health, Armor +2, Neutral)
+- [ ] **S1-704 Chanterelle Miner – Daydreamer** (cost 6, 6 power · 6 health, Neutral)
+- [ ] **S1-705 Ember Thump** (cost 2, action, Ember)
+  - Deal 6 damage to chosen enemy unit.
+- [ ] **S1-706 Firefly Sprouting** (cost 2, action, Glow)
+  - Summon a 1/2 Gill Grub for each Baker unit in play (up to 3).
+- [ ] **S1-707 Enoki Lamplighter – Spiky Temper** (cost 4, 2 power · 5 health, Guard, Frost)
+  - Whenever this unit attacks, deal 1 damage to a random enemy unit. If it was defeated, draw a card.
+- [ ] **S1-708 Ghost Lamplighter – Twilight Watch** (cost 3, 2 power · 4 health, Moss)
+  - At the end of your turn, remove all damage from this unit.
+- [ ] **S1-709 Puffball Lamplighter – One Final Favour** (cost 5, 4 power · 5 health, Bog)
+  - When this unit is defeated, deal 1 damage to a random enemy unit. If it was defeated, draw a card for each enemy unit defeated this turn (up to 4).
+- [ ] **S1-710 Rime Barrage** (cost 2, action, Frost)
+  - Deal 5 damage to a random enemy unit. If it was defeated, draw 4 cards.
+- [ ] **S1-711 Porcini Chef – Big Brother** (cost 7, 7 power · 6 health, Guard, Neutral)
+- [ ] **S1-712 Morel Miner – Second Helping** (cost 2, 2 power · 2 health, Ember)
+  - After this unit attacks, if it survives, another chosen unit of yours gets +1 power this turn.
+- [ ] **S1-713 Honey Baker – Head Start** (cost 8, 8 power · 7 health, Charge, Neutral)
+- [ ] **S1-714 Puffball Baker – Tin Hat** (cost 7, 7 power · 5 health, Armor +1, Neutral)
+- [ ] **S1-715 Glow Scouting** (cost 1, action, Glow)
+  - Draw 4 cards.
+- [ ] **S1-716 Button Postman – Quick on the Draw** (cost 4, 4 power · 2 health, Duelist +3, Bog)
+  - While you have 2 or more other Postman units in play, this unit has Guard.
+- [ ] **S1-717 Fern Sting** (cost 2, action, Moss)
+  - Deal 5 damage to chosen enemy unit.
+- [ ] **S1-718 Buttercup Fortifying** (cost 2, action, Meadow)
+  - Your units with cost 3 or less get +4 power and +4 health.
+- [ ] **S1-719 Lantern Spore Burst** (cost 1, action, Glow)
+  - Choose one: • Summon a 1/4 Spore Cloud. • Your Miner units get +2 power and +2 health.
+- [ ] **S1-720 Truffle Lamplighter – Thick Stalk** (cost 1, 2 power · 1 health, Moss)
+  - While this unit is defending, it gets +2 health.
+- [ ] **S1-721 Oyster Lamplighter – Captain of the Crew** (cost 2, 2 power · 2 health, Meadow)
+  - Your other units get +1 health.
+- [ ] **S1-722 Ghost Scholar – Steady Under Pressure** (cost 3, 6 power · 1 health, Frost)
+  - While this unit is attacking, it gets +1 power.
+- [ ] **S1-723 Murk Pummel** (cost 2, action, Bog)
+  - Deal 6 damage to a random enemy unit. If it was defeated, draw 2 cards.
+- [ ] **S1-724 Smoulder Scouting** (cost 1, action, Ember)
+  - Draw 4 cards.
+- [ ] **S1-725 Enoki Miner – Now You See Me** (cost 8, 9 power · 5 health, Elusive, Neutral)
+- [ ] **S1-726 Fly-agaric Scholar – Bounces Back** (cost 5, 4 power · 5 health, Neutral)
+  - Whenever this unit takes damage and survives, you may deal 2 damage to another chosen unit of yours. If you do, draw 2 cards.
+- [ ] **S1-727 Waxcap Miner – Stands Guard** (cost 3, 3 power · 2 health, Guard, Neutral)
+- [ ] **S1-728 Honey Scholar – Proud Teacher** (cost 4, 4 power · 3 health, Neutral)
+  - Your other units get +1 power.
+- [ ] **S1-729 Truffle Chef – Prickly Customer** (cost 2, 1 power · 1 health, Duelist +2, Bog)
+  - When you play this unit, deal 1 damage to a random enemy unit with cost 2 or less. If it was defeated, draw a card.
+- [ ] **S1-730 Shiitake Miner – Fresh Bandages** (cost 1, 1 power · 1 health, Moss)
+  - When you play this unit, heal your hero for 3.
+- [ ] **S1-731 Porcini Scholar – Weekend Helper** (cost 5, 7 power · 3 health, Neutral)
+- [ ] **S1-732 Buttercup Sprouting** (cost 3, action, Meadow)
+  - Summon a 2/2 Cap Kid with Charge for each of your units with Armor (up to 3).
+- [ ] **S1-733 Oyster Scholar – Brawler** (cost 10, 12 power · 6 health, Duelist +2, Neutral)
+- [ ] **S1-734 Chanterelle Miner – Thick Stalk** (cost 5, 5 power · 6 health, Frost)
+  - While this unit is attacking, it gets +1 power for each Lamplighter unit in play (up to +4).
+- [ ] **S1-735 Shiitake Miner – Hard Shell** (cost 5, 4 power · 3 health, Armor +1, Guard, Neutral)
+- [ ] **S1-736 Ghost Postman – Mates' Rates** (cost 2, 2 power · 2 health, Neutral)
+  - Scholar cards you play cost 1 less.
+- [ ] **S1-737 Porcini Miner – Letter Opener** (cost 5, 6 power · 2 health, Elusive, Glow)
+  - When this unit is defeated, draw a card.
+- [ ] **S1-738 Enoki Postman – Steady Under Pressure** (cost 2, 3 power · 2 health, Ember)
+  - While this unit is attacking, it gets +1 power for each of your Postman units (up to +3).
+- [ ] **S1-739 Fly-agaric Postman – Quick Jab** (cost 5, 1 power · 7 health, Duelist +2, Neutral)
+- [ ] **S1-740 Turkey-tail Miner – Flexing** (cost 2, 3 power · 1 health, Meadow)
+  - Whenever you summon a token, all enemy units get −2 power this turn.
+- [ ] **S1-741 Honey Lamplighter – Odd Job** (cost 5, 2 power · 8 health, Neutral)
+- [ ] **S1-742 Puffball Miner – Stands Tall** (cost 5, 5 power · 6 health, Glow)
+  - While this unit is attacking, it gets +1 power.
+- [ ] **S1-743 Ember Wilting** (cost 2, action, Ember)
+  - All enemy units lose 2 health.
+- [ ] **S1-744 Rime Scouting** (cost 2, action, Frost)
+  - Draw 5 cards.
+- [ ] **S1-745 Portobello Miner – Root Network** (cost 5, 1 power · 9 health, Moss)
+  - Whenever this unit takes damage and survives, if your hero has less health than the enemy hero, you may discard a card. If you do, gain an empty mana crystal.
+- [ ] **S1-746 Bog Barrage** (cost 2, action, Bog)
+  - Deal 7 damage to chosen enemy unit.
+- [ ] **S1-747 Portobello Lamplighter – Under the Leaves** (cost 7, 3 power · 9 health, Elusive, Neutral)
+- [ ] **S1-748 Porcini Scholar – Foreman** (cost 1, 2 power · 1 health, Meadow)
+  - Your other Baker units get +1 power.
+- [ ] **S1-749 Shiitake Chef – Rise and Shine** (cost 4, 4 power · 3 health, Neutral)
+  - At the start of your turn, this unit gets +1 power and +1 health.
+- [ ] **S1-750 Turkey-tail Chef – Off the Boat** (cost 5, 4 power · 3 health, Armor +1, Bog)
+  - When you play this unit, deal 1 damage to chosen enemy unit. If it was defeated, draw a card for each unit defeated this turn (up to 3).
+- [ ] **S1-751 Ghost Postman – No Time to Lose** (cost 3, 2 power · 1 health, Charge, Elusive, Neutral)
+- [ ] **S1-752 Snowcap Baker – Gatekeeper** (cost 5, 6 power · 3 health, Guard, Neutral)
+- [ ] **S1-753 Honey Baker – Root Network** (cost 5, 3 power · 7 health, Moss)
+  - When this unit is defeated, you may discard a card. If you do, gain an empty mana crystal.
+- [ ] **S1-754 Button Miner – Unflappable** (cost 4, 3 power · 6 health, Glow)
+  - While this unit is defending, it gets +2 health.
+- [ ] **S1-755 Morel Miner – Proud Teacher** (cost 5, 4 power · 6 health, Frost)
+  - Your other units get +1 power.
+- [ ] **S1-756 Fly-agaric Postman – Rises to the Occasion** (cost 2, 1 power · 1 health, Duelist +3, Ember)
+  - While this unit is attacking, it gets +1 power for each of your Postman units (up to +3).
+- [ ] **S1-757 Oyster Baker – Rises to the Occasion** (cost 2, 1 power · 1 health, Duelist +3, Meadow)
+  - While this unit is attacking, it gets +1 power for each of your Lamplighter units (up to +3).
+- [ ] **S1-758 Smoulder Thump** (cost 1, action, Ember)
+  - Deal 7 damage to chosen damaged enemy unit.
+- [ ] **S1-759 Lichen Barrage** (cost 2, action, Moss)
+  - Deal 6 damage to chosen damaged enemy unit. If it was defeated, summon two 2/1 Cap Kids with Armor +1.
+- [ ] **S1-760 Porcini Miner – Rises to the Occasion** (cost 3, 6 power · 1 health, Bog)
+  - While this unit is defending, it gets +2 health.
+- [ ] **S1-761 Button Postman – Swashbuckler** (cost 9, 12 power · 5 health, Duelist +1, Neutral)
+- [ ] **S1-762 Lion's-mane Miner – Stubborn Streak** (cost 3, 4 power · 3 health, Glow)
+  - While this unit is attacking, it gets +1 power.
+- [ ] **S1-763 Inkcap Miner – Second Nature** (cost 3, 1 power · 4 health, Guard, Neutral)
+  - While this unit is damaged, it has Armor +1.
+- [ ] **S1-764 Porcini Chef – Seasoned Pro** (cost 4, 5 power · 4 health, Frost)
+  - While you have 2 or more other Lamplighter units in play, this unit has Duelist +2.
+- [ ] **S1-765 Frost Sting** (cost 2, action, Frost)
+  - Deal 7 damage to a random enemy unit.
+- [ ] **S1-766 Inkcap Chef – Unflappable** (cost 5, 7 power · 4 health, Bog)
+  - While this unit is attacking, it gets +1 power for each of your Chef units (up to +4).
+- [ ] **S1-767 Oyster Baker – House Calls** (cost 4, 3 power · 5 health, Moss)
+  - Whenever an enemy unit is defeated, you may discard a card. If you do, remove all damage from your other units with cost 2 or less.
+- [ ] **S1-768 Glow Almanac** (cost 1, action, Glow)
+  - Draw 3 cards.
+- [ ] **S1-769 Ember Gossip** (cost 2, action, Ember)
+  - Draw 5 cards.
+- [ ] **S1-770 Buttercup Colony** (cost 2, action, Meadow)
+  - Summon a 1/2 Mycelium Mite for each Lamplighter unit in play (up to 3).
+- [ ] **S1-771 Waxcap Scholar – Sharp Tongue** (cost 2, 1 power · 3 health, Moss)
+  - At the start of your turn, deal 3 damage to chosen damaged enemy unit.
+- [ ] **S1-772 Truffle Baker – Grand Entrance** (cost 5, 5 power · 1 health, Guard, Bog)
+  - When you play this unit, deal 3 damage to a random enemy unit. If it was defeated, draw a card for each of your units with Charge (up to 4).
+- [ ] **S1-773 Smoulder Volley** (cost 1, action, Ember)
+  - Deal 2 damage to chosen enemy unit. If it was defeated, draw 4 cards.
+- [ ] **S1-774 Enoki Lamplighter – Growing Together** (cost 4, 4 power · 4 health, Meadow)
+  - Whenever another of your units gets a lasting bonus, if you have 3 or more other Lamplighter units in play, all enemy units get −1 power this turn for each Lamplighter unit in play (up to 5).
+- [ ] **S1-775 Lantern Gossip** (cost 1, action, Glow)
+  - Draw 3 cards.
+- [ ] **S1-776 Enoki Miner – Bad Review** (cost 2, 2 power · 1 health, Neutral)
+  - Whenever you draw a card, deal 3 damage to the enemy hero.
+- [ ] **S1-777 Porcini Lamplighter – Unkind Words** (cost 4, 5 power · 4 health, Frost)
+  - All damaged enemy units get −1 power.
+- [ ] **S1-778 Chanterelle Postman – Butterfingers** (cost 5, 4 power · 4 health, Bog)
+  - When you play this unit, choose one: • Your opponent discards a card at random. • Draw 3 cards.
+- [ ] **S1-779 Button Postman – Warm Blanket** (cost 3, 3 power · 3 health, Moss)
+  - At the start of your turn, if you have 3 or more other grown units in play, heal your hero for 5.
+- [ ] **S1-780 Turkey-tail Miner – Green Thumb** (cost 3, 2 power · 1 health, Duelist +3, Meadow)
+  - Whenever this unit attacks, if your hero has less health than the enemy hero, gain an empty mana crystal.
+- [ ] **S1-781 Portobello Scholar – First into the Fray** (cost 3, 4 power · 1 health, Charge, Ember)
+  - Whenever this unit attacks, you may deal 3 damage to your hero. If you do, summon a 1/1 Mycelium Mite.
+- [ ] **S1-782 Lantern Forecast** (cost 1, action, Glow)
+  - Draw 3 cards.
+- [ ] **S1-783 Shiitake Baker – Workshop Owner** (cost 4, 5 power · 3 health, Frost)
+  - Your other units get +1 health.
+- [ ] **S1-784 Waxcap Postman – Mates' Rates** (cost 1, 1 power · 1 health, Neutral)
+  - Postman cards you play cost 1 less.
+- [ ] **S1-785 Ghost Lamplighter – Dampener** (cost 2, 3 power · 2 health, Frost)
+  - All damaged enemy units get −1 power.
+- [ ] **S1-786 Honey Baker – Friends and Family Rate** (cost 1, 1 power · 2 health, Moss)
+  - Baker cards you play cost 1 less.
+- [ ] **S1-787 Chanterelle Miner – Nursery Keeper** (cost 4, 1 power · 1 health, Armor +2, Neutral)
+  - Whenever you summon a token, deal 4 damage to chosen enemy unit. If it was defeated, draw a card for each of your Miner units (up to 3).
+- [ ] **S1-788 Puffball Scholar – Grand Master** (cost 2, 2 power · 1 health, Duelist +1, Glow)
+  - Your other units get +1 power.
+- [ ] **S1-789 Waxcap Scholar – Unkind Words** (cost 5, 6 power · 5 health, Bog)
+  - All damaged enemy units get −1 power.
+- [ ] **S1-790 Puffball Miner – Fights Dirty** (cost 3, 3 power · 4 health, Meadow)
+  - While this unit is attacking, it gets +1 power for each Miner unit in play (up to +4).
+- [ ] **S1-791 Bonfire Pelting** (cost 1, action, Ember)
+  - Deal 6 damage to a random enemy unit with cost 2 or less. If it was defeated, draw 5 cards.
+- [ ] **S1-792 Root Growth** (cost 1, action, Moss)
+  - Your damaged units get +2 power and +2 health.
+- [ ] **S1-793 Morel Baker – Quick Jab** (cost 10, 11 power · 7 health, Duelist +2, Neutral)
+- [ ] **S1-794 Ember Gathering** (cost 3, action, Ember)
+  - Summon two 2/2 Fruiting Buds.
+- [ ] **S1-795 Bog Sting** (cost 3, action, Bog)
+  - Deal 6 damage to chosen enemy unit. If it was defeated, draw 4 cards.
+- [ ] **S1-796 Waxcap Lamplighter – Stands Tall** (cost 5, 8 power · 3 health, Frost)
+  - While this unit is attacking, it gets +1 power.
+- [ ] **S1-797 Lion's-mane Baker – Workshop Owner** (cost 2, 1 power · 1 health, Charge, Meadow)
+  - Your other units get +1 power and +1 health.
+- [ ] **S1-798 Enoki Chef – Plated** (cost 5, 4 power · 4 health, Armor +1, Neutral)
+- [ ] **S1-799 Portobello Chef – Inspiring Boss** (cost 2, 3 power · 1 health, Duelist +1, Glow)
+  - Your other Chef units get +1 health.
+- [ ] **S1-800 Glow Spore Burst** (cost 2, action, Glow)
+  - Summon a 1/2 Gill Grub with Charge for each of your Miner units (up to 2).
+- [ ] **S1-801 Lion's-mane Chef – Quick on the Draw** (cost 2, 3 power · 2 health, Meadow)
+  - While this unit is damaged, it has Guard.
+- [ ] **S1-802 Icicle Pummel** (cost 2, action, Bog)
+  - Deal 1 damage to chosen enemy unit for each damaged unit in play (up to 5). If it was defeated, draw 5 cards.
+- [ ] **S1-803 Smoulder Sting** (cost 2, action, Ember)
+  - Deal 5 damage to chosen enemy unit. If it was defeated, draw a card for each of your units with Charge (up to 4).
+- [ ] **S1-804 Turkey-tail Chef – Showing Off** (cost 3, 1 power · 5 health, Frost)
+  - Whenever this unit takes damage and survives, a random other unit of yours gets +1 power this turn.
+- [ ] **S1-805 Fly-agaric Postman – Off Like a Shot** (cost 3, 3 power · 1 health, Charge, Duelist +1, Neutral)
+- [ ] **S1-806 Waxcap Postman – Night Watch** (cost 8, 7 power · 8 health, Guard, Neutral)
+- [ ] **S1-807 Inkcap Lamplighter – Hard to Pin Down** (cost 4, 3 power · 4 health, Armor +1, Moss)
+  - While this unit is damaged, it has Guard.
+- [ ] **S1-808 Truffle Miner – Little Helpers** (cost 3, 1 power · 1 health, Duelist +2, Meadow)
+  - When you play this unit, summon a 1/1 Miner Spore Cloud with Duelist +1 for each of your damaged units (up to 3).
+- [ ] **S1-809 Ghost Lamplighter – Swashbuckler** (cost 6, 5 power · 5 health, Duelist +2, Neutral)
+- [ ] **S1-810 Ghost Miner – Running Start** (cost 9, 11 power · 6 health, Charge, Neutral)
+- [ ] **S1-811 Porcini Postman – Moonlit Rounds** (cost 4, 2 power · 4 health, Bog)
+  - At the end of your turn, deal 3 damage to chosen damaged enemy unit. If it was defeated, draw a card.
+- [ ] **S1-812 Shiitake Postman – Dampener** (cost 3, 2 power · 3 health, Elusive, Ember)
+  - All damaged enemy units get −1 power.
+- [ ] **S1-813 Frost Thump** (cost 1, action, Frost)
+  - Deal 4 damage to chosen enemy unit. If it was defeated, heal your hero for 1 for each of your damaged units (up to 4).
+- [ ] **S1-814 Lantern Fortifying** (cost 5, action, Glow)
+  - Your units get +4 power and +4 health.
+- [ ] **S1-815 Ghost Chef – Express Delivery** (cost 3, 1 power · 2 health, Charge, Elusive, Neutral)
+- [ ] **S1-816 Waxcap Baker – Foreman** (cost 3, 1 power · 1 health, Armor +2, Moss)
+  - Your other units get +1 power.
+- [ ] **S1-817 Frost Rot** (cost 2, action, Frost)
+  - Chosen enemy unit loses 2 power and 2 health.
+- [ ] **S1-818 Cinder Volley** (cost 3, action, Ember)
+  - Deal 7 damage to a random enemy unit. If it was defeated, summon two 1/2 Mycelium Mites.
+- [ ] **S1-819 Meadow Fortifying** (cost 2, action, Meadow)
+  - Your damaged units get +3 power and +3 health.
+- [ ] **S1-820 Snowcap Scholar – Party of Many** (cost 1, 1 power · 1 health, Glow)
+  - Whenever this unit attacks the enemy hero, summon two 1/1 Scholar Buttons.
+- [ ] **S1-821 Portobello Chef – Prickly Customer** (cost 5, 1 power · 1 health, Bog)
+  - At the end of your turn, deal 1 damage to all enemy units for each card you drew this turn (up to 5).
+- [ ] **S1-822 Ghost Lamplighter – Quick Jab** (cost 9, 10 power · 7 health, Duelist +1, Neutral)
+- [ ] **S1-823 Fern Growth** (cost 2, action, Moss)
+  - A chosen unit of yours gets +1 power and +1 health for each of your grown units (up to 5).
+- [ ] **S1-824 Snowcap Scholar – Pointy End** (cost 1, 1 power · 1 health, Ember)
+  - When you play this unit, deal 1 damage to a random enemy unit.
+- [ ] **S1-825 Waxcap Scholar – Brings Friends** (cost 3, 2 power · 2 health, Duelist +2, Glow)
+  - Whenever you play another Scholar unit, draw a card for each of your units with Charge (up to 4).
+- [ ] **S1-826 Porcini Chef – Mulch Master** (cost 2, 1 power · 2 health, Neutral)
+  - When you play this unit, if you've played 2 or more other cards this turn, gain an empty mana crystal.
+- [ ] **S1-827 Snowdrift Sting** (cost 1, action, Frost)
+  - Deal 7 damage to chosen damaged enemy unit. If it was defeated, heal your hero for 5.
+- [ ] **S1-828 Porcini Chef – Grand Master** (cost 4, 2 power · 6 health, Moss)
+  - Your other units get +1 health.
+- [ ] **S1-829 Chanterelle Chef – Heads for Home** (cost 1, 1 power · 1 health, Meadow)
+  - Whenever this unit attacks the enemy hero, this unit gets +1 power for each unit defeated this turn (up to 4).
+- [ ] **S1-830 Waxcap Chef – Brawler** (cost 3, 3 power · 1 health, Duelist +1, Guard, Neutral)
+- [ ] **S1-831 Oyster Postman – Grim Reminder** (cost 2, 4 power · 1 health, Bog)
+  - All damaged enemy units get −1 power.
+- [ ] **S1-832 Waxcap Miner – Hard to Pin Down** (cost 4, 4 power · 5 health, Moss)
+  - While you have 2 or more other Miner units in play, this unit has Duelist +2.
+- [ ] **S1-833 Ghost Miner – Note Taker** (cost 2, 2 power · 2 health, Ember)
+  - Whenever this unit attacks the enemy hero, if 2 or more of your units were defeated this turn, draw 3 cards.
+- [ ] **S1-834 Lantern Almanac** (cost 1, action, Glow)
+  - Draw 3 cards.
+- [ ] **S1-835 Inkcap Postman – Rubs Salt In** (cost 3, 3 power · 2 health, Elusive, Bog)
+  - All damaged enemy units get −1 power.
+- [ ] **S1-836 Morel Chef – Grits Its Gills** (cost 4, 2 power · 2 health, Armor +2, Frost)
+  - Whenever this unit takes damage and survives, heal your hero for 4.
+- [ ] **S1-837 Ghost Lamplighter – Shop Keeper** (cost 3, 2 power · 5 health, Meadow)
+  - Lamplighter cards you play cost 1 less.
+- [ ] **S1-838 Fly-agaric Chef – Head Start** (cost 6, 5 power · 4 health, Charge, Elusive, Neutral)
+- [ ] **S1-839 Ghost Lamplighter – Shift Supervisor** (cost 3, 2 power · 3 health, Moss)
+  - Your other units get +1 power and +1 health.
+- [ ] **S1-840 Morel Miner – Grand Master** (cost 4, 2 power · 2 health, Armor +2, Meadow)
+  - Your other Miner units get +1 power and +1 health.
+- [ ] **S1-841 Starlit Sprouting** (cost 2, action, Glow)
+  - Summon a 2/1 Mycelium Mite for each of your Miner units (up to 3).
+- [ ] **S1-842 Meadow Pelting** (cost 2, action, Bog)
+  - Deal 5 damage to a random enemy unit. If it was defeated, draw a card for each damaged unit in play (up to 4).
+- [ ] **S1-843 Waxcap Postman – Dampener** (cost 1, 1 power · 2 health, Ember)
+  - All damaged enemy units get −1 power.
+- [ ] **S1-844 Puffball Miner – Stubborn Streak** (cost 2, 1 power · 2 health, Armor +1, Frost)
+  - While this unit is defending, it gets +1 health.
+- [ ] **S1-845 Shiitake Miner – Stands Tall** (cost 5, 6 power · 3 health, Duelist +1, Neutral)
+  - While this unit is defending, it gets +1 health for each Miner unit in play (up to +3).
+- [ ] **S1-846 Truffle Miner – Scrapper** (cost 1, 1 power · 1 health, Moss)
+  - After this unit attacks, if it survives, heal your hero for 2.
+- [ ] **S1-847 Bonfire Ambush** (cost 1, action, Ember)
+  - Deal 1 damage to chosen enemy unit for each other card you played this turn (up to 4). If it was defeated, draw 3 cards.
+- [ ] **S1-848 Oyster Lamplighter – Heckler** (cost 2, 3 power · 1 health, Glow)
+  - Whenever this unit attacks the enemy hero, deal 1 damage to the enemy hero.
+- [ ] **S1-849 Oyster Chef – Fresh Out of the Ground** (cost 4, 4 power · 3 health, Frost)
+  - When you play this unit, deal 3 damage to a random damaged enemy unit. If it was defeated, heal your hero for 2.
+- [ ] **S1-850 Snowcap Lamplighter – Tin Hat** (cost 4, 2 power · 3 health, Armor +1, Guard, Neutral)
+- [ ] **S1-851 Honey Miner – Head of the Guild** (cost 5, 2 power · 9 health, Meadow)
+  - Your other Miner units get +1 power.
+- [ ] **S1-852 Lion's-mane Miner – In a Hurry** (cost 6, 7 power · 4 health, Charge, Neutral)
+- [ ] **S1-853 Fly-agaric Postman – Full House** (cost 3, 1 power · 4 health, Neutral)
+  - Whenever you play another Postman unit, you may deal 2 damage to another chosen unit of yours. If you do, summon a 3/1 Button.
+- [ ] **S1-854 Enoki Scholar – Iron Stalk** (cost 6, 3 power · 7 health, Armor +1, Neutral)
+- [ ] **S1-855 Truffle Miner – Loose Pages** (cost 3, 3 power · 3 health, Bog)
+  - When you play this unit, if you have 2 or more other Postman units in play, you may deal 3 damage to your hero. If you do, draw 2 cards.
+- [ ] **S1-856 Lion's-mane Miner – Spoiling for a Duel** (cost 3, 2 power · 1 health, Duelist +3, Neutral)
+- [ ] **S1-857 Oyster Miner – Bigger Than Looks** (cost 2, 4 power · 1 health, Moss)
+  - While this unit is attacking, it gets +1 power for each of your Miner units (up to +4).
+- [ ] **S1-858 Starlit Volley** (cost 1, action, Bog)
+  - Deal 7 damage to a random damaged enemy unit.
+- [ ] **S1-859 Bonfire Volley** (cost 1, action, Ember)
+  - Deal 1 damage to chosen enemy unit for each card you drew this turn (up to 5). If it was defeated, draw a card for each of your damaged units (up to 4).
+- [ ] **S1-860 Ghost Chef – Thick Stalk** (cost 3, 2 power · 3 health, Armor +1, Frost)
+  - While this unit is attacking, it gets +1 power for each Chef unit in play (up to +4).
+- [ ] **S1-861 Puffball Chef – Padded Coat** (cost 8, 3 power · 11 health, Armor +1, Neutral)
+- [ ] **S1-862 Porcini Miner – Thick Skin** (cost 1, 1 power · 2 health, Glow)
+  - While this unit is damaged, it has Duelist +1.
+- [ ] **S1-863 Puffball Baker – Hard to Pin Down** (cost 5, 7 power · 4 health, Meadow)
+  - While you have 2 or more other Baker units in play, this unit has Guard.
+- [ ] **S1-864 Chanterelle Postman – Stands Tall** (cost 2, 1 power · 2 health, Elusive, Ember)
+  - While this unit is attacking, it gets +1 power for each of your Postman units (up to +4).
+- [ ] **S1-865 Morel Postman – Tangled Up** (cost 1, 1 power · 1 health, Bog)
+  - After this unit attacks, if it survives, freeze chosen enemy unit with cost 4 or less: it can’t attack on its next turn.
+- [ ] **S1-866 Oyster Miner – No Time to Lose** (cost 5, 4 power · 3 health, Charge, Elusive, Neutral)
+- [ ] **S1-867 Portobello Scholar – Doorstop** (cost 8, 5 power · 10 health, Guard, Neutral)
+- [ ] **S1-868 Puffball Chef – Foreman** (cost 2, 1 power · 1 health, Elusive, Glow)
+  - Your other units get +1 power.
+- [ ] **S1-869 Shiitake Miner – Foreman** (cost 1, 1 power · 1 health, Guard, Meadow)
+  - Your other Miner units get +1 power.
+- [ ] **S1-870 Root Barrage** (cost 1, action, Moss)
+  - Deal 3 damage to chosen enemy unit. If it was defeated, heal your hero for 1 for each of your grown units (up to 3).
+- [ ] **S1-871 Turkey-tail Baker – Knuckle Duster** (cost 7, 5 power · 7 health, Duelist +2, Neutral)
+- [ ] **S1-872 Fly-agaric Chef – First Day on the Job** (cost 4, 2 power · 4 health, Armor +1, Frost)
+  - When you play this unit, you may discard a card. If you do, heal your hero for 1 for each card in your hand (up to 5).
+- [ ] **S1-873 Porcini Baker – Two for One** (cost 5, 6 power · 5 health, Moss)
+  - Lamplighter cards you play cost 1 less.
+- [ ] **S1-874 Firefly Spore Burst** (cost 2, action, Glow)
+  - Choose one: • Summon a 2/3 Cap Kid. • Draw 5 cards.
+- [ ] **S1-875 Shiitake Scholar – Instinct** (cost 5, 7 power · 2 health, Elusive, Ember)
+  - While you have 2 or more other Scholar units in play, this unit has Duelist +1.
+- [ ] **S1-876 Lion's-mane Chef – Off Like a Shot** (cost 4, 6 power · 1 health, Charge, Neutral)
+- [ ] **S1-877 Button Postman – Pours Cold Water** (cost 5, 6 power · 5 health, Frost)
+  - All damaged enemy units get −1 power.
+- [ ] **S1-878 Morel Chef – Sore Winner** (cost 2, 3 power · 1 health, Bog)
+  - Whenever an enemy unit is defeated, if you have 2 or more other Chef units in play, deal 1 damage to the enemy hero.
+- [ ] **S1-879 Chanterelle Scholar – Thick Skin** (cost 3, 2 power · 2 health, Armor +1, Neutral)
+  - While this unit is damaged, it has Duelist +2.
+- [ ] **S1-880 Shiitake Postman – Swashbuckler** (cost 5, 6 power · 1 health, Duelist +3, Neutral)
+- [ ] **S1-881 Puffball Miner – Dew Collector** (cost 3, 2 power · 1 health, Elusive, Neutral)
+  - At the start of your turn, if your hero has less health than the enemy hero, you may discard a card. If you do, this unit gets +1 power and +1 health for each card you played this turn (up to 4).
+- [ ] **S1-882 Honey Chef – Brawler** (cost 2, 1 power · 2 health, Duelist +1, Neutral)
+- [ ] **S1-883 Inkcap Scholar – Thick Stalk** (cost 5, 8 power · 3 health, Meadow)
+  - While this unit is attacking, it gets +1 power for each of your Baker units (up to +3).
+- [ ] **S1-884 Porcini Chef – Bigger Than Looks** (cost 5, 4 power · 7 health, Bog)
+  - While this unit is attacking, it gets +2 power.
+- [ ] **S1-885 Truffle Chef – Keeps the Lamp Lit** (cost 2, 2 power · 1 health, Charge, Ember)
+  - Whenever another of your Chef units is defeated, you may deal 2 damage to your hero. If you do, another chosen unit of yours gets +2 power this turn.
+- [ ] **S1-886 Chanterelle Lamplighter – Union Leader** (cost 2, 1 power · 1 health, Duelist +2, Meadow)
+  - Your other units get +1 power.
+- [ ] **S1-887 Root Nurture** (cost 1, action, Moss)
+  - A chosen damaged unit of yours gets +4 power and +4 health.
+- [ ] **S1-888 Lion's-mane Scholar – On a Roll** (cost 1, 1 power · 1 health, Glow)
+  - Whenever you summon a token, a random other unit of yours gets +1 power this turn.
+- [ ] **S1-889 Puffball Chef – Union Leader** (cost 2, 1 power · 3 health, Guard, Frost)
+  - Your other Chef units get +1 health.
+- [ ] **S1-890 Moss Volley** (cost 2, action, Bog)
+  - Deal 1 damage to a random enemy unit for each other card you played this turn (up to 5). If it was defeated, draw 5 cards.
+- [ ] **S1-891 Truffle Postman – Brawler** (cost 4, 6 power · 1 health, Duelist +1, Neutral)
+- [ ] **S1-892 Morel Miner – Old Habits** (cost 2, 3 power · 2 health, Glow)
+  - While this unit is damaged, it has Duelist +2.
+- [ ] **S1-893 Portobello Chef – Thick Cap** (cost 6, 3 power · 3 health, Armor +2, Elusive, Neutral)
+- [ ] **S1-894 Inkcap Lamplighter – Workshop Owner** (cost 4, 1 power · 2 health, Armor +2, Moss)
+  - Your other units get +1 power and +1 health.
+- [ ] **S1-895 Porcini Miner – Veteran** (cost 3, 1 power · 5 health, Neutral)
+- [ ] **S1-896 Ember Volley** (cost 1, action, Ember)
+  - Deal 1 damage to chosen enemy unit for each other card you played this turn (up to 5). If it was defeated, draw 3 cards.
+- [ ] **S1-897 Snowdrift Pummel** (cost 2, action, Frost)
+  - Deal 5 damage to chosen enemy unit. If it was defeated, heal your hero for 3.
+- [ ] **S1-898 Lion's-mane Baker – Inspiring Boss** (cost 2, 1 power · 2 health, Guard, Meadow)
+  - Your other Baker units get +1 power and +1 health.
+- [ ] **S1-899 Rime Ambush** (cost 2, action, Frost)
+  - Deal 4 damage to chosen enemy unit. If it was defeated, draw a card for each card you drew this turn (up to 5).
+- [ ] **S1-900 Marsh Insight** (cost 2, action, Bog)
+  - Draw 5 cards.
+- [ ] **S1-901 Enoki Postman – Bark Armour** (cost 5, 3 power · 2 health, Armor +2, Guard, Neutral)
+- [ ] **S1-902 Button Miner – Stands Tall** (cost 5, 6 power · 5 health, Glow)
+  - While this unit is attacking, it gets +1 power.
+- [ ] **S1-903 Shiitake Lamplighter – Thick Skin** (cost 4, 4 power · 3 health, Duelist +1, Neutral)
+  - While this unit is damaged, it has Duelist +2.
+- [ ] **S1-904 Shiitake Postman – Plan Maker** (cost 1, 1 power · 1 health, Ember)
+  - Whenever you play an action, if you've played 3 or more other cards this turn, draw a card for each card you played this turn (up to 3).
+- [ ] **S1-905 Buttercup Muster** (cost 2, action, Meadow)
+  - Summon a 1/3 Cap Kid with Armor +1 for each Postman unit in play (up to 2).
+- [ ] **S1-906 Truffle Baker – Bright and Early** (cost 5, 2 power · 6 health, Guard, Moss)
+  - At the start of your turn, deal 3 damage to a random enemy unit. If it was defeated, heal your hero for as much as this unit's health.
+- [ ] **S1-907 Snowdrift Volley** (cost 1, action, Frost)
+  - Deal 6 damage to chosen damaged enemy unit.
+- [ ] **S1-908 Ghost Miner – Weathered** (cost 8, 7 power · 7 health, Armor +1, Neutral)
+- [ ] **S1-909 Truffle Lamplighter – Bark Armour** (cost 5, 3 power · 1 health, Armor +2, Elusive, Neutral)
+- [ ] **S1-910 Shiitake Miner – Unflappable** (cost 3, 4 power · 2 health, Neutral)
+  - While this unit is attacking, it gets +1 power for each of your Miner units (up to +4).
+- [ ] **S1-911 Inkcap Miner – Follow the Leader** (cost 4, 1 power · 2 health, Glow)
+  - At the end of each turn, summon a 4/1 Miner Sprout with Duelist +1.
+- [ ] **S1-912 Firefly Volley** (cost 1, action, Bog)
+  - Deal 1 damage to a random enemy unit for each card you drew this turn (up to 4). If it was defeated, draw 4 cards.
+- [ ] **S1-913 Ghost Lamplighter – Plated** (cost 10, 4 power · 12 health, Armor +2, Neutral)
+- [ ] **S1-914 Smoulder Barrage** (cost 1, action, Ember)
+  - Deal 3 damage to chosen enemy unit. If it was defeated, draw a card for each card in your hand (up to 5).
+- [ ] **S1-915 Snowcap Postman – Spoiling for a Duel** (cost 5, 4 power · 5 health, Duelist +1, Neutral)
+- [ ] **S1-916 Truffle Miner – Stands Tall** (cost 1, 1 power · 2 health, Meadow)
+  - While this unit is attacking, it gets +1 power for each Miner unit in play (up to +4).
+- [ ] **S1-917 Fern Fortifying** (cost 1, action, Moss)
+  - Your Baker units get +4 health.
+- [ ] **S1-918 Firefly Sting** (cost 1, action, Bog)
+  - Deal 2 damage to chosen enemy unit. If it was defeated, draw 2 cards.
+- [ ] **S1-919 Morel Miner – Instinct** (cost 3, 4 power · 3 health, Meadow)
+  - While you have 2 or more other Miner units in play, this unit has Armor +1.
+- [ ] **S1-920 Honey Miner – Unflappable** (cost 5, 5 power · 6 health, Glow)
+  - While this unit is defending, it gets +1 health for each Miner unit in play (up to +4).
+- [ ] **S1-921 Inkcap Scholar – Night Owl** (cost 8, 8 power · 8 health, Neutral)
+- [ ] **S1-922 Ghost Baker – Sword Hand** (cost 4, 1 power · 4 health, Duelist +3, Neutral)
+- [ ] **S1-923 Meadow Almanac** (cost 1, action, Ember)
+  - Choose one: • Draw 4 cards. • Draw a card for each damaged enemy unit (up to 5).
+- [ ] **S1-924 Lion's-mane Baker – Union Leader** (cost 2, 2 power · 2 health, Moss)
+  - Your other units get +1 health.
+- [ ] **S1-925 Turkey-tail Baker – Stubborn Streak** (cost 4, 3 power · 3 health, Armor +1, Neutral)
+  - While this unit is attacking, it gets +1 power for each Baker unit in play (up to +4).
+- [ ] **S1-926 Button Miner – Sharp Elbows** (cost 4, 4 power · 1 health, Duelist +3, Neutral)
+- [ ] **S1-927 Inkcap Lamplighter – Second Nature** (cost 4, 5 power · 4 health, Frost)
+  - While you have 2 or more other Lamplighter units in play, this unit has Duelist +1.
+- [ ] **S1-928 Honey Lamplighter – Trade Discount** (cost 3, 5 power · 2 health, Moss)
+  - Lamplighter cards you play cost 1 less.
+- [ ] **S1-929 Marsh Forecast** (cost 2, action, Bog)
+  - Choose one: • Draw 4 cards. • Deal 6 damage split at random among enemy units.
+- [ ] **S1-930 Snowcap Chef – Night Owl** (cost 4, 7 power · 1 health, Neutral)
+- [ ] **S1-931 Truffle Scholar – Fights Dirty** (cost 3, 6 power · 1 health, Ember)
+  - While this unit is defending, it gets +1 health for each Postman unit in play (up to +3).
+- [ ] **S1-932 Oyster Chef – Straight from the Spore** (cost 3, 1 power · 2 health, Armor +1, Frost)
+  - When you play this unit, deal 1 damage to chosen enemy unit. If it was defeated, heal your hero for 3.
+- [ ] **S1-933 Enoki Miner – Unflappable** (cost 1, 1 power · 1 health, Charge, Glow)
+  - While this unit is defending, it gets +1 health for each Miner unit in play (up to +3).
+- [ ] **S1-934 Snowcap Chef – Family Business** (cost 2, 2 power · 1 health, Neutral)
+  - Whenever you play another Chef unit, heal your hero for 1 for each of your Lamplighter units (up to 5).
+- [ ] **S1-935 Shiitake Miner – Captain of the Crew** (cost 3, 2 power · 4 health, Meadow)
+  - Your other units get +1 power.
+- [ ] **S1-936 Chanterelle Lamplighter – Shop Keeper** (cost 2, 2 power · 2 health, Charge, Meadow)
+  - Lamplighter cards you play cost 1 less.
+- [ ] **S1-937 Enoki Postman – Heavy Handed** (cost 5, 2 power · 5 health, Guard, Frost)
+  - Whenever this unit attacks, deal 3 damage to a random enemy unit. If it was defeated, heal your hero for 5.
+- [ ] **S1-938 Meadow Thump** (cost 1, action, Bog)
+  - Deal 1 damage to chosen enemy unit for each of your units defeated this turn (up to 5). If it was defeated, draw a card for each of your damaged units (up to 4).
+- [ ] **S1-939 Button Scholar – Bargain Hunter** (cost 2, 4 power · 1 health, Glow)
+  - Miner cards you play cost 1 less.
+- [ ] **S1-940 Lion's-mane Scholar – Fights Dirty** (cost 2, 1 power · 1 health, Duelist +3, Ember)
+  - While this unit is attacking, it gets +1 power.
+- [ ] **S1-941 Fern Thump** (cost 2, action, Moss)
+  - Deal 2 damage to chosen enemy unit. If it was defeated, summon two 2/1 Buttons.
+- [ ] **S1-942 Chanterelle Chef – Cheers Them On** (cost 5, 6 power · 4 health, Meadow)
+  - Whenever another of your units gets a lasting bonus, if you have 2 or more other grown units in play, gain an empty mana crystal.
+- [ ] **S1-943 Shiitake Chef – Bark Armour** (cost 6, 1 power · 7 health, Armor +2, Neutral)
+- [ ] **S1-944 Porcini Baker – Rises to the Occasion** (cost 4, 2 power · 3 health, Armor +2, Moss)
+  - While this unit is defending, it gets +1 health for each Baker unit in play (up to +4).
+- [ ] **S1-945 Inkcap Postman – Weathered** (cost 5, 3 power · 2 health, Armor +2, Charge, Neutral)
+- [ ] **S1-946 Glow Thump** (cost 1, action, Frost)
+  - Deal 3 damage to chosen enemy unit. If it was defeated, heal your hero for 3.
+- [ ] **S1-947 Button Chef – Steady Under Pressure** (cost 2, 1 power · 4 health, Bog)
+  - While this unit is defending, it gets +1 health.
+- [ ] **S1-948 Shiitake Scholar – Bigger Than Looks** (cost 2, 3 power · 2 health, Ember)
+  - While this unit is attacking, it gets +1 power for each Scholar unit in play (up to +4).
+- [ ] **S1-949 Inkcap Miner – Thick Stalk** (cost 2, 2 power · 1 health, Duelist +2, Glow)
+  - While this unit is attacking, it gets +1 power for each of your Miner units (up to +3).
+- [ ] **S1-950 Firefly Pummel** (cost 1, action, Bog)
+  - Deal 7 damage to a random damaged enemy unit. If it was defeated, draw a card for each unit defeated this turn (up to 3).
+- [ ] **S1-951 Button Scholar – Leading the Charge** (cost 2, 1 power · 1 health, Elusive, Glow)
+  - Whenever this unit attacks, summon a 1/1 Toadstool Tot for each Scholar unit in play (up to 2).
+- [ ] **S1-952 Truffle Baker – Union Leader** (cost 1, 1 power · 2 health, Meadow)
+  - Your other Baker units get +1 health.
+- [ ] **S1-953 Oyster Scholar – Hard Cap** (cost 3, 4 power · 3 health, Ember)
+  - While this unit is attacking, it gets +2 power.
+- [ ] **S1-954 Morel Scholar – Brawler** (cost 3, 4 power · 1 health, Duelist +1, Neutral)
+- [ ] **S1-955 Enoki Scholar – Bulk Buyer** (cost 1, 2 power · 1 health, Moss)
+  - Scholar cards you play cost 1 less.
+- [ ] **S1-956 Glow Sting** (cost 1, action, Frost)
+  - Deal 4 damage to chosen enemy unit. If it was defeated, heal your hero for 1 for each of your units with Guard (up to 5).
+- [ ] **S1-957 Snowcap Baker – First Out the Door** (cost 5, 1 power · 5 health, Charge, Duelist +3, Neutral)
+- [ ] **S1-958 Honey Chef – Spiky Temper** (cost 2, 2 power · 1 health, Frost)
+  - After this unit attacks, if it survives, deal 2 damage to chosen enemy unit.
+- [ ] **S1-959 Button Scholar – Late for Work** (cost 8, 5 power · 9 health, Charge, Duelist +1, Neutral)
+- [ ] **S1-960 Snowcap Lamplighter – Behind You** (cost 4, 2 power · 4 health, Elusive, Neutral)
+- [ ] **S1-961 Smoulder Pelting** (cost 1, action, Ember)
+  - Deal 1 damage to chosen enemy unit for each other card you played this turn (up to 4). If it was defeated, draw 2 cards.
+- [ ] **S1-962 Shiitake Chef – Brawler** (cost 5, 4 power · 3 health, Duelist +1, Elusive, Neutral)
+- [ ] **S1-963 Meadow Gathering** (cost 2, action, Meadow)
+  - Summon two 1/2 Buttons.
+- [ ] **S1-964 Puffball Lamplighter – Thick Cap** (cost 4, 3 power · 3 health, Armor +1, Neutral)
+- [ ] **S1-965 Porcini Miner – Welcome Party** (cost 2, 2 power · 2 health, Glow)
+  - Whenever you summon a token, draw 2 cards.
+- [ ] **S1-966 Truffle Scholar – Express Delivery** (cost 6, 9 power · 2 health, Charge, Neutral)
+- [ ] **S1-967 Waxcap Lamplighter – Short Fuse** (cost 1, 1 power · 1 health, Moss)
+  - Whenever another of your units gets a lasting bonus, deal 4 damage to a random enemy unit. If it was defeated, summon a 1/2 Mycelium Mite.
+- [ ] **S1-968 Lion's-mane Postman – Still Standing** (cost 4, 3 power · 5 health, Bog)
+  - After this unit attacks, if it survives, deal 1 damage to a random damaged enemy unit for each damaged unit in play (up to 4).
+- [ ] **S1-969 Portobello Miner – Shadow Walker** (cost 8, 8 power · 6 health, Elusive, Neutral)
+- [ ] **S1-970 Fern Barrage** (cost 1, action, Bog)
+  - Deal 2 damage to chosen enemy unit. If it was defeated, draw a card for each other card you played this turn (up to 5).
+- [ ] **S1-971 Chanterelle Miner – Old Hand** (cost 4, 4 power · 3 health, Meadow)
+  - Your other units get +1 power and +1 health.
+- [ ] **S1-972 Porcini Baker – Night Owl** (cost 7, 8 power · 6 health, Neutral)
+- [ ] **S1-973 Ember Barrage** (cost 1, action, Ember)
+  - Deal 2 damage to a random enemy unit. If it was defeated, draw 3 cards.
+- [ ] **S1-974 Morel Baker – Gets Back Up** (cost 3, 1 power · 5 health, Moss)
+  - Whenever this unit takes damage and survives, gain an empty mana crystal.
+- [ ] **S1-975 Fly-agaric Miner – Hard Cap** (cost 5, 7 power · 4 health, Glow)
+  - While this unit is defending, it gets +1 health for each of your Miner units (up to +4).
+- [ ] **S1-976 Fly-agaric Lamplighter – Fresh Out of the Ground** (cost 2, 1 power · 1 health, Frost)
+  - When you play this unit, return chosen enemy unit to its owner’s hand.
+- [ ] **S1-977 Ghost Postman – Thick Cap** (cost 7, 5 power · 5 health, Armor +2, Neutral)
+- [ ] **S1-978 Chanterelle Scholar – Bigger Than Looks** (cost 3, 5 power · 2 health, Glow)
+  - While this unit is defending, it gets +2 health.
+- [ ] **S1-979 Chanterelle Lamplighter – Weathered** (cost 4, 1 power · 3 health, Armor +2, Neutral)
+- [ ] **S1-980 Snowcap Chef – Rubs Salt In** (cost 4, 6 power · 3 health, Bog)
+  - All damaged enemy units get −1 power.
+- [ ] **S1-981 Snowcap Scholar – Tough Skin** (cost 4, 2 power · 2 health, Armor +1, Elusive, Neutral)
+- [ ] **S1-982 Puffball Baker – Spore Spreader** (cost 2, 2 power · 2 health, Meadow)
+  - Whenever another of your units is defeated, summon a 1/1 Toadstool Tot for each Chef unit in play (up to 2).
+- [ ] **S1-983 Meadow Sting** (cost 1, action, Ember)
+  - Deal 7 damage to chosen damaged enemy unit.
+- [ ] **S1-984 Chanterelle Miner – Unflappable** (cost 4, 3 power · 5 health, Duelist +1, Frost)
+  - While this unit is attacking, it gets +1 power for each Miner unit in play (up to +3).
+- [ ] **S1-985 Root Mulching** (cost 2, action, Moss)
+  - A chosen unit of yours gets +3 power and +3 health.
+- [ ] **S1-986 Turkey-tail Chef – Quick Jab** (cost 5, 4 power · 4 health, Duelist +2, Neutral)
+- [ ] **S1-987 Hayfield Forecast** (cost 1, action, Ember)
+  - Choose one: • Draw 3 cards. • Draw a card for each other card you played this turn (up to 4).
+- [ ] **S1-988 Puffball Lamplighter – Tin Hat** (cost 7, 5 power · 7 health, Armor +1, Neutral)
+- [ ] **S1-989 Puffball Miner – Bargain Hunter** (cost 4, 4 power · 5 health, Meadow)
+  - Miner cards you play cost 1 less.
+- [ ] **S1-990 Waxcap Postman – One Final Favour** (cost 2, 1 power · 2 health, Guard, Frost)
+  - When this unit is defeated, deal 1 damage to chosen enemy unit. If it was defeated, heal your hero for 2.
+- [ ] **S1-991 Fly-agaric Postman – Mean Streak** (cost 2, 2 power · 2 health, Neutral)
+  - While this unit is defending, it gets +2 health.
+- [ ] **S1-992 Shiitake Lamplighter – Captain of the Crew** (cost 3, 2 power · 4 health, Moss)
+  - Your other units get +1 health.
+- [ ] **S1-993 Morel Postman – Mean Streak** (cost 1, 1 power · 1 health, Duelist +1, Glow)
+  - While this unit is attacking, it gets +1 power for each of your Postman units (up to +4).
+- [ ] **S1-994 Honey Chef – Steady Under Pressure** (cost 5, 7 power · 4 health, Bog)
+  - While this unit is defending, it gets +1 health for each of your Chef units (up to +3).
+- [ ] **S1-995 Shiitake Chef – Dew Collector** (cost 4, 2 power · 6 health, Frost)
+  - At the start of your turn, another chosen unit of yours gets +1 power this turn.
+- [ ] **S1-996 Enoki Miner – Sharp Elbows** (cost 6, 1 power · 8 health, Duelist +3, Neutral)
+- [ ] **S1-997 Lion's-mane Baker – Rainmaker** (cost 2, 2 power · 1 health, Meadow)
+  - At the end of each turn, gain an empty mana crystal.
+- [ ] **S1-998 Porcini Lamplighter – Foreman** (cost 2, 3 power · 2 health, Moss)
+  - Your other Lamplighter units get +1 health.
+- [ ] **S1-999 Lichen Sting** (cost 1, action, Bog)
+  - Deal 5 damage to chosen damaged enemy unit. If it was defeated, draw a card for each other card you played this turn (up to 4).
+- [ ] **S1-1000 Honey Baker – Big Brother** (cost 7, 5 power · 8 health, Guard, Neutral)

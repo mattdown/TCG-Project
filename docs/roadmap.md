@@ -114,8 +114,13 @@ test: how close to balance does a set priced by the learned cost model start, be
 Rule: general tests on the tree's shape, never rules about particular cards.
 
 - [ ] **Second grammar batch:** interacting with abilities and making cards (ability-generation.md,
-  "What's missing" 8 and 9), and what's left of 2, 3, 5 and 10 (split damage that can hit the
-  hero, a draw trigger).
+  "What's missing" 8 and 9), and what's left of 10 (split damage that can hit the hero). Items 2, 3
+  and 5 and bigger lords are built (2026-12-03, `set_1000_cb`); left for them:
+  - "another of your units gets a lasting bonus" fires on 4% of plays (results.md): growth needs
+    more lasting buffs to feed it, or an easier trigger;
+  - check that Meadow and Moss reach the other classes in a v8 loop (v8 needs no fine-tune: it
+    plays the new cards as well as the old, and a fine-tune made it slightly worse; results.md);
+  - check that growth registers in the style measures (a unit that grows should count as growth).
 - [ ] **Class units across the whole cost curve, with the grammar batch:** an ability unit's
   starting cost is `randint(1, 5)` (`_build` in `src/cards/generate.py`), raised only when the
   ability doesn't fit, and abilities are cheap, so class sets have no class unit above 5 mana. A

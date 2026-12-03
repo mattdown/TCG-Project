@@ -12,6 +12,7 @@ TERMS = {
     "fresh": "fresh",
     "aspect": "aspect",
     "spare_spore": "Spare Spore",
+    "buffed": "grown",  # a unit with a lasting bonus from an ability ("your grown units")
 }
 
 ASPECTS = ("aspect_1", "aspect_2", "aspect_3", "aspect_4", "aspect_5", "aspect_6")

@@ -137,7 +137,7 @@ def test_sampled_abilities_keep_the_health_rules():
             assert not (e["effect"] == "modify_stat" and e["stat"] == "health")
             if event == "damaged" and e["target"] == "this":
                 assert e["effect"] != "remove_damage" and not (e["effect"] == "buff" and e["health"])
-            if isinstance(e.get("amount"), dict) and e["amount"]["per"].get("damaged"):
+            if isinstance(e.get("amount"), dict) and e["amount"].get("per", {}).get("damaged"):
                 assert not e.get("health")
             if event == "token_summoned":
                 assert e["effect"] != "summon"
@@ -204,3 +204,51 @@ def test_validation_of_the_new_trigger_rules():
                                                        "power": 0, "health": 1, "amount": {
                                                            "per": {"owner": "any", "damaged": True}, "k": 1, "cap": 3}}]}
     assert any("damaged" in p for p in validate(damaged_health, "action"))
+
+
+def test_the_second_batch_is_sampled_valid_and_rendered():
+    """Growth and memory, counts and triggers (ability-generation.md, items 2, 3 and 5), and bigger lords."""
+    seen = set()
+    for ability, card_type in sample(6000, seed=11):
+        text = render(ability, card_type)
+        event = ability.get("trigger", {}).get("event")
+        seen.add(event)
+        for e in _effects_in(ability.get("steps", [])):
+            seen.add(e["effect"])
+            amount = e.get("amount")
+            if isinstance(amount, dict):
+                seen.add("stat_of" if "stat_of" in amount else next(
+                    (k for k in ("drawn_this_turn", "defeated_this_turn", "buffed") if amount["per"].get(k)), None))
+                if e["effect"] == "summon":
+                    seen.add("scaling summon")
+            if e["effect"] == "decay":
+                assert e["target"] == "this" and event in ("start_of_turn", "end_of_turn", "end_of_each_turn", "on_attack")
+            if e["effect"] == "weaken":
+                assert e["target"] != "this" and "lose" in text
+            if e["effect"] == "buff" and e["target"] == "this" and event not in ("on_play", "on_defeated"):
+                seen.add("grows")
+            assert (event, e["effect"]) not in {("card_drawn", "draw"), ("ally_buffed", "buff"), ("token_summoned", "summon")}
+        if ability["kind"] == "static" and len(ability["modifiers"]) == 2:
+            seen.add("lord of both stats")
+            assert "+1 power and +1 health" in text
+        subject = ability.get("modifiers", [{}])[0].get("subject")
+        if isinstance(subject, dict) and subject["all"]["owner"] == "you" and "trait" not in subject["all"]:
+            seen.add("lord of all")
+    assert {"card_drawn", "attack_survived", "ally_buffed", "end_of_each_turn", "weaken", "decay", "stat_of",
+            "drawn_this_turn", "defeated_this_turn", "buffed", "scaling summon", "grows", "lord of both stats",
+            "lord of all"} <= seen
+
+
+def test_loops_and_misplaced_decay_are_invalid():
+    def on(event, step):
+        return {"kind": "triggered", "trigger": {"event": event}, "condition": None, "steps": [step]}
+
+    assert validate(on("card_drawn", {"effect": "draw", "amount": 1, "target": "you"}))
+    assert validate(on("ally_buffed", {"effect": "buff", "power": 1, "health": 0, "target": "this"}))
+    decay = {"effect": "decay", "power": 0, "health": 1, "target": "this"}
+    assert validate(on("end_of_turn", decay)) == []
+    assert validate(on("on_play", decay))
+    stat = {"effect": "deal_damage", "amount": {"stat_of": "this", "stat": "power"}, "target": {"all": OPPOSING}}
+    assert validate(on("end_of_turn", stat)) == [] and validate(on("on_play", stat))
+    assert render(on("end_of_turn", decay)) == "At the end of your turn, this unit loses 1 health."
+    assert card_problems("unit", 2, {}, [on("end_of_turn", decay)]) and not card_problems("unit", 3, {}, [on("end_of_turn", decay)])

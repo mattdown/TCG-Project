@@ -37,6 +37,8 @@ def narrowing(ability: dict) -> int:
     restriction (damaged, cost, job) on a filter that picks cards. Each roughly halves how often
     an ability hits in self-play (`scripts/experiments.py fire`). Filters inside a condition or
     a "for each" count aren't counted again: they don't stop the ability, only size it."""
+    seen = set()  # the same filter twice (a lord of two stats) narrows once
+
     def walk(node, key=None) -> int:
         if key in ("condition", "per", "if"):
             return 0
@@ -44,7 +46,10 @@ def narrowing(ability: dict) -> int:
             return sum(walk(n) for n in node)
         if not isinstance(node, dict):
             return 0
-        total = sum(1 for r in RESTRICTIONS if node.get(r)) if "owner" in node else 0
+        total = 0
+        if "owner" in node and (frozen := repr(sorted(node.items()))) not in seen:
+            seen.add(frozen)
+            total = sum(1 for r in RESTRICTIONS if node.get(r))
         return total + sum(walk(v, k) for k, v in node.items())
 
     return (1 if ability.get("condition") else 0) + walk(ability)

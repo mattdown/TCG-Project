@@ -24,9 +24,18 @@ import torch.nn.functional as F
 from src.cards.schema import CardSet, load_card_set
 from src.deck_search.matchup_data import MatchupData
 from src.deck_search.metagame import class_table, qre
+from src.graph.abilities import FEATURES
 from src.graph.deck_graph import DeckEncoder, collate_decks
 from src.model.deck_gnn import PROFILE, DeckSurrogateNet
+from src.model.registry import _by_name
 from src.paths import ROOT
+
+
+# Surrogates saved before ability feature names were stored had every feature but the second grammar
+# batch's (2026-12-03): its four triggers' events and the six features appended after them.
+SECOND_BATCH = ("event:card_drawn", "event:attack_survived", "event:ally_buffed", "event:end_of_each_turn",
+                "op:weaken", "op:decay", "filter:drawn", "filter:defeated", "filter:buffed", "amount_stat_of")
+LEGACY_FEATURES = [f for f in FEATURES if f not in SECOND_BATCH]
 
 
 @dataclass
@@ -109,13 +118,18 @@ class Surrogate:
     def save(self, path: Path, extra: dict | None = None):
         torch.save({"hparams": self.net.hparams, "state_dict": self.net.state_dict(),
                     "profile_mean": self.profile_mean.tolist(), "profile_std": self.profile_std.tolist(),
-                    **(extra or {})}, path)
+                    "ability_features": list(FEATURES), **(extra or {})}, path)
 
     @classmethod
     def load(cls, path: Path) -> "Surrogate":
         checkpoint = torch.load(path, map_location="cpu")
         net = DeckSurrogateNet(**checkpoint["hparams"])
-        net.load_state_dict(checkpoint["state_dict"])
+        state = checkpoint["state_dict"]
+        # New ability features get zero weights, as in registry.load_model: an older surrogate ignores them.
+        state["ability_in.0.weight"] = _by_name(
+            state["ability_in.0.weight"], checkpoint.get("ability_features", LEGACY_FEATURES),
+            torch.zeros_like(net.ability_in[0].weight.detach()), list(FEATURES), 1)
+        net.load_state_dict(state)
         net.eval()
         return cls(net, checkpoint["profile_mean"], checkpoint["profile_std"])
 

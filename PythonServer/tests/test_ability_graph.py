@@ -2,6 +2,7 @@
 import numpy as np
 
 from src.game.actions import Action, ActionType
+from src.game.state import ActiveEffect
 from src.graph.abilities import FEATURES, INDEX, card_ability_graph
 from src.graph.encode import observe
 from tests.helpers import action, give_mana, put_in_hand, put_in_play, started_game, unit
@@ -119,3 +120,30 @@ def test_buff_nodes_carry_both_amounts():
     node = next(r for r in g.features if r[INDEX["op:buff"]])
     assert node[INDEX["buff_power"]] == 2 / 3 and node[INDEX["buff_health"]] == 1 / 3
     assert node[INDEX["duration:permanent"]] == 1
+
+
+def test_losses_and_stat_amounts_have_their_own_features():
+    blight = action({"effect": "weaken", "power": 1, "health": 2, "target": {"all": {"owner": "opponent"}}}, name="Blight")
+    node = next(r for r in card_ability_graph(blight).features if r[INDEX["op:weaken"]])
+    assert node[INDEX["buff_power"]] == -1 / 3 and node[INDEX["buff_health"]] == -2 / 3
+    hitter = unit(power=3, health=3, name="Hitter", abilities=[{
+        "kind": "triggered", "trigger": {"event": "card_drawn"}, "condition": None,
+        "steps": [{"effect": "damage_hero", "amount": {"stat_of": "this", "stat": "power"}, "target": "opponent"}]}])
+    rows = card_ability_graph(hitter).features
+    assert any(r[INDEX["event:card_drawn"]] for r in rows)
+    node = next(r for r in rows if r[INDEX["op:damage_hero"]])
+    assert node[INDEX["amount_stat_of"]] == 1 and node[INDEX["stat:power"]] == 1
+
+
+def test_grown_units_get_matches_edges():
+    counter = unit(name="Counter", abilities=[{"kind": "static", "condition": {"this_is": "attacking"}, "modifiers": [
+        {"subject": "this", "stat": "power", "amount": {"per": {"owner": "you", "buffed": True}, "k": 1, "cap": 3}}]}])
+    game = started_game()
+    put_in_play(game, 0, counter)
+    grown = put_in_play(game, 0, unit(name="Grown"))
+    put_in_play(game, 0, unit(name="Plain"))
+    game.state.effects.append(ActiveEffect("stat", grown, stat="power", value=1))  # a buff, as an ability gives
+    enc = observe(game, 0).encoded
+    uids = game.state.players[0].hand + game.state.players[0].play + game.state.players[1].play
+    modifier = next(i for i in range(enc.num_nodes) if enc.node_features[i, INDEX["kind:modifier"]])
+    assert {uids[c] for n, c in enc.node_matches.T if n == modifier} == {grown}

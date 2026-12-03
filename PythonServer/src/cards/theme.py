@@ -36,6 +36,14 @@ SUBTITLES_BY_TRIGGER = {
                       "Keen Apprentice", "Busy Bee", "Paperwork Pro", "Clipboard Carrier", "Ready for Anything"),
     "token_summoned": ("Den Mother", "Nursery Keeper", "Babysitter", "Crowd Herder", "Head Count",
                        "Roll Call", "Welcome Party", "Spore Shepherd", "Group Leader", "Little League Coach"),
+    "card_drawn": ("Page Turner", "Well Read", "Fast Learner", "Inbox Watcher", "Post Sorter",
+                   "Second Post", "Knows the News", "Card Counter", "Quick Reader", "Letter Waiter"),
+    "attack_survived": ("Still Standing", "Lives to Tell", "Walks It Off", "Back for More", "Scrapper",
+                        "Unbowed", "Comes Home", "Hardy Perennial", "Old Soldier", "Not a Scratch"),
+    "ally_buffed": ("Proud Parent", "Cheers Them On", "Growing Together", "Shared Harvest", "Good Neighbour",
+                    "Team Spirit", "Compost Heap", "Sunny Disposition", "Garden Club", "Kindred Spores"),
+    "end_of_each_turn": ("Round the Clock", "Never Sleeps", "Every Hour", "Night and Day", "Clockwork",
+                         "Ticking Over", "Tide Watcher", "Season Turner", "Slow and Steady", "All Hours"),
 }
 SUBTITLES_BY_EFFECT = {
     "deal_damage": ("Sharp Tongue", "Heavy Handed", "Prickly Customer", "Thorn in the Side", "Hard Knocks",
@@ -64,6 +72,10 @@ SUBTITLES_BY_EFFECT = {
     "damage_hero": ("Spoilsport", "Rains on Parades", "Heckler", "Party Pooper", "Sour Grapes", "Tough Critic", "Bad Review", "Wet Blanket", "Rival", "Grumbler"),
     "gain_crystal": ("Green Thumb", "Deep Roots", "Compost Keeper", "Rich Soil", "Seed Saver", "Mulch Master",
                    "Rainmaker", "Planting Season", "Root Network", "Harvest Moon"),
+    "weaken": ("Wears Them Down", "Blight Bringer", "Mildew", "Sapper", "Slow Rot", "Withering Look",
+               "Drains the Sap", "Damp Rot", "Leaf Curl", "Root Rot"),
+    "decay": ("Past Its Best", "Going Soft", "Short Season", "Overripe", "Fading Fast", "One Good Year",
+              "Melting Cap", "Last Bloom", "Borrowed Time", "Burning Bright"),
 }
 SUBTITLES_BY_STATIC = {
     "self_situational": ("Bigger Than Looks", "Stands Tall", "Rises to the Occasion", "Steady Under Pressure",
@@ -118,6 +130,7 @@ ACTION_NOUNS = {
     "heal_hero": ("Feast", "Picnic", "Hot Soup", "Restoration", "Banquet"),
     "damage_hero": ("Raid", "Siege", "Onslaught", "Taunting", "Assault"),
     "gain_crystal": ("Harvest", "Sowing", "Spring Rain", "Compost", "Planting"),
+    "weaken": ("Blight", "Rot", "Wilting", "Mildew", "Sapping"),
 }
 # Names for summoned tokens: small mushroom folk (docs/theme.md).
 TOKEN_NAMES = ("Sporeling", "Puffling", "Sprout", "Button", "Spore Cloud", "Mycelium Mite", "Toadstool Tot",

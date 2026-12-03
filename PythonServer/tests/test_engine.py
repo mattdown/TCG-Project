@@ -484,3 +484,118 @@ def test_determinize_gives_the_same_game_whatever_the_hidden_cards_were(ability_
         g.determinize(me, random.Random(5), ability_set)
     assert copy.deepcopy(game.state) == copy.deepcopy(other.state)
     assert game.rng.getstate() == other.rng.getstate()
+
+
+def _on(event, *steps, **trigger):
+    return {"kind": "triggered", "trigger": {"event": event, **trigger}, "condition": None, "steps": list(steps)}
+
+
+GROW = {"effect": "buff", "power": 1, "health": 1, "target": "this"}
+
+
+def test_weaken_is_a_lasting_loss_that_can_defeat():
+    game = started_game()
+    small = put_in_play(game, 1, unit(power=3, health=1, name="Small"))
+    big = put_in_play(game, 1, unit(power=3, health=4, name="Big"))
+    blight = action({"effect": "weaken", "power": 1, "health": 1, "target": {"all": {"owner": "opponent"}}}, name="Blight")
+    uid = put_in_hand(game, 0, blight)
+    give_mana(game, 0, 1)
+    game.step(Action(ActionType.PLAY, uid))
+    assert game.card(small).zone == Zone.DISCARD  # its last point of health
+    for _ in range(2):  # it doesn't wear off
+        game.step(END)
+    assert (game.stat(big, "power"), game.stat(big, "health")) == (2, 3)
+
+
+def test_decay_takes_this_units_health_each_turn_until_it_falls():
+    game = started_game()
+    fading = put_in_play(game, 0, unit(power=5, health=3, name="Fading", abilities=(
+        _on("end_of_turn", {"effect": "decay", "power": 0, "health": 1, "target": "this"}),)))
+    game.step(END)
+    assert game.stat(fading, "health") == 2 and game.card(fading).zone == Zone.PLAY
+    game.step(END)  # the opponent's turn: no decay
+    assert game.stat(fading, "health") == 2
+    for _ in range(3):
+        game.step(END)
+    assert game.card(fading).zone == Zone.DISCARD
+
+
+def test_a_unit_grows_whenever_you_draw():
+    game = started_game()
+    reader = put_in_play(game, 0, unit(power=1, health=1, name="Reader", abilities=(_on("card_drawn", GROW),)))
+    game.step(END)
+    game.step(END)  # player 0's turn starts with a draw
+    assert game.stat(reader, "power") == 2
+    letters = action({"effect": "draw", "amount": 2, "target": "you"}, name="Letters")
+    give_mana(game, 0, 1)
+    game.step(Action(ActionType.PLAY, put_in_hand(game, 0, letters)))
+    assert game.stat(reader, "power") == 4
+
+
+def test_attack_survived_fires_only_if_the_attacker_lives():
+    game = started_game()
+    hardy = put_in_play(game, 0, unit(power=2, health=3, name="Hardy", abilities=(_on("attack_survived", GROW),)))
+    frail = put_in_play(game, 0, unit(power=2, health=1, name="Frail", abilities=(_on("attack_survived", GROW),)))
+    weak, strong = put_in_play(game, 1, unit(power=1, health=1, name="Weak")), put_in_play(game, 1, unit(power=3, health=5, name="Strong"))
+    game.step(Action(ActionType.ATTACK, hardy, weak))
+    assert game.stat(hardy, "power") == 3
+    game.step(Action(ActionType.ATTACK, frail, strong))
+    assert game.card(frail).zone == Zone.DISCARD
+
+
+def test_ally_buffed_fires_for_the_other_units_of_the_buffed_ones_side():
+    game = started_game()
+    proud = put_in_play(game, 0, unit(power=1, health=2, name="Proud", abilities=(_on(
+        "ally_buffed", {"effect": "damage_hero", "amount": 1, "target": "opponent"}),)))
+    child = put_in_play(game, 0, unit(name="Child"))
+    feed = action({"effect": "buff", "power": 1, "health": 0, "target": {"all": {"owner": "you"}}}, name="Feed")
+    give_mana(game, 0, 1)
+    game.step(Action(ActionType.PLAY, put_in_hand(game, 0, feed)))
+    assert game.state.players[1].health == 29  # for Child only: its own buff doesn't count
+    assert game.buffed(child) and game.buffed(proud)
+
+
+def test_end_of_each_turn_fires_on_both_turns():
+    game = started_game()
+    clock = put_in_play(game, 0, unit(power=1, health=1, name="Clock", abilities=(_on("end_of_each_turn", GROW),)))
+    game.step(END)
+    game.step(END)
+    assert game.stat(clock, "power") == 3
+
+
+def test_counts_of_this_turns_history_and_grown_units():
+    game = started_game()
+    drawn = {"owner": "you", "drawn_this_turn": True, "zone": "any", "type": "any"}
+    defeated = {"owner": "opponent", "zone": "discard", "defeated_this_turn": True}
+    grown = {"owner": "you", "buffed": True}
+    game.step(END)
+    game.step(END)
+    assert len(game.candidates(drawn, 0, None)) == 1  # this turn's draw
+    put_in_play(game, 1, unit(name="Victim"))
+    give_mana(game, 0, 2)
+    zap = action({"effect": "deal_damage", "amount": 1, "target": {"all": {"owner": "opponent"}}}, name="Zap")
+    game.step(Action(ActionType.PLAY, put_in_hand(game, 0, zap)))
+    assert len(game.candidates(defeated, 0, None)) == 1
+    mine = put_in_play(game, 0, unit(name="Mine"))
+    assert not game.candidates(grown, 0, None)
+    feed = action({"effect": "buff", "power": 1, "health": 1, "target": {"all": {"owner": "you"}}}, name="Feed")
+    game.step(Action(ActionType.PLAY, put_in_hand(game, 0, feed)))
+    assert game.candidates(grown, 0, None) == [mine]
+    game.step(END)
+    assert not game.candidates(defeated, 0, None) and not game.candidates(drawn, 0, None)
+
+
+def test_amount_equal_to_this_units_power_and_scaling_summons():
+    game = started_game()
+    hitter = put_in_play(game, 0, unit(power=4, health=3, name="Hitter", abilities=(_on(
+        "end_of_turn", {"effect": "damage_hero", "amount": {"stat_of": "this", "stat": "power"}, "target": "opponent"}),)))
+    game.step(END)
+    assert game.state.players[1].health == 30 - 4
+    for _ in range(3):
+        put_in_play(game, 1, unit(name="Baker", traits=("Baker",)))
+    crowd = action({"effect": "summon", "target": "you", "token": SPROUT,
+                    "amount": {"per": {"owner": "you", "trait": "Baker"}, "k": 1, "cap": 2}}, name="Crowd")
+    give_mana(game, 1, 1)
+    game.step(Action(ActionType.PLAY, put_in_hand(game, 1, crowd)))
+    assert len(game.state.players[1].play) == 3 + 2  # three Bakers, capped at two
+    assert hitter in game.state.players[0].play

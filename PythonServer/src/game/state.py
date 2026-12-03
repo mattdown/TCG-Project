@@ -28,6 +28,8 @@ class CardInstance:
     damage: int = 0
     revealed: bool = False  # has attacked, so Elusive no longer protects it
     played_turn: int | None = None  # the turn it was last played from hand ("cards you played this turn")
+    drawn_turn: int | None = None  # the turn it was last drawn ("cards you drew this turn")
+    defeated_turn: int | None = None  # the turn it was last defeated ("units defeated this turn")
 
 
 @dataclass

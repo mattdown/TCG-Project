@@ -145,16 +145,24 @@ the grammar since P2's first batch) where marked.
 
 **Generated now:**
 
-- **Kinds:** triggered (12 triggers: when played, when it attacks, when it attacks the enemy hero,
+- **Kinds:** triggered (16 triggers: when played, when it attacks, when it attacks the enemy hero,
   when it's defeated, start and end of your turn, when you play another unit of a job, when an
   enemy unit is defeated, and since P2: when another of your units (of a job) is defeated, when
   this unit takes damage and survives, when you play an action, when you summon a token; 79 of
-  the newer ones in `set_1000_g2`), static, and on-resolve for actions. One ability per card.
+  the newer ones in `set_1000_g2`; since the second batch: when you draw a card, after this unit
+  attacks and survives, when another of your units (of a job) gets a lasting bonus, and at the end
+  of each turn), static, and on-resolve for actions. One ability per card.
 - **Effects (14):** deal damage, remove damage, defeat, return to hand, freeze, a "this turn"
   **power** bonus or penalty (never health: health only changes for good, through buffs), a
   **lasting buff** (+power and/or +health until the unit leaves play; 10 in `set_200`), grant a
   keyword (Guard, Armor or Duelist, for a set duration), draw, discard, heal your hero, damage a
-  hero, gain a mana crystal, summon tokens (the most common effect, 42).
+  hero, gain a mana crystal, summon tokens (the most common effect, 42). Since the second batch:
+  **weaken** (a lasting −power and/or −health on enemy units, the opposite of a buff; −1 at most
+  each on all of them) and **decay** (a drawback: "at the end of your turn, this unit loses 1
+  health", the whole ability of a unit, priced below zero so it buys stats).
+- **Units that grow:** a lasting buff on this unit from a repeating trigger ("At the end of your
+  turn, this unit gets +1 power and +1 health"). The target "this" is three times as likely for a
+  buff on a repeating trigger, and the growth style leans to it further.
 - **Step patterns:** one effect, two effects, "deal damage; if it was defeated, …", "you may … if
   you do …" (units only) and "choose one".
 - **"For each" amounts:** damage, draw, hero healing, power bonuses and lasting buffs can scale
@@ -162,13 +170,21 @@ the grammar since P2's first batch) where marked.
   units with a keyword, cards in your hand, or cards you played this turn. A static "while
   attacking" bonus can scale with units of a job: "+1 power for each other Miner you control".
   Health never scales with damaged units. 16 in `set_200`; in `set_1000_g2`, 22 count damaged
-  units, 24 a keyword, 8 your hand and 22 buffs or power bonuses scale.
+  units, 24 a keyword, 8 your hand and 22 buffs or power bonuses scale. Since the second batch,
+  counts of units defeated this turn (yours, the enemy's or any), cards you drew this turn, and
+  your **grown** units (units with a lasting bonus; the player-facing word is in `terms.py`), and
+  **summons** can scale ("summon a 1/1 for each of your Bakers, up to 3", small tokens only).
+- **Amounts from this unit's stat:** "deal damage equal to this unit's power" (to a unit or the
+  enemy hero) and "heal your hero for as much as this unit's health", on repeating triggers only,
+  so a unit that grows pays off.
 - **Conditions:** "if you have 2 or 3 other units of a job", "if you've played 2 or 3 other cards
   this turn" (45 abilities mention cards played this turn in `set_1000_g2`), "if your hero has
-  less health", "if it was defeated", and for statics "while attacking / defending / damaged".
-- **Statics:** a bonus while attacking or defending, +1 to your other units of a job, a keyword
-  while damaged or while you have other units of a job, cost −1 for a job, and −1 power for
-  damaged enemy units.
+  less health", "if it was defeated", since the second batch "if a unit (or 2) was defeated this
+  turn" and "if you have 2 or 3 other grown units", and for statics "while attacking / defending /
+  damaged".
+- **Statics:** a bonus while attacking or defending, lords (+1 power, +1 health or both to your
+  other units of a job, or to all your other units), a keyword while damaged or while you have
+  other units of a job, cost −1 for a job, and −1 power for damaged enemy units.
 - **Targets:** a chosen unit, a **random** unit (94 in `set_1000_g2`), all units matching a filter,
   this unit, you or your opponent, and **damage split at random** among enemy units ("deal 4
   damage split at random among enemy units": a `repeat` of a random choice and 1 damage; 7 in
@@ -181,8 +197,7 @@ the grammar since P2's first batch) where marked.
   you summon a token" never summons.
 
 **The engine runs, but the generator doesn't make:** "else" branches, amounts equal to a
-unit's stat (`stat_of`: "deal damage equal to its power"; the graph encoder has no feature
-for it yet), "its owner" as a target (`owner_of`), "if it's still in play" and "if it's your
+chosen unit's stat (`stat_of` a name; this unit's stat is generated), "its owner" as a target (`owner_of`), "if it's still in play" and "if it's your
 turn" conditions, the "while this is in play" duration, choices the opponent makes
 (`chooser`), and zone filters beyond the two uses the generator makes of the hand (a chosen
 discard and a cost discount). Each is a small step: a sampler branch, its text,
@@ -198,19 +213,22 @@ keyword filter is built but only used for counts, and `repeat` only for split da
 1. **Durations that fit the effect.** Done differently in P2's first batch: there are no
    temporary health changes at all (a "this turn" health bonus mostly did nothing).
 2. **More things to count.** P2's first batch added damaged units, units with a keyword, cards
-   in your hand and cards played this turn, and scaling buffs and power bonuses. Still missing:
-   units defeated this turn, the stat of a chosen unit, and scaling summons.
+   in your hand and cards played this turn, and scaling buffs and power bonuses. The second batch
+   added units defeated this turn, cards drawn this turn, grown units, this unit's stat as an
+   amount, and scaling summons. Still missing: the stat of a chosen unit.
 3. **More triggers.** P2's first batch added your own units being defeated, taking damage and
-   surviving, playing an action, and summoning a token. Still missing: drawing (it risks loops
-   with draw effects) and a unit surviving a fight it started. Triggers are where combos and
-   synergy come from, so this matters most for the synergy work.
+   surviving, playing an action, and summoning a token; the second batch drawing a card (never
+   with a draw effect, so it can't loop), a unit surviving an attack it made, another unit getting
+   a lasting bonus, and the end of each turn. Triggers are where combos and synergy come from, so
+   this matters most for the synergy work.
 4. **Other zones.** Abilities only touch the board, the hand (discard) and the deck (draw).
    Missing: bringing a unit back from the discard pile, searching the deck for a job, changing
    the cost of cards in hand, copying or transforming a card.
 5. **Memory.** P2's first batch added "cards played this turn" (each card remembers the turn it
-   was played), as a condition and a count. Still missing: counters and other history (units
-   defeated, damage dealt this turn). A unit that grows is a lasting buff on this unit from a
-   repeating trigger.
+   was played), as a condition and a count; the second batch the turns cards were drawn and
+   defeated, units that grow (a lasting buff on this unit from a repeating trigger), lasting losses
+   (weaken) and decay. Still missing: counters and longer history (damage dealt this turn, units
+   defeated this game).
 6. **More card kinds and keywords.** Only units and actions, and five keywords. Items (lasting
    cards that aren't units), hidden traps that trigger on the opponent's turn, and keywords such
    as healing your hero when this deals damage or defeating any unit this damages are the
@@ -520,3 +538,30 @@ for checking the engine and client. It uses the same pipeline.
   after. `set_1000_cr`: seed 0 with today's generator (per-effect prices, real choices, no lone
   summons, the neutral tax), repriced to the last loop's group prices (172 cards moved): actions
   cost 1–5, 38 choose-ones, no lone summons.
+- **2026-12-03, second grammar batch (first half).** What's left of items 2, 3 and 5, plus bigger
+  lords, so the growth classes have strong abilities (Moss's ability cards were priced at 1.02
+  points on average and Meadow's at 1.47 in `set_1000_cr`, against Bog's 1.85; most were "+1 one
+  stat" lords).
+  - **Effects:** weaken (lasting loss on enemy units, a control signature) and decay (a drawback
+    on this unit, its own step pattern; price below zero, kept out of group scales, where a lower
+    scale would mean more stats).
+  - **Triggers:** you draw a card, this attacks and survives, another unit gets a lasting bonus,
+    the end of each turn. Guessed `TRIGGER_USES` (1.4, 0.5, 0.3, 2.4) until `experiments.py fire`
+    measures them. Loop rules: no draw on the draw trigger, no buff on the bonus trigger.
+  - **Counts and conditions:** units defeated this turn, cards drawn this turn, grown units;
+    amounts from this unit's stat; scaling summons.
+  - **Lords:** +1 to both stats, or to all your other units (no job), each priced as two.
+    `quality.narrowing` counts a filter used twice (both stats of one lord) once.
+  - **Growth units:** the target "this" for a buff on a repeating trigger is weighted 6 (2 before).
+  - **Classes:** growth leans to repeating triggers (when played ×0.5), self-growth, the bonus
+    trigger, grown counts, stat amounts, both-stat and all-unit lords, and decay; its lean to
+    static abilities is gone (two thirds of Meadow's unit abilities were statics, mostly lords).
+    Control gets weaken and defeated-this-turn; spells the draw trigger and drawn-this-turn;
+    swarm scaling summons; aggro and fortress lean to "attacks and survives".
+  - **Graph:** `op:weaken`, `op:decay` (negative buff amounts), `filter:drawn`, `filter:defeated`,
+    `filter:buffed`, `amount_stat_of`, and an event feature per new trigger: 102 ability features.
+    v8 loads with zero weights for them.
+  - `set_1000_cb` (`generate_card_set(1000, seed=0, classes=True)`): Meadow's mean ability price
+    1.63 (1.47 in `set_1000_cr`), Moss's 1.05 (1.02); about 5 self-growing units and 3–8 bonus-trigger
+    payoffs per growth class (a class card takes one of its two styles, so about half of each
+    growth class's cards are growth cards).

@@ -17,7 +17,8 @@ from src.cards.schema import Card, CardSet
 from src.cards.theme import JOBS, SPECIES
 from src.game.terms import ASPECT_NAMES, ASPECTS, keyword_text
 
-FILTER_FIELDS = ("trait", "damaged", "cost_max", "not_this", "keyword", "played_this_turn")
+FILTER_FIELDS = ("trait", "damaged", "cost_max", "not_this", "keyword", "played_this_turn", "drawn_this_turn",
+                 "defeated_this_turn", "buffed")
 
 
 def _filter_features(f: dict, out: set):
@@ -42,7 +43,9 @@ def _target_features(target, out: set):
 
 
 def _amount_features(amount, out: set):
-    if isinstance(amount, dict):
+    if isinstance(amount, dict) and "stat_of" in amount:
+        out.add(f"amount: this unit's {amount['stat']}")
+    elif isinstance(amount, dict):
         out.add("amount: per count, capped")
         _filter_features(amount["per"], out)
     elif amount == "all":
