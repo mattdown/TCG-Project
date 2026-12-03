@@ -263,8 +263,12 @@ public static class ClientAssetBuilder
         Img(Stretch("Body", visual, 0, 0, 0, 0), null, Color.clear).raycastTarget = true;  // taps and drags
 
         // The frame art's own outline as the drop shadow. Units and actions share the plain frame;
-        // units add their stat badges on top.
+        // units add their stat badges on top. Each class has its own frame (Tools/cut_card_frames.py);
+        // neutral cards keep the plain one.
         var frame = ArtSprite("card_frame_action.png");
+        cv.Frames = new Sprite[7];
+        cv.Frames[0] = frame;
+        for (int a = 1; a <= 6; a++) cv.Frames[a] = ArtSprite($"card_frame_aspect_{a}.png");
         var shadow = FrameBox("Shadow", visual, 0, 0, FramePx.x, FramePx.y);
         shadow.anchoredPosition += new Vector2(0, -4);
         cv.FrameShadow = Img(shadow, frame, Palette.CardShadow.WithAlpha(0.5f));

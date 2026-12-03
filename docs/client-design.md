@@ -94,10 +94,14 @@ Landscape only, designed at 1280×720 (16:9). Wider phones get extra space at th
 One card design is used everywhere: 150×210 at 100% in hand, 86% on the field, about 2× when
 inspected. Every card on the field shows its full text.
 
-- **Frame:** painted art (`Art/Sprites/card_frame_action.png`, the frame with no stat badges
-  painted on) for units and actions alike, not tinted by aspect. The card art shows through the
-  oval window. The builder places every part in the frame art's own pixels
-  (`ClientAssetBuilder.FrameBox`).
+- **Frame:** painted art for units and actions alike, one per class: `Art/Sprites/card_frame_aspect_N.png`
+  (Ember's charred wood, Bog's driftwood, Moss's stone, Meadow's straw, Glow's night wood, Frost's
+  frozen pine), and the woodland frame `card_frame_action.png` (no stat badges painted on) for
+  neutral cards. `CardView.ShowFrame` picks it from the card's aspect. The card art shows through
+  the oval window. The builder places every part in the frame art's own pixels
+  (`ClientAssetBuilder.FrameBox`), so every class frame keeps the neutral frame's layout: they
+  were made by editing it in Gemini (prompts in `Tools/card_art/class_frames.md`) on a green
+  screen, keyed by `Tools/cut_card_frames.py` from `ArtSource/ui/frame_<habitat>.jpeg`.
 - **Card parts:** the attack badge, the defence shield and the job banner are cut from the
   green-screen sheet `ArtSource/ui/card_parts_sheet.jpg` by `Tools/cut_card_parts.py` into
   `Art/Sprites/card_attack.png`, `card_defence.png` and `card_job_banner.png`. The builder places

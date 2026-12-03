@@ -39,6 +39,8 @@ namespace Tcg.View
         public GameObject[] UnitOnly;
 
         [Header("Art")]
+        [Tooltip("The frame for each class: neutral first, then aspect_1 to aspect_6.")]
+        public Sprite[] Frames;
         [Tooltip("Placeholder art: 4 silhouettes per aspect, aspect-major (aspect_1 first).")]
         public Sprite[] ArtSprites;
         public const int ArtPerAspect = 4;
@@ -89,6 +91,7 @@ namespace Tcg.View
         void BindDefinition(CardDef def)
         {
             int aspect = Palette.AspectNumber(def.aspects != null && def.aspects.Count > 0 ? def.aspects[0] : null);
+            ShowFrame(aspect);
             ShowArt(def, aspect);
 
             // The name on the banner; the subtitle (the character's version) on the tab under it.
@@ -101,6 +104,16 @@ namespace Tcg.View
                 ? string.Join(" · ", def.traits)
                 : TitleCase(def.type);
             SetBodyText(CardText.Build(def, null));
+        }
+
+        /// <summary>The class's frame (neutral cards, and any class without one, keep the neutral
+        /// frame); the shadow is the frame's own outline, so it follows.</summary>
+        void ShowFrame(int aspect)
+        {
+            if (Frames == null || Frames.Length == 0) return;
+            var sprite = aspect < Frames.Length && Frames[aspect] ? Frames[aspect] : Frames[0];
+            Frame.sprite = sprite;
+            FrameShadow.sprite = sprite;
         }
 
         /// <summary>A quick gold pulse: this card's ability is happening.</summary>
