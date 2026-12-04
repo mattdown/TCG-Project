@@ -13,7 +13,7 @@ from collections import Counter
 from dataclasses import dataclass, field, replace
 
 from src.cards import classes as cls
-from src.cards.abilities import AbilitySampler, render, validate
+from src.cards.abilities import AbilitySampler, render, size_for_cost, validate
 from src.cards.costing import GROUP_SCALE, lopsided_choice, price, price_group, round_points
 from src.cards.names import Namer
 from src.cards.quality import ACTION_COMPLEXITY, MAX_COMPLEXITY, complexity, lone_summon, quality_problems, skeleton
@@ -118,6 +118,13 @@ class CardGenerator:
                 a.stopped_at, a.problems = "duplicate", ["same cost, stats and keywords as a card already in the set"]
             return a
 
+        # A unit's cost comes first, so its ability's numbers can fit it (size_for_cost); it still goes up
+        # if the ability doesn't fit. An action's cost is half its price, and prices are linear in the
+        # amounts, so a big action would need absurd numbers: actions keep their usual sizes for now.
+        start = 0
+        if card_type == "unit":
+            start = t.weighted("Starting cost", COST_WEIGHTS, "as plain units, so class cards fill the whole curve")
+        self.sampler.size = size_for_cost(start)
         with t.section("ability"):
             # A unit's job comes first, so its ability can refer to it.
             self.sampler.own_job = t.choice("Job", self.jobs) if card_type == "unit" else None
@@ -127,13 +134,14 @@ class CardGenerator:
         self._register(a)
         if problems := validate(ability, card_type):
             a.stopped_at, a.problems = "grammar", problems
-        elif problems := (quality_problems(ability, self.max_complexity + (ACTION_COMPLEXITY if card_type == "action" else 0))
+        elif problems := (quality_problems(ability, self.max_complexity + (ACTION_COMPLEXITY if card_type == "action" else 0),
+                                           card_type)
                           or lopsided_choice(ability, card_type) or lone_summon(ability, card_type)):
             a.stopped_at, a.problems = "quality", problems
         else:
             try:
                 with t.section("card"):
-                    a.card, a.archetype = self._build(a.index, card_type, ability, a.value)
+                    a.card, a.archetype = self._build(a.index, card_type, ability, a.value, start)
             except ValueError as e:
                 a.stopped_at, a.problems = "card", [str(e).split(": ", 1)[-1]]
         return a
@@ -248,7 +256,7 @@ class CardGenerator:
         return Card(f"gen-{index}", name, "unit", (), cost, **stats, traits=(job,),
                     keywords=tuple(sorted(keywords.items())), subtitle=subtitle), archetype
 
-    def _build(self, index: int, card_type: str, ability: dict, value: float) -> tuple[Card, str | None]:
+    def _build(self, index: int, card_type: str, ability: dict, value: float, start: int) -> tuple[Card, str | None]:
         t = self.sampler.trace
         aspect = self._aspect()
         if card_type == "action":
@@ -257,6 +265,7 @@ class CardGenerator:
                 raise ValueError(f"gen-{index}: worth less than 1 mana (price {value:g}): too weak to be a card")
             cost = round_points(value / 2)
             t.fixed("Cost", cost, f"half the ability's price ({value:g}), to the nearest")
+
             card = Card(f"gen-{index}", name, "action", aspect, cost, 0, 0, abilities=(ability,))
             self._check_class(index, card)
             return card, None
@@ -272,8 +281,7 @@ class CardGenerator:
         spend = round_points(value) + keyword_value(keywords) + tax
         if tax:
             t.fixed("Neutral tax", f"{tax} stat point", "a neutral unit is a little weaker than a class card")
-        cost = t.randint("Starting cost", 1, 5)
-        start = cost
+        cost = start
         while stat_budget(cost) - spend < MIN_STATS_VALUE and cost < 10:
             cost += 1
         if cost != start:

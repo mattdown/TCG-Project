@@ -12,7 +12,7 @@ Run from the repository root; it uses PythonServer's environment. The art comes 
 A small position from set_200 (two units a side, hands left out) is turned into the state graph
 the GNN reads (src/graph/encode.py, the edges as src/server/graph_view.py sends them to the client's
 overlay). The page shows the board, lays the graph over it, zooms into one card's node, turns the
-card into its 18 input features in two steps (read them off the card, then scale them) as a
+card into its 26 input features in two steps (read them off the card, then scale them) as a
 greyscale column like the client's EmbeddingGlyph, embeds them with the trained model (--model:
 the card encoder, then the projection to the hidden size; src/model/gnn.py), and then brings in the
 node's neighbours, edge type by edge type.
@@ -80,8 +80,11 @@ HEALTH, CRYSTALS, TURN = (22, 17), 5, 9
 # How each input feature is read off the card (src/graph/encode.py), in the encoder's order.
 STATE_NAMES = {"in_hand": "In hand", "in_play": "In play", "mine": "Yours", "attacked": "Has attacked",
                "fresh": "Played this turn", "damage": "Damage", "health_left": "Health left",
-               "mulligan_marked": "Marked to swap", "hidden": "Hidden", "frozen": "Frozen"}
+               "mulligan_marked": "Marked to swap", "hidden": "Hidden", "frozen": "Frozen", "grown": "Grown",
+               "power_change": "Power change", "health_change": "Health change",
+               **{f"{k}_change": f"{KEYWORD_NAMES[k]} change" for k in KEYWORD_SCALE}}
 CARD_PART = {"cost": "cost", "power": "power", "health": "health", "damage": "health", "health_left": "health",
+             "power_change": "power", "health_change": "health", **{f"{k}_change": "text" for k in KEYWORD_SCALE},
              **{k: "text" for k in KEYWORD_SCALE}}
 
 
@@ -122,18 +125,23 @@ def card_view(game: Game, uid: int) -> dict:
 
 
 def features(game: Game, uid: int, values: np.ndarray) -> list[dict]:
-    """The card node's 18 inputs (8 for what it is, 10 for its state): each feature's name, what it is on the card, the rule that scales it and the
+    """The card node's 26 inputs (8 for what it is, 18 for its state): each feature's name, what it is on the card, the rule that scales it and the
     number the network gets (from observe, so it is exactly what the network reads)."""
     c = game.card(uid)
     card = c.card
+    power, health = game.stat(uid, "power"), game.stat(uid, "health")
     raw = {"cost": card.cost, "power": card.power, "health": card.health, "damage": c.damage,
-           "health_left": card.health - c.damage}
+           "health_left": health - c.damage, "power_change": power - card.power, "health_change": health - card.health}
+    changes = {f"{k}_change": (game.keyword(uid, k) - card.keyword(k), KEYWORD_SCALE[k]) for k in KEYWORD_SCALE}
     rows = []
     for name, value in zip((*CARD_STATIC_FEATURES, *CARD_DYNAMIC_FEATURES), values):
         group = "card" if name in CARD_STATIC_FEATURES else "state"
         if name in raw:
-            label = name.replace("_", " ").capitalize() if name != "health_left" else "Health left"
-            shown, rule = str(raw[name]), "÷ 10"
+            label = STATE_NAMES.get(name, name.capitalize())
+            shown, rule = (f"{raw[name]:+d}" if name.endswith("_change") else str(raw[name])), "÷ 10"
+        elif name in changes:
+            n, scale = changes[name]
+            label, shown, rule = STATE_NAMES[name], f"{n:+d}", f"÷ {scale}"
         elif name in KEYWORD_SCALE:
             label, n = KEYWORD_NAMES[name], card.keyword(name)
             if KEYWORDS[name]:  # numbered keywords

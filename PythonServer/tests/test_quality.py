@@ -51,6 +51,10 @@ def test_steps_must_connect():
     assert disconnected_steps([{"effect": "draw", "amount": 1, "target": "you"}, gain(1)])
     # Choose one's options are alternatives, not a sequence.
     assert disconnected_steps([{"choose_one": [[gain(1)], [choose(), damage(1)]]}]) == []
+    # An action may add an effect on a player: "Deal 2 damage to chosen enemy unit. Heal your hero for 1."
+    assert disconnected_steps(glued["steps"], "action") == []
+    # but not an unrelated effect on another unit.
+    assert disconnected_steps([*glued["steps"][:2], choose("other"), damage(1, {"ref": "other"})], "action")
 
 
 def test_dominated_options():
@@ -127,8 +131,9 @@ def test_sampled_abilities_pass_the_quality_tests():
     rng = random.Random(0)
     sampler = AbilitySampler(rng)
     for i in range(1000):
-        ability = sampler.ability("action" if i % 4 == 0 else "unit")
-        assert quality_problems(ability) == [] and complexity(ability) <= MAX_COMPLEXITY
+        card_type = "action" if i % 4 == 0 else "unit"
+        ability = sampler.ability(card_type)
+        assert quality_problems(ability, card_type=card_type) == [] and complexity(ability) <= MAX_COMPLEXITY
 
 
 def test_actions_never_say_you_may():

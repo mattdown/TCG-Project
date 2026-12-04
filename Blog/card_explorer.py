@@ -5,9 +5,11 @@
         --before PythonServer/cardsets/set_1000_c.json                          # a repriced set, with what changed
     uv run --project PythonServer python Blog/card_explorer.py --cards PythonServer/data/price_loop/set_1000_cr_v8/set_1000_cr.json \
         --decks PythonServer/data/price_loop/set_1000_cr_v8/final.json     # and the metagame's decks
+    uv run --project PythonServer python Blog/card_explorer.py --cards PythonServer/data/price_loop/set_1000_cb_v8_loop/set_1000.json \
+        --before PythonServer/cardsets/set_1000_cb.json --decks PythonServer/data/price_loop/set_1000_cb_v8_loop/final.json
 
 Run from the repository root. The page is one self-contained file (cards and any painted art baked in). Filters:
-class (each with its two play styles on the ring), card type, cost, ability kind, price group, job and keyword,
+class (each with its two play styles on the ring; class cards in their class's frame), card type, cost, ability kind, price group, job and keyword,
 and a text search; tap a card for its details and ability tree. With --before, each card also shows its cost and
 stats in that set, and a filter keeps only the cards that changed. With --decks (a price loop's final.json or a
 metagame table from scripts.metagame), each class's best deck (the one its equilibrium plays most, as the server
@@ -120,7 +122,7 @@ def main():
                          label(args.before) if args.before else None,
                          json.loads(args.decks.read_text()) if args.decks else None, label(args.decks) if args.decks else None)
     args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(describe(bake(PAGE, data, {c["art"] for c in data["cards"]}), *summary(data)))
+    args.out.write_text(describe(bake(PAGE, data, {c["art"] for c in data["cards"]}, frames=True), *summary(data)))
     print(f"Wrote {args.out} ({len(data['cards'])} cards" + (f", {len(data['decks'])} decks)" if data["decks"] else ")"))
     if not args.no_browser:
         webbrowser.open(args.out.resolve().as_uri())

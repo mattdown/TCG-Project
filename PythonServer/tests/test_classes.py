@@ -82,3 +82,15 @@ def test_home_jobs_share_a_job_with_each_neighbour_and_lean_class_cards_to_them(
     deck = random_deck(cards, random.Random(0), aspect="aspect_3")
     jobs_in_deck = Counter(c.traits[0] for c in deck if c.traits)
     assert {j for j, _ in jobs_in_deck.most_common(2)} == home["aspect_3"]
+
+
+def test_class_units_with_abilities_fill_the_curve_and_big_ones_get_bigger_numbers(class_set):
+    """An ability unit's cost is drawn before its ability (as plain units' is), and its numbers grow with it,
+    so a class has big units with abilities, not only 1–5 mana ones (roadmap, 2026-12-04)."""
+    from src.cards.costing import price
+    units = [c for c in class_set.cards if c.aspects and c.type == "unit" and c.abilities]
+    big = [c for c in units if c.cost >= 7]
+    small = [c for c in units if c.cost <= 3]
+    assert len(big) >= 0.08 * len(units)
+    mean = lambda cs: sum(price(c.abilities[0], "unit") for c in cs) / len(cs)
+    assert mean(big) > 1.5 * mean(small)

@@ -288,7 +288,9 @@ def test_checkpoints_from_before_names_drop_the_v1_features_and_action(arch, tmp
         [rows[ActionType[n]] if n in ActionType.__members__ else torch.ones(32) for n in LEGACY_ACTIONS])
     torch.save({"arch": arch, "hparams": net.hparams, "state_dict": state}, tmp_path / "old.pt")
     loaded = load_model(tmp_path / "old.pt")
-    assert torch.equal(loaded.ability_in[0].weight, net.ability_in[0].weight)
+    fixed = len(FEATURES)  # the state features after them are new to such a checkpoint: zero weights
+    assert torch.equal(loaded.ability_in[0].weight[:, :fixed], net.ability_in[0].weight[:, :fixed])
+    assert not loaded.ability_in[0].weight[:, fixed:].any()
     assert torch.equal(loaded.action_type_emb.weight, net.action_type_emb.weight)
 
 
@@ -304,3 +306,63 @@ def test_checkpoints_with_card_aspects_load_without_them(arch, tmp_path):
     del checkpoint["card_features"]
     torch.save(checkpoint, tmp_path / "old.pt")
     assert torch.equal(load_model(tmp_path / "old.pt").card_encoder[0].weight, net.card_encoder[0].weight)
+
+
+def test_card_state_shows_current_stats_keywords_and_growth():
+    """Buffs, lords and granted keywords change what a unit is now; the encoding must show it, not only the
+    printed card (it used to: a grown 1/1 with damage read as a dead 1/1)."""
+    from src.game.state import ActiveEffect
+    from src.graph.encode import CARD_DYNAMIC_FEATURES
+    col = {name: i for i, name in enumerate(CARD_DYNAMIC_FEATURES)}
+    game = started_game()
+    grown = put_in_play(game, 0, unit(name="Grown"))
+    lord = {"kind": "static", "modifiers": [{"subject": {"all": {"owner": "you", "not_this": True}},
+                                             "keyword": "armor", "value": 2}]}
+    put_in_play(game, 0, unit(name="Lord", abilities=(lord,)))
+    game.state.effects.append(ActiveEffect("stat", grown, stat="power", value=3))
+    game.state.effects.append(ActiveEffect("stat", grown, stat="health", value=3))
+    game.card(grown).damage = 2
+    obs = observe(game, 0)
+    row = obs.encoded.card_dynamic[obs.card_uids.index(grown)]
+    assert row[col["power_change"]] == pytest.approx(0.3) and row[col["health_change"]] == pytest.approx(0.3)
+    assert row[col["health_left"]] == pytest.approx(0.2)  # 1 + 3 health, 2 damage
+    assert row[col["armor_change"]] == pytest.approx(1.0) and row[col["grown"]] == 1
+    plain = obs.encoded.card_dynamic[obs.card_uids.index(game.state.players[0].play[1])]
+    assert plain[col["grown"]] == 0 and plain[col["power_change"]] == 0
+
+
+def test_ability_nodes_count_their_matches_and_read_scaling_amounts():
+    """Attention averages over a node's matches, so 1 and 3 identical matches send the same message; the
+    match count and a scaling amount's current value are features instead."""
+    from src.graph.abilities import NODE_DIM, NODE_INPUT_FEATURES
+    amount = {"per": {"owner": "you", "not_this": True}, "cap": 5}
+    pinger = unit(name="Pinger", abilities=({"kind": "triggered", "trigger": {"event": "end_of_turn"}, "steps": [
+        {"effect": "damage_hero", "target": "opponent", "amount": amount}]},))
+
+    def state(allies: int):
+        game = started_game()
+        uid = put_in_play(game, 0, pinger)
+        for i in range(allies):
+            put_in_play(game, 0, unit(name=f"Ally {i}"))
+        enc = observe(game, 0).encoded
+        rows = enc.node_features[enc.node_card == observe(game, 0).card_uids.index(uid)]
+        live = rows[:, NODE_DIM:]
+        return live[:, NODE_INPUT_FEATURES.index("match_count") - NODE_DIM].max(), \
+            live[:, NODE_INPUT_FEATURES.index("amount_now") - NODE_DIM].max()
+
+    assert state(1) == pytest.approx((0.2, 0.2))
+    assert state(3) == pytest.approx((0.6, 0.6))
+
+
+@pytest.mark.parametrize("arch", ARCHS)
+def test_checkpoints_without_card_state_features_ignore_them(arch, tmp_path):
+    """A checkpoint saved before the current-stat features loads with zero weights for them."""
+    net = create_model(arch, hidden=32, num_layers=2)
+    save_model(net, tmp_path / "model.pt")
+    checkpoint = torch.load(tmp_path / "model.pt")
+    old = checkpoint["state_dict"]["card_in.weight"]
+    checkpoint["state_dict"]["card_in.weight"] = old[:, :32 + 10]
+    del checkpoint["card_dynamic_features"]
+    torch.save(checkpoint, tmp_path / "old.pt")
+    loaded = load_model(tmp_path / "old.pt")
+    assert torch.equal(loaded.card_in.weight[:, :42], old[:, :42]) and not loaded.card_in.weight[:, 42:].any()

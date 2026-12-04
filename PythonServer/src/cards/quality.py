@@ -68,17 +68,22 @@ def _touches(step: dict) -> set[str]:
     return set()
 
 
-def disconnected_steps(seq: list) -> list[str]:
+def disconnected_steps(seq: list, card_type: str = "unit") -> list[str]:
     """Every step after the first must act on a card an earlier step acted on, so an ability
     is one idea rather than unrelated effects side by side. Choices only name a card, so
     they don't count as steps here. "You may … if you do" and choose one connect their parts
-    by construction; the parts are checked on their own."""
+    by construction; the parts are checked on their own.
+
+    An action's own steps may add an effect on a player ("Deal 2 damage. Draw a card."): a spell
+    with two effects is a usual shape, and the second effect is how actions get big. On a unit
+    the same thing reads as glue ("When played: +1 health this turn. Deal 1 to the enemy hero.")."""
     problems, seen, first = [], set(), True
     for step in seq:
         if "choose" in step:
             continue
         touched = _touches(step)
-        if not first and not touched & seen:
+        on_player = card_type == "action" and step.get("target") in ("you", "opponent")
+        if not first and not touched & seen and not on_player:
             label = step.get("effect") or next(k for k in ("if", "may", "choose_one", "repeat") if k in step)
             problems.append(f"'{label}' isn't connected to the steps before it")
         seen |= touched
@@ -156,7 +161,7 @@ def lone_summon(ability: dict, card_type: str) -> list[str]:
     return []
 
 
-def quality_problems(ability: dict, max_complexity: int = MAX_COMPLEXITY) -> list[str]:
+def quality_problems(ability: dict, max_complexity: int = MAX_COMPLEXITY, card_type: str = "unit") -> list[str]:
     """Problems that make an ability not worth generating; empty means it passes."""
     problems = []
     size = complexity(ability)
@@ -164,6 +169,6 @@ def quality_problems(ability: dict, max_complexity: int = MAX_COMPLEXITY) -> lis
         problems.append(f"too complex: {size} nodes (budget {max_complexity})")
     if (n := narrowing(ability)) > MAX_NARROWING:
         problems.append(f"too narrow: {n} conditions or restrictions (budget {MAX_NARROWING})")
-    problems += disconnected_steps(ability.get("steps", []))
+    problems += disconnected_steps(ability.get("steps", []), card_type)
     problems += dominated_options(ability)
     return problems

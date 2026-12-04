@@ -66,7 +66,7 @@ Legal isn't the same as worth generating. Four tests, each a general property of
 |---|---|---|
 | **Complexity budget** | At most `MAX_COMPLEXITY` = 4 nodes. A node is each step (choice, effect, if, may, choose one), the condition and each static modifier. | Long abilities that stack a condition, a "you may", a choice and a follow-up |
 | **Narrowing budget** | At most `MAX_NARROWING` = 1 condition or restriction (damaged, cost ≤ n, job) on a filter that picks cards. Filters inside a condition or a "for each" count aren't counted again. In self-play each one roughly halved how often an ability hit; with two or more, abilities almost never fired (`experiments.py fire`). | "When this unit is defeated, if you have 2 or more other Chef units, chosen damaged enemy unit gets −2 power" (fired 0 times in 122 plays) |
-| **Connected steps** | Every step after the first must act on a card that an earlier step acted on, or ask about it ("if it was defeated"). Choices only name a card and aren't counted. "You may … if you do" and choose one connect their parts by construction. | Unrelated effects glued together: "+1 health this turn. Deal 1 damage to the enemy hero." |
+| **Connected steps** | Every step after the first must act on a card that an earlier step acted on, or ask about it ("if it was defeated"). Choices only name a card and aren't counted. "You may … if you do" and choose one connect their parts by construction. An action's own steps may add an effect on a player ("Deal 2 damage. Draw a card.", since 2026-12-04). | Unrelated effects glued together: "+1 health this turn. Deal 1 damage to the enemy hero." |
 | **No dominated options** | In a choose one, an option with the same shape as another (the same tree apart from its numbers) that is no bigger in any number is never worth picking. Every number in the grammar is better bigger for whoever chooses it, so no knowledge of particular effects is needed. | "Choose one: draw 2 cards, or draw a card." Also the same option twice. |
 | **Not just a unit** (`quality.lone_summon`) | An action whose only step summons one unit is that unit with extra steps. Summoning two, or a summon with another step or option, stays. | "Summon a 4/3 Fruiting Bud." |
 | **A real choice** (`costing.lopsided_choice`) | In a choose one, every option is priced at least half of the best one (`CHOICE_BALANCE`), each in its own price group. Options of different shapes can only be compared by price, so this is as good as the prices: it runs at the generator's prices. | "Choose one: draw 5 cards, or a unit of yours gains Duelist +1 this turn." |
@@ -112,8 +112,13 @@ at least 1 and at most 12.
 - **Cost and stats:** from the ability's price in `src/cards/costing.py`: its rough value times
   a measured share (`PRICE_SCALE`: 0.4 for units, 0.2 for actions), the share at which a deck
   tied with a copy whose abilities were swapped for stats. Units also get an archetype (how
-  stats are spread) and sometimes a keyword. The stat budget is 2 × cost + 1 (Hearthstone
-  players' rule of thumb), minus the ability's price rounded to the nearest point. An action
+  stats are spread) and sometimes a keyword. A unit's **starting cost** is drawn before its
+  ability, from the plain units' `COST_WEIGHTS` (1–10), and sets the ability's **size**
+  (`size_for_cost`: 0 up to 4 mana, then +1 every 2 mana, up to 3). The size raises amounts,
+  stat changes, token stats, scaling caps, the area-damage limit and static amounts (a lord
+  gives +2 from size 2), but not draw or discard. The stat budget is 2 × cost + 1 (Hearthstone
+  players' rule of thumb), minus the ability's price rounded to the nearest point; if that leaves
+  less than a 1/1, the cost goes up. An action
   costs half its price in mana, to the nearest, and **an action worth less than 1 mana is
   rejected** (`MIN_ACTION_PRICE`): it isn't worth a card. That uses the measured prices now and
   the cost network once it's reliable.
@@ -565,3 +570,22 @@ for checking the engine and client. It uses the same pipeline.
     1.63 (1.47 in `set_1000_cr`), Moss's 1.05 (1.02); about 5 self-growing units and 3–8 bonus-trigger
     payoffs per growth class (a class card takes one of its two styles, so about half of each
     growth class's cards are growth cards).
+- **2026-12-04, class units across the curve.** An ability unit's starting cost had been
+  `randint(1, 5)`, raised only when its ability didn't fit, and abilities take 7–13% of a unit's
+  budget, so `set_1000_cb` had 2 ability cards at 6 mana out of 775 and none above (every 6+ card
+  in the best decks was a neutral unit without an ability). Now the cost is drawn first from
+  `COST_WEIGHTS` and the ability's numbers grow with it (size above). Actions are unchanged:
+  they cost half their price, prices are linear in the amounts and the action scales are low,
+  so a big action would need absurd numbers ("draw 7" priced at 2 mana in a trial); straight from
+  the generator actions cost 1–3, and only the price loop moves them up. `set_1000_cc`
+  (`generate_card_set(1000, seed=0, classes=True)`) and `heldout_200_cc` (seed 7): class ability
+  units at 6+ mana (none before), their abilities priced about 2x the 1–3 mana ones'.
+- **2026-12-04, actions with two effects.** The "double" step pattern (an effect, then one on a
+  player: draw, summon, heal or damage a hero, gain a crystal, discard) had never made a card: the
+  connected-steps test threw away all 275 doubles in a set of 1,000, since a player isn't a card an
+  earlier step touched. An action's top-level steps may now add an effect on a player (units keep
+  the rule: on them it reads as glue). Doubles then passed so much more often than other shapes that
+  they took 86 of 205 actions; the double pattern's weight on actions is 1.5 (3 on units).
+  Regenerated `set_1000_cc` and `heldout_200_cc` (same seeds): 267 actions, 104 one effect, 76 two
+  effects ("Deal 2 damage to the enemy hero. Summon two 1/3 Sprouts with Charge."), 67 "if it
+  was defeated", 20 choose one; 2 actions at 5–6 mana from the generator (none before).

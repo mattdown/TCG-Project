@@ -13,7 +13,7 @@ from torch import nn
 
 from src.game.actions import ActionType
 from src.graph.dense import GLOBAL_TOKEN, NUM_FIXED_TOKENS, RELATIONS, DenseBatch, collate_dense
-from src.graph.abilities import NODE_DIM
+from src.graph.abilities import NODE_INPUT_DIM
 from src.graph.encode import CARD_DYNAMIC_DIM, CARD_STATIC_DIM, GLOBAL_DIM, OUTCOME_DIM, PLAYER_DIM, EncodedObs
 from src.model.common import mlp
 
@@ -51,7 +51,7 @@ class EntityTransformerNet(nn.Module):
         self.card_in = nn.Linear(hidden + CARD_DYNAMIC_DIM, hidden)
         self.player_in = nn.Linear(PLAYER_DIM, hidden)
         self.global_in = nn.Linear(GLOBAL_DIM, hidden)
-        self.ability_in = mlp(NODE_DIM, hidden, hidden)
+        self.ability_in = mlp(NODE_INPUT_DIM, hidden, hidden)
         self.layers = nn.ModuleList(RelationalAttentionLayer(hidden, heads) for _ in range(num_layers))
         self.final_norm = nn.LayerNorm(hidden)
         self.action_type_emb = nn.Embedding(len(ActionType), hidden)

@@ -59,6 +59,18 @@ OWN_JOB = 0.75  # chance a job reference is the unit's own job
 # An action is only its ability and spends a whole card, so its numbers run higher: amounts start
 # one above the effect's range and go ACTION_EXTRA above it; stat bonuses and tokens grow too.
 ACTION_EXTRA = 2
+# A card's cost is drawn before its ability (CardGenerator), and dearer cards get bigger numbers: amounts,
+# stat changes, tokens, caps and area damage all go up by its size, so a 9-mana card isn't a 9-mana body
+# with a 1-mana ability.
+MAX_SIZE = 3
+UNSIZED = ("draw", "discard")  # a hand only holds so much: dearer cards don't draw or discard more
+
+
+def size_for_cost(cost: int) -> int:
+    """0 up to 4 mana, then one more every 2 mana: 5–6 → 1, 7–8 → 2, 9–10 → 3."""
+    return min(MAX_SIZE, max(0, (cost - 3) // 2))
+
+
 TOKEN_KEYWORDS = (("guard", 1), ("charge", 1), ("armor", 1), ("duelist", 1))
 GRANTABLE_KEYWORDS = (("guard", 1), ("duelist", 1), ("duelist", 2), ("armor", 1))
 # Guard and Armor protect a unit during the opponent's turn, so a grant lasts until the start of
@@ -113,13 +125,14 @@ class AbilitySampler:
         self.trace = Tracer(rng)
         self.traits = traits  # the jobs abilities may refer to
         self.own_job = None  # the unit's own job, when it's known before the ability (CardGenerator)
+        self.size = 0  # how much bigger the numbers run: size_for_cost of the card's drawn cost
 
     def ability(self, card_type: str = "unit") -> dict:
         """A random ability that passes validate() and the quality tests (src/cards/quality.py).
         Abilities that fail are resampled."""
         while True:
             ability = self.raw(card_type)
-            if not validate(ability, card_type) and not quality_problems(ability):
+            if not validate(ability, card_type) and not quality_problems(ability, card_type=card_type):
                 return ability
 
     def raw(self, card_type: str, reset: bool = True) -> dict:
@@ -183,7 +196,8 @@ class AbilitySampler:
         t = self.trace
         action = self.card_type == "action"
         with t.section("token"):
-            size = t.small("Token stats (power + health)", 2 + action, 5 + ACTION_EXTRA * action)
+            size = t.small("Token stats (power + health)", 2 + action + self.size, 5 + ACTION_EXTRA * action + 2 * self.size,
+                           f"bigger for a {self.size}-size card" if self.size else "")
             power = t.randint("Token power", 1, size - 1)
             token = {"name": t.choice("Token name", TOKEN_NAMES), "power": power, "health": size - power}
             if t.chance("Token keyword?", 0.25):
@@ -234,7 +248,7 @@ class AbilitySampler:
         return {**PLAYED, **({"not_this": True} if self.card_type == "action" else {})}
 
     def _scaling(self, health: bool = False, cap: tuple = (3, 4, 5)) -> dict:
-        return {"per": self._count_filter(health), "k": 1, "cap": self.trace.choice("Up to", cap)}
+        return {"per": self._count_filter(health), "k": 1, "cap": self.trace.choice("Up to", tuple(c + self.size for c in cap))}
 
     def _filter(self, owner: str, extra_chance: float = 0.35) -> dict:
         t = self.trace
@@ -264,9 +278,10 @@ class AbilitySampler:
         action = ability["kind"] == "on_resolve"
         event = ability.get("trigger", {}).get("event")
         can_decay = event in DECAY_TRIGGERS and not ability.get("condition")
-        pattern = t.weighted("Step pattern", {"single": 7, "double": 3, "follow_up": 3, "may": 0 if action else 3,
+        pattern = t.weighted("Step pattern", {"single": 7, "double": 1.5 if action else 3, "follow_up": 3, "may": 0 if action else 3,
                                               "choose_one": 2, "decay": 1.5 if can_decay else 0},
-                             "; ".join(w for w, on in (("no \"you may\" on actions: you play an action to use it", action),
+                             "; ".join(w for w, on in (("no \"you may\" on actions: you play an action to use it; fewer doubles,"
+                                                        " which pass the tests more often than the other shapes", action),
                                                        ("decay needs a repeating trigger and no condition", not can_decay))
                                        if on))
         if pattern == "decay":
@@ -338,8 +353,8 @@ class AbilitySampler:
             t.fixed("Stat", "power", "health changes never wear off: only lasting buffs give health")
             sign = 1 if helps_only or t.chance("Raise it? (else lower)", 0.7) else -1
             big = strong or self.card_type == "action"
-            step.update(stat="power", delta=sign * t.small("By", 1 + (self.card_type == "action"),
-                                                           (3 if big else 2) + (self.card_type == "action"),
+            step.update(stat="power", delta=sign * t.small("By", 1 + (self.card_type == "action") + self.size,
+                                                           (3 if big else 2) + (self.card_type == "action") + self.size,
                                                            "an action spends a whole card" if self.card_type == "action" else ""),
                         duration="this_turn")
             pol = HELPS if sign > 0 else HURTS
@@ -348,7 +363,8 @@ class AbilitySampler:
         elif op in ("buff", "weaken"):
             shape = t.weighted("Buff" if op == "buff" else "Weaken", {"power": 2, "health": 2, "both": 3})
             big = strong or self.card_type == "action"
-            n = t.small("By", 1 + (self.card_type == "action"), (3 if big else 2) + (self.card_type == "action"),
+            n = t.small("By", 1 + (self.card_type == "action") + self.size,
+                        (3 if big else 2) + (self.card_type == "action") + self.size,
                         "an action spends a whole card" if self.card_type == "action" else "")
             step.update(power=n if shape != "health" else 0, health=n if shape != "power" else 0)
             if t.chance("Scale with a count instead?", 0.15):
@@ -357,7 +373,7 @@ class AbilitySampler:
         elif op == "summon":
             step["token"] = self._token()
             action = self.card_type == "action"
-            small = step["token"]["power"] + step["token"]["health"] <= 3 + action
+            small = step["token"]["power"] + step["token"]["health"] <= 3 + action + self.size
             how_many = t.weighted("How many", {"one": 1.0, "two": (1.0 if action else 0.55) if small else 0,
                                                "one for each": 0.35 if small else 0},
                                   "" if small else "only small tokens come in pairs or more")
@@ -373,7 +389,10 @@ class AbilitySampler:
             # An action spends a whole card, so its effects start one higher (as rewards do).
             bump = 1 if strong or self.card_type == "action" else 0
             why = "a reward is at least 2" if strong else "an action spends a whole card" if bump else ""
-            step["amount"] = t.small("Amount", min(lo + bump, hi), hi + ACTION_EXTRA * (self.card_type == "action"), why)
+            size = 0 if op in UNSIZED else self.size
+            top = hi + ACTION_EXTRA * (self.card_type == "action") + size
+            why = "; ".join(w for w in (why, f"bigger for a {size}-size card" if size else "") if w)
+            step["amount"] = t.small("Amount", min(lo + bump + size, top), top, why)
             if op == "remove_damage" and t.chance("Remove all damage instead?", 0.3):
                 step["amount"] = "all"
             elif op in ("deal_damage", "draw", "heal_hero") and t.chance("Scale with a count instead?", 0.15):
@@ -420,10 +439,10 @@ class AbilitySampler:
                 return [step]
             if how == "all":
                 step["target"] = {"all": self._filter(side)}
-                if isinstance(step.get("amount"), int) and op == "deal_damage" and step["amount"] > 2:
-                    t.fixed("Amount", 2, "area damage stays small")
-                    step["amount"] = 2
-                if op == "weaken" and step["power"] + step["health"] > 2:
+                if isinstance(step.get("amount"), int) and op == "deal_damage" and step["amount"] > 2 + self.size:
+                    t.fixed("Amount", 2 + self.size, "area damage stays small")
+                    step["amount"] = 2 + self.size
+                if op == "weaken" and step["power"] + step["health"] > 2 + self.size:
                     t.fixed("By", 1, "an area loss stays small")
                     step.update(power=min(step["power"], 1), health=min(step["health"], 1))
                 return [step]
@@ -445,10 +464,10 @@ class AbilitySampler:
         trait = self._job("Job")
         if kind == "self_situational":
             if t.chance("Fixed amount? (else scale with a count)", 0.5):
-                amount = t.small("Amount", 1, 2)
+                amount = t.small("Amount", 1 + self.size, 2 + self.size)
             else:
                 amount = {"per": {"owner": t.choice("Count whose units", ("you", "any")), "trait": trait}, "k": 1,
-                          "cap": t.choice("Up to", (3, 4))}
+                          "cap": t.choice("Up to", (3 + self.size, 4 + self.size))}
             stat = "power" if t.chance("Power? (else health)", 0.8) else "health"
             situation = "attacking" if stat == "power" else "defending"
             t.fixed("While", situation, "power matters when attacking, health when defending")
@@ -461,7 +480,8 @@ class AbilitySampler:
                 who["trait"] = trait
             stats = {"power": ("power",), "health": ("health",), "both": ("power", "health")}[
                 t.weighted("Stat", {"power": 2, "health": 2, "both": 2})]
-            return {"condition": None, "modifiers": [{"subject": {"all": who}, "stat": stat, "amount": 1}
+            amount = 1 + (self.size >= 2)  # a big lord gives +2
+            return {"condition": None, "modifiers": [{"subject": {"all": who}, "stat": stat, "amount": amount}
                                                      for stat in stats]}
         if kind == "self_keyword":
             condition = t.choice("While", ({"this_is": "damaged"},
@@ -527,7 +547,7 @@ def validate(ability: dict, card_type: str = "unit") -> list[str]:
                 if not (len(body) == 2 and body[0].get("choose", {}).get("chooser") == "random"
                         and body[1].get("target") == {"ref": body[0].get("as")}):
                     problems.append("repeat must be a random choice and one effect on it")
-                top = SPLIT_MAX + ACTION_EXTRA * (card_type == "action")
+                top = SPLIT_MAX + ACTION_EXTRA * (card_type == "action") + MAX_SIZE
                 if not 2 <= step["repeat"] <= top:
                     problems.append(f"repeat {step['repeat']} times outside 2–{top}")
                 walk(body, scope, depth + 1, cost_context)
@@ -588,7 +608,7 @@ def validate(ability: dict, card_type: str = "unit") -> list[str]:
         wanted = "you" if polarity(step) == HELPS else "opponent"
         if side != wanted and not cost_context:
             problems.append(f"{op} {polarity(step)} its target but targets {side}")
-        top = rng_[1] + ACTION_EXTRA * (card_type == "action") if rng_ else None
+        top = rng_[1] + ACTION_EXTRA * (card_type == "action") + MAX_SIZE if rng_ else None
         if isinstance(amount, int) and rng_ and not rng_[0] <= amount <= top:
             problems.append(f"{op} amount {amount} outside {rng_}")
         if isinstance(amount, dict) and "per" in amount and "cap" not in amount:

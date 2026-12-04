@@ -26,7 +26,7 @@ def test_a_cards_value_comes_from_what_it_is_not_its_id_or_class(cards):
     card = next(c for c in cards.cards if c.abilities and c.aspects)
     twin = replace(card, id="X-999", name="Someone Else", aspects=("aspect_6",) if card.aspects != ("aspect_6",) else ("aspect_1",))
     a, b = model.values([card, twin])
-    assert a == pytest.approx(b)
+    assert a == pytest.approx(b, rel=1e-4)  # float32 sums in a different order
     assert model.values([card, replace(card, power=card.power + 3)])[1] != pytest.approx(a)
 
 

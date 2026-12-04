@@ -16,7 +16,7 @@ from torch_geometric.data import Batch
 from torch_geometric.nn import GATv2Conv, HeteroConv
 
 from src.game.actions import ActionType
-from src.graph.abilities import NODE_DIM
+from src.graph.abilities import NODE_INPUT_DIM
 from src.graph.builder import EDGE_TYPES, NODE_TYPES, collate_hetero
 from src.graph.encode import CARD_DYNAMIC_DIM, CARD_STATIC_DIM, GLOBAL_DIM, OUTCOME_DIM, PLAYER_DIM, EncodedObs
 from src.model.common import mlp
@@ -32,7 +32,7 @@ class GNNNet(nn.Module):
         self.card_in = nn.Linear(hidden + CARD_DYNAMIC_DIM, hidden)
         self.player_in = nn.Linear(PLAYER_DIM, hidden)
         self.global_in = nn.Linear(GLOBAL_DIM, hidden)
-        self.ability_in = mlp(NODE_DIM, hidden, hidden)
+        self.ability_in = mlp(NODE_INPUT_DIM, hidden, hidden)
         self.convs = nn.ModuleList(
             HeteroConv({et: GATv2Conv(hidden, hidden // heads, heads=heads, add_self_loops=False)
                         for et in EDGE_TYPES}, aggr="sum")

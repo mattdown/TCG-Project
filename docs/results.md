@@ -1619,6 +1619,72 @@ played" unit (1.12 hits a play); narrowed rows relative to narrowed "when played
 repriced `_cbr` copies were regenerated with them (every draw changes, so it's a new set: 261 and
 66 cards repriced). Log: `PythonServer/data/fire_v8cb.log`.
 
+### The second batch in a v8 loop, and why growth still lags (2026-12-04, `set_1000_cb`)
+
+The same loop as the full v8 run on `set_1000_cr` (round 0 plus 5 rounds, 20 games a pairing, the
+`set_1000_cjpt_v8b` surrogate with the new ability features mapped by name), on `set_1000_cb` with
+the measured trigger rates. About 13 hours.
+
+| Round | Effective decks | Effective classes | Mix | Best deck vs field | Class means (low to high) |
+|---|---|---|---|---|---|
+| 0 (vs random) | | | | | best decks: Meadow +10.1, Moss +15.6, Glow +16.7, Bog +21.6, Ember +25.3, Frost +25.5 |
+| 1 | 4.8 | 2.6 | Ember 59%, Frost 26% | 83.3% | Meadow 23.1%, Moss 37.4%, … Frost 72.8% |
+| 2 | 1.5 | 1.0 | Ember 100% | 82.3% | Meadow 29.9%, Moss 35.6%, … Ember 69.4% |
+| 3 | 6.3 | 2.8 | Ember 47%, Frost 42% | 74.2% | Meadow 30.7%, Moss 36.6%, … Frost 70.0% |
+| 4 | 8.6 | 2.6 | Ember 70% | 67.7% | Moss 34.1%, Meadow 42.0%, … Ember 59.9% |
+| 5 | 10.9 | 4.2 | Bog 33%, Frost 26%, Ember 25% | 69.3% | Moss 39.8%, Meadow 44.6%, … Frost 64.5% |
+| final table | 10.9 | 2.8 | Frost 64%, Glow 21%, Bog 8% | 66.1% | Ember 42.7%, Moss 45.2%, Bog 46.0%, Meadow 53.3%, Glow 53.5%, Frost 60.0% |
+
+- **Meadow got to the middle of the final table** (53.3%, 5% of the mix; 36.3% on `set_1000_cr`).
+  **Moss didn't** (45.2%, none of the mix). It's less even than `set_1000_cr`'s run (2.8 effective
+  classes against 4.0): Frost dominates on cheap, narrow removal that draws cards ("deal 4 damage
+  to an enemy unit with cost 4 or less; if it was defeated, draw 4 cards" at 2 mana).
+- **The new growth mechanics hardly make decks.** In Moss's and Meadow's ten fittest elites of
+  round 5, units that grow themselves fill 0.3% of the slots (2 of their 6 cards used), and decay
+  none (0 of 5). What the growth classes do play is one-shot buffs ("+3/+3 to a unit of yours",
+  1 mana), summons, discounts and the cheap "whenever another of your units gets a lasting bonus"
+  payoffs (Waxcap Lamplighter, 1 mana: deal 4 damage), priced at that trigger's low measured rate.
+- **There are few of them, too:** 2 self-growing units in Moss and 4 in Meadow, 2–3 decay units each.
+- **Search doesn't help growth more** (each class's two best final decks against the 36 final
+  decks, 144 games each, the deck played by v8 and then v8 with search, the field by v8):
+
+  | | Ember | Bog | Moss | Meadow | Glow | Frost |
+  |---|---|---|---|---|---|---|
+  | v8 | 50.0% | 54.9% | 48.6% | 55.6% | 59.7% | 66.7% |
+  | v8 with search | 72.2% | 82.6% | 61.8% | 64.6% | 79.2% | 86.1% |
+  | gain | +22.2 | +27.8 | +13.2 | +9.0 | +19.4 | +19.4 |
+
+  The growth classes gain the least, so v8 isn't misplaying them within a turn, as far as search
+  can tell. Search within a turn can't test planning over several turns, which slow growth needs.
+- **So the cards, not the play:** a +1/+1 a turn is too slow for these games, where units rarely
+  live to their next turn (start-of-turn triggers fire on 30% of the units played). Price can't fix
+  that, and decay is already a discount. Growth's working cards are burst buffs and their payoffs.
+
+Run: `data/price_loop/set_1000_cb_v8_loop/`; logs `PythonServer/data/price_loop_cb_v8_loop.log`,
+`search_check_cb.log`.
+
+### What the GNN can't see: changed stats and counts (2026-12-04)
+
+Two blind spots in the state graph, found while checking whether it can read growth:
+
+- **A unit's current stats and keywords aren't in its features.** Card static features are the
+  printed cost, power, health and keywords; dynamic features have damage and `health_left`, which is
+  printed health minus damage. Buffs, weakens, decay, lords' bonuses and granted keywords (Guard,
+  Armor) change nothing on the unit's node. A 1/1 with a lasting +3/+3 and Armor 2, 2 damage taken,
+  encodes exactly as a printed 1/1 with `health_left` −0.1: dead, with no Armor. Only the player's
+  `power_in_play` and the action previews (which play the move on a copy) see the real numbers.
+  Over 60 heuristic games on the cb loop's set, 22.4% of units in play had stats or keywords that
+  differ from their printed card (2.2% had a lasting buff), so `health_left` was wrong for 14.9%.
+  "Equal to this unit's power" amounts read a stat the network can't see either.
+- **Message passing can't count.** Every edge type is a GATv2 convolution, whose attention is a
+  softmax over a node's incoming edges: a weighted mean. An ability node matched by one, three or
+  five identical cards gets exactly the same message (checked on a GATv2Conv), so "for each grown
+  unit", "if you have 3 or more Chefs" and two copies of one lord read the same as one. A node only
+  tells none from some.
+
+Earlier fixes were of the same kind: Armor and Duelist combat sums were left to the action previews
+(the outcome features) rather than learned from rewards.
+
 ## Training findings
 
 - **The eval curve flattens, slowly rising.** v6b's 100-game evals averaged a score (held-out and

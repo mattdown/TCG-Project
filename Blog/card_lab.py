@@ -67,7 +67,7 @@ def _checks(a: Attempt) -> list[dict]:
         {"test": "narrowing", "name": f"Narrowing {narrow} of {MAX_NARROWING}",
          "problems": [f"{narrow} conditions or restrictions is over the budget of {MAX_NARROWING}"]
          if narrow > MAX_NARROWING else []},
-        {"test": "connected", "name": "Steps connected", "problems": disconnected_steps(steps)},
+        {"test": "connected", "name": "Steps connected", "problems": disconnected_steps(steps, a.card_type)},
         {"test": "dominated", "name": "No dominated options", "problems": dominated_options(a.ability)},
     ]
     if a.card is not None or a.stopped_at == "card":
@@ -167,24 +167,28 @@ def page(data: dict | None, source: Path = PAGE) -> str:
     return html
 
 
-def card_art(keys: set[str] | None, inline: bool = True) -> str:
+def card_art(keys: set[str] | None, inline: bool = True, frames: bool = False) -> str:
     """The frame, parts and the cards' art (these keys, or all of it), as data URIs so a page stays one
-    file, or as /art/ URLs for the lab's server. A card without art gets no entry."""
+    file, or as /art/ URLs for the lab's server. A card without art gets no entry. With frames, each
+    class's frame too (art/frames), which paintedCard uses for a card of that class."""
     def src(f: Path) -> str:
         if not inline:
             return "/" + f.relative_to(ART.parent).as_posix()
         return "data:image/webp;base64," + base64.b64encode(f.read_bytes()).decode()
     parts = {f.stem: src(f) for f in sorted(ART.glob("*.webp"))}
+    if frames:
+        parts |= {f.stem: src(f) for f in sorted((ART / "frames").glob("*.webp"))}
     files = sorted((ART / "cards").glob("*.webp")) if keys is None else \
         [f for k in sorted(keys) if (f := ART / "cards" / f"{k}.webp").exists()]
     cards = {f.stem: src(f) for f in files}
     return f"<script>window.CARD_ART = {json.dumps(parts)};\nwindow.CARD_IMAGES = {json.dumps(cards)};</script>"
 
 
-def bake(template: Path, data: dict | None, keys: set[str] | None, inline: bool = True) -> str:
+def bake(template: Path, data: dict | None, keys: set[str] | None, inline: bool = True,
+         frames: bool = False) -> str:
     """A page with the card kit, the painted card, the images for these art keys and the data."""
     html = page(data, template).replace("<!--PAINTED_CARD-->", PAINTED_CARD.read_text())
-    return html.replace("<!--CARD_ART-->", card_art(keys, inline))
+    return html.replace("<!--CARD_ART-->", card_art(keys, inline, frames))
 
 
 def describe(html: str, title: str, summary: str) -> str:

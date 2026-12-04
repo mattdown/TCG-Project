@@ -20,15 +20,19 @@ from src.game.actions import Action, ActionType
 from src.game.engine import Game
 from src.game.state import Phase, Zone
 from src.game.terms import ASPECTS
-from src.graph.abilities import NODE_DIM, ability_nodes
+from src.graph.abilities import NODE_INPUT_DIM, ability_nodes
 
 KEYWORD_SCALE = {"guard": 1, "elusive": 1, "charge": 1, "duelist": 3, "armor": 2}
 # Feature names, in the order the encoder writes them below (for the client's GNN overlay).
 # No aspects: they're random colours for now and an ablation showed the network ignores them (2026-11-16).
 # The player's aspect stays: once aspects are classes, the opponent's says what their hand may hold.
 CARD_STATIC_FEATURES = ("cost", "power", "health", *KEYWORD_SCALE)
+# health_left and the changes are from the unit's current stats (Game.stat, Game.keyword): buffs, weakens,
+# lords and granted keywords. "grown" is a lasting buff (Game.buffed). Added later go at the end, so a
+# checkpoint without them loads with zero weights for them (registry.py).
 CARD_DYNAMIC_FEATURES = ("in_hand", "in_play", "mine", "attacked", "fresh", "damage", "health_left",
-                         "mulligan_marked", "hidden", "frozen")
+                         "mulligan_marked", "hidden", "frozen",
+                         "power_change", "health_change", *(f"{k}_change" for k in KEYWORD_SCALE), "grown")
 PLAYER_FEATURES = ("health", "mana", "crystals", "hand", "deck", "discard", "units", "can_attack", "power_in_play",
                    "spare_spore", "active", "mulligan_done", "fatigue", *ASPECTS)
 GLOBAL_FEATURES = ("turn", "mulligan", "main", "my_decision")
@@ -60,7 +64,7 @@ class EncodedObs:
     action_actor: np.ndarray  # [A] int64: card index, -1 when the action has no actor
     action_target: np.ndarray  # [A] int64: card index, -1 when the action has no target
     # Ability nodes (src/graph/abilities.py). Edges are [2, E] index pairs within the observation.
-    node_features: np.ndarray = None  # [M, NODE_DIM] float32
+    node_features: np.ndarray = None  # [M, NODE_INPUT_DIM] float32
     node_card: np.ndarray = None  # [M] int64: the card node each ability node belongs to
     node_next: np.ndarray = None  # node → node
     node_uses: np.ndarray = None  # node → node
@@ -73,7 +77,7 @@ class EncodedObs:
     def __post_init__(self):
         empty = np.zeros((2, 0), dtype=np.int64)
         if self.node_features is None:
-            self.node_features = np.zeros((0, NODE_DIM), dtype=np.float32)
+            self.node_features = np.zeros((0, NODE_INPUT_DIM), dtype=np.float32)
             self.node_card = np.zeros(0, dtype=np.int64)
         for name in ("node_next", "node_uses", "node_matches", "node_bound"):
             if getattr(self, name) is None:
@@ -165,11 +169,16 @@ def observe(game: Game, player: int) -> Observation:
     instances = [game.card(uid) for uid in card_uids]
     marked = set(me.mulligan_marked)
     static = np.array([card_static_features(c.card) for c in instances], dtype=np.float32).reshape(-1, CARD_STATIC_DIM)
-    dynamic = np.array([
-        (c.zone == Zone.HAND, c.zone == Zone.PLAY, c.owner == player, c.attacked, c.fresh,
-         c.damage / 10, (c.card.health - c.damage) / 10, c.uid in marked,
-         c.zone == Zone.PLAY and game.hidden(c.uid), game.frozen(c.uid))
-        for c in instances], dtype=np.float32).reshape(-1, CARD_DYNAMIC_DIM)
+    def card_state(c) -> tuple:
+        power, health = game.stat(c.uid, "power"), game.stat(c.uid, "health")
+        return (c.zone == Zone.HAND, c.zone == Zone.PLAY, c.owner == player, c.attacked, c.fresh,
+                c.damage / 10, (health - c.damage) / 10, c.uid in marked,
+                c.zone == Zone.PLAY and game.hidden(c.uid), game.frozen(c.uid),
+                (power - c.card.power) / 10, (health - c.card.health) / 10,
+                *((game.keyword(c.uid, k) - c.card.keyword(k)) / scale for k, scale in KEYWORD_SCALE.items()),
+                c.zone == Zone.PLAY and game.buffed(c.uid))
+
+    dynamic = np.array([card_state(c) for c in instances], dtype=np.float32).reshape(-1, CARD_DYNAMIC_DIM)
     owner = np.array([c.owner != player for c in instances], dtype=np.int64)
     in_play = dynamic[:, 1].astype(bool)
 

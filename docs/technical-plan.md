@@ -383,8 +383,8 @@ One heterogeneous graph per player per decision point (`torch_geometric.data.Het
 
 | Node type | Features |
 |---|---|
-| `card` (each card instance that is visible) | card embedding from the card encoder (cost, power, health, keywords; no aspect, since aspects are only colours for now) + zone, attacked, damage, fresh, hidden (Elusive), frozen, owner (relative: you / opponent) |
-| `ability` (`src/graph/abilities.py`): one per step of each visible card's abilities: `entry`, `choose`, `may`, `choose_one`, `if`, `effect`, `end`, and one `modifier` per static modifier | node kind + ability kind + trigger event + condition + parameters (op, amount, scaling, stat and delta, buff power and health, token power and health, keyword, duration, target kind, count, chooser) + the fields of the node's Filter, numbers normalised; a flag on the node currently being resolved. 102 features; new ones are appended, so older checkpoints load with zero weights for them. Weaken and decay read as negative buff amounts |
+| `card` (each card instance that is visible) | card embedding from the card encoder (cost, power, health, keywords; no aspect, since aspects are only colours for now) + zone, attacked, damage, fresh, hidden (Elusive), frozen, owner (relative: you / opponent), and what the unit is *now*: its power, health and keyword changes from the printed card (buffs, weakens, lords, granted keywords), health left from its current health, and "grown" (a lasting buff). Without these (before 2026-12-04) a grown unit read as its printed card |
+| `ability` (`src/graph/abilities.py`): one per step of each visible card's abilities: `entry`, `choose`, `may`, `choose_one`, `if`, `effect`, `end`, and one `modifier` per static modifier | node kind + ability kind + trigger event + condition + parameters (op, amount, scaling, stat and delta, buff power and health, token power and health, keyword, duration, target kind, count, chooser) + the fields of the node's Filter, numbers normalised; a flag on the node currently being resolved. 102 features; new ones are appended, so older checkpoints load with zero weights for them. Weaken and decay read as negative buff amounts. In a game, three more read the board now: how many visible cards the node's filters match (attention takes a weighted mean over `matches` edges, so it can't count them), whether its condition holds, and what a scaling amount comes to; counts include visible cards only |
 | `player` (you, opponent): the heroes | health, mana, crystals, hand size, deck size, units and how many can attack, Spare Spore, fatigue, aspect (the class, once aspects are classes) |
 | `global` | turn number, phase, whose turn |
 | actions (scored by the policy head, not graph nodes) | action type, actor, target, context and option nodes, plus **action outcomes**: the action tried on a copy of the game, keeping only what's visible on the board (damage dealt and taken, units defeated and summoned, stat changes, hero damage and healing, win or loss). Ending the turn, the mulligan and Spare Spore aren't tried |
@@ -439,7 +439,7 @@ and backward pass about 2.4× as long as without abilities.
   stats are worth from what abilities are. It is used for auto-costing in part c.
 - **Baseline (planned):** a flat vector per ability (effect one-hot plus parameters) instead of
   the ability subgraph, to check the subgraphs earn their keep.
-- **Checkpoints** store the names of their card, ability and outcome features and action types,
+- **Checkpoints** store the names of their card (static and state), ability and outcome features and action types,
   so an older checkpoint still loads when features change: removed columns are dropped and new
   ones get zero weights (`src/model/registry.py`).
 

@@ -43,7 +43,7 @@ def test_scaling_static_renders():
     ([{"effect": "deal_damage", "amount": 2, "target": {"ref": "it"}}], "before it is chosen"),
     ([{"effect": "deal_damage", "amount": 2, "target": "you"}], "needs a unit target"),
     ([{"effect": "draw", "amount": 1, "target": "opponent"}], "helps its target but targets opponent"),
-    ([{"effect": "deal_damage", "amount": 9, "target": {"all": OPPOSING}}], "outside"),
+    ([{"effect": "deal_damage", "amount": 20, "target": {"all": OPPOSING}}], "outside"),
     ([{"effect": "deal_damage", "amount": {"per": OPPOSING, "k": 1}, "target": {"all": OPPOSING}}], "without a cap"),
     ([{"effect": "defeat", "target": {"all": OPPOSING}}], "can't target all"),
     ([{"choose": {"count": 1, "filter": OPPOSING}, "as": "it"}, {"effect": "defeat", "target": {"ref": "it"}}],
@@ -170,7 +170,7 @@ def test_repeat_must_be_a_random_choice_and_one_effect():
     bad = {"kind": "on_resolve", "steps": [{"repeat": 3, "steps": [
         chosen, {"effect": "deal_damage", "target": {"ref": "it"}, "amount": 1}]}]}
     assert any("repeat" in p for p in validate(bad, "action"))
-    too_many = {"kind": "on_resolve", "steps": [{"repeat": 9, "steps": [
+    too_many = {"kind": "on_resolve", "steps": [{"repeat": 20, "steps": [
         _random_pick(OPPOSING), {"effect": "deal_damage", "target": {"ref": "it"}, "amount": 1}]}]}
     assert any("outside" in p for p in validate(too_many, "action"))
 

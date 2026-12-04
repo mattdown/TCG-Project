@@ -21,7 +21,7 @@ import torch
 import torch.nn.functional as F
 
 from src.game.engine import Game, describe_action
-from src.graph.abilities import FEATURES
+from src.graph.abilities import FEATURES, NODE_INPUT_FEATURES
 from src.graph.builder import ABILITY_EDGES
 from src.graph.encode import CARD_DYNAMIC_FEATURES, CARD_STATIC_FEATURES, GLOBAL_FEATURES, PLAYER_FEATURES, observe
 
@@ -45,7 +45,7 @@ def squash(v: np.ndarray, dim: int = VECTOR_DIM) -> list[float]:
 
 def ability_label(features: np.ndarray) -> tuple[str, str]:
     """(kind, label) of an ability node from its features: "effect", "effect: deal_damage"."""
-    names = [FEATURES[i] for i in np.flatnonzero(features)]
+    names = [NODE_INPUT_FEATURES[i] for i in np.flatnonzero(features)]
     kind = next(n.split(":", 1)[1] for n in names if n.startswith("kind:"))
     detail = [n.split(":", 1)[1] for n in names if n.startswith(LABEL_PREFIXES)]
     return kind, f"{kind}: {', '.join(detail)}" if detail else kind
@@ -143,7 +143,7 @@ def node_view(game: Game, player: int, node: int, net=None) -> dict:
                          named("dynamic", CARD_DYNAMIC_FEATURES, e.card_dynamic[i])],
         "player": lambda: [named("features", PLAYER_FEATURES, e.player[i])],
         "global": lambda: [named("features", GLOBAL_FEATURES, e.global_)],
-        "ability": lambda: [named("features", FEATURES, e.node_features[i])],
+        "ability": lambda: [named("features", NODE_INPUT_FEATURES, e.node_features[i])],
     }[node_type]()
     read_by = READ_BY.get(node_type, ["value: you" if i == 0 else "value: opponent"])
     view = {"id": node, "type": node_type, "embedding": "features", "input": inputs, "stages": [], "layers": [],

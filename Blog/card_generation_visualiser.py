@@ -46,6 +46,8 @@ PARTS = {"card_frame": ("Assets/Art/Sprites/card_frame_action.png", 840),
          "background": ("Assets/Art/Sprites/game_background.jpeg", 1920),
          "hero_you": ("Assets/Art/Sprites/hero_you.png", 460),
          "hero_opponent": ("Assets/Art/Sprites/hero_opponent.png", 460)}
+# Each class's frame (CardView.Frames), in Blog/art/frames: only pages that ask for them bake them in.
+CLASS_FRAMES = {f"card_frame_aspect_{a}": (f"Assets/Art/Sprites/card_frame_aspect_{a}.png", 840) for a in range(1, 7)}
 CARD_ART_SIZE = (320, 400)  # the client's CardArt is 640x800; the art window is about 270 px wide on the page
 
 
@@ -100,10 +102,12 @@ def refresh_art(keys: set[str]):
     from PIL import Image
 
     (ART / "cards").mkdir(parents=True, exist_ok=True)
-    for name, (source, width) in PARTS.items():
+    (ART / "frames").mkdir(parents=True, exist_ok=True)
+    for name, (source, width) in [*PARTS.items(), *CLASS_FRAMES.items()]:
         image = Image.open(CLIENT / source)
         image.thumbnail((width, width * 4), Image.LANCZOS)
-        image.save(ART / f"{name}.webp", quality=82 if image.mode == "RGBA" else 70, method=6)
+        folder = ART / "frames" if name in CLASS_FRAMES else ART
+        image.save(folder / f"{name}.webp", quality=82 if image.mode == "RGBA" else 70, method=6)
     missing = []
     for key in sorted(keys):
         source = CLIENT / "Assets" / "Resources" / "CardArt" / f"{key}.jpg"
@@ -113,7 +117,7 @@ def refresh_art(keys: set[str]):
         image = Image.open(source).convert("RGB")
         image.thumbnail(CARD_ART_SIZE, Image.LANCZOS)
         image.save(ART / "cards" / f"{key}.webp", quality=72, method=6)
-    print(f"Wrote {len(PARTS)} parts and {len(keys) - len(missing)} card images to {ART}"
+    print(f"Wrote {len(PARTS)} parts, {len(CLASS_FRAMES)} class frames and {len(keys) - len(missing)} card images to {ART}"
           + (f"; no art yet for {len(missing)}: {', '.join(missing)}" if missing else ""))
 
 

@@ -118,16 +118,19 @@ Rule: general tests on the tree's shape, never rules about particular cards.
   and 5 and bigger lords are built (2026-12-03, `set_1000_cb`); left for them:
   - "another of your units gets a lasting bonus" fires on 4% of plays (results.md): growth needs
     more lasting buffs to feed it, or an easier trigger;
-  - check that Meadow and Moss reach the other classes in a v8 loop (v8 needs no fine-tune: it
-    plays the new cards as well as the old, and a fine-tune made it slightly worse; results.md);
+  - growth still lags in a v8 loop (Moss 45.2%, Meadow 53.3%; results.md, 2026-12-04): self-growth
+    and decay units hardly make decks, and there are few of them. Growth's working cards are burst
+    buffs and their payoffs: tilt growth towards those, or make self-growth faster;
   - check that growth registers in the style measures (a unit that grows should count as growth).
-- [ ] **Class units across the whole cost curve, with the grammar batch:** an ability unit's
-  starting cost is `randint(1, 5)` (`_build` in `src/cards/generate.py`), raised only when the
-  ability doesn't fit, and abilities are cheap, so class sets have no class unit above 5 mana. A
-  class deck's top end is all neutral plain units (in the `set_1000_cr_v8` table, every
-  best deck's 6+ mana cards are neutral Guard or Charge units). Draw the starting cost from
-  `COST_WEIGHTS` as plain units do, keep the raise, and check that each class gets big units
-  with abilities and that the best decks play some of them.
+- [ ] **Fine-tune with the current-stat and count features** (results.md, 2026-12-04): the encoder now
+  gives each unit its stat and keyword changes and a "grown" flag, and each ability node its match
+  count, whether its condition holds and its scaling amount's value; v8 loads with zero weights for
+  them. Fine-tune v8 on `set_1000_cbr` (`tcgnet_v10`), benchmark against v8, and if it's better, make it the judge
+  and re-run the growth check (does growth gain from it?).
+- [ ] **Price loop on `set_1000_cc`** (class units across the curve, actions with two effects;
+  ability-generation.md log 2026-12-04): run it with the better of v8 and v10, then check that the
+  best decks play 6+ mana class cards and some two-effect actions. Big single-effect actions aren't
+  a goal: a second effect is how a spell gets big.
 - [ ] **Choose-one options that fit each other:** the sampler draws the second option as any
   effect, so most draws are lopsided and the quality test throws them away (88 choose-ones in a
   set of 1,000 before it, 36 after). Draw the second option's amount to match the first's price

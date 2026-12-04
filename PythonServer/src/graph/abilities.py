@@ -59,6 +59,13 @@ FEATURES = (
 )
 INDEX = {name: i for i, name in enumerate(FEATURES)}
 NODE_DIM = len(FEATURES)
+# What a node reads off the board now, appended to its fixed features in a game (not in deck or card
+# models, which see no board): how many visible cards its filters match (attention averages over the
+# matches edges, so it can't count them), whether its condition holds, and what a scaling amount
+# ("for each", "equal to this unit's power") comes to.
+STATE_FEATURES = ("match_count", "condition_holds", "amount_now")
+NODE_INPUT_FEATURES = (*FEATURES, *STATE_FEATURES)
+NODE_INPUT_DIM = len(NODE_INPUT_FEATURES)
 
 
 @dataclass(frozen=True)
@@ -70,6 +77,7 @@ class CardAbilityGraph:
     filters: tuple[tuple[int, dict], ...]  # (node, filter) for the matches edges
     names: dict  # (ability index, bound name) → node, for bound_to edges
     nodes: dict  # (ability index, compiled node index) → node, for the decision being resolved
+    live: tuple[tuple[int, str, dict], ...]  # (node, "condition" or "amount", its tree) for STATE_FEATURES
 
 
 def _set(vec: np.ndarray, name: str, value: float = 1.0):
@@ -157,7 +165,7 @@ def _effect(vec: np.ndarray, step: dict) -> list[dict]:
 
 @lru_cache(maxsize=None)
 def card_ability_graph(card: Card) -> CardAbilityGraph:
-    rows, nxt, uses, filters, names, nodes = [], [], [], [], {}, {}
+    rows, nxt, uses, filters, names, nodes, live = [], [], [], [], {}, {}, []
 
     def node(kind: str, ability_kind: str) -> tuple[int, np.ndarray]:
         vec = np.zeros(NODE_DIM, dtype=np.float32)
@@ -180,6 +188,8 @@ def card_ability_graph(card: Card) -> CardAbilityGraph:
                         filters.append((i, tree["trigger"]["filter"]))
                 if (counted := _condition(vec, tree.get("condition"))) is not None:
                     filters.append((i, counted))
+                if tree.get("condition"):
+                    live.append((i, "condition", tree["condition"]))
             elif n.kind == "choose":
                 _filter(vec, n.data["filter"])
                 _set(vec, "count", n.data.get("count", 1) / 2)
@@ -189,11 +199,14 @@ def card_ability_graph(card: Card) -> CardAbilityGraph:
                 names[(a, n.name)] = i
             elif n.kind == "effect":
                 filters += [(i, f) for f in _effect(vec, n.data)]
+                if isinstance(n.data.get("amount"), dict):
+                    live.append((i, "amount", n.data["amount"]))
                 if isinstance(n.data["target"], dict) and "ref" in n.data["target"]:
                     refs.append((i, n.data["target"]["ref"]))
             elif n.kind == "if":
                 if (counted := _condition(vec, n.data)) is not None:
                     filters.append((i, counted))
+                live.append((i, "condition", n.data))
                 for key in ("defeated", "in_play"):
                     if key in n.data:
                         refs.append((i, n.data[key]))
@@ -225,6 +238,8 @@ def card_ability_graph(card: Card) -> CardAbilityGraph:
                     _set(vec, f"stat:{m['stat']}")
                     if (per := _amount(vec, m["amount"])) is not None:
                         filters.append((i, per))
+                    if isinstance(m["amount"], dict):
+                        live.append((i, "amount", m["amount"]))
                     elif isinstance(m["amount"], int):
                         _set(vec, "delta", m["amount"] / 3)
 
@@ -232,13 +247,30 @@ def card_ability_graph(card: Card) -> CardAbilityGraph:
         return np.array(edges, dtype=np.int64).reshape(-1, 2).T.copy()
 
     features = np.stack(rows) if rows else np.zeros((0, NODE_DIM), dtype=np.float32)
-    return CardAbilityGraph(features, pairs(nxt), pairs(uses), tuple(filters), names, nodes)
+    return CardAbilityGraph(features, pairs(nxt), pairs(uses), tuple(filters), names, nodes, tuple(live))
+
+
+def _live(game, kind: str, tree: dict, owner: int, uid: int, visible) -> tuple[int, float]:
+    """(STATE_FEATURES column, value) for one condition or scaling amount, counting visible cards only,
+    so nothing hidden leaks through a count."""
+    count = lambda f: sum(t in visible for t in game.candidates(f, owner, uid))
+    if kind == "amount":
+        if "per" in tree:
+            return 2, min(tree["cap"], tree.get("k", 1) * count(tree["per"])) / 5
+        if tree.get("stat_of") == "this":
+            return 2, game.stat(uid, tree["stat"]) / 5
+        return 2, 0.0
+    if "count" in tree:
+        return 1, float(count(tree["count"]) >= tree["at_least"])
+    if any(k in tree for k in ("behind_on_health", "turn", "this_is")):
+        return 1, float(game._condition(tree, owner, uid))
+    return 1, 0.0  # "if it was defeated" and the like: only known while the ability resolves
 
 
 @dataclass
 class AbilityNodes:
     """The ability nodes of one observation, with edges in local indices."""
-    features: np.ndarray  # [M, NODE_DIM]
+    features: np.ndarray  # [M, NODE_INPUT_DIM]: fixed features, then STATE_FEATURES
     card: np.ndarray  # [M]: the card node each ability node belongs to
     next: np.ndarray  # [2, E] node → node
     uses: np.ndarray  # [2, E] node → node
@@ -262,13 +294,12 @@ def ability_nodes(game, card_uids: list[int]) -> AbilityNodes:
         n = len(g.features)
         if n == 0:
             continue
-        f = g.features
+        f = np.zeros((n, NODE_INPUT_DIM), dtype=np.float32)
+        f[:, :NODE_DIM] = g.features
         for (a, j), local in g.nodes.items():
             by_frame_node[(uid, a, j)] = offset + local
             if resolving == (uid, a, j):
-                f = f.copy()
                 f[local, INDEX["resolving"]] = 1.0
-        feats.append(f)
         cards.append(np.full(n, c_index, dtype=np.int64))
         nxt.append(g.next + offset)
         uses.append(g.uses + offset)
@@ -276,6 +307,11 @@ def ability_nodes(game, card_uids: list[int]) -> AbilityNodes:
             for target in game.candidates(flt, c.owner, uid):
                 if target in node_of:
                     matches.append((offset + local, node_of[target]))
+                    f[local, NODE_DIM] += 0.2  # match_count / 5
+        for local, kind, tree in g.live:
+            column, value = _live(game, kind, tree, c.owner, uid, node_of)
+            f[local, NODE_DIM + column] = value
+        feats.append(f)
         for frame in game.state.pending:
             if isinstance(frame, Frame) and frame.source == uid:
                 for name, chosen in frame.bindings.items():
@@ -291,7 +327,7 @@ def ability_nodes(game, card_uids: list[int]) -> AbilityNodes:
         return np.array(edges, dtype=np.int64).reshape(-1, 2).T.copy()
 
     return AbilityNodes(
-        features=np.concatenate(feats) if feats else np.zeros((0, NODE_DIM), dtype=np.float32),
+        features=np.concatenate(feats) if feats else np.zeros((0, NODE_INPUT_DIM), dtype=np.float32),
         card=np.concatenate(cards) if cards else np.zeros(0, dtype=np.int64),
         next=cat(nxt), uses=cat(uses), matches=pairs(matches), bound_to=pairs(bound),
         by_frame_node=by_frame_node)

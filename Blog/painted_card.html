@@ -39,6 +39,7 @@
 <script>
 function paintedCard(c, kind, art) {
   // The card like the client's CardView: units and actions share the frame; units add the sword and shield.
+  // A class card gets its class's frame when the page baked them (card_lab.card_art's frames), else the plain one.
   // c.art shows the art (the visualiser hides it until the card is named); c.damaged colours the health;
   // c.placeholder is markup for the art window when the card has no image (the card lab's mushrooms).
   const unit = c.type === "unit", parts = window.CARD_ART, image = window.CARD_IMAGES[art];
@@ -46,7 +47,7 @@ function paintedCard(c, kind, art) {
   const job = unit ? c.traits.filter(Boolean).join(" · ") : "Action";
   return `<div class="pcard ${unit ? "" : "action"} ${c.art && image ? "" : "no-art"}">
     <div class="art">${image ? `<img src="${image}" alt="">` : c.placeholder || ""}</div>
-    <img class="frame" src="${parts.card_frame}" alt="">
+    <img class="frame" src="${parts["card_frame_" + c.aspect] || parts.card_frame}" alt="">
     <div class="num cost">${c.cost}</div>
     <div class="name">${esc(c.name)}</div>
     <div class="sub">${esc(c.subtitle)}</div>

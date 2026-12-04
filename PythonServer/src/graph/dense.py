@@ -14,7 +14,7 @@ from dataclasses import dataclass, fields
 import numpy as np
 import torch
 
-from src.graph.abilities import NODE_DIM
+from src.graph.abilities import NODE_INPUT_DIM
 from src.graph.builder import ABILITY_EDGES, _ability_pairs
 from src.graph.encode import CARD_DYNAMIC_DIM, CARD_STATIC_DIM, GLOBAL_DIM, OUTCOME_DIM, PLAYER_DIM, EncodedObs
 
@@ -36,7 +36,7 @@ class DenseBatch:
     card_static: torch.Tensor  # [B, N, CARD_STATIC_DIM]
     card_dynamic: torch.Tensor  # [B, N, CARD_DYNAMIC_DIM]
     card_mask: torch.Tensor  # [B, N] bool, False for padding
-    node_features: torch.Tensor  # [B, K, NODE_DIM] ability nodes
+    node_features: torch.Tensor  # [B, K, NODE_INPUT_DIM] ability nodes
     node_mask: torch.Tensor  # [B, K] bool
     player: torch.Tensor  # [B, 2, PLAYER_DIM]
     global_: torch.Tensor  # [B, GLOBAL_DIM]
@@ -87,7 +87,7 @@ def collate_dense(observations: list[EncodedObs]) -> DenseBatch:
     card_static = np.zeros((B, N, CARD_STATIC_DIM), dtype=np.float32)
     card_dynamic = np.zeros((B, N, CARD_DYNAMIC_DIM), dtype=np.float32)
     card_mask = np.zeros((B, N), dtype=bool)
-    node_features = np.zeros((B, K, NODE_DIM), dtype=np.float32)
+    node_features = np.zeros((B, K, NODE_INPUT_DIM), dtype=np.float32)
     node_mask = np.zeros((B, K), dtype=bool)
     relation = np.zeros((B, NUM_FIXED_TOKENS + N + K, NUM_FIXED_TOKENS + N + K), dtype=np.int64)
     action_type = np.zeros((B, A), dtype=np.int64)
