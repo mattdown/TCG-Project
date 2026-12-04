@@ -1774,3 +1774,26 @@ on MPS, and MPS only wins from batches of 32 up. The model is now about 85% of a
 With abilities, encoding takes about 85 µs a state and a GNN pass about 2.4× as long. The GNN has
 about 1M parameters. Deck search with the heuristic agent runs about 215 games a second
 (MAP-Elites explainer, 2026-11-15).
+
+### v10: v8 fine-tuned with current stats and counts (2026-12-04)
+
+The fix for the two blind spots above: each unit's power, health and keyword changes from its printed
+card, a "grown" flag and health left from current health; each ability node's match count, whether
+its condition holds and its scaling amount's value (technical-plan.md section 6). v8 loads with zero
+weights for them, and was fine-tuned for 300 iterations on `set_1000_cbr` as v9 was (`--init
+models/tcgnet_v8.pt --seed 5`, log `PythonServer/data/train_v10.log`). 400 paired games (log
+`PythonServer/data/bench_v10.log`):
+
+| | `heldout_200_cbr` | `heldout_200_cc` |
+|---|---|---|
+| v8 vs heuristic | 76.5% | 76.2% |
+| v10 vs heuristic | 74.2% | 79.8% |
+| v10_best vs heuristic | 76.0% | 74.8% |
+| v10 vs v8 | 49.2% | 56.5% |
+
+- **On the new set it's better:** `heldout_200_cc` has the bigger numbers and dearer units (class
+  units across the curve, two-effect actions), and v10 beats v8 56.5% (2.6 standard errors) and the
+  heuristic by 3.6 points more. On the set it was trained on it is even. v9, the same fine-tune
+  without the features, lost to v8 (46%), so the features, not more training, make the difference.
+- **v10 judges the `set_1000_cc` loop.** The final checkpoint, not `_best` (picked on noisy
+  100-game evals).

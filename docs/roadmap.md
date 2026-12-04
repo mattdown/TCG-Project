@@ -131,6 +131,10 @@ Rule: general tests on the tree's shape, never rules about particular cards.
   ability-generation.md log 2026-12-04): run it with the better of v8 and v10, then check that the
   best decks play 6+ mana class cards and some two-effect actions. Big single-effect actions aren't
   a goal: a second effect is how a spell gets big.
+- [ ] **Card mutations in the price loop** (stage-2-research-plan.md, I): built on branch
+  `mutations` (re-cost and rewrite, `--mutate N`; sets save their traces as `<set>.traces.json`).
+  Merge it once the baseline `set_1000_cc` loop finishes, then run the same loop with `--mutate 4`
+  and compare. Retune (one number a step) is still to build.
 - [ ] **Choose-one options that fit each other:** the sampler draws the second option as any
   effect, so most draws are lopsided and the quality test throws them away (88 choose-ones in a
   set of 1,000 before it, 36 after). Draw the second option's amount to match the first's price

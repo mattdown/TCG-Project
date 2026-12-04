@@ -282,6 +282,78 @@ Three spaces and two maps: **generation (G) → card statistics (C) → play-sty
   penalty for being too close.
 - Styles that show up with only one agent are the agent's, not the cards'.
 
+### I. Changing cards in the loop (mutations)
+
+**Designed and built 2026-12-04** (re-cost and rewrite; retune not yet; `src/cards/mutate.py`, `src/deck_search/card_mutations.py`, `--mutate N` in `scripts.price_loop`). The price loop moves prices (group scales, then a nerf for a card
+that carries a dominant deck), but a price can't change what a card does. Some problems a price
+can't reach: a dead card (a payoff whose trigger fires on 4% of plays is dead at any price), a
+class's cost curve with no top end (until `set_1000_cc` no class unit cost more than 5), and a
+class built from weak options (Meadow and Moss in every loop so far). So the loop gets a second
+lever: it rewrites cards, always through the grammar (never by hand), within the card's class.
+Tuning the generator's class weights (G) from what the loop learns is the slower, set-wide version
+of the same idea and comes later (part 3).
+
+**Replaying a card's draw.** The generator already records every decision with its label and the
+option taken (`Attempt.trace`); it isn't saved. Save it beside each set (`<set>.traces.json`,
+card id → trace). The trace also holds the card's class and styles (its "Class" decision) and its
+job. A mutation replays the trace with some decisions freed: the tracer gets a replay queue, and
+the i-th decision returns its recorded option unless that decision is freed, or the option is no
+longer open (an earlier change closed it), in which case it draws fresh. Each mutation draws from
+its own `random.Random` seeded by (set seed, card id, round), so changing one card never redraws
+another; this is why the loop can mutate cards even though one generator draws the whole set.
+Every result goes through the usual stages (grammar, quality tests, the card checks, the class
+check), and if one fails, the mutation draws again (8 tries for a re-cost, 60 for a rewrite, since
+about 1 draw in 17 passes every stage; then it gives up). A unit's stat split isn't a sampler decision
+(it comes from the generator's own random numbers), so the trace's recorded split is reused when the
+budget is unchanged: a replay with nothing freed gives back exactly the same card (tested on every
+ability card of a class set).
+
+**Three moves, from small to large:**
+- **Re-cost:** a new starting cost; every number decision is freed (amounts, stat changes, token
+  stats, caps), so the numbers are redrawn at the new cost's size (`size_for_cost`), while the shape
+  stays the same (`quality.skeleton` is unchanged). This is how a dead 3-mana card becomes a 7-mana
+  finisher, or a dominant 2-mana card a fair 4-mana one, without changing what it is.
+- **Retune:** one number decision freed and moved one step: a softer nerf than a mana (`nerf`
+  stays for when a card carries a deck), or a buff for a card that is nearly good.
+- **Rewrite:** everything after the card's class, kind and job is freed, so the ability is redrawn
+  under the class's tilt at the card's cost. It keeps the card's name (species and job); the
+  subtitle follows the ability, so a rewritten card may need new art.
+
+Each new card is priced as generated cards are (`costing.price` at the loop's current group scales,
+then `fit` for its stats), so a mutation changes what a card is, never whether it pays for it.
+
+**Which cards get which move, from data the loop already has:**
+- **Dead:** in no deck of the round's table or the search's region elites for two rounds in a row.
+  A dead card in a class short of cards at some cost (against `COST_WEIGHTS` for units, and the
+  costs its best decks actually play) is re-costed into the gap; any other dead card is rewritten.
+  The weakest class (lowest class mean against the mix) gets the most moves.
+- **Carriers:** a card that carries a dominant deck (`card_fixes`' measure) is still nerfed;
+  re-costing up becomes the alternative when the nerf would push a unit below a 1/1 shape.
+- **Budget:** `--mutate N` moves per class per round (the weakest class gets 2N), and a card moved at most once every 2 rounds,
+  so the deck search can judge each move before the next one. Moves aren't tested on their own:
+  the next round's best-response search either puts the card in decks or it stays dead. The
+  move is the proposal; the metagame is the test.
+
+**Guards:**
+- **Identity:** a move keeps the card's class and styles (they come from the trace), and rewrites
+  draw under that class's tilt, so the opposite styles' signatures stay banned and each class
+  keeps its mix of styles card for card. The style map (H) should still place the class's decks
+  in its own styles.
+- **The judge:** a move is judged by whichever agent plays the table, so it inherits the agent's
+  blind spots (v8 couldn't see a grown unit's stats before 2026-12-04's features). Run with the
+  best agent available, and look at a class's rewrites by hand before trusting a trend.
+- **History:** every move is recorded in the round's file and in `notes["mutations"]` (old and new
+  card, move, reason), and the card explorer's `--before` shows them.
+
+**Built in this order:** (1) save traces with each set (regenerating with the same seed gives the
+same cards); (2) the tracer's replay queue, with a test that replaying with nothing freed gives the
+same card; (3) re-cost and rewrite (`src/cards/mutate.py`), tested on shape, class and price; (4)
+selection and budget in `src/deck_search/card_mutations.py`, called after the fixes in
+`price_loop.run`, behind a `--mutate` flag; (5) retune. **The experiment:** the `set_1000_cc` loop
+with and without `--mutate`, same seed and rounds. **Done when** with mutations more of the set is
+used (21% after round 4 of an earlier loop), every class's best decks play some 6+ mana class cards, class means are
+closer, and each class's decks still sit in its own styles.
+
 ## 5. A first experiment with ground truth: planted synergies
 
 Before trusting any method, test it on synergies we put there on purpose:

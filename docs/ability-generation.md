@@ -589,3 +589,11 @@ for checking the engine and client. It uses the same pipeline.
   Regenerated `set_1000_cc` and `heldout_200_cc` (same seeds): 267 actions, 104 one effect, 76 two
   effects ("Deal 2 damage to the enemy hero. Summon two 1/3 Sprouts with Charge."), 67 "if it
   was defeated", 20 choose one; 2 actions at 5–6 mana from the generator (none before).
+- **2026-12-04, traces saved and replayable (for the loop's mutations).** `scripts.generate_cards
+  --kind set` saves each card's derivation beside the set (`<set>.traces.json`; 4.3 MB for
+  `set_1000_cc`), which doesn't change the cards (the set files regenerate identically). The tracer
+  can replay a trace with some decisions freed or forced (`Tracer.replay`, matched by label in order),
+  and `CardGenerator.redraw` runs a card through every stage again that way; a unit's stat split is
+  reused from the trace when its budget is unchanged, so a replay with nothing freed gives the same
+  card. `src/cards/mutate.py` builds the price loop's moves on it: re-cost (a new starting cost, the
+  numbers drawn again at its size, the shape kept) and rewrite (a new ability in the card's class).
