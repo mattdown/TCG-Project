@@ -19,6 +19,7 @@ from src.cards.names import Namer
 from src.cards.quality import ACTION_COMPLEXITY, MAX_COMPLEXITY, complexity, lone_summon, quality_problems, skeleton
 from src.cards.schema import Card, CardSet
 from src.cards.theme import JOBS, SPECIES
+from src.cards.trace import flatten
 from src.cards.vanilla import (ARCHETYPES, ARCHETYPE_KEYWORDS, COST_WEIGHTS, KEYWORD_RANGE, MIN_STATS_VALUE,
                                _allocate, keyword_value, second_keyword_options, stat_budget)
 from src.game.terms import ASPECTS, keyword_text
@@ -287,7 +288,7 @@ class CardGenerator:
         if cost != start:
             t.fixed("Cost", cost, "raised until the card can afford its ability and keywords plus minimum stats")
         budget = max(MIN_STATS_VALUE, stat_budget(cost) - spend)
-        stats = _allocate(self.rng, budget, ARCHETYPES[archetype])
+        stats = self._replayed_stats(budget) or _allocate(self.rng, budget, ARCHETYPES[archetype])
         t.fixed("Stats", f"{stats['power']} power, {stats['health']} health",
                 f"stat budget {stat_budget(cost)} for cost {cost}, minus {spend} for the ability and "
                 f"keywords, spread at random with {archetype} weights")
@@ -296,18 +297,62 @@ class CardGenerator:
         self._check_class(index, card)
         return card, archetype
 
+    def redraw(self, card: Card, trace: dict, free=lambda label: False, force: dict | None = None,
+               tries: int = 8) -> Attempt | None:
+        """`card` drawn again from its `trace` with the freed decisions drawn fresh and the forced ones
+        set (Tracer.replay), through every stage; None if `tries` draws all fail. The card keeps its
+        class and styles (the trace's "Class") and its kind; the caller keeps its id and name."""
+        if not card.abilities:
+            return None
+        aspect, styles = class_of(trace)
+        self.current = (aspect, styles)
+        t = self.sampler.trace
+        for _ in range(tries):
+            t.tilt = (cls.tilt(styles, aspect[0], self.jobs if self.home_jobs else ()) if aspect
+                      else cls.tilt(styles) if styles else {})
+            with t.replay(trace, free, force):
+                a = self.attempt("action" if card.type == "action" else "unit")
+            if a.stopped_at is None:
+                return a
+        return None
+
+    def _replayed_stats(self, budget: int) -> dict | None:
+        """In a replay, the recorded stat split if it spends the same budget (Tracer.recorded)."""
+        recorded = self.sampler.trace.recorded("Stats")
+        if not recorded:
+            return None
+        power, health = (int(part.split()[0]) for part in recorded.split(", "))
+        return {"power": power, "health": health} if power + health == budget else None
+
     def _check_class(self, index: int, card: Card):
         if self.classes and card.aspects and (problems := cls.class_problems(card, card.aspects[0])):
             raise ValueError(f"gen-{index}: " + "; ".join(problems))
 
 
+def class_of(trace: dict) -> tuple[tuple[str, ...], tuple[str, ...]]:
+    """The card's aspect (empty for a neutral) and styles, from its trace's "Class" decision
+    ("aspect_3 (growth + fortress)", "neutral (aggro)", "neutral")."""
+    chosen = next((c for label, c in flatten(trace) if label == "Class"), "neutral")
+    head, _, rest = chosen.partition(" (")
+    styles = tuple(rest.rstrip(")").split(" + ")) if rest else ()
+    return (() if head == "neutral" else (head,)), styles
+
+
+def generator_for(card_set: CardSet, rng: random.Random) -> CardGenerator:
+    """A generator with the set's own settings (jobs, classes), to redraw its cards."""
+    notes = card_set.notes
+    return CardGenerator(rng, tuple(notes["jobs"]), classes="classes" in notes, home_jobs="home_jobs" in notes)
+
+
 def generate_card_set(count: int, seed: int = 0, jobs: int = 6, action_share: float = 0.25,
                       vanilla_share: float = 0.04, keyword_share: float = 0.25, variety: int = 4,
-                      prefix: str = "S1", classes: bool = False, home_jobs: bool = True) -> CardSet:
+                      prefix: str = "S1", classes: bool = False, home_jobs: bool = True,
+                      traces: dict | None = None) -> CardSet:
     """`count` cards through the whole pipeline: vanilla, keyword-only, and ability units and
     actions in the given shares. As in the coverage set, abilities only refer to `jobs` jobs and
     the units use the same jobs, so job conditions can be met. With classes, each class leans to two
-    home jobs unless `home_jobs` is off (results.md, 2026-11-20: payoffs find their jobs)."""
+    home jobs unless `home_jobs` is off (results.md, 2026-11-20: payoffs find their jobs).
+    A `traces` dict gets each card's derivation by id, for redrawing it later (src/cards/mutate.py)."""
     rng = random.Random(seed)
     job_list = tuple(rng.sample(JOBS, min(jobs, len(JOBS))))
     generator = CardGenerator(rng, job_list, action_share=action_share, variety=variety,
@@ -315,6 +360,8 @@ def generate_card_set(count: int, seed: int = 0, jobs: int = 6, action_share: fl
                               home_jobs=home_jobs)
     kept = [generator.card() for _ in range(count)]
     cards = [replace(a.card, id=f"{prefix}-{n + 1:03d}") for n, a in enumerate(kept)]
+    if traces is not None:
+        traces.update({c.id: a.trace for c, a in zip(cards, kept)})
     stopped = Counter(a.stopped_at for a in generator.attempts if a.stopped_at)
     notes = {"generator": "set", "seed": seed, "jobs": list(job_list),
              "shares": {"vanilla": vanilla_share, "keywords": keyword_share, "action": action_share},

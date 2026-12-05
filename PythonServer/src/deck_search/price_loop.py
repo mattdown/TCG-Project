@@ -45,7 +45,9 @@ import numpy as np
 
 from src.cards.reprice import reprice, scales_of
 from src.cards.schema import CardSet, save_card_set
+from src.cards.mutate import load_traces, save_traces
 from src.deck_search.card_fixes import FixConfig, fix_cards
+from src.deck_search.card_mutations import MutateConfig, Mutator
 from src.deck_search.map_elites import Config, Deck, Evaluation, Evaluator, Result, field_decks, map_elites
 from src.deck_search.metagame import Matchups, balance, card_group, class_table, qre
 from src.game.decks import deck_class
@@ -83,6 +85,8 @@ class LoopConfig:
     fix_games: int = 32  # per pair, for each card's nerf
     fix_max: int = 2  # cards nerfed per deck per round
     fix_min_effect: float = 0.015
+    mutate: int = 0  # card mutations: moves per class per round, after repricing (0: off; card_mutations.py)
+    traces: str = ""  # the set's derivation traces, for mutations (default: beside the set)
 
 
 def group_counts(card_set: CardSet, decks: list[Deck]) -> dict[str, np.ndarray]:
@@ -233,6 +237,7 @@ def run(card_set: CardSet, decks: list[Deck] | None, cfg: LoopConfig, out_dir: P
     rng = random.Random(cfg.seed)
     sizes = Counter(card_group(c) for c in card_set.cards)
     surrogate = load_surrogate(cfg.surrogate) if cfg.surrogate else None
+    mutator = Mutator(load_traces(cfg.traces), MutateConfig(per_class=cfg.mutate, seed=cfg.seed)) if cfg.mutate else None
     if not decks:
         decks = round_zero(card_set, cfg, rng, log, out_dir, surrogate)
     decks = list(dict.fromkeys(decks))
@@ -275,11 +280,16 @@ def run(card_set: CardSet, decks: list[Deck] | None, cfg: LoopConfig, out_dir: P
                   "before": before,
                   "after": after, "decks": [list(d) for d in decks], "classes": classes,
                   "table": np.round(table, 4).tolist(), "mix": np.round(mix, 5).tolist()}
+        card_set, changes = reprice(card_set, changed)
+        log(f"  repriced {len(changes)} cards")
+        if mutator is not None:
+            elites = [e.deck for es in by_class(card_set, search).values() for e in es[:mutator.cfg.elites_per_class]]
+            card_set, record["mutations"] = mutator.step(card_set, decks, mix, table @ mix, elites, r + 1, log)
+            log(f"  moved {len(record['mutations'])} cards")
+            save_traces(mutator.traces, out_dir / f"{card_set.name}.traces.json")
         (out_dir / f"round_{r + 1:02d}.json").write_text(json.dumps(record))
         keep = prune(decks, mix, classes, cfg.population, cfg.keep_per_class)
         decks = [decks[k] for k in keep]
-        card_set, changes = reprice(card_set, changed)
-        log(f"  repriced {len(changes)} cards")
         if surrogate is not None:
             surrogate.save(out_dir / "surrogate.pt")
     with Matchups(card_set, cfg.agent, cfg.games, cfg.workers, cfg.seed) as m:
