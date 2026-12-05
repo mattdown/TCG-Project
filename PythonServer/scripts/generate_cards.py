@@ -5,6 +5,7 @@ import argparse
 from collections import Counter
 from pathlib import Path
 
+from src.cards.mutate import save_traces, traces_path
 from src.cards.schema import save_card_set
 from src.cards.coverage import card_set_report, coverage_report, generate_coverage_set
 from src.cards.generate import generate_card_set
@@ -28,14 +29,17 @@ def main():
     if args.kind == "coverage":
         card_set = generate_coverage_set(args.seed)
     elif args.kind == "set":
+        traces = {}
         card_set = generate_card_set(args.count, args.seed, vanilla_share=args.vanilla_share,
                                      keyword_share=args.keyword_share, action_share=args.action_share,
-                                     classes=args.classes, home_jobs=not args.no_home_jobs)
+                                     classes=args.classes, home_jobs=not args.no_home_jobs, traces=traces)
     else:
         generate = generate_keyword_set if args.kind == "keywords" else generate_vanilla_set
         card_set = generate(args.count, args.seed)
     out = args.out or CARDSET_PATH.parent / f"{card_set.name}.json"
     save_card_set(card_set, out)
+    if args.kind == "set":
+        save_traces(traces, traces_path(out))  # each card's derivation, for mutations (src/cards/mutate.py)
     if args.kind in ("coverage", "set"):
         report = coverage_report if args.kind == "coverage" else card_set_report
         out.with_suffix(".md").write_text(report(card_set))

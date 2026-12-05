@@ -18,6 +18,10 @@ with a model playing the table:
         --agent models/tcgnet_v7c_best.pt --search-agent heuristic --population 36 --games 20 \
         --out data/price_loop/set_1000_c_v7c_best
 
+--mutate N reworks up to N unplayed cards per class a round through the grammar (re-cost or rewrite,
+src/deck_search/card_mutations.py); it needs the set's derivation traces (<set>.traces.json, saved by
+scripts.generate_cards).
+
 --surrogate lets a model search the best responses as well (the surrogate picks the decks worth
 its games):
 
@@ -30,6 +34,7 @@ from pathlib import Path
 
 import numpy as np
 
+from src.cards.mutate import traces_path
 from src.cards.schema import load_card_set
 from src.deck_search.metagame import top_elites
 from src.deck_search.price_loop import LoopConfig, prune, run
@@ -66,6 +71,10 @@ def main():
         card_set = load_card_set(ROOT / archive["cards"])
         decks = [tuple(e["deck"]) for e in top_elites(archive, args.top)]
         out = args.out or Path("data/price_loop") / args.archive.stem
+    if cfg.mutate and not cfg.traces:  # beside the set the loop starts from
+        source = (args.cards if args.cards else args.resume / f"{name}.json" if args.resume
+                  else ROOT / archive["cards"])
+        cfg.traces = str(traces_path(source))
     run(card_set, decks, cfg, out, log=lambda s: print(s, flush=True))
 
 
