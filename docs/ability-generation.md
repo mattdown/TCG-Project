@@ -597,3 +597,8 @@ for checking the engine and client. It uses the same pipeline.
   reused from the trace when its budget is unchanged, so a replay with nothing freed gives the same
   card. `src/cards/mutate.py` builds the price loop's moves on it: re-cost (a new starting cost, the
   numbers drawn again at its size, the shape kept) and rewrite (a new ability in the card's class).
+- **2026-12-06, re-costs keep the body.** `CardGenerator.size_down` draws a unit's numbers that many
+  sizes below its cost's (`size_for_cost`); `mutate.recost` steps it up from 0 until the unit keeps
+  `min_body` stat points (the median of the set's class units with abilities at the new cost). On the
+  first mutation run's 72 re-costs, 42 now keep the body (the rest are rewritten instead), with stats
+  0.76 above their peers' mean and ability prices 0.36 below (before: 0.81 below and 0.24 above).

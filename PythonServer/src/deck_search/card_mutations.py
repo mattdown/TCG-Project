@@ -12,6 +12,11 @@ Each class gets `per_class` moves a round and the weakest class (lowest mean aga
 that; a moved card waits `cooldown` rounds before it can move again, so the next rounds' searches can
 judge it. Moves aren't measured on their own: the next best-response search plays the card or it
 stays dead. A move keeps the card's class and styles, so a class's identity holds by construction.
+
+A re-cost keeps a full body: at least the median stats of the set's class units with abilities at
+its new cost. A moved card that stays dead is buffed (card_fixes.buff, a mana's worth) up to
+`max_buffs` times before it can move again: nothing else reprices a single card upwards, and in the
+first mutation run a moved card's price was its final one (results.md, 2026-12-05).
 """
 import random
 from collections import Counter
@@ -23,7 +28,8 @@ from src.cards.abilities import render
 from src.cards.mutate import NUMBERS, Move, recost, rewrite
 from src.cards.schema import Card, CardSet
 from src.cards.trace import flatten
-from src.cards.vanilla import COST_WEIGHTS
+from src.cards.vanilla import COST_WEIGHTS, stat_budget
+from src.deck_search.card_fixes import buff
 from src.deck_search.map_elites import Deck
 from src.game.decks import deck_class
 
@@ -36,6 +42,7 @@ class MutateConfig:
     elites_per_class: int = 10  # the search's top elites per class count as played
     min_share: float = 0.005  # decks the mix plays at least this much count as played
     min_gap: float = 1.0  # a re-cost needs the class this many units short at the new cost
+    max_buffs: int = 2  # a moved card that stays dead is buffed this many times before it moves again
     seed: int = 0
 
 
@@ -58,6 +65,23 @@ def curve_gaps(cards: list[Card]) -> dict[int, float]:
     return {cost: len(cards) * w / total - have[cost] for cost, w in COST_WEIGHTS.items()}
 
 
+def bodies(card_set: CardSet) -> dict[int, list[int]]:
+    """Each cost's stat totals of the set's class units with abilities: what a re-cost should keep."""
+    out: dict[int, list[int]] = {}
+    for c in card_set.cards:
+        if c.type == "unit" and c.aspects and c.abilities:
+            out.setdefault(c.cost, []).append(c.power + c.health)
+    return out
+
+
+def min_body(card: Card, cost: int, peers: dict[int, list[int]]) -> int:
+    """The stats a re-cost to `cost` keeps: its peers' median there, else the card's own share of its
+    stat budget."""
+    if len(peers.get(cost, [])) >= 3:
+        return int(np.median(peers[cost]))
+    return round((card.power + card.health) * stat_budget(cost) / stat_budget(card.cost))
+
+
 def scalable(trace: dict) -> bool:
     """A card has numbers a re-cost could scale."""
     return any(label in NUMBERS for label, _ in flatten(trace))
@@ -74,7 +98,8 @@ class Mutator:
         self.traces = traces
         self.cfg = cfg
         self.unplayed: Counter = Counter()
-        self.moved: dict[str, int] = {}  # card id → round it last moved
+        self.moved: dict[str, int] = {}  # card id → round it last moved or was buffed
+        self.buffs: Counter = Counter()  # card id → buffs since its last move
 
     def step(self, card_set: CardSet, decks: list[Deck], mix: np.ndarray, value: np.ndarray, elites: list[Deck],
              round_: int, log=print) -> tuple[CardSet, list[dict]]:
@@ -89,11 +114,25 @@ class Mutator:
         rng = random.Random(f"{cfg.seed}:{round_}")
         by_id = {c.id: c for c in card_set.cards}
         moves: list[dict] = []
+        peers = bodies(card_set)
         for aspect in sorted({c.aspects for c in card_set.cards if c.aspects}):
             pool = [c for c in card_set.cards if c.aspects == aspect]
             dead = [c for c in pool if c.abilities and c.id in self.traces
                     and self.unplayed[c.id] >= cfg.dead_rounds
                     and round_ - self.moved.get(c.id, -cfg.cooldown) >= cfg.cooldown]
+            for card in [c for c in dead if c.id in self.moved and self.buffs[c.id] < cfg.max_buffs]:
+                new = buff(card)
+                if new == card:
+                    continue
+                self.buffs[card.id] += 1
+                reason = f"moved, then unplayed {self.unplayed[card.id]} rounds; buff {self.buffs[card.id]} of {cfg.max_buffs}"
+                by_id[card.id] = new
+                self.moved[card.id] = round_
+                self.unplayed[card.id] = 0
+                moves.append(asdict(Move(card.id, "buff", reason, _summary(card), _summary(new))) | {"round": round_})
+                log(f"  buff {card.id} {card.name}: {card.cost}m {card.power}/{card.health} → {new.cost}m {new.power}/{new.health}")
+            buffed = {m["card"] for m in moves}
+            dead = [c for c in dead if c.id not in buffed]
             rng.shuffle(dead)
             dead.sort(key=lambda c: -self.unplayed[c.id])
             budget = cfg.per_class * (2 if aspect[0] == weakest else 1)
@@ -106,7 +145,7 @@ class Mutator:
                 cost = rng.choices(list(short), list(short.values()))[0] if short else None
                 out, move, reason = None, "", ""
                 if card.type == "unit" and scalable(trace) and cost is not None:
-                    out = recost(card_set, card, trace, cost, f"{cfg.seed}:{round_}")
+                    out = recost(card_set, card, trace, cost, f"{cfg.seed}:{round_}", min_body(card, cost, peers))
                     move, reason = "recost", f"unplayed {self.unplayed[card.id]} rounds; class {gaps[cost]:.1f} units short at {cost} mana"
                 if out is None:
                     out = rewrite(card_set, card, trace, f"{cfg.seed}:{round_}")
@@ -120,13 +159,14 @@ class Mutator:
                 by_id[card.id] = new
                 self.traces[card.id] = new_trace
                 self.moved[card.id] = round_
+                self.buffs[card.id] = 0
                 self.unplayed[card.id] = 0
                 moves.append(asdict(Move(card.id, move, reason, _summary(card), _summary(new))) | {"round": round_})
                 log(f"  {move} {card.id} {card.name}: {card.cost}m {card.power}/{card.health} {_text(card)[:70]}"
                     f" → {new.cost}m {new.power}/{new.health} {_text(new)[:70]}")
         if not moves:
             return card_set, []
-        moved = {m["card"] for m in moves}
+        moved = {m["card"] for m in moves if m["move"] != "buff"}
         fixes = {k: v for k, v in card_set.notes.get("card_fixes", {}).items() if k not in moved}  # a new card starts unfixed
         notes = card_set.notes | {"card_fixes": fixes, "mutations": card_set.notes.get("mutations", []) + moves}
         return CardSet(card_set.name, [by_id[c.id] for c in card_set.cards], notes), moves

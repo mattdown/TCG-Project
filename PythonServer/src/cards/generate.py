@@ -83,6 +83,7 @@ class CardGenerator:
         self.classes = classes  # aspects as classes (src/cards/classes.py); the shares above are then unused
         self.home_jobs = home_jobs  # class mode: each class leans to two jobs (cls.home_jobs)
         self.current: tuple[tuple[str, ...], tuple[str, ...]] = ((), ())  # the card's aspect and styles
+        self.size_down = 0  # draw a unit's numbers this many sizes smaller than its cost's (a re-cost's body)
         self.class_counts = Counter({a: 0 for a in cls.CLASSES})
         self.variety = variety
         self.max_complexity = max_complexity
@@ -125,7 +126,7 @@ class CardGenerator:
         start = 0
         if card_type == "unit":
             start = t.weighted("Starting cost", COST_WEIGHTS, "as plain units, so class cards fill the whole curve")
-        self.sampler.size = size_for_cost(start)
+        self.sampler.size = max(0, size_for_cost(start) - self.size_down)
         with t.section("ability"):
             # A unit's job comes first, so its ability can refer to it.
             self.sampler.own_job = t.choice("Job", self.jobs) if card_type == "unit" else None

@@ -9,7 +9,8 @@ from src.cards.costing import price
 from src.cards.generate import class_of, generate_card_set, generator_for
 from src.cards.mutate import recost, rewrite
 from src.cards.quality import quality_problems, skeleton
-from src.deck_search.card_mutations import MutateConfig, Mutator, scalable
+from src.deck_search.card_fixes import buff, nerf
+from src.deck_search.card_mutations import MutateConfig, Mutator, bodies, min_body, scalable
 
 
 @pytest.fixture(scope="module")
@@ -87,3 +88,55 @@ def test_the_mutator_moves_only_long_unplayed_cards_within_its_budget(generated)
     first = {m["card"] for m in moves}
     card_set, moves = step(card_set, 3)
     assert not first & {m["card"] for m in moves}  # the cooldown
+
+
+def test_a_recost_keeps_a_full_body(generated):
+    card_set, traces = generated
+    peers = bodies(card_set)
+    units = [c for c in card_set.cards if c.type == "unit" and c.abilities and c.aspects and c.cost <= 3
+             and scalable(traces[c.id])]
+    kept = 0
+    for card in units[:12]:
+        body = min_body(card, 7, peers)
+        out = recost(card_set, card, traces[card.id], 7, "body", body)
+        if out:
+            new = out[0]
+            assert new.power + new.health >= body + 2 * (new.cost - 7)
+            assert skeleton(new.abilities[0]) == skeleton(card.abilities[0])
+            kept += 1
+    assert kept >= 6
+
+
+def test_a_buff_is_a_mana_s_worth_stronger(generated):
+    card_set, _ = generated
+    for card in card_set.cards[:60]:
+        up = buff(card)
+        if card.type == "action":
+            assert up.cost == max(card.cost - 1, 1)
+        elif up.cost == card.cost:
+            assert up.power + up.health == card.power + card.health + 2
+        else:
+            assert up.cost == card.cost - 1
+        assert buff(nerf(card)).cost == card.cost or card.type == "unit"
+
+
+def test_a_moved_card_that_stays_dead_is_buffed_before_it_moves_again(generated):
+    card_set, traces = generated
+    mutator = Mutator(dict(traces), MutateConfig(per_class=2, dead_rounds=2, cooldown=2, max_buffs=1))
+    step = lambda s, r: mutator.step(s, [], np.array([]), np.array([]), [], r, log=lambda _: None)
+    card_set, _ = step(card_set, 1)
+    card_set, first = step(card_set, 2)
+    moved = {m["card"] for m in first}
+    card_set, third = step(card_set, 3)
+    assert not moved & {m["card"] for m in third}  # the cooldown
+    can = {i for i in moved if buff(card_set[i]) != card_set[i]}  # a 1-mana action can't get cheaper
+    card_set, fourth = step(card_set, 4)
+    buffed = {m["card"] for m in fourth if m["move"] == "buff"}
+    assert buffed == can and len(can) >= len(moved) - 3  # unplayed two rounds since the move
+    for m in fourth:
+        if m["move"] == "buff":
+            assert (m["new"]["power"] + m["new"]["health"] > m["old"]["power"] + m["old"]["health"]
+                    or m["new"]["cost"] < m["old"]["cost"])
+    card_set, _ = step(card_set, 5)
+    card_set, sixth = step(card_set, 6)
+    assert not buffed & {m["card"] for m in sixth if m["move"] == "buff"}  # buffs used up: it can only move

@@ -1,8 +1,10 @@
 """Changing what a card does, through the grammar: its derivation replayed with some decisions freed
 (docs/stage-2-research-plan.md, I). The price loop uses these to rework cards a price can't fix.
 
-- **Re-cost:** a unit's starting cost is set and every number decision is drawn again at the new
-  cost's size (abilities.size_for_cost), so the ability keeps its shape but fits its new cost.
+- **Re-cost:** a unit's starting cost is set and every number decision is drawn again, so the
+  ability keeps its shape but fits its new cost. The body comes first: the numbers start at the new
+  cost's size (abilities.size_for_cost) and shrink until the unit keeps at least `min_body` stat
+  points, so a re-cost doesn't trade stats for ability price (results.md, 2026-12-05).
 - **Rewrite:** everything but the card's class, styles, kind, species and job is drawn again, under
   the class's tilt: a new ability for the same card.
 
@@ -15,6 +17,7 @@ import random
 from dataclasses import dataclass, replace
 from pathlib import Path
 
+from src.cards.abilities import size_for_cost
 from src.cards.costing import GROUP_SCALE
 from src.cards.generate import generator_for
 from src.cards.quality import skeleton
@@ -32,7 +35,7 @@ REWRITE_TRIES = 60
 @dataclass
 class Move:
     card: str  # card id
-    move: str  # "recost" or "rewrite"
+    move: str  # "recost" or "rewrite" (or "buff", from the loop: card_mutations.py)
     reason: str
     old: dict  # the card before (Card.to_dict)
     new: dict
@@ -53,8 +56,9 @@ def load_traces(path: Path) -> dict:
 
 
 def _move(card_set: CardSet, card: Card, trace: dict, seed: str, free, force=None,
-          keep_subtitle: bool = True, tries: int = 8) -> tuple[Card, dict] | None:
+          keep_subtitle: bool = True, tries: int = 8, size_down: int = 0) -> tuple[Card, dict] | None:
     generator = generator_for(card_set, random.Random(f"{card_set.notes.get('seed', 0)}:{card.id}:{seed}"))
+    generator.size_down = size_down
     attempt = generator.redraw(card, trace, free, force, tries)
     if attempt is None:
         return None
@@ -62,18 +66,21 @@ def _move(card_set: CardSet, card: Card, trace: dict, seed: str, free, force=Non
     return reprice_card(new, GROUP_SCALE, scales_of(card_set)), attempt.trace
 
 
-def recost(card_set: CardSet, card: Card, trace: dict, cost: int, seed: str) -> tuple[Card, dict] | None:
-    """The unit with its numbers drawn again for a starting cost of `cost` (it can end dearer if its
-    ability doesn't fit), keeping its ability's shape; None for actions and plain units, or if no
-    draw keeps the shape."""
+def recost(card_set: CardSet, card: Card, trace: dict, cost: int, seed: str,
+           min_body: int = 0) -> tuple[Card, dict] | None:
+    """The unit with its numbers drawn again for a starting cost of `cost`, keeping its ability's
+    shape and at least `min_body` stat points (2 more for each mana it ends dearer, if its ability
+    doesn't fit); None for actions and plain units, or if no draw manages both."""
     if card.type != "unit" or not card.abilities or not 1 <= cost <= MAX_COST:
         return None
     shape = skeleton(card.abilities[0])
-    for k in range(4):
-        out = _move(card_set, card, trace, f"{seed}:recost:{k}", lambda label: label in NUMBERS,
-                    {"Starting cost": cost})
-        if out and skeleton(out[0].abilities[0]) == shape:
-            return out
+    for down in range(size_for_cost(cost) + 1):
+        for k in range(3):
+            out = _move(card_set, card, trace, f"{seed}:recost:{down}:{k}", lambda label: label in NUMBERS,
+                        {"Starting cost": cost}, size_down=down)
+            if (out and skeleton(out[0].abilities[0]) == shape
+                    and out[0].power + out[0].health >= min_body + 2 * (out[0].cost - cost)):
+                return out
     return None
 
 

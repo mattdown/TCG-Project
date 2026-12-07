@@ -21,9 +21,9 @@ from dataclasses import dataclass, replace
 
 import numpy as np
 
-from src.cards.reprice import MAX_COST, fit
+from src.cards.reprice import MAX_COST, MIN_ACTION_COST, fit
 from src.cards.schema import Card, CardSet
-from src.cards.vanilla import MIN_STATS_VALUE
+from src.cards.vanilla import MAX_STATS, MIN_STATS_VALUE
 from src.deck_search.map_elites import Deck
 from src.deck_search.metagame import Matchups
 
@@ -60,6 +60,20 @@ def nerf(card: Card) -> Card:
     if total < MIN_STATS_VALUE:
         cost, total = min(cost + 1, MAX_COST), total + 2
     cost, power, health = fit(card, cost, max(total, MIN_STATS_VALUE))
+    return replace(card, cost=cost, power=power, health=health)
+
+
+def buff(card: Card) -> Card:
+    """The card one mana's worth stronger, the mirror of `nerf` (the same card if it can't get
+    stronger). The loop uses it on mutated cards no deck plays (card_mutations.py)."""
+    if card.type == "action":
+        return replace(card, cost=max(card.cost - 1, MIN_ACTION_COST))
+    cost, total = card.cost, card.power + card.health + 2
+    if total > sum(MAX_STATS.values()):
+        cost, total = cost - 1, total - 2
+        if cost < 0:
+            return card
+    cost, power, health = fit(card, cost, total)
     return replace(card, cost=cost, power=power, health=health)
 
 
