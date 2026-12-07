@@ -31,6 +31,7 @@ from dataclasses import asdict, dataclass, field
 
 import numpy as np
 
+from src.agents.match import play_many
 from src.cards.schema import Card, CardSet
 from src.game.decks import CLASS_SHARE, MAX_COPIES, deck_class, has_classes, random_deck
 from src.game.terms import ASPECTS
@@ -211,20 +212,20 @@ def play(deck: list[Card], field_: list[list[Card]], agents: tuple,
          seed: int) -> tuple[float, dict[str, float], list[float]]:
     """Plays the deck against each field deck in both seats: fitness, the measures (one per play
     style, STYLE_MEASURES, and a few plain ones) and the result against each field deck (matchup
-    data for the deck surrogate). The style measures count both wins and losses, per turn of yours."""
-    health = turns = actions = played = 0
-    tallies, vs = [], []
+    data for the deck surrogate). The style measures count both wins and losses, per turn of yours.
+    The games run in lockstep (`play_many`), so a neural agent batches its decisions across them."""
+    games_, tallies = [], []
     for n, rival in enumerate(field_):
+        for seat in (0, 1):
+            games_.append(Game(*((deck, rival) if seat == 0 else (rival, deck)), seed=seed + n, first_player=0))
+            tallies.append(Tally(seat))
+    play_many(games_, [agents] * len(games_), lambda i, game, result, before: tallies[i].step(game, result, before))
+    health = turns = actions = played = 0
+    vs = []
+    for n in range(len(field_)):
         health_before = health
         for seat in (0, 1):
-            decks = (deck, rival) if seat == 0 else (rival, deck)
-            game = Game(*decks, seed=seed + n, first_player=0)
-            tally = Tally(seat)
-            while not game.is_over:
-                before = game.state.active_player
-                result = game.step(agents[game.state.decision_player].choose(game), validate=False, record=True)
-                tally.step(game, result, before)
-            tallies.append(tally)
+            game = games_[2 * n + seat]
             players = game.state.players
             health += players[seat].health - players[1 - seat].health
             turns += game.state.turn
@@ -266,9 +267,10 @@ def make_agent(spec: str):
 def _init(card_set: CardSet, field_: list[Deck], agent: str):
     import torch
     torch.set_num_threads(1)
+    player = make_agent(agent)  # both seats: one agent, so their decisions batch together
     by_id = {c.id: c for c in card_set.cards}
     _worker.update(by_id=by_id, field=[[by_id[i] for i in d] for d in field_],
-                   agents=(make_agent(agent), make_agent(agent)))
+                   agents=(player, player))
 
 
 def _evaluate(job: tuple[Deck, int]) -> tuple[float, dict[str, float], list[float]]:

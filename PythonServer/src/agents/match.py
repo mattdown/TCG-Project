@@ -12,6 +12,37 @@ def play_game(agents: tuple[Agent, Agent], game: Game) -> Game:
     return game
 
 
+def play_many(games: list[Game], agents: list[tuple[Agent, Agent]], on_step=None) -> list[Game]:
+    """Plays many games to the end in lockstep: `agents[i]` are game i's seats. Each tick every
+    unfinished game makes one decision; the decisions that belong to agents with a `choose_many`
+    (the neural agent) are batched, one call per agent, so the network runs one forward pass for
+    all of them instead of one per game. Other agents choose one game at a time. Every game is
+    played exactly as `play_game` would play it (given agents that don't share a random stream).
+    `on_step(i, game, result, active_before)` is called after each step of game i, with the step's
+    record (`Game.step(record=True)`)."""
+    record = on_step is not None
+    live = [i for i, g in enumerate(games) if not g.is_over]
+    while live:
+        groups: dict[int, tuple[Agent, list[int]]] = {}
+        picks: dict[int, object] = {}
+        for i in live:
+            agent = agents[i][games[i].state.decision_player]
+            if hasattr(agent, "choose_many"):
+                groups.setdefault(id(agent), (agent, []))[1].append(i)
+            else:
+                picks[i] = agent.choose(games[i])
+        for agent, members in groups.values():
+            picks.update(zip(members, agent.choose_many([games[i] for i in members])))
+        for i in live:
+            game = games[i]
+            before = game.state.active_player
+            result = game.step(picks[i], validate=False, record=record)
+            if record:
+                on_step(i, game, result, before)
+        live = [i for i in live if not games[i].is_over]
+    return games
+
+
 def play_match(agent_a: Agent, agent_b: Agent, card_set: CardSet, num_games: int, seed: int = 0,
                mirror: bool = False, decks: list[list[Card]] | None = None, vs_random: bool = False) -> dict:
     """agent_a vs agent_b on random decks. Each deck pair is played twice with the seats swapped, so

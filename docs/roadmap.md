@@ -79,10 +79,11 @@ test: how close to balance does a set priced by the learned cost model start, be
   it's compute: more threads, MPS and bigger minibatches don't help. Options: a CUDA GPU, a
   smaller or cheaper model (fewer edge types or layers), or fewer epochs. No TPU / JAX work until
   the model is the bottleneck.
-- [ ] **Faster model-played games:** the GNN plays about 0.9 games a second per process (10 with 8
-  workers), about 100× slower than the heuristic, which makes model-played searches and price
-  loops the slow part (the deck surrogate already screens their decks). Batching its inference
-  across games would help.
+- [ ] **Faster model-played games:** batching the GNN across a worker's games made model-played
+  searches and matchup tables 5× faster (29 games a second with 8 workers, results.md, speed). Still
+  open: per-decision overhead outside the network (observe and encode about 0.7 ms, collate 0.3 ms)
+  is now a bigger share; batching across a worker's jobs, not just within one, would raise the batch
+  further; search agents (`--search`) still evaluate one game at a time.
 - [ ] Actions are still a little weak (37% against vanilla swaps before v4; v4 50%): re-check
   once the loop prices them.
 - [ ] **Merge `part2-agent` into `main`** once the Unity client is checked against it (v6b needs

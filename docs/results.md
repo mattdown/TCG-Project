@@ -1775,6 +1775,28 @@ With abilities, encoding takes about 85 µs a state and a GNN pass about 2.4× a
 about 1M parameters. Deck search with the heuristic agent runs about 215 games a second
 (MAP-Elites explainer, 2026-11-15).
 
+### Batched inference across games (2026-12-07, v10, `set_1000_cc`)
+
+A worker now plays all of a job's games in lockstep (`play_many`, src/agents/match.py): each tick,
+every game whose decision is the network's goes into one forward pass (`NeuralAgent.choose_many`).
+MAP-Elites plays a deck's 32 games (16 field decks, both seats) together; the matchup tables group
+pairs until a worker has at least 64 games at once. Greedy play picks the same actions, so results
+are identical for fixed seeds (`tests/test_batched_play.py`).
+
+Before, in one process with one thread: a game was about 0.52 s and 62 decisions, and the GNN's
+forward at batch size 1 was 7.2 ms of each decision's 8.3 ms (87%). Batched, it is 1.2 ms a state
+at 8 states and 0.64 ms at 32.
+
+| Setup | Before | After | Speedup |
+|---|---|---|---|
+| `map_elites.Evaluator`, 8 workers: 16 decks × 32 games, after a warm-up batch | 5.8 games/s (88.4 s) | 29.1 games/s (17.6 s) | 5.0× |
+| One process, 32 random-deck games, v10 against itself | 0.92 s a game | 0.12 s a game | 7.4× |
+
+Both runs shared the machine with another 8-worker job (load average 9 before, 22 during), so the
+absolute numbers are low; the before and after ran back to back under the same load, and gave the
+same fitness. A price loop spends about 75% of its games in these searches, so a 12-hour run
+should take about 3 hours.
+
 ### v10: v8 fine-tuned with current stats and counts (2026-12-04)
 
 The fix for the two blind spots above: each unit's power, health and keyword changes from its printed

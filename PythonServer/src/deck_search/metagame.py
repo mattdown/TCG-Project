@@ -21,7 +21,7 @@ from dataclasses import asdict, dataclass
 
 import numpy as np
 
-from src.agents.match import play_game
+from src.agents.match import play_many
 from src.cards.costing import price_group
 from src.cards.schema import Card, CardSet
 from src.deck_search.map_elites import Deck, make_agent
@@ -36,29 +36,39 @@ _worker: dict = {}
 def _init(card_set: CardSet, agent: str):
     import torch
     torch.set_num_threads(1)
-    _worker.update(by_id={c.id: c for c in card_set.cards}, agents=(make_agent(agent), make_agent(agent)))
+    player = make_agent(agent)  # both seats: one agent, so their decisions batch together
+    _worker.update(by_id={c.id: c for c in card_set.cards}, agents=(player, player))
 
 
 def pair_seed(a: Deck, b: Deck, seed: int) -> int:
     return zlib.crc32(f"{seed}|{'.'.join(a)}|{'.'.join(b)}".encode())
 
 
-def _pair(job: tuple) -> float:
-    """Deck a's win rate against deck b: `games` games, each deal played with the decks in both seats.
-    The deals come from the pair `key` (default the decks themselves), so a variant of a pair can be
-    played on the same deals as the pair."""
-    a, b, games, seed, *key = job
+def _pairs(jobs: list[tuple]) -> list[float]:
+    """Each job's deck a's win rate against deck b: `games` games, each deal played with the decks in
+    both seats. The deals come from the pair `key` (default the decks themselves), so a variant of a
+    pair can be played on the same deals as the pair. All the jobs' games run in lockstep
+    (`play_many`), so a neural agent batches its decisions across them."""
     by_id, agents = _worker["by_id"], _worker["agents"]
-    rng = random.Random(pair_seed(*(key[0] if key else (a, b)), seed))
-    wins = 0.0
-    for _ in range(games // 2):
-        deal = rng.randrange(2**31)
-        for first, second, a_seat in ((a, b, 0), (b, a, 1)):
-            game = play_game(agents, Game([by_id[i] for i in first], [by_id[i] for i in second], seed=deal,
-                                          first_player=0))
-            winner = game.state.winner
-            wins += 0.5 if winner is None else float(winner == a_seat)
-    return wins / (games // 2 * 2)
+    games_, sizes = [], []
+    for a, b, games, seed, *key in jobs:
+        rng = random.Random(pair_seed(*(key[0] if key else (a, b)), seed))
+        for _ in range(games // 2):
+            deal = rng.randrange(2**31)
+            games_ += [Game([by_id[i] for i in first], [by_id[i] for i in second], seed=deal, first_player=0)
+                       for first, second in ((a, b), (b, a))]  # deck a in seat 0, then seat 1
+        sizes.append(games // 2 * 2)
+    play_many(games_, [agents] * len(games_))
+    out, k = [], 0
+    for size in sizes:
+        wins = sum(0.5 if g.state.winner is None else float(g.state.winner == n % 2)
+                   for n, g in enumerate(games_[k:k + size]))
+        out.append(wins / size)
+        k += size
+    return out
+
+
+BATCH_GAMES = 64  # a worker plays at least this many games at once (pairs grouped), when there are enough pairs
 
 
 class Matchups:
@@ -81,10 +91,14 @@ class Matchups:
         swap = [ka > kb for ka, kb in keys]
         jobs = [(b, a, self.games, self.seed, (kb, ka)) if s else (a, b, self.games, self.seed, (ka, kb))
                 for (a, b), (ka, kb), s in zip(pairs, keys, swap)]
+        workers = self.pool._processes if self.pool else 1
+        size = max(1, min(-(-BATCH_GAMES // max(1, self.games)), len(jobs) // (4 * workers)))
+        groups = [jobs[k:k + size] for k in range(0, len(jobs), size)]
         if self.pool:
-            results = self.pool.map(_pair, jobs, chunksize=max(1, len(jobs) // (8 * self.pool._processes)))
+            parts = self.pool.map(_pairs, groups, chunksize=max(1, len(groups) // (8 * workers)))
         else:
-            results = [_pair(j) for j in jobs]
+            parts = [_pairs(g) for g in groups]
+        results = [r for part in parts for r in part]
         return [1 - r if s else r for r, s in zip(results, swap)]
 
     def play(self, pairs: list[tuple[Deck, Deck]], keys: list[tuple[Deck, Deck]] | None = None) -> list[float]:
