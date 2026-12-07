@@ -1797,3 +1797,185 @@ models/tcgnet_v8.pt --seed 5`, log `PythonServer/data/train_v10.log`). 400 paire
   without the features, lost to v8 (46%), so the features, not more training, make the difference.
 - **v10 judges the `set_1000_cc` loop.** The final checkpoint, not `_best` (picked on noisy
   100-game evals).
+
+### The `set_1000_cc` loop, without and with card mutations (2026-12-04 to 12-05, v10)
+
+Both runs use the same settings: `--agent models/tcgnet_v10.pt --games 20 --population 36
+--search-budget 1500 --round0-budget 2500 --surrogate data/price_loop/set_1000_cjpt_v8b/surrogate.pt`,
+5 rounds, about 12½ hours each. The second adds `--mutate 4` (stage-2-research-plan.md, I). Out
+dirs `data/price_loop/set_1000_cc_v10_loop` and `set_1000_cc_v10_mutate`, logs beside them.
+
+| Round | Baseline: classes / top class / best deck | `--mutate 4`: classes / top class / best deck |
+|---|---|---|
+| 1 | 1.6 / 86% / 83.0% | 1.6 / 86% / 83.0% |
+| 2 | 2.9 / 56% / 80.7% | 2.9 / 56% / 80.7% |
+| 3 | 3.3 / 51% / 72.9% | 2.7 / 65% / 74.5% |
+| 4 | 3.3 / 49% / 69.9% | 1.1 / 99% / 76.0% |
+| 5 | 4.3 / 34% / 64.2% | 3.5 / 52% / 65.9% |
+| Final prices | 3.1 / 53% / 61.5% (8.3 effective decks) | 2.8 / 66% / 62.8% (7.0 effective decks) |
+
+(Classes are effective classes; best deck is its win rate against the field.) Rounds 1 and 2 match
+because the first moves come after round 2's repricing.
+
+- **The baseline's decks play two-effect actions, but few big class cards with abilities.** In the
+  final mix's decks, 4 to 13 two-effect actions each, and 6 or 7 cards at 6+ mana, but only 0 to 3
+  of those are class cards with an ability: the rest are plain or neutral bodies.
+- **Mutations made no measurable difference.** The final tables are within one run's noise, and the
+  final mix's decks hold 3 mutated cards in all. Round 4's collapse (one aspect_2 deck, 98% of the
+  mix) had no mutated card in it; per-card fixes nerfed two of its cards and round 5 recovered.
+- **The moves:** 112 (28 a round, rounds 2 to 5), 72 re-costs (47 up, 25 down: a class short of
+  cheap cards gets them) and 40 rewrites.
+- **Moved cards come back a little more often than dead ones left alone.** Of the 84 moves a later
+  search judged, 26 (31%) were in a class's top-10 elites or the mix the next round; of the dead
+  cards not moved, 169 of 702 (24%). Rewrites did better than re-costs (17 of 32 in a top-10 elite,
+  against 9 of 52). Almost none reached the mix (1 of 84, against 10 of 702 unmoved).
+- **Why re-costs stay dead:** a re-costed unit trades body for ability. Against unmoved class
+  units at the same cost, its stats are 0.8 lower and its ability's price 0.24 higher (moved up:
+  −1.1 stats, +0.41 price). The price model calls that fair; the agent prefers the stats.
+- **Nothing reprices a moved card afterwards.** Its cost at the move was its final cost for 109 of
+  112: group scales move whole groups, and per-card fixes only nerf. A new card priced a little
+  high has no way back into play.
+
+### The `--mutate 4` re-run, with the body floor and buffs (2026-12-06, v10)
+
+Same settings and seed as the two runs above, with re-costs that keep a full body and buffs for
+moved cards that stay dead (stage-2-research-plan.md, I). Out dir
+`data/price_loop/set_1000_cc_v10_mutate2`, log `data/price_loop_cc_v10_mutate2.log`, about 11½ hours.
+
+| Round | Effective decks | Classes / top class / best deck | Cards used | Moved |
+|---|---|---|---|---|
+| 1 | 1.8 | 1.6 / 86% / 83.0% | 9% | 0 |
+| 2 | 6.5 | 2.9 / 56% / 80.7% | 14% | 28 |
+| 3 | 5.6 | 2.1 / 56% / 77.4% | 8% | 28 |
+| 4 | **19.8** | **4.3 / 32% / 63.0%** | **22%** | 47 |
+| 5 | 1.1 | 1.1 / 98% / 79.3% | 3% | 47 |
+| Final prices | 3.9 | 3.3 / 58% / 70.3% | | |
+
+- **Round 4 was the most varied table of any run so far.** It had 20 effective decks over four
+  classes, with no class above a third. One round later, the table collapsed.
+- **Round 5's collapse is one aspect_1 (Ember: spells + aggro) burn deck: 98% of the mix.** It
+  never loses a matchup in the table (none below 50%) and wins 79% against the table's decks on
+  average.
+  - The deck is 15 actions: 9 damage actions and 5 draw actions, mostly two-effect ones ("draw 3,
+    deal 5 to the enemy hero" at 3 mana, "deal 4 to a unit; if it was defeated, draw 3" at 3,
+    "draw 3" at 2).
+  - Its units are Charge bodies and three Scholar or Postman lords for attacking units.
+  - It is new: before round 5, no elite on any map shared more than 13 of its 30 cards. Round 5's
+    map has four elites that share 15 or more.
+- **Mutations didn't make it.** One of its 30 cards was moved: a round 3 rewrite into "draw 3,
+  deal 5 to the enemy hero", which was then repriced from 2 to 3 mana.
+- **The group prices saw it coming, but too slowly.** "Action, draw" rose at the cap (×1.22 a
+  round, `max_change` 0.2) in rounds 2 to 4, from 1.7 to 3.5; "action, deal_damage" rose from 3.45
+  to 5.6. Repricing worked: the deck's actions each cost a mana more than at the start, and match
+  a fresh price at the new scales. But their effects are still cheap at 2 to 3 mana. Once enough
+  of them could fit in one deck, the search found the combination.
+- **Per-card fixes couldn't stop it.** Round 5's fixes raised two of its actions from 2 to 3 mana
+  (each "carried" 3%). The same deck is still 58% of the final mix, at 70% against the field.
+- **Moved cards came back less often, not more.** These are moves a later search judged, in rounds
+  2 to 4, counted the same way as the first run:
+
+  | Move | First run: moved / in a top-10 elite next round | Re-run: moved / in a top-10 elite next round |
+  |---|---|---|
+  | Re-cost | 52 / 9 (17%) | 28 / 4 (14%) |
+  | Rewrite | 32 / 17 (53%) | 56 / 15 (27%) |
+  | Buff | not in that run | 19 / 4 (21%) |
+  | All | 84 / 26 (31%) | 103 / 23 (22%) |
+
+  Each run had one moved card in the mix. The body floor turned many re-costs into rewrites, since
+  no draw kept the body, and the extra rewrites did worse.
+
+So neither mutation run beats the baseline's final table (8.3 effective decks, 3.1 classes, top
+class 53%). Twice, a round collapsed to one deck that had no moved card or only one. Both decks
+have the same shape. The first run's round 4 deck (aspect_2) has 16 actions: 9 damage and 6
+draw, 11 of them at 1 or 2 mana. The collapses come from cheap, efficient actions that the group
+prices chase at a capped pace. They don't come from moves.
+
+### Which generator choices drive each play style (2026-12-06, `set_1000_cc` baseline loop)
+
+`scripts.style_drivers` (src/deck_search/style_drivers.py): a ridge regression from each elite deck's
+generator choices (the share of its cards with each effect, trigger, keyword, target and so on, plus
+its mean cost and stats) to each style measure, on the 2,835 distinct elite decks of the baseline
+loop's six maps (`data/style_drivers/set_1000_cc_v10_loop.json`). R² is cross-validated (5 folds);
+weights are standardised.
+
+| Measure | R², class alone | R², with the cards' choices | Top drivers |
+|---|---|---|---|
+| aggro | 0.07 | 0.45 | charge +0.28, mean cost −0.20 |
+| swarm | 0.05 | 0.45 | "two" tokens +0.26, summon +0.16, draw +0.14, mean cost −0.37 |
+| growth | 0.45 | 0.83 | buff both stats +0.38, gain crystal +0.37, buff +0.30 |
+| fortress | 0.04 | 0.81 | guard +0.78, heal hero +0.27 |
+| control | 0.53 | 0.90 | deal damage +0.37, chosen target +0.21 |
+| spells | 0.44 | 0.89 | draw +0.40, actions +0.15 |
+
+- **Four measures read the cards; aggro and swarm only half do.** Growth, fortress, control and
+  spells are 81–90% explained by what the deck's cards are. Aggro and swarm are 45%, and lean on a
+  low mean cost: they partly measure a cheap curve, and partly how the games went.
+- **The measures see plain effects, not the synergies.** Each style is driven by one or two plain
+  effects or keywords. Almost every other signature of the hand-written tilt (classes.OFFSETS)
+  weighs about nothing on its own style: triggers (attacks the hero, a token summoned, an ally
+  buffed, an action played), counts, conditions, lords and discounts (−0.07 to +0.05). Armor
+  doesn't count towards fortress (−0.07), nor freeze, defeat or weaken towards control.
+- **Strength by style** (round 5's map; decks at least a standard deviation into a style, and the
+  best one's fitness against the mix): every class has decks in both its own styles, and mostly
+  the same best deck scores in both. The gap is aspect_3 (growth + fortress): its best deck is
+  −3.5 against the mix (the others +5 to +10) and it has 5 fortress decks, the best −6.1.
+
+So steering the generator by version 1 of the measures would push it towards plain guard, heal,
+damage and draw cards. Steering needs measures that see what the synergy cards do (a trigger's fires, a
+count's size, a lord's bonus), or a target that isn't a measure at all (the surrogate's predicted
+matchups).
+
+### Play-style measures, version 2: the check (2026-12-07)
+
+Version 2 of the measures is in stage-2-research-plan.md, I2. Every style is now a rate per turn of
+yours, counted in stat points where a style adds different things. Changes from version 1:
+- aggro is damage to the enemy hero;
+- swarm is units entering play;
+- fortress adds damage Armor stopped;
+- control counts stat points taken, plus weaken, debuffs and discards;
+- growth adds discounts, and counts crystals as stat points.
+
+**How it was checked:** `scripts.style_drivers --replay 1000 --agent models/tcgnet_v10.pt`.
+1,000 distinct elites from the baseline `set_1000_cc` loop's maps were played again with version
+2, against 10 random field decks (20 games each), about 25 minutes on 8 workers. They are compared
+with the same decks' saved version 1 measures. The version 1 measures came from games against
+each round's mix, so the two fields differ. Output:
+`data/style_drivers/set_1000_cc_v10_loop.replay.json`.
+
+| Measure | Version 1: R² class / with cards | Version 2: R² class / with cards |
+|---|---|---|
+| aggro | 0.09 / 0.40 | 0.26 / **0.64** |
+| swarm | 0.04 / 0.37 | 0.36 / **0.84** |
+| growth | 0.46 / 0.82 | 0.50 / 0.82 |
+| fortress | 0.04 / 0.81 | 0.08 / 0.80 |
+| control | 0.54 / 0.89 | 0.64 / 0.92 |
+| spells | 0.44 / 0.87 | 0.45 / 0.90 |
+
+| Opposite styles on the ring | Version 1 correlation | Version 2 correlation |
+|---|---|---|
+| aggro, fortress | −0.09 | −0.32 |
+| swarm, control | −0.13 | −0.53 |
+| growth, spells | −0.43 | −0.43 |
+
+- **Three of the four tests pass.**
+  - Aggro and swarm are now read from the cards (R² 0.64 and 0.84, against 0.40 and 0.37).
+  - No measure is above 0.95, so none is just counting cards.
+  - Opposite styles pull apart, more than before.
+- **The fourth passes only in part.** 17 of 43 readable signatures now push their own style, up
+  from 10. The new ones are the outcomes version 2 added:
+  - Armor on fortress (−0.07 → +0.11);
+  - discard (+0.06), bounce (+0.07) and weaken (+0.03) on control;
+  - direct hero damage (+0.03) and "attacks the hero" triggers (+0.05) on aggro;
+  - token-summoned triggers (+0.02) on swarm;
+  - card-drawn triggers (+0.03) on spells.
+
+  The other triggers, the counts and the conditions still weigh about nothing. These synergy
+  choices are on 0.3 to 2% of the cards, so a deck seldom holds more than one, and their effects
+  are already counted by the plain measures.
+- **New in version 2: aggro and growth go together (+0.54).** Aggro's drivers now include buffs
+  of both stats (+0.14) and gained crystals (+0.11): big units hit the hero harder per turn. On the
+  ring they are two apart, so this pulls growth decks towards aggro's angle.
+- **Strength by style** (against random decks this time, so the fitnesses are all high and don't
+  compare with the mix's): every class has many decks in both its own styles. aspect_3 has 61
+  growth decks and 29 fortress decks, against 5 fortress decks on the round 5 map in version 1.
+  This is against random decks, not the mix, so it doesn't yet say aspect_3 is strong.

@@ -284,6 +284,15 @@ def test_attack_result_has_damage_defeat_and_moves():
     assert result.moves == [Move(defender, 1, Zone.PLAY, Zone.DISCARD)]
 
 
+def test_attack_result_records_what_armor_prevented():
+    game = started_game()
+    attacker = put_in_play(game, 0, unit(power=3, health=5, armor=1))
+    defender = put_in_play(game, 1, unit(power=2, health=6, armor=5))
+    result = game.step(Action(ActionType.ATTACK, attacker, defender), record=True)
+    assert result.damage == {attacker: 1}
+    assert result.prevented == {attacker: 1, defender: 3}  # never more than the blow
+
+
 def test_play_and_hero_attack_results():
     game = started_game()
     card = put_in_hand(game, 0, unit(cost=2))

@@ -43,6 +43,10 @@ Deck = tuple[str, ...]
 # style, in the ring's order (src/cards/classes.py): the "ring" axes project them onto it.
 STYLE_MEASURES = ("aggro", "swarm", "growth", "fortress", "control", "spells")
 MEASURES = ("cost", "hero_share", "turns", "action_share", *STYLE_MEASURES)
+# 2 (2026-12-07): every style a rate per turn of yours, in stat points where it adds different things
+# (stage-2-research-plan.md, I2). Maps record it; measures of different versions don't compare.
+MEASURES_VERSION = 2
+MANA = 2  # stat points a mana is worth, as the prices count it
 
 
 @dataclass
@@ -104,7 +108,7 @@ class Result:
             ring = dict(zip(("angle", "radius"), ring_point(e.measures, self.space.reference)))
             return {**ring, "point": [round(v, 4) for v in self.space.point(e)]} if cvt else ring
 
-        return {"config": asdict(self.config), "cuts": self.cuts, "stats": self.stats(),
+        return {"config": asdict(self.config), "measures_version": MEASURES_VERSION, "cuts": self.cuts, "stats": self.stats(),
                 "reference": self.space.reference if styled else None,
                 **({"centroids": np.round(self.space.centroids, 4).tolist()} if cvt else {}),
                 "elites": [{"cell": list(cell[1:] if self.classes else cell), "fitness": e.fitness,
@@ -153,13 +157,21 @@ def field_decks(card_set: CardSet, opponents: int, seed: int) -> list[Deck]:
 # ---------------------------------------------------------------------- evaluation
 
 class Tally:
-    """One player's style measures over a game, from the rules' own step records."""
+    """One player's style measures over a game, from the rules' own step records. Each style is a
+    total over the game that `play` turns into a rate per turn of this player's (stage-2 plan, I2)."""
 
     def __init__(self, seat: int):
         self.seat = seat
-        self.hero = self.units = 0  # damage dealt to the enemy hero / enemy units
-        self.board = self.bonus = self.ends = 0  # units in play and their stat bonuses, summed over your turns' ends
-        self.crystals = self.healed = self.guarded = self.removed = self.drawn = 0
+        self.hero = self.units = 0  # damage dealt to the enemy hero / enemy units (plain hero_share)
+        self.entered = 0  # swarm: your units that entered play, played or summoned
+        self.grown = 0  # growth: stat bonuses on your units and 2 a gained crystal, summed over your turn ends
+        self.crystals = 0  # crystals gained by abilities so far
+        self.saved = 0  # growth: mana discounts saved
+        self.held = 0  # fortress: healing, damage Guards took, damage Armor prevented
+        self.taken = 0  # control: stat points abilities took from enemy units (stat losses summed over
+        # your turn ends, like growth's bonuses), and discards
+        self.drawn = 0  # spells: cards drawn by abilities
+        self.ends = 0  # your turn ends
 
     def step(self, game: Game, result, before_active: int):
         me, them = self.seat, 1 - self.seat
@@ -167,21 +179,31 @@ class Tally:
         self.hero += result.hero_damage.get(them, 0)
         self.units += sum(d for uid, d in result.damage.items() if owner(uid) == them)
         self.crystals += result.crystals.get(me, 0)
-        self.healed += result.hero_healed.get(me, 0) + sum(h for uid, h in result.healed.items() if owner(uid) == me)
-        self.guarded += sum(d for uid, d in result.damage.items() if owner(uid) == me and game.keyword(uid, "guard"))
-        if not result.attacked:  # outside combat: removed by abilities
-            self.removed += sum(owner(uid) == them for uid in result.defeated)
-        self.removed += sum(m.owner == them and m.source == Zone.PLAY and m.dest == Zone.HAND for m in result.moves)
-        self.removed += sum(e.kind == "freeze" and owner(e.uid) == them for e in result.effects)
+        if result.moves and (m := result.moves[0]).owner == me and m.source == Zone.HAND \
+                and m.dest in (Zone.PLAY, Zone.DISCARD) and game.card(m.uid).played_turn == game.state.turn:
+            self.saved += max(0, game.card(m.uid).card.cost - result.mana_spent.get(me, 0))  # a play
+        self.entered += sum(m.owner == me and m.source == Zone.HAND and m.dest == Zone.PLAY for m in result.moves)
+        self.entered += sum(owner(uid) == me for uid in result.summoned)
+        self.held += result.hero_healed.get(me, 0) + sum(h for uid, h in result.healed.items() if owner(uid) == me)
+        self.held += sum(d for uid, d in result.damage.items() if owner(uid) == me and game.keyword(uid, "guard"))
+        self.held += sum(d for uid, d in result.prevented.items() if owner(uid) == me)
+        if not result.attacked:  # outside combat: what abilities did to enemy units
+            gone = {m.uid for m in result.moves if m.owner == them and m.source == Zone.PLAY}
+            self.taken += sum(game.card(uid).card.power + game.card(uid).card.health for uid in gone)
+            self.taken += sum(d for uid, d in result.damage.items() if owner(uid) == them and uid not in gone)
+        self.taken += sum(game.stat(e.uid, "power") for e in result.effects if e.kind == "freeze" and owner(e.uid) == them)
+        self.taken += MANA * sum(m.owner == them and m.source == Zone.HAND and m.dest == Zone.DISCARD
+                                 and game.card(m.uid).played_turn != game.state.turn for m in result.moves)
         draws = sum(m.owner == me and m.source == Zone.DECK for m in result.moves)
         began = game.state.active_player == me and before_active != me  # the turn's own draw
         if result.abilities:
             self.drawn += max(0, draws - began)
         if before_active == me and game.state.active_player != me:  # the end of your turn
             mine = [c for c in game.state.cards if c.owner == me and c.zone == Zone.PLAY]
-            self.board += len(mine)
-            self.bonus += sum(max(0, game.stat(c.uid, "power") + game.stat(c.uid, "health") - c.card.power - c.card.health)
-                              for c in mine)
+            change = lambda c: game.stat(c.uid, "power") + game.stat(c.uid, "health") - c.card.power - c.card.health
+            self.grown += sum(max(0, change(c)) for c in mine) + MANA * self.crystals
+            theirs = [c for c in game.state.cards if c.owner == them and c.zone == Zone.PLAY]
+            self.taken += sum(max(0, -change(c)) for c in theirs)  # weaken and debuffs, while they last
             self.ends += 1
 
 
@@ -189,7 +211,7 @@ def play(deck: list[Card], field_: list[list[Card]], agents: tuple,
          seed: int) -> tuple[float, dict[str, float], list[float]]:
     """Plays the deck against each field deck in both seats: fitness, the measures (one per play
     style, STYLE_MEASURES, and a few plain ones) and the result against each field deck (matchup
-    data for the deck surrogate)."""
+    data for the deck surrogate). The style measures count both wins and losses, per turn of yours."""
     health = turns = actions = played = 0
     tallies, vs = [], []
     for n, rival in enumerate(field_):
@@ -213,19 +235,20 @@ def play(deck: list[Card], field_: list[list[Card]], agents: tuple,
     games = 2 * len(field_)
     total = lambda f: sum(f(t) for t in tallies)
     ends = max(1, total(lambda t: t.ends))
+    rate = lambda f: round(total(f) / ends, 3)
     hero, units = total(lambda t: t.hero), total(lambda t: t.units)
     return round(health / games, 3), {
         "cost": round(sum(c.cost for c in deck) / len(deck), 4),
         "hero_share": round(hero / max(1, hero + units), 4),
         "turns": round(turns / games, 2),
         "action_share": round(actions / max(1, played), 4),
-        # one per style, on the ring's order (STYLE_MEASURES)
-        "aggro": round(hero / max(1, hero + units), 4),
-        "swarm": round(total(lambda t: t.board) / ends, 3),
-        "growth": round(total(lambda t: t.bonus) / ends + total(lambda t: t.crystals) / games, 3),
-        "fortress": round(total(lambda t: t.healed + t.guarded) / games, 3),
-        "control": round(total(lambda t: t.removed) / games, 3),
-        "spells": round((actions + total(lambda t: t.drawn)) / games, 3)}, vs
+        # one per style, on the ring's order (STYLE_MEASURES), each per turn of yours
+        "aggro": round(hero / ends, 3),
+        "swarm": rate(lambda t: t.entered),
+        "growth": rate(lambda t: t.grown + MANA * t.saved),
+        "fortress": rate(lambda t: t.held),
+        "control": rate(lambda t: t.taken),
+        "spells": round((actions + total(lambda t: t.drawn)) / ends, 3)}, vs
 
 
 _worker: dict = {}

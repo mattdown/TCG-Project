@@ -122,19 +122,35 @@ Rule: general tests on the tree's shape, never rules about particular cards.
     and decay units hardly make decks, and there are few of them. Growth's working cards are burst
     buffs and their payoffs: tilt growth towards those, or make self-growth faster;
   - check that growth registers in the style measures (a unit that grows should count as growth).
-- [ ] **Fine-tune with the current-stat and count features** (results.md, 2026-12-04): the encoder now
-  gives each unit its stat and keyword changes and a "grown" flag, and each ability node its match
-  count, whether its condition holds and its scaling amount's value; v8 loads with zero weights for
-  them. Fine-tune v8 on `set_1000_cbr` (`tcgnet_v10`), benchmark against v8, and if it's better, make it the judge
-  and re-run the growth check (does growth gain from it?).
-- [ ] **Price loop on `set_1000_cc`** (class units across the curve, actions with two effects;
-  ability-generation.md log 2026-12-04): run it with the better of v8 and v10, then check that the
-  best decks play 6+ mana class cards and some two-effect actions. Big single-effect actions aren't
-  a goal: a second effect is how a spell gets big.
-- [ ] **Card mutations in the price loop** (stage-2-research-plan.md, I): built on branch
-  `mutations` (re-cost and rewrite, `--mutate N`; sets save their traces as `<set>.traces.json`).
-  Merge it once the baseline `set_1000_cc` loop finishes, then run the same loop with `--mutate 4`
-  and compare. Retune (one number a step) is still to build.
+- [ ] **Growth check with v10** (results.md, 2026-12-04, v10): v10 sees each unit's stat changes and
+  each ability's match count; re-run the growth check with it as the judge (does growth gain?).
+- [ ] **Card mutations that get played** (stage-2-research-plan.md, I; results.md 2026-12-05 and
+  12-06): neither `--mutate 4` run beats the baseline. The re-run with the body floor and buffs
+  had the best round yet (round 4: 20 effective decks, top class 32%), then collapsed to one
+  aspect_1 burn deck. Moved cards came back less often (22% in a top-10 elite next round, against
+  31%), and only one per run reached the mix. Big class cards with abilities are still rare in
+  played decks (0 to 3 a deck). Retune (one number a step) is still to build.
+- [ ] **Cheap efficient actions break the loop:** both mutate runs collapsed to one deck of
+  2-to-3-mana draw and damage actions (results.md 2026-12-06). The "action, draw" price rose at
+  the cap (×1.22 a round) three rounds running, and per-card fixes move only a mana. Options: a
+  higher `max_change` for a group that hits the cap twice in a row; fixes that can move a card
+  more than a mana; or pricing two-effect actions above the sum of their parts.
+- [ ] **Steer generation by play style** (results.md 2026-12-06 and 12-07, `scripts.style_drivers`):
+  version 2 of the measures (stage-2 plan I2) is built and checked. Aggro and swarm are now read
+  from the cards (R² 0.64 and 0.84), and opposite styles pull apart. Triggers, counts and
+  conditions still weigh about nothing; they are rare (0.3 to 2% of cards). Next:
+  - run the price loop with version 2;
+  - retrain the deck surrogate's profile head on version 2 data;
+  - update part 2's explainers (`Blog/playstyles_explainer.py`) to describe version 2;
+  - then steer rewrites by the drivers (a class's tilt moved towards its weak styles') and make
+    more synergy cards in class sets.
+
+  Watch aggro and growth going together (+0.54). Crediting trigger fires to their style is the
+  fallback if synergies still don't show.
+- [ ] **A learned play-style space** (stage-2 plan H and I2): average the GNN's state embeddings
+  over each deck's games, and check how well a linear map from them predicts the six readable
+  measures. If it predicts them well, those measures are labelled directions in the learned space.
+  After part 2.
 - [ ] **Choose-one options that fit each other:** the sampler draws the second option as any
   effect, so most draws are lopsided and the quality test throws them away (88 choose-ones in a
   set of 1,000 before it, 36 after). Draw the second option's amount to match the first's price

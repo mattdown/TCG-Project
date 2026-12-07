@@ -284,7 +284,7 @@ Three spaces and two maps: **generation (G) → card statistics (C) → play-sty
 
 ### I. Changing cards in the loop (mutations)
 
-**Designed and built 2026-12-04** (re-cost and rewrite; retune not yet; `src/cards/mutate.py`, `src/deck_search/card_mutations.py`, `--mutate N` in `scripts.price_loop`). The price loop moves prices (group scales, then a nerf for a card
+**Designed and built 2026-12-04** (re-cost and rewrite; the body floor and buffs 2026-12-06; retune not yet; `src/cards/mutate.py`, `src/deck_search/card_mutations.py`, `--mutate N` in `scripts.price_loop`). The price loop moves prices (group scales, then a nerf for a card
 that carries a dominant deck), but a price can't change what a card does. Some problems a price
 can't reach: a dead card (a payoff whose trigger fires on 4% of plays is dead at any price), a
 class's cost curve with no top end (until `set_1000_cc` no class unit cost more than 5), and a
@@ -312,7 +312,11 @@ ability card of a class set).
 - **Re-cost:** a new starting cost; every number decision is freed (amounts, stat changes, token
   stats, caps), so the numbers are redrawn at the new cost's size (`size_for_cost`), while the shape
   stays the same (`quality.skeleton` is unchanged). This is how a dead 3-mana card becomes a 7-mana
-  finisher, or a dominant 2-mana card a fair 4-mana one, without changing what it is.
+  finisher, or a dominant 2-mana card a fair 4-mana one, without changing what it is. The body
+  comes first: the move keeps at least the median stats of the set's class units with abilities at
+  the new cost (`min_body`), drawing the numbers a size smaller at a time until it does, else the
+  card is rewritten instead. Without it, a re-cost traded stats for ability price, which the agent
+  doesn't value (results.md, 2026-12-05).
 - **Retune:** one number decision freed and moved one step: a softer nerf than a mana (`nerf`
   stays for when a card carries a deck), or a buff for a card that is nearly good.
 - **Rewrite:** everything after the card's class, kind and job is freed, so the ability is redrawn
@@ -327,6 +331,9 @@ then `fit` for its stats), so a mutation changes what a card is, never whether i
   A dead card in a class short of cards at some cost (against `COST_WEIGHTS` for units, and the
   costs its best decks actually play) is re-costed into the gap; any other dead card is rewritten.
   The weakest class (lowest class mean against the mix) gets the most moves.
+- **Moved and still dead:** buffed a mana's worth (`card_fixes.buff`, the mirror of `nerf`) up to
+  twice before it can move again. Group prices move whole groups and nerfs only go down, so
+  without it a moved card priced a little high kept its price to the end.
 - **Carriers:** a card that carries a dominant deck (`card_fixes`' measure) is still nerfed;
   re-costing up becomes the alternative when the nerf would push a unit below a 1/1 shape.
 - **Budget:** `--mutate N` moves per class per round (the weakest class gets 2N), and a card moved at most once every 2 rounds,
@@ -350,9 +357,81 @@ same cards); (2) the tracer's replay queue, with a test that replaying with noth
 same card; (3) re-cost and rewrite (`src/cards/mutate.py`), tested on shape, class and price; (4)
 selection and budget in `src/deck_search/card_mutations.py`, called after the fixes in
 `price_loop.run`, behind a `--mutate` flag; (5) retune. **The experiment:** the `set_1000_cc` loop
-with and without `--mutate`, same seed and rounds. **Done when** with mutations more of the set is
+with and without `--mutate`, same seed and rounds. The first run (results.md, 2026-12-05) ended
+where the baseline did, and moved cards almost never reached the mix; the body floor and the buff
+came from it, and the run is repeated with them. **Done when** with mutations more of the set is
 used (21% after round 4 of an earlier loop), every class's best decks play some 6+ mana class cards, class means are
 closer, and each class's decks still sit in its own styles.
+
+### I2. Play-style measures, version 2 (designed 2026-12-06, built 2026-12-07)
+
+The style drivers (results.md, 2026-12-06) showed that version 1 of the measures read plain effects
+(guard, heal, damage, draw) and almost none of the synergy signatures in `classes.OFFSETS`.
+
+**Version 1 had these problems:**
+- **Aggro was a ratio.** A deck that deals 3 damage, all of it to the hero, was as aggro as a deck
+  can be.
+- **Swarm was board width alone,** which also rewards sturdy units that survive.
+- **Growth added stat bonuses and crystals in different units.**
+- **Fortress missed Armor.**
+- **Control counted events:** freezing a 1/1 counted the same as defeating a 9/9. It also missed
+  weaken, debuffs and discards.
+- **Every measure counted per game,** so long games (control's) inflated them.
+
+**Synergy cards are also rare:** each synergy signature is on 0.3 to 2% of a class set's cards,
+under one card in a 30-card deck. A perfect measure would still barely see them. Making more of
+them is steering's job, not the measures'.
+
+**Principles.**
+- Count what happened in the games (wins and losses alike), never which cards the deck holds. A
+  measure that only counts cards needs no play, and R² from cards near 1 would be the warning sign.
+- Every style is a **rate per turn of yours**: aggro owns speed, and the others shouldn't grow with
+  game length.
+- Where a measure adds different things, everything is in **stat points**, with 1 mana = 2 points,
+  as the prices count it.
+- Lasting changes (buffs, lords, gained crystals, weakens and debuffs) count at **each of your turn
+  ends while they last**, so growth and control mirror each other.
+
+**Version 2** (`map_elites.Tally` and `play`, `MEASURES_VERSION = 2`, saved in each map):
+
+| Style | Per turn of yours |
+|---|---|
+| aggro | damage to the enemy hero (in a win, 30 ÷ your turns) |
+| swarm | your units entering play, played or summoned |
+| growth | stat bonuses on your units at your turn ends, plus 2 for each crystal gained so far at each turn end, plus 2 for each mana a discount saved |
+| fortress | healing to your hero and units, damage your Guard units took, combat damage Armor stopped (`StepResult.prevented`) |
+| control | from abilities, outside combat: the printed stats of each enemy unit removed from play (defeated or bounced), damage to enemy units that survive, the power of each enemy unit frozen; enemy stat losses at your turn ends (weaken and debuffs); 2 for each card discarded from the enemy hand |
+| spells | actions played plus cards drawn by abilities (a draw action counts for both: drawing is what the style does) |
+
+`hero_share` (version 1's aggro) stays as a plain measure. Trigger fires are not counted. Lords,
+discounts and Armor now count through what they do, and so does the effect of every trigger. If
+triggers still weigh nothing on their own styles in the check, crediting each fire to its
+trigger's style (OFFSETS' Trigger options) is the next step.
+
+**The check:** `scripts.style_drivers --replay N --agent MODEL` plays N of a loop's elites again
+against random field decks. It reports the saved (version 1) and replayed (version 2) measures
+side by side on the same decks. It passes if:
+- more signatures push their own style;
+- aggro's and swarm's R² with cards is at least 0.6;
+- no R² is above 0.95 (that would be counting cards);
+- opposite styles on the ring stay uncorrelated or negative.
+
+Then `style_strength`: is aspect_3 still weak in its own styles?
+
+**What it changes elsewhere:**
+- Maps of different versions don't compare, and a loop's fixed reference is per version.
+- The deck surrogate's profile head was trained on version 1. Assisted searches fine-tune it as
+  they go, but it should be retrained on version 2 data before it is trusted.
+- Part 2's explainers (`Blog/playstyles_explainer.py`) describe version 1, and must change with the
+  data they show.
+
+**Later: a learned space** (section H). Average the GNN's state embeddings over a deck's games and
+check how well a linear map from them predicts the six readable measures. If it predicts them
+well, the readable measures become labelled directions in it.
+
+**Then steering:** tilt a class's rewrites, and later its generation, towards the drivers of its
+weak styles. Because synergy cards are so rare, the first step is probably a larger share of them
+in class cards.
 
 ## 5. A first experiment with ground truth: planted synergies
 

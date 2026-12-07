@@ -4,10 +4,14 @@ from collections import Counter
 import numpy as np
 import pytest
 
+from src.agents.random_agent import RandomAgent
 from src.cards.vanilla import generate_vanilla_set
-from src.deck_search.map_elites import (NEUTRAL_PICK, STYLE_MEASURES, Config, Evaluation, Evaluator, build_archive, cell_of,
-                                        deck_of, field_decks, map_elites, mutate, percentile_cuts, ring_point,
-                                        sector)
+from src.deck_search.map_elites import (NEUTRAL_PICK, STYLE_MEASURES, Config, Evaluation, Evaluator, Tally, build_archive,
+                                        cell_of, deck_of, field_decks, map_elites, mutate, percentile_cuts, play,
+                                        ring_point, sector)
+from src.game.actions import Action, ActionType
+from src.game.state import Zone
+from tests.helpers import action, give_mana, put_in_hand, put_in_play, started_game, unit
 from src.game.decks import DECK_SIZE, MAX_COPIES, random_deck
 
 
@@ -170,3 +174,79 @@ def test_start_decks_set_the_reference_and_a_fixed_one_wins():
         fixed = {m: (1.0, 2.0) for m in STYLE_MEASURES}
         again = map_elites(cards, evaluate, Config(**{**cfg.__dict__, "reference": fixed}), log=None, start=start)
     assert again.space.reference == fixed
+
+
+# --- the style measures (Tally), from recorded steps
+
+def _tallied(game, *actions):
+    """Steps player 0's actions through a Tally for seat 0."""
+    tally = Tally(0)
+    for a in actions:
+        before = game.state.active_player
+        tally.step(game, game.step(a, record=True), before)
+    return tally
+
+
+def test_swarm_counts_units_played_and_tokens_summoned():
+    game = started_game()
+    sprout = {"name": "Sprout", "power": 1, "health": 1, "keywords": {}, "trait": "Baker"}
+    body = put_in_hand(game, 0, unit())
+    sprouts = put_in_hand(game, 0, action({"effect": "summon", "amount": 2, "target": "you", "token": sprout}))
+    give_mana(game, 0, 2)
+    tally = _tallied(game, Action(ActionType.PLAY, body), Action(ActionType.PLAY, sprouts))
+    assert tally.entered == 3
+
+
+def test_growth_counts_lasting_bonuses_and_crystals_each_turn_end():
+    game = started_game()
+    mine = put_in_play(game, 0, unit(power=2, health=2))
+    feast = put_in_hand(game, 0, action({"effect": "buff", "power": 1, "health": 1, "target": {"all": {"owner": "you"}}},
+                                        {"effect": "gain_crystal", "target": "you"}))
+    give_mana(game, 0, 1)
+    tally = _tallied(game, Action(ActionType.PLAY, feast), Action(ActionType.END_TURN))
+    assert game.stat(mine, "power") == 3 and tally.ends == 1
+    assert tally.grown == 2 + 2  # +1/+1, and a crystal is a mana: 2 stat points
+
+
+def test_fortress_counts_what_armor_stopped():
+    game = started_game()
+    attacker = put_in_play(game, 0, unit(power=3, health=5))
+    put_in_play(game, 1, unit(power=1, health=9, armor=2))
+    them = Tally(1)  # the defender's side
+    before = game.state.active_player
+    them.step(game, game.step(Action(ActionType.ATTACK, attacker, game.state.players[1].play[0]), record=True), before)
+    assert them.held == 2
+
+
+def test_control_counts_stat_points_taken_not_events():
+    game = started_game()
+    big = put_in_play(game, 1, unit(power=5, health=4, name="Big"))
+    small = put_in_play(game, 1, unit(power=1, health=6, name="Small"))
+    bounce = put_in_hand(game, 0, action({"effect": "return_to_hand", "target": {"all": {"owner": "opponent"}}}, name="Bounce"))
+    burn = put_in_hand(game, 0, action({"effect": "deal_damage", "amount": 2, "target": {"all": {"owner": "opponent"}}},
+                                       name="Burn"))
+    give_mana(game, 0, 2)
+    tally = _tallied(game, Action(ActionType.PLAY, burn))
+    assert tally.taken == 4  # 2 damage on each survivor
+    tally2 = _tallied(game, Action(ActionType.PLAY, bounce))
+    assert tally2.taken == 5 + 4 + 1 + 6  # their printed stats
+    assert game.card(big).zone == Zone.HAND and game.card(small).zone == Zone.HAND
+
+
+def test_the_style_measures_are_rates_per_turn():
+    card_set = generate_vanilla_set(60, seed=1)
+    deck = random_deck(card_set, random.Random(0))
+    field_ = [random_deck(card_set, random.Random(1))]
+    _, measures, _ = play(deck, field_, (RandomAgent(seed=0), RandomAgent(seed=1)), seed=0)
+    assert set(STYLE_MEASURES) <= set(measures)
+    assert 0 < measures["swarm"] <= 2 and measures["aggro"] < 15  # a vanilla deck: a unit or two a turn
+
+
+def test_growth_counts_mana_a_discount_saved():
+    game = started_game()
+    discount = {"kind": "static", "condition": None, "modifiers": [{"cost_reduction": 1, "filter": {"owner": "you"}}]}
+    put_in_play(game, 0, unit(abilities=(discount,)))
+    card = put_in_hand(game, 0, unit(cost=3))
+    give_mana(game, 0, 2)
+    tally = _tallied(game, Action(ActionType.PLAY, card))
+    assert tally.saved == 1 and tally.entered == 1

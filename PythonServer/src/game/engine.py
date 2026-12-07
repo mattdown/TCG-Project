@@ -75,6 +75,7 @@ class StepResult:
     healed: dict[int, int] = field(default_factory=dict)  # uid → damage removed
     effects: list[ActiveEffect] = field(default_factory=list)  # lasting changes abilities made
     summoned: list[int] = field(default_factory=list)  # tokens that entered play
+    prevented: dict[int, int] = field(default_factory=dict)  # uid → combat damage its Armor stopped
 
 
 class Game:
@@ -173,16 +174,21 @@ class Game:
         """(damage to the attacker, damage to the defender, or to the hero when defender_uid is
         None). Duelist adds to the attacker's power; Armor reduces the damage each unit takes;
         heroes deal none back. Abilities that apply "while attacking" or "while defending" count."""
+        to_attacker, to_defender = self._attack_raw(attacker_uid, defender_uid)
+        if defender_uid is None:
+            return 0, to_defender
+        return (max(0, to_attacker - self.keyword(attacker_uid, "armor")),
+                max(0, to_defender - self.keyword(defender_uid, "armor")))
+
+    def _attack_raw(self, attacker_uid: int, defender_uid: int | None) -> tuple[int, int]:
+        """Combat damage before Armor: (to the attacker, to the defender or the hero)."""
         previous, self.state.duel = self.state.duel, (attacker_uid, defender_uid)
         try:
             attack = self.stat(attacker_uid, "power") + self.keyword(attacker_uid, "duelist")
-            if defender_uid is None:
-                return 0, attack
-            to_defender = max(0, attack - self.keyword(defender_uid, "armor"))
-            to_attacker = max(0, self.stat(defender_uid, "power") - self.keyword(attacker_uid, "armor"))
+            back = 0 if defender_uid is None else self.stat(defender_uid, "power")
         finally:
             self.state.duel = previous
-        return to_attacker, to_defender
+        return back, attack
 
     def matches(self, uid: int, f: dict, controller: int, source: int | None) -> bool:
         """Whether a card matches an ability's filter. "you" means the ability's controller."""
@@ -584,6 +590,11 @@ class Game:
                     self._damage_hero(1 - self.card(attacker).owner, self.attack_damage(attacker, None)[1])
                 elif self.card(defender).zone == Zone.PLAY:
                     to_attacker, to_defender = self.attack_damage(attacker, defender)
+                    if self._result:
+                        for uid, raw, dealt in zip((attacker, defender), self._attack_raw(attacker, defender),
+                                                   (to_attacker, to_defender)):
+                            if raw > dealt:
+                                self._result.prevented[uid] = self._result.prevented.get(uid, 0) + raw - dealt
                     self._damage(attacker, to_attacker)
                     self._damage(defender, to_defender)
                     self._check_defeats()

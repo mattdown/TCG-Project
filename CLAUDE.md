@@ -95,7 +95,9 @@ PythonServer/   Python 3.12, managed with uv. Run everything from here.
                 per-card fixes (card_fixes.py: nerf the cards that carry a dominant deck); the deck
                 surrogate (surrogate.py, data from matchup_data.py): a deck-graph GNN
                 (src/graph/deck_graph.py, src/model/deck_gnn.py) predicting matchups and profiles;
-                surrogate-assisted MAP-Elites (assisted.py): the surrogate picks each batch's decks
+                surrogate-assisted MAP-Elites (assisted.py): the surrogate picks each batch's decks;
+                card mutations in the loop (card_mutations.py); style drivers (style_drivers.py): which
+                generator choices move each play-style measure
   src/server/   GameSession: JSON requests → engine (used by scripts/server.py)
   scripts/      generate_cards, experiments, train, benchmark, map_elites, server (run as `python -m scripts.<name>`)
   cardsets/     generated card sets (JSON, one card per line)
