@@ -281,3 +281,54 @@ def group_surplus(rows: list[dict]) -> dict[str, tuple[float, int]]:
     for r in rows:
         groups[r["group"]].append(r["surplus"])
     return {g: (round(float(np.mean(s)), 2), len(s)) for g, s in sorted(groups.items(), key=lambda x: -np.mean(x[1]))}
+
+
+def price_set(model: CostModel, card_set: CardSet, passes: int = 3, max_points: int = 4, max_mana: int = 2,
+              tax: int | None = None, name: str | None = None) -> tuple[CardSet, list]:
+    """The set with each card's stats (units) or cost (actions) moved towards zero surplus: every
+    card as good a pick as the average one, by the model's values (roadmap, part 3: how near balance
+    does a set priced this way start?). A unit moves by its surplus in stat points (keeping its shape,
+    a mana more or less when the stats would leave their range), an action by its surplus in mana (the
+    model's own mana value). Neutral cards aim `tax` points below zero (classes.NEUTRAL_TAX: a class
+    card is a little better than a neutral one). Values move as the set does (the average card,
+    what a mana is worth), so it takes a few passes; each moves a card at most `max_points` or
+    `max_mana`, so one odd reading can't throw a card far. Returns the set and every changed card."""
+    from src.cards.classes import NEUTRAL_TAX
+    from src.cards.reprice import MAX_COST, MIN_ACTION_COST, Change, fit
+    from src.cards.vanilla import MAX_STATS, MIN_STATS_VALUE
+
+    tax = NEUTRAL_TAX if tax is None else tax
+    start = {c.id: c for c in card_set.cards}
+    cards = list(card_set.cards)
+    for _ in range(passes):
+        current = CardSet(card_set.name, cards, card_set.notes)
+        stats = stat_values(model, current)
+        point = point_value(stats)
+        mana = max(0.5, -stats["cost"] / point)  # stat points a mana is worth
+        v = model.values(cards)
+        surplus = (v - v.mean()) / point + np.array([tax if not c.aspects else 0 for c in cards])
+        moved = []
+        for c, s in zip(cards, surplus):
+            if c.type == "action":
+                step = max(-max_mana, min(max_mana, round(s / mana)))
+                moved.append(replace(c, cost=min(max(c.cost + step, MIN_ACTION_COST), MAX_COST)) if step else c)
+                continue
+            step = max(-max_points, min(max_points, round(s)))
+            if not step:
+                moved.append(c)
+                continue
+            cost, total = c.cost, c.power + c.health - step
+            while total < MIN_STATS_VALUE and cost < MAX_COST:
+                cost, total = cost + 1, total + round(mana)
+            while total > sum(MAX_STATS.values()) and cost > 1:
+                cost, total = cost - 1, total - round(mana)
+            cost, power, health = fit(c, cost, min(max(total, MIN_STATS_VALUE), sum(MAX_STATS.values())))
+            moved.append(replace(c, cost=cost, power=power, health=health))
+        if moved == cards:
+            break
+        cards = moved
+    changes = [Change(c.id, price_group(c.abilities[0], c.type) if c.abilities else f"{c.type}, plain",
+                      (start[c.id].cost, start[c.id].power, start[c.id].health), (c.cost, c.power, c.health))
+               for c in cards if (c.cost, c.power, c.health) != (start[c.id].cost, start[c.id].power, start[c.id].health)]
+    notes = card_set.notes | {"priced_by": "cost model", "priced_from": card_set.name}
+    return CardSet(name or card_set.name, cards, notes), changes

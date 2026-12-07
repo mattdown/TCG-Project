@@ -204,6 +204,37 @@ def price(ability: dict, card_type: str, scales: dict[str, float] | None = None)
     return ability_value(ability, card_type, scales)
 
 
+def effects_in(steps: list) -> list[str]:
+    """Every effect an ability's steps can make, anywhere in the tree."""
+    out = []
+    for step in steps:
+        if "effect" in step:
+            out.append(step["effect"])
+        for key in ("steps", "then", "may", "if_you_do"):
+            out += effects_in(step.get(key, []))
+        for branch in step.get("choose_one", []):
+            out += effects_in(branch)
+    return out
+
+
+def price_shares(ability: dict, card_type: str, scales: dict[str, float] | None = None) -> dict[str, float]:
+    """Each group's share of what the card pays: how much of its price moves when that group's
+    scale does. A two-effect card ("draw 3, deal 5 to the enemy hero") pays into both groups, so
+    both should answer for how it does. A static ability is all its kind's group."""
+    scales = GROUP_SCALE if scales is None else scales
+    own = price_group(ability, card_type)
+    if ability["kind"] == "static":
+        return {own: 1.0}
+    base = price(ability, card_type, scales)
+    moves = {}
+    for g in {f"{card_type}, {e}" for e in effects_in(ability["steps"]) if e != "decay"}:
+        moved = price(ability, card_type, scales | {g: scales.get(g, 1.0) * 1.01}) - base
+        if moved > 1e-9:
+            moves[g] = moved
+    total = sum(moves.values())
+    return {g: m / total for g, m in moves.items()} if total else {own: 1.0}
+
+
 def lopsided_choice(ability: dict, card_type: str, scales: dict[str, float] | None = None) -> list[str]:
     """A choose one whose cheapest option is priced under CHOICE_BALANCE of its best is no choice:
     the best one is always picked. Options of the same shape are compared exactly by

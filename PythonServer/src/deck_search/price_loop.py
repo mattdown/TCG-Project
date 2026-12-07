@@ -49,7 +49,7 @@ from src.cards.mutate import load_traces, save_traces
 from src.deck_search.card_fixes import FixConfig, fix_cards
 from src.deck_search.card_mutations import MutateConfig, Mutator
 from src.deck_search.map_elites import Config, Deck, Evaluation, Evaluator, Result, field_decks, map_elites
-from src.deck_search.metagame import Matchups, balance, card_group, class_table, qre
+from src.deck_search.metagame import Matchups, balance, card_group, card_shares, class_table, qre
 from src.game.decks import deck_class
 
 
@@ -63,6 +63,12 @@ class LoopConfig:
     step: float = 0.5  # a group's log scale moves by step × the correlation of its count with value
     dead_band: float = 0.15  # smaller correlations are noise (about one standard error with 70 decks)
     max_change: float = 0.2  # largest change of a group's log scale in one round (about ×1.22)
+    cap_growth: float = 1.0  # a group that hit the cap last round, the same way, may move this much further … (off: 1)
+    max_streak: int = 2  # … for each such round in a row, up to this many (×4: about ×2.2 a round)
+    # Off by default (results.md, 2026-12-07: a damper for a prior that starts far off, not the fix;
+    # 2.0 when a run that starts from fair prices still collapses):
+    dominance: float = 0.0  # log-scale step per point of win rate a deck in the mix has over fix_target (0: off),
+    # within the room the group's cap (`cap`) leaves after the correlation's step
     min_cards: int = 10  # smaller groups keep their price
     population: int = 72  # decks kept between rounds
     keep_per_class: int = 3  # every class keeps at least its best this many
@@ -89,21 +95,58 @@ class LoopConfig:
     traces: str = ""  # the set's derivation traces, for mutations (default: beside the set)
 
 
-def group_counts(card_set: CardSet, decks: list[Deck]) -> dict[str, np.ndarray]:
-    """Each price group's card count in each deck."""
-    groups = {g: np.zeros(len(decks)) for g in {card_group(c) for c in card_set.cards}}
+def group_counts(card_set: CardSet, decks: list[Deck], presence: bool = False) -> dict[str, np.ndarray]:
+    """Each price group's cards in each deck, a card counted in every group it pays into by that
+    group's share of its price (metagame.card_shares): a two-effect card answers for both. With
+    `presence`, each such card counts 1 in each: how many of a group's cards a deck holds."""
+    scales = scales_of(card_set)
+    shares = {c.id: card_shares(c, scales) for c in card_set.cards}
+    groups = {g: np.zeros(len(decks)) for sh in shares.values() for g in sh}
     for k, deck in enumerate(decks):
         for i in deck:
-            groups[card_group(card_set[i])][k] += 1
+            for g, share in shares[i].items():
+                groups[g][k] += 1.0 if presence else share
     return groups
 
 
+def group_sizes(card_set: CardSet) -> dict[str, int]:
+    """How many cards pay into each group (a cheap second effect counts: its price is the one
+    that may be wrong)."""
+    scales = scales_of(card_set)
+    return dict(Counter(g for c in card_set.cards for g in card_shares(c, scales)))
+
+
+def cap(g: str, direction: float, cfg: LoopConfig, streaks: dict[str, int] | None) -> float:
+    """The most a group's log scale may move this round: more for a group that kept hitting the cap
+    the same way (`streaks`: its capped rounds in a row, signed by direction), so a price that is far
+    off catches up in a few rounds instead of trailing the decks that exploit it."""
+    streak = (streaks or {}).get(g, 0)
+    if streak * direction <= 0:
+        return cfg.max_change
+    return cfg.max_change * cfg.cap_growth ** min(abs(streak), cfg.max_streak)
+
+
+def next_streaks(changed: dict[str, float], scales: dict[str, float], cfg: LoopConfig,
+                 streaks: dict[str, int] | None) -> dict[str, int]:
+    """Each group's capped rounds in a row after this round's changes (signed: + for raises)."""
+    out = {}
+    for g, new in changed.items():
+        moved = math.log(new / scales.get(g, 1.0))
+        if abs(moved) >= cap(g, moved, cfg, streaks) - 1e-3:
+            before = (streaks or {}).get(g, 0)
+            out[g] = (before if before * moved > 0 else 0) + (1 if moved > 0 else -1)
+    return out
+
+
 def price_step(counts: dict[str, np.ndarray], value: np.ndarray, scales: dict[str, float], sizes: dict[str, int],
-               cfg: LoopConfig, mix: np.ndarray | None = None) -> tuple[dict[str, float], dict[str, float]]:
+               cfg: LoopConfig, mix: np.ndarray | None = None, streaks: dict[str, int] | None = None,
+               held: dict[str, np.ndarray] | None = None) -> tuple[dict[str, float], dict[str, float]]:
     """New scales for the ability groups whose count goes with a deck's value (win rate against the
     mix), and every group's correlation. With the `mix`, a group whose cards the mix's decks hardly
     hold (fewer than `min_usage` a deck) isn't raised: the correlation blames it for decks that
-    don't win with it (results.md, 2026-11-22: discard rose every round and never entered the mix)."""
+    don't win with it (results.md, 2026-11-22: discard rose every round and never entered the mix).
+    `streaks` widen the cap for groups that kept hitting it (`cap`); `held` (group_counts with
+    presence) is what the mix's decks hold, if `counts` are price shares."""
     out, corr = {}, {}
     for g, n in counts.items():
         if n.std() == 0 or value.std() == 0:
@@ -111,11 +154,45 @@ def price_step(counts: dict[str, np.ndarray], value: np.ndarray, scales: dict[st
         corr[g] = round(float(np.corrcoef(n, value)[0, 1]), 3)
         if sizes.get(g, 0) < cfg.min_cards or g in ("unit, vanilla", "unit, keywords") or abs(corr[g]) < cfg.dead_band:
             continue
-        change = max(-cfg.max_change, min(cfg.max_change, cfg.step * corr[g]))
-        if change > 0 and mix is not None and float(n @ mix) < cfg.min_usage:
+        limit = cap(g, corr[g], cfg, streaks)
+        change = max(-limit, min(limit, cfg.step * corr[g]))
+        if change > 0 and mix is not None and float((held or counts)[g] @ mix) < cfg.min_usage:
             continue
         out[g] = round(scales.get(g, 1.0) * math.exp(change), 4)
     return out, corr
+
+
+def dominance_step(counts: dict[str, np.ndarray], table: np.ndarray, mix: np.ndarray, scales: dict[str, float],
+                   sizes: dict[str, int], cfg: LoopConfig,
+                   room: dict[str, float] | None = None) -> tuple[dict[str, float], dict[str, float]]:
+    """Dearer groups for the decks that beat the population: the group step's correlation hardly
+    sees one deck (results.md, 2026-12-07: a burn deck 98% of the mix, 1 of 47 decks, scoring 0.5
+    against itself), and per-card fixes are too small when its strength is spread over many cheap
+    cards. Each deck in the mix winning more than `fix_target` against the population raises the
+    groups it holds more of than the population's average deck: the one it leans on most by
+    `dominance` × its margin, the others in proportion (mix shares weigh several such decks). A
+    group moves at most its `room` this round (default: `max_change`): what its cap leaves after the
+    correlation's step, so the two never add up to more than the cap. Returns the new scales and
+    each group's log change."""
+    if not cfg.dominance or not cfg.fix_target:
+        return {}, {}
+    names = [g for g in counts if sizes.get(g, 0) >= cfg.min_cards and g not in ("unit, vanilla", "unit, keywords")]
+    if not names:
+        return {}, {}
+    held = np.array([counts[g] for g in names])  # groups × decks
+    wins = table.mean(1)
+    strong = [d for d in range(len(mix)) if wins[d] > cfg.fix_target and mix[d] >= 0.01]
+    if not strong:
+        return {}, {}
+    weight = np.array([mix[d] for d in strong]) / sum(mix[d] for d in strong)
+    change = np.zeros(len(names))
+    for w, d in zip(weight, strong):
+        excess = np.maximum(held[:, d] - held.mean(1), 0)
+        if excess.max() > 0:
+            change += w * cfg.dominance * (wins[d] - cfg.fix_target) * excess / excess.max()
+    change = np.minimum(change, [(room or {}).get(g, cfg.max_change) for g in names])
+    moved = {g: round(float(c), 4) for g, c in zip(names, change) if c > 1e-3}
+    return {g: round(scales.get(g, 1.0) * math.exp(c), 4) for g, c in moved.items()}, moved
 
 
 def mix_field(decks: list[Deck], mix: np.ndarray, n: int, rng: random.Random) -> list[Deck]:
@@ -235,7 +312,8 @@ def run(card_set: CardSet, decks: list[Deck] | None, cfg: LoopConfig, out_dir: P
     writes each round to `out_dir`."""
     out_dir.mkdir(parents=True, exist_ok=True)
     rng = random.Random(cfg.seed)
-    sizes = Counter(card_group(c) for c in card_set.cards)
+    sizes = group_sizes(card_set)
+    streaks: dict[str, int] = {}
     surrogate = load_surrogate(cfg.surrogate) if cfg.surrogate else None
     mutator = Mutator(load_traces(cfg.traces), MutateConfig(per_class=cfg.mutate, seed=cfg.seed)) if cfg.mutate else None
     if not decks:
@@ -256,7 +334,13 @@ def run(card_set: CardSet, decks: list[Deck] | None, cfg: LoopConfig, out_dir: P
         mix = qre(table, cfg.temperature)
         after = summary(card_set, decks, table, mix)
         scales = scales_of(card_set)
-        changed, corr = price_step(group_counts(card_set, decks), table @ mix, scales, sizes, cfg, mix)
+        changed, corr = price_step(group_counts(card_set, decks), table @ mix, scales, sizes, cfg, mix, streaks,
+                                   group_counts(card_set, decks, presence=True))
+        room = {g: max(0.0, cap(g, 1, cfg, streaks) - math.log(changed.get(g, scales.get(g, 1.0)) / scales.get(g, 1.0)))
+                for g in sizes}
+        raised, dominance = dominance_step(group_counts(card_set, decks), table, mix, scales | changed, sizes, cfg, room)
+        streaks = next_streaks(changed, scales, cfg, streaks)
+        changed |= raised
         b = after["balance"]
         log(f"round {r + 1}: {b['decks']:.1f} effective decks, {b['effective_classes']:.1f} effective classes, "
             f"top class {b['top_class']:.0%}, best deck {b['best_vs_field']:.1%} against the field, "
@@ -265,6 +349,8 @@ def run(card_set: CardSet, decks: list[Deck] | None, cfg: LoopConfig, out_dir: P
         log("  class means: " + ", ".join(f"{c} {v:.1%}" for c, v in
                                          sorted(after["class_means"].items(), key=lambda kv: -kv[1])))
         log("  prices: " + ", ".join(f"{g} {scales.get(g, 1.0):g}→{s:g}" for g, s in sorted(changed.items())))
+        if dominance:
+            log("  dominance: " + ", ".join(f"{g} ×{math.exp(c):.2f}" for g, c in sorted(dominance.items(), key=lambda kv: -kv[1])))
         classes = [deck_class([card_set[i] for i in d]) for d in decks]
         fixes = []
         if cfg.fix_target:
@@ -275,6 +361,7 @@ def run(card_set: CardSet, decks: list[Deck] | None, cfg: LoopConfig, out_dir: P
                 log(f"  nerfed {f.card} {card_set[f.card].name}: {f.old} → {f.new} (carried {f.effect:+.1%})")
             card_set = fixed
         record = {"round": r + 1, "config": asdict(cfg), "scales": scales, "changed": changed, "correlation": corr,
+                  "streaks": streaks, "dominance": dominance,
                   "fixes": [asdict(f) for f in fixes],
                   "reference": search.space.reference, "viability": via,
                   "before": before,

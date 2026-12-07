@@ -22,7 +22,7 @@ from dataclasses import asdict, dataclass
 import numpy as np
 
 from src.agents.match import play_game
-from src.cards.costing import price_group
+from src.cards.costing import price_group, price_shares
 from src.cards.schema import Card, CardSet
 from src.deck_search.map_elites import Deck, make_agent
 from src.game.decks import deck_class
@@ -171,6 +171,14 @@ def card_group(card: Card) -> str:
     if card.abilities:
         return price_group(card.abilities[0], card.type)
     return "unit, keywords" if card.keywords else "unit, vanilla"
+
+
+def card_shares(card: Card, scales: dict[str, float] | None = None) -> dict[str, float]:
+    """The price groups a card pays into, each with its share of the card's price (costing.price_shares);
+    a card with no ability is all its unit kind's."""
+    if card.abilities:
+        return price_shares(card.abilities[0], card.type, scales)
+    return {card_group(card): 1.0}
 
 
 @dataclass

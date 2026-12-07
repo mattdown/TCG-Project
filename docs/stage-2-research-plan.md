@@ -111,7 +111,12 @@ Treat deck choice as a game between players and solve it:
   `src/deck_search/price_loop.py`; since 2026-12-02 the search against random decks is the loop's
   round 0 (random decks are the mix before there is a metagame), and each round adds each class's
   best deck of a few regions within 2 points of its best, not only its single best, so the table
-  holds its viable play styles.
+  holds its viable play styles. Group prices move with each group's correlation with a deck's
+  result against the mix. Since 2026-12-07, a card counts in every group it pays into, by price
+  share, so second effects are priced too, and a group that keeps hitting the per-round cap may
+  move up to 4× as far. A dominance step raises the groups a deck that beats the population leans
+  on, within each group's cap: the correlation hardly sees one deck that has taken over the mix
+  (results.md, 2026-12-07).
 - The equilibrium gives the balance targets directly: how many decks it uses, whether one
   dominates, which cards appear in it.
 

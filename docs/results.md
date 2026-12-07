@@ -1979,3 +1979,60 @@ each round's mix, so the two fields differ. Output:
   compare with the mix's): every class has many decks in both its own styles. aspect_3 has 61
   growth decks and 29 fortress decks, against 5 fortress decks on the round 5 map in version 1.
   This is against random decks, not the mix, so it doesn't yet say aspect_3 is strong.
+
+### Why cheap actions slip past the group prices (2026-12-07, the `--mutate 4` re-run)
+
+- **Second effects were never priced.** 157 of the 267 actions in `set_1000_cc` have two effects,
+  and each effect is priced at its own group's scale. But the loop counted each card only in its
+  main effect's group, and only groups with 10 or more cards move. Some groups that many cards pay
+  into have almost no cards of their own, so they never moved:
+
+  | Group | Cards with it as main effect | Cards paying into it |
+  |---|---|---|
+  | action, heal_hero | 3 | 31 |
+  | action, damage_hero | 8 | 20 |
+  | action, gain_crystal | 0 | 14 |
+
+  Face damage on an action stayed at the hand-written 0.1 mana a point (damage to a unit: 0.35), so
+  "draw 3, deal 5 to the enemy hero" pays half a mana for the 5 damage.
+- **What changed (built):**
+  - A card counts in every group it pays into, weighted by that group's share of its price
+    (`costing.price_shares`: how much the price moves when the group's scale does).
+  - A group's size, and whether the mix holds its cards, count every card that pays into it.
+  - A group that hit the cap last round, moving the same way, may move twice as far (`cap_growth`
+    2), up to 4× after two such rounds (`max_streak`).
+- **The counterfactual:** the new step, run on the re-run's saved round 1 to 4 tables (the decks
+  as they were, not as the new prices would have changed them):
+  - draw reaches 4.09 by round 4 (actual: 3.55);
+  - face damage rises 1.0 → 1.37, healing falls to 0.70 and crystals to 0.46.
+  - Not one of round 5's dominant deck's 14 actions would cost a mana more: the changes don't
+    cross a mana.
+- **Why the group step barely saw the deck:**
+  - Draw's correlation with the result against the mix fell to 0.27 in round 4 and 0.15 in round 5
+    (dead band 0.15): the decks of round 4's table didn't win by drawing.
+  - Once the burn deck is 98% of the mix, the result against the mix is each deck's result against
+    it, and it scores 0.5 against itself. It is 1 deck of 47 in the correlation.
+  - Per-card fixes are the lever for one dominant deck, but its strength is spread over 15 actions
+    (each nerfed card carried about 3%). Two nerfs of a mana a round don't touch it.
+- **The dominance step (built the same day).** Each deck in the mix that beats the population by
+  more than the fix target (0.6) raises the groups it holds more of than the average deck does:
+  - the group it leans on most rises by `dominance` (2.0) × its margin, and the others in
+    proportion;
+  - a group only moves into the room its cap leaves after the correlation's step, so one round
+    never moves it past the cap.
+
+  An uncapped first version on the same saved rounds took action draw to 7.8 by round 4: the
+  overcorrection that makes the loop swing. Capped, the counterfactual on the re-run's saved
+  rounds 1 to 5 gives:
+
+  | | Actual run | New price step |
+  |---|---|---|
+  | action, draw scale by round 4 | 3.55 | 4.41 |
+  | action, deal_damage scale by round 4 | 5.15 | 6.38 |
+  | Mana of the burn deck's 14 actions, at round 5 | 38 (27 at the start) | 47 |
+  | "draw 3" | 2 | 3 |
+  | 1-mana damage actions | 2 | 3 |
+
+  The dominance step moved prices in every round where a deck beat the population (rounds 1, 2, 3
+  and 5). These are the saved decks, which never answer the new prices, so a real run should
+  move less.

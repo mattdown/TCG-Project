@@ -16,17 +16,19 @@ apart from the abilities; the copies and their matchup data go to data/cost_mode
 Datasets on the same card set are trained as one. The report gives what a stat point and a mana
 are worth, the vanilla fair line (against 2 × cost + 1), the cards furthest above and below the
 average card, and each price group's mean surplus; --scales-before/--scales-after compare that
-with how the price loop moved the groups.
+with how the price loop moved the groups. --price SET re-prices a set towards zero surplus
+(cost_model.price_set) and writes it beside SET as <name>_m.json (or --set-out).
 """
 import argparse
 import json
+from collections import Counter
 from pathlib import Path
 
 import numpy as np
 import torch
 
 from src.cards.cost_model import (CostModel, Games, TrainConfig, fair_line, games_of, group_surplus, jitter,
-                                  metrics, point_value, stat_values, surpluses, train)
+                                  metrics, point_value, price_set, stat_values, surpluses, train)
 from src.cards.reprice import scales_of
 from src.cards.schema import load_card_set, save_card_set
 from src.deck_search.matchup_data import MatchupData, play_pairs
@@ -121,6 +123,8 @@ def main():
     parser.add_argument("--scales-before", type=Path)
     parser.add_argument("--scales-after", type=Path)
     parser.add_argument("--save-report", type=Path)
+    parser.add_argument("--price", type=Path, help="a card set to re-price towards zero surplus (with --load)")
+    parser.add_argument("--set-out", type=Path, help="where --price writes the new set (its name: the file's stem)")
     parser.add_argument("--jitter", type=int, default=0, help="jittered copies of --from-data's set to play")
     parser.add_argument("--from-data", type=Path, help="matchup data whose decks the jittered sets play")
     parser.add_argument("--pairs", type=int, default=20_000)
@@ -138,6 +142,12 @@ def main():
         if args.out:
             model.save(args.out, {"data": [str(p) for p in args.data], "best_val_brier": result["best_val_brier"]})
             print(f"Wrote {args.out}")
+    if args.price:
+        priced, changes = price_set(model, load_card_set(args.price), name=(args.set_out or args.price).stem)
+        out = args.set_out or args.price.with_name(f"{args.price.stem}_m.json")
+        save_card_set(priced, out)
+        kinds = Counter(c.group.split(",")[0] for c in changes)
+        print(f"Re-priced {len(changes)} cards ({dict(kinds)}); wrote {out}")
     if args.report:
         report(model, args)
 

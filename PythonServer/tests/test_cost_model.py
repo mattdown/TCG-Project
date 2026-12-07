@@ -6,7 +6,7 @@ import numpy as np
 import pytest
 import torch
 
-from src.cards.cost_model import (CostModel, TrainConfig, games_of, jitter, logits, stat_values, surpluses,
+from src.cards.cost_model import (CostModel, TrainConfig, games_of, jitter, logits, price_set, stat_values, surpluses,
                                   train)
 from src.cards.generate import generate_card_set
 from src.cards.vanilla import generate_vanilla_set
@@ -77,3 +77,39 @@ def test_jittered_sets_nudge_cards_within_their_rules_and_record_it(cards):
         assert c.abilities == old.abilities and c.keywords == old.keywords
         assert abs(change[0]) <= 1 and abs(change[1]) + abs(change[2]) <= 2
     assert Counter(c.type for c in a.cards) == Counter(c.type for c in cards.cards)
+
+
+class RuleModel(CostModel):
+    """A stand-in whose values are known: a stat point is worth 1, a mana 2, abilities nothing."""
+
+    def __init__(self):
+        pass
+
+    def values(self, cards, graphs=None):
+        return np.array([0.1 * (c.power + c.health - 2 * c.cost) for c in cards])
+
+
+def test_pricing_a_set_moves_cards_towards_the_average_card(cards):
+    priced, changes = price_set(RuleModel(), cards, tax=0, passes=6)
+    model = RuleModel()
+    before = model.values(cards.cards)
+    after = model.values(priced.cards)
+    assert after.std() < before.std() / 2 and changes
+    by_id = {c.id: c for c in cards.cards}
+    for c in priced.cards:
+        old = by_id[c.id]
+        assert c.type == old.type and c.abilities == old.abilities and c.keywords == old.keywords
+        if c.type == "action":
+            assert c.power == old.power == 0 and 1 <= c.cost <= 10
+        else:
+            assert 2 <= c.power + c.health <= 24
+
+
+def test_neutral_cards_are_priced_a_tax_below_class_cards(cards):
+    priced, _ = price_set(RuleModel(), cards, tax=1, passes=6)
+    model = RuleModel()
+    v = model.values(priced.cards) / 0.1
+    units = [c.type == "unit" for c in priced.cards]
+    neutral = np.array([not c.aspects for c in priced.cards]) & np.array(units)
+    classy = ~np.array([not c.aspects for c in priced.cards]) & np.array(units)
+    assert v[neutral].mean() < v[classy].mean() - 0.5

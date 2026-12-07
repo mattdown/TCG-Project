@@ -130,11 +130,18 @@ Rule: general tests on the tree's shape, never rules about particular cards.
   aspect_1 burn deck. Moved cards came back less often (22% in a top-10 elite next round, against
   31%), and only one per run reached the mix. Big class cards with abilities are still rare in
   played decks (0 to 3 a deck). Retune (one number a step) is still to build.
-- [ ] **Cheap efficient actions break the loop:** both mutate runs collapsed to one deck of
-  2-to-3-mana draw and damage actions (results.md 2026-12-06). The "action, draw" price rose at
-  the cap (×1.22 a round) three rounds running, and per-card fixes move only a mana. Options: a
-  higher `max_change` for a group that hits the cap twice in a row; fixes that can move a card
-  more than a mana; or pricing two-effect actions above the sum of their parts.
+- [ ] **Cheap efficient actions break the loop** (results.md 2026-12-06 and 12-07): both mutate runs
+  collapsed to one deck of 2-to-3-mana draw and damage actions. Built 2026-12-07:
+  - second effects are priced (a card counts in every group it pays into, by price share);
+  - a group that keeps hitting the cap may move up to 4× as far;
+  - a dominance step raises the groups a deck that beats the population leans on, within each
+    group's cap.
+
+  On the re-run's saved tables, the burn deck's actions would cost 47 mana by round 4 instead of
+  38. Left: a loop run to check (`set_1000_cc`, v10, the run's other settings unchanged). The deck
+  surrogate's profile head is still trained on version 1 of the measures (see below).
+  Re-measuring the starting prices of action draw and face damage (`experiments.py effects`) is
+  the fallback.
 - [ ] **Steer generation by play style** (results.md 2026-12-06 and 12-07, `scripts.style_drivers`):
   version 2 of the measures (stage-2 plan I2) is built and checked. Aggro and swarm are now read
   from the cards (R² 0.64 and 0.84), and opposite styles pull apart. Triggers, counts and
