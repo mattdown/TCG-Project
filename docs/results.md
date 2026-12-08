@@ -2201,3 +2201,47 @@ the hand prices (`KEYWORD_VALUE`):
   costing 5 or more.
 - **Charge is the underpriced keyword,** by 3 to 4 points. Guard is worth more on bigger units;
   Elusive is worth nothing to v10. A set priced by its own model corrects these.
+
+### The part-3 set priced by its own cost model: round 0 (2026-12-08, v10)
+
+`set_2000_p3` is the part-3 shape: 200 cards a class and 800 neutrals, a quarter of them actions.
+Its cost model (`models/cost_p3_v10_j.pt`) was trained on its own matchups, 60,000 pairs played
+by the heuristic, with jitter, and then fine-tuned on 8,000 pairs played by v10. It explains 95% of
+what can be explained on the set and 92% on the jittered copies. Six passes of
+`scripts.cost_model --price` moved 1,779 of the 2,000 cards: `set_2000_p3m`. After pricing the
+surplus spread is 0.73 points, and only 4 cards sit above +3, all four already at 10 mana.
+
+- **Its view of the hand prices:**
+  - The vanilla fair line is stats ≈ 2.40 × cost + 0.34.
+  - The most underpriced group is cheap actions: discard +17.7 points, damage and draw +4.9 each.
+    The top card is a 1-mana "draw 2, your opponent discards" at +25.
+  - The most overpriced are units that grant keywords (−3.4) and vanilla units (−1.8).
+- **Actions get a curve, perhaps too steep:**
+
+  | Cost | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+  |---|---|---|---|---|---|---|---|---|---|---|
+  | Hand prices | 236 | 247 | 104 | 18 | 6 | – | – | 1 | 1 | – |
+  | Cost model | 66 | 70 | 87 | 73 | 117 | 69 | 55 | 37 | 13 | 26 |
+
+  - Units keep their curve.
+  - Some new action prices look wrong. "Draw 3 cards" went from 2 to 5 mana and "deal 2 damage
+    to all enemy units, draw 2" from 2 to 10. Going the other way, "your units get +1/+1 for each
+    of your Knight units (up to 5)" went from 3 to 1.
+- **Round 0,** with the same settings as `set_1000_ccm`'s:
+
+  | Prices | Effective decks | Effective classes | Top class | Best deck vs the field | Class means | Cards used |
+  |---|---|---|---|---|---|---|
+  | Hand prices | 3.6 | 1.9 | 69% | 81.1% | 28.2–72.4% | 26% |
+  | Cost model | **13.0** | **5.0** | **22%** | **61.1%** | **41.8–55.4%** | 29% |
+
+  - **At hand prices, cheap removal and draw rule.**
+    - Frost takes 69% of the mix and Bog 30%.
+    - Frost's top deck holds 19 actions: 9 at 1 mana, 7 at 2 and 3 at 3.
+    - The mix's decks average 8 one-mana and 6 two-mana actions each.
+  - **At learned prices every class but Glow is in the mix,** at 17–22% each.
+    - The top deck (Bog, 18%) is 25 units and 5 cheap actions.
+    - The mix's decks average 1.2 actions at each of 1, 2 and 3 mana, and fewer above.
+  - **Glow is the weak class here** (41.8%, none in the mix), as it was the hard class in play on
+    `set_1000_ccl`.
+  - The best deck at learned prices (61.1%) is already near the loop's 60% target, before any round.
+    That is the best start so far: `set_1000_ccm` round 0 had 8.2 effective decks, best deck 66.7%.
