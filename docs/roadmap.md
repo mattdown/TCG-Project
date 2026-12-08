@@ -57,10 +57,13 @@ test: how close to balance does a set priced by the learned cost model start, be
   (results.md, 2026-11-24). Weight mutations by the deck's focus jobs, as `NEUTRAL_PICK` does for
   neutrals, so a deck leaves its jobs only if that wins; and give the grammar batch more and
   stronger job payoffs (30% of class cards name a job now), or raise `HOME_JOB`.
-- [ ] **Price it with the learned cost model** (`scripts.cost_model`, results.md, 2026-11-23):
-  each card's cost or stats moved towards zero surplus. Check that it starts nearer balance than
-  the hand-written value table gives, then replace the table. The model can't see deck context:
-  payoffs like Enoki Scholar (discard whenever you play an action) stay the loop's job.
+- [ ] **Make the learned prices the default** (results.md, 2026-12-07): `set_1000_ccm`, priced by the
+  learned cost model, starts nearer balance than the hand prices, and the price loop from it ends
+  with the most balanced table yet (13.9 effective decks, class means 48–51%). Next: replace the
+  hand-written value table with the model in the generator, and run a round or two more to see
+  whether round 5's Bog deck stays fixed. Check the weaken prices (some fell to 1 mana). The model
+  can't see deck context: payoffs like Enoki Scholar (discard whenever you play an action) stay the
+  loop's job.
 - [ ] **Fine-tune the agent** on the new mechanics, then P3's training on the settled set: about
   half random and half elite decks, judged with `scripts.benchmark --decks` on the held-out
   set's elites (v7c2, fine-tuned on random decks only, lost its lead there; results.md,

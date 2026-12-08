@@ -2058,3 +2058,83 @@ each round's mix, so the two fields differ. Output:
   The dominance step moved prices in every round where a deck beat the population (rounds 1, 2, 3
   and 5). These are the saved decks, which never answer the new prices, so a real run should
   move less.
+
+### `set_1000_cc` priced by the learned cost model: round 0 (2026-12-07, v10)
+
+The cost model (`models/cost_cc_v10_j.pt`) was trained on `set_1000_cc`'s heuristic matchups and
+three jittered copies of it (16,000 pairs), then fine-tuned on 4,000 pairs played by v10 on the set
+and one jittered copy. On v10's games it explains 93% of what can be explained on the set and 84% on
+the jittered copy. `scripts.cost_model --price` then moved each card towards zero surplus:
+`set_1000_ccm`, with 807 cards changed (601 units, 206 actions).
+
+- **Its view of the hand prices:**
+  - The fair line for vanilla units is stats ≈ 2.24 × cost − 0.24 (the generator's rule is
+    2 × cost + 1). A stat point is worth less the more a card costs.
+  - Cheap actions are the most underpriced groups. Damage actions are +4.5 points above the average
+    card, hero damage +4.2, draw +2.0. Vanilla units are −1.7 and units that heal the hero −3.4.
+  - This model agrees with the adversarial review that face damage is cheap. The older v8 model on
+    `set_1000_cjp` had rated it overpriced.
+  - After pricing, every group's mean surplus is within ±0.8 points.
+- **Class actions now have a curve:**
+
+  | Cost | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+  |---|---|---|---|---|---|---|---|---|
+  | Hand prices | 134 | 103 | 15 | 13 | 1 | 1 | – | – |
+  | Cost model | 42 | 67 | 51 | 42 | 32 | 21 | 9 | 3 |
+
+  - Units mostly keep their cost (675 of 733) and move a few stat points.
+  - The biggest rises are cheap actions with two strong effects ("draw 2, your opponent discards
+    4" and "deal 2 to all enemy units", both 1 → 7 mana).
+  - A few drops look too cheap ("chosen enemy unit loses 3 power and 3 health", 3 → 1). The model
+    may undervalue weaken.
+- **Round 0** (the search against random decks, then the table and its smoothed mix; same settings as
+  the baseline loop: `--games 20 --population 36 --search-budget 1500 --round0-budget 2500`, the
+  `set_1000_cjpt_v8b` surrogate, 8 workers). The hand-priced row is the baseline loop's round-0
+  table (`set_1000_cc_v10_loop`, round 1's "before").
+
+  | Prices | Effective decks | Effective classes | Top class | Best deck vs the field | Class means | Cards used |
+  |---|---|---|---|---|---|---|
+  | Hand prices | 5.8 | 3.3 | 39% | 79.0% | 29.2–67.8% | 16% |
+  | Cost model | **8.2** | **4.6** | **28%** | **66.7%** | **46.7–54.1%** | 20% |
+
+  - The learned prices start nearer balance on every measure, before any loop round. The spread of
+    class means fell from 39 points to 7, smaller than any loop's final table so far.
+  - Mix by class: Glow and Moss 28% each, Frost 24%, Bog 14%, Ember 5%, Meadow 1%. Meadow's decks
+    still average 48% against the table.
+  - Decks in the mix still lean on cheap actions: per deck, about 2.0 actions at 1 mana, 2.4 at 2,
+    2.3 at 3, 1.2 at 4, and under 1 at 5 or more.
+- **Batched inference** (merged the same day) took round 0 from about 2.5 hours to 28 minutes.
+
+### The price loop from the learned prices (2026-12-07, v10, `set_1000_ccm`)
+
+Five rounds from `set_1000_ccm`, with the same settings as the hand-priced baseline loop
+(`set_1000_cc_v10_loop`): no mutations and no dominance step. Each row is the round's table after
+its best responses join. The run took about 2 h 20 min, against about 12 h before batching.
+
+| Round | Hand prices: effective decks | classes / top class / best deck | Cost model: effective decks | classes / top class / best deck |
+|---|---|---|---|---|
+| 0 (start) | 5.8 | 3.3 / 39% / 79.0% | 8.2 | 4.6 / 28% / 66.7% |
+| 1 | 1.8 | 1.6 / 86% / 83.0% | 7.5 | 3.5 / 50% / 65.0% |
+| 2 | 6.5 | 2.9 / 56% / 80.7% | 9.0 | 4.3 / 29% / 67.2% |
+| 3 | 7.8 | 3.3 / 51% / 72.9% | 7.1 | 3.6 / 43% / 68.5% |
+| 4 | 7.8 | 3.3 / 49% / 69.9% | 14.0 | 5.3 / 30% / 63.3% |
+| 5 | 11.5 | 4.3 / 34% / 64.2% | 3.7 | 2.3 / 72% / 71.1% |
+| Final prices | 8.3 | 3.1 / 53% / 61.5% | **13.9** | **5.4 / 29% / 58.5%** |
+
+Class means in the final table: 42.0–58.7% with hand prices, **48.4–51.3%** from the learned prices.
+
+- **The learned prices start better and end better.** The final table is the most balanced of any
+  loop so far. It has 14 effective decks over more than five classes, and the mix is Bog 29%,
+  Glow 25%, Frost 17%, Meadow 11%, Moss 11%, Ember 7%. No deck wins more than 58.5% against the
+  field, and every class's mean is within 1.6 points of 50%.
+- **No round collapsed early.** The hand-priced loop's round 1 fell to one class (86%); this one
+  never went below 3.5 effective classes until round 5.
+- **Round 5 still found a strong deck.** A Bog deck took 72% of the mix, winning 71% against the
+  field. Its per-card fixes (two nerfs) and the group step brought the final table back to 13.9
+  effective decks. One more round would show whether the fix holds.
+- **The loop left the cost model's curve alone.** It changed 109 cards: 73 units and 36 actions.
+  Thirty-four actions went down a mana and two went up. Class actions still cost 1 to 8 mana
+  (1: 42, 2: 76, 3: 50, 4: 42, 5: 30, 6: 16, 7: 8, 8: 3).
+- **Nerfs:** eight cards over five rounds: seven cheap units (Ghost Lamplighter, Fly-agaric Chef,
+  Turkey-tail Scholar, Truffle Postman, Porcini Chef, Oyster Postman, Button Chef) plus Oyster
+  Baker (7 mana 1/1 → 8 mana). No action was nerfed.
