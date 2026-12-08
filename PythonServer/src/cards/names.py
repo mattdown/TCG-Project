@@ -5,7 +5,7 @@ Dawn"), so the same character can come back with different abilities. Actions ge
 name instead: an aspect word plus a noun for their main effect ("Ember Volley"). Every full
 name in a set is unique. Names are theme only: no rule or network input depends on them.
 """
-from src.cards.theme import (ACTION_NOUNS, ACTION_WORDS, SUBTITLES_BY_EFFECT, SUBTITLES_BY_KEYWORD,
+from src.cards.theme import (ACTION_NOUNS, ACTION_WORDS, GENERIC_NOUNS, SUBTITLES_BY_EFFECT, SUBTITLES_BY_KEYWORD,
                              SUBTITLES_BY_STATIC, SUBTITLES_BY_TRIGGER, SUBTITLES_GENERIC)
 from src.cards.trace import Tracer
 
@@ -81,9 +81,12 @@ class Namer:
         for its main effect."""
         nouns = ACTION_NOUNS[main_effect(ability)]
         every = [f"{w} {n}" for words in ACTION_WORDS.values() for w in words for n in nouns]
-        own = [f"{w} {n}" for w in ACTION_WORDS[aspect] for n in nouns] if aspect else every
+        own = [f"{w} {n}" for w in ACTION_WORDS[aspect] for n in nouns]  # aspect None: the neutral words
+        generic = [f"{w} {n}" for w in ACTION_WORDS[aspect] for n in GENERIC_NOUNS]
         name = None
-        for options, note in ((own, "an aspect word + a noun for the main effect"), (every, "this aspect's names are used up")):
+        for options, note in ((own, "an aspect word + a noun for the main effect"),
+                              (generic, "this aspect's names for the effect are used up: a noun for any effect"),
+                              (every, "this aspect's names are used up")):
             options = [o for o in options if o not in self.used]
             if options:
                 name = self.trace.choice("Action name", options, note)

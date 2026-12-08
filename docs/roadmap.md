@@ -29,17 +29,6 @@ The method run on a bigger class set with the grammar as it is (no new mechanics
 set's own games, then balanced by the loop. The aim is to prove the tools and write about them, not
 to build a complex game, so the set gets pinned down soon. Steps, in order:
 
-- [ ] **Armor's value:** Armor 2 is very strong in play (playtest, 2026-12-08); check what the set's
-  own cost model makes of it (2 points a point of Armor in the hand prices). The other playtest
-  fixes are in the generator (ability-generation.md, log, 2026-12-08).
-- [ ] **The set's shape:** 200 cards per class (1,200) and 800 neutrals (2,000 in all).
-  - Neutral actions (none now): about a quarter of the neutrals, so staples like "draw 3" are
-    neutral and classes keep their own. They cover the ground common to all classes: effects no
-    class is barred from (no style's signature), so any deck can play them without blurring its
-    class.
-  - More plain neutral units: vanilla and keyword-only (22 vanilla of 289 neutrals now).
-  - More job synergy: neutrals spread over the jobs, so a class's job payoffs have more to pay off,
-    and more job payoffs in classes (30% of class cards name a job now; two home jobs a class).
 - [ ] **Going first:** re-measure the first player's win rate on the current cards (the second
   player gets 5 cards to 3 and one +1 mana; 49–54% for the first player on 2026-10-22, before
   repricing), and adjust if it's off.

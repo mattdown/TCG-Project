@@ -102,6 +102,15 @@ def generate_vanilla_set(n: int = 200, seed: int = 0, mis_cost_rate: float = 0.3
 # Budget points per keyword (per point of value for Duelist and Armor), and value ranges.
 KEYWORD_VALUE = {"guard": 1, "elusive": 2, "charge": 1, "duelist": 1, "armor": 2}
 KEYWORD_RANGE = {"duelist": (1, 3), "armor": (1, 2)}
+BIG_ARMOR_COST = 5  # Armor 2 only from this cost: on a cheap body it walls off every early attacker (playtest, 2026-12-08)
+
+
+def keyword_range(keyword: str, cost: int) -> tuple[int, int]:
+    """The values a keyword can take on a unit of this cost."""
+    lo, hi = KEYWORD_RANGE.get(keyword, (1, 1))
+    if keyword == "armor" and cost < BIG_ARMOR_COST:
+        hi = lo
+    return lo, hi
 # Which keywords suit each archetype.
 ARCHETYPE_KEYWORDS = {
     "balanced": {"guard": 1, "elusive": 1, "charge": 1, "duelist": 1, "armor": 1},
@@ -150,7 +159,7 @@ def generate_keyword_set(n: int = 200, seed: int = 0, keyword_rate: float = 0.45
         for _ in range(wanted):
             options = {k: w for k, w in second_keyword_options(ARCHETYPE_KEYWORDS[archetype], keywords).items() if w}
             name = rng.choices(list(options), list(options.values()))[0]
-            lo, hi = KEYWORD_RANGE.get(name, (1, 1))
+            lo, hi = keyword_range(name, cost)
             value = rng.randint(lo, hi)
             # Leave room for 1 power and 1 health.
             if keyword_value(keywords | {name: value}) <= budget - MIN_STATS_VALUE:

@@ -21,7 +21,7 @@ from src.cards.quality import ACTION_COMPLEXITY, MAX_COMPLEXITY, complexity, lon
 from src.cards.schema import Card, CardSet
 from src.cards.theme import JOBS, SPECIES
 from src.cards.trace import flatten
-from src.cards.vanilla import (ARCHETYPES, ARCHETYPE_KEYWORDS, COST_WEIGHTS, KEYWORD_RANGE, MIN_STATS_VALUE,
+from src.cards.vanilla import (ARCHETYPES, ARCHETYPE_KEYWORDS, COST_WEIGHTS, MIN_STATS_VALUE, keyword_range,
                                _allocate, keyword_value, second_keyword_options, stat_budget)
 from src.game.terms import ASPECTS, keyword_text
 
@@ -185,10 +185,11 @@ class CardGenerator:
             tries += 1
         return None
 
-    def card(self, kind: str | None = None) -> Attempt:
-        """The next kept card (after the duplicate or variety stage)."""
+    def card(self, kind: str | None = None, slot: str | None = None) -> Attempt:
+        """The next kept card (after the duplicate or variety stage). In class mode, `slot` ("class",
+        "neutral" or "neutral action") says which kind of card this is; without it, it's drawn."""
         if self.classes and kind is None:
-            kind = self._pick_class()
+            kind = self._pick_class(slot)
         kind = kind or self.rng.choices(list(self.shares), list(self.shares.values()))[0]
         if kind in PLAIN:
             best = self.good(kind, limit=MAX_DUPLICATES)
@@ -210,12 +211,20 @@ class CardGenerator:
         self.namer.reserve(best.card)
         return best
 
-    def _pick_class(self) -> str:
-        """Class mode: neutral (NEUTRAL_SHARE) or the class with fewest cards so far; then the card's
-        kind and styles, and the sampler's tilt for them. Returns the kind."""
+    def _pick_class(self, slot: str | None = None) -> str:
+        """Class mode: a neutral action, a neutral unit or the class with fewest cards so far (by
+        `slot`, else drawn by the shares); then the card's kind and styles, and the sampler's tilt for
+        them. Returns the kind."""
         rng, t = self.rng, self.sampler.trace
-        if rng.random() < cls.NEUTRAL_SHARE:
-            if rng.random() < cls.NEUTRAL_PLAIN:
+        if slot is None:
+            r = rng.random()
+            slot = ("neutral action" if r < cls.NEUTRAL_SHARE * cls.NEUTRAL_ACTION else
+                    "neutral" if r < cls.NEUTRAL_SHARE else "class")
+        if slot == "neutral action":
+            self.current, t.tilt = ((), ()), cls.NEUTRAL_ACTION_TILT
+            return "action"
+        if slot == "neutral":
+            if rng.random() < cls.NEUTRAL_PLAIN / (1 - cls.NEUTRAL_ACTION):
                 self.current, t.tilt = ((), ()), {}
                 return "vanilla" if rng.random() < cls.PLAIN_VANILLA else "keywords"
             style = rng.choice(cls.STYLES)
@@ -256,7 +265,7 @@ class CardGenerator:
             for _ in range(2 if t.chance("Two keywords?", 0.15) else 1):
                 options = second_keyword_options(ARCHETYPE_KEYWORDS[archetype], keywords)
                 keyword = t.weighted("Keyword", options, f"weighted for a {archetype}")
-                lo, hi = KEYWORD_RANGE.get(keyword, (1, 1))
+                lo, hi = keyword_range(keyword, cost)
                 keywords[keyword] = t.randint("Keyword value", lo, hi)
         tax = cls.NEUTRAL_TAX if self.classes else 0
         if stat_budget(cost) - keyword_value(keywords) - tax < MIN_STATS_VALUE:
@@ -291,7 +300,7 @@ class CardGenerator:
         keywords = {}
         if t.chance("Add a keyword?", 0.35):
             keyword = t.weighted("Keyword", ARCHETYPE_KEYWORDS[archetype], f"weighted for a {archetype}")
-            lo, hi = KEYWORD_RANGE.get(keyword, (1, 1))
+            lo, hi = keyword_range(keyword, start)
             keywords[keyword] = t.randint("Keyword value", lo, hi)
         tax = cls.NEUTRAL_TAX if self.classes and not aspect else 0
         spend = round_points(value) + keyword_value(keywords) + tax
@@ -377,7 +386,14 @@ def generate_card_set(count: int, seed: int = 0, jobs: int = 6, action_share: fl
     generator = CardGenerator(rng, job_list, action_share=action_share, variety=variety,
                               vanilla_share=vanilla_share, keyword_share=keyword_share, classes=classes,
                               home_jobs=home_jobs)
-    kept = [generator.card() for _ in range(count)]
+    if classes:  # exact shares; neutral actions first, so classes don't remake the common staples
+        neutral = round(count * cls.NEUTRAL_SHARE)
+        actions = round(neutral * cls.NEUTRAL_ACTION)
+        rest = ["neutral"] * (neutral - actions) + ["class"] * (count - neutral)
+        rng.shuffle(rest)
+        kept = [generator.card(slot=slot) for slot in ["neutral action"] * actions + rest]
+    else:
+        kept = [generator.card() for _ in range(count)]
     cards = [replace(a.card, id=f"{prefix}-{n + 1:03d}") for n, a in enumerate(kept)]
     if traces is not None:
         traces.update({c.id: a.trace for c, a in zip(cards, kept)})
@@ -389,7 +405,8 @@ def generate_card_set(count: int, seed: int = 0, jobs: int = 6, action_share: fl
              "group_scale": dict(GROUP_SCALE)}
     if classes:
         notes["classes"] = {a: list(s) for a, s in cls.CLASSES.items()}
-        notes["shares"] = {"neutral": cls.NEUTRAL_SHARE, "neutral plain": cls.NEUTRAL_PLAIN, "bridge": cls.BRIDGE}
+        notes["shares"] = {"neutral": cls.NEUTRAL_SHARE, "neutral action": cls.NEUTRAL_ACTION,
+                           "neutral plain": cls.NEUTRAL_PLAIN, "plain vanilla": cls.PLAIN_VANILLA, "bridge": cls.BRIDGE}
         notes["neutral_tax"] = {"ability": cls.NEUTRAL_TAX, "plain": cls.NEUTRAL_TAX}
         if home_jobs:
             notes["home_jobs"] = {a: list(cls.home_jobs(a, job_list)) for a in cls.CLASSES}

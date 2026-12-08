@@ -103,12 +103,20 @@ CLASSES: dict[str, tuple[str, str]] = {  # aspect -> its two styles (docs/theme.
 assert set(CLASSES) == set(ASPECTS)
 
 BRIDGE = 0.2  # share of a class's cards that take both its styles
-NEUTRAL_SHARE = 0.3  # of all cards
-NEUTRAL_PLAIN = 0.7  # of neutral cards: vanilla units, keywords allowed
+NEUTRAL_SHARE = 0.4  # of all cards (800 of 2,000 in part 3's set: more for jobs to work with)
+NEUTRAL_ACTION = 0.25  # of neutral cards: actions, the ground common to all classes (made first)
+NEUTRAL_PLAIN = 0.5  # of neutral cards: vanilla units, keywords allowed (the rest have one style's ability)
+# Neutral actions are simple staples any class might play: one or two plain effects, no choices or
+# follow-ups, none of the effects only some classes' plans want, and draw and healing over tokens
+# (2026-12-08).
+NEUTRAL_ACTION_TILT = {"Step pattern": {"follow_up": 0.0, "choose_one": 0.0},
+                       "Effect": {"defeat": 0.0, "return_to_hand": 0.0, "discard": 0.0, "weaken": 0.0,
+                                  "gain_crystal": 0.0, "grant_keyword": 0.0, "modify_stat": 0.0,
+                                  "draw": 2.0, "heal_hero": 2.0, "summon": 0.5}}
 HOME_JOB = 4.0  # on a class's home jobs: two of six get about two thirds of its job choices
 JOB_LABELS = ("Job", "Which job", "Count which job")  # the sampler's job choices
 NEUTRAL_TAX = 1  # stat points (half a mana) every neutral unit pays on top of its price
-PLAIN_VANILLA = 0.14  # of plain units, no keywords at all (the rest have a keyword or two)
+PLAIN_VANILLA = 0.4  # of plain units, no keywords at all (the rest have a keyword or two; was 0.14)
 
 
 def neighbours(aspect: str) -> tuple[str, str]:

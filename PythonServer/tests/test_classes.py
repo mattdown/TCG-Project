@@ -36,15 +36,20 @@ def test_class_cards_keep_to_their_class(class_set):
             assert not cls.class_problems(card, card.aspects[0]), card
 
 
-def test_classes_are_even_and_neutrals_are_units(class_set):
+def test_classes_are_even_and_neutrals_have_their_shares(class_set):
     by_class = Counter(c.aspects[0] if c.aspects else "neutral" for c in class_set.cards)
     counts = [n for a, n in by_class.items() if a != "neutral"]
     assert len(counts) == 6 and max(counts) - min(counts) <= 1
     neutral = [c for c in class_set.cards if not c.aspects]
-    assert 0.2 < len(neutral) / len(class_set.cards) < 0.4
-    assert all(c.type == "unit" for c in neutral)
-    plain = sum(not c.abilities for c in neutral) / len(neutral)
-    assert 0.55 < plain < 0.85
+    assert len(neutral) == round(len(class_set.cards) * cls.NEUTRAL_SHARE)
+    actions = [c for c in neutral if c.type == "action"]
+    assert len(actions) == round(len(neutral) * cls.NEUTRAL_ACTION)
+    for c in actions:  # the common staples: no choices and none of the class-plan effects
+        assert not any(step.get("choose_one") for step in c.abilities[0]["steps"])
+        assert not any(cls.NEUTRAL_ACTION_TILT["Effect"].get(step.get("effect"), 1) == 0
+                       for step in c.abilities[0]["steps"])
+    units = [c for c in neutral if c.type == "unit"]
+    assert 0.4 < sum(not c.abilities for c in units) / len(units) < 0.8
 
 
 def test_every_neutral_unit_pays_a_tax():
@@ -52,7 +57,7 @@ def test_every_neutral_unit_pays_a_tax():
     from src.cards.vanilla import keyword_value, stat_budget
     import random
     g = CardGenerator(random.Random(0), ("Baker", "Miner"), classes=True)
-    taxed = [a for a in (g.card() for _ in range(200)) if not a.card.aspects]
+    taxed = [a for a in (g.card() for _ in range(200)) if not a.card.aspects and a.card.type == "unit"]
     assert any(a.card.abilities for a in taxed) and any(not a.card.abilities for a in taxed)
     for a in taxed:
         notes = [n for n in a.trace["children"] if n.get("section") == "card"]

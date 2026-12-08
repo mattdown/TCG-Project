@@ -2180,3 +2180,24 @@ learned cost model trained on `set_1000_cc` (`models/cost.pt`), which moved 854 
     the new set it buffed them. That reading doesn't hold for repeating removal this strong.
 - **The hand prices are lopsided on this seed too** (one deck wins 88% against the field), so the
   seed is a hard start either way.
+
+### What the cost model makes of keywords (2026-12-08, `cost_cc_v10_j`)
+
+Each keyword on a plain neutral unit (2-mana 2/3, 4-mana 4/5, 6-mana 6/7), in stat points, against
+the hand prices (`KEYWORD_VALUE`):
+
+| Keyword | 2 mana | 4 mana | 6 mana | Hand price | Mean surplus of `set_1000_cc`'s cards with it |
+|---|---|---|---|---|---|
+| Armor 1 | +0.7 | +0.9 | +0.8 | 2 | −2.41 (all Armor) |
+| Armor 2 | +0.9 | +1.7 | +1.3 | 4 | |
+| Duelist 1 / 3 | +0.2 / +0.6 | −0.2 / +1.2 | −0.4 / +0.5 | 1 / 3 | −2.04 |
+| Guard | +0.6 | +2.1 | +2.6 | 1 | −1.03 |
+| Elusive | −0.7 | −0.3 | −0.4 | 2 | −2.69 |
+| Charge | +3.8 | +5.2 | +3.9 | 1 | +1.53 |
+
+- **By the model, Armor is overpriced, not too strong:** worth about a point, priced at two. Armor 2
+  felt very strong in play, but the model averages over all matchups, and Armor walls off small
+  attackers only. On a cheap body it stops every early attack, so Armor 2 now only goes on units
+  costing 5 or more.
+- **Charge is the underpriced keyword,** by 3 to 4 points. Guard is worth more on bigger units;
+  Elusive is worth nothing to v10. A set priced by its own model corrects these.

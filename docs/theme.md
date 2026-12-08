@@ -78,8 +78,10 @@ unique in a set.
 
 **Action cards** are events, not characters, so they have no species or job. Their name is an
 aspect word plus a noun for the main effect: "Ember Volley" (damage), "Frost Forecast" (draw),
-"Lichen Snare" (freeze). Each aspect has its own words (Ember: Ember, Cinder, Smoulder,
-Bonfire; Frost: Frost, Rime, Snowdrift, Icicle; …).
+"Lichen Snare" (freeze). Each aspect has eight words of its own (Ember: Ember, Cinder, Smoulder,
+Bonfire, Ash, Kindling, Scorch, Charcoal; …), and neutral actions have woodland ones (Woodland,
+Forest, Grove, Hollow, …). When an aspect's names for an effect run out, the noun can be one that
+fits any effect ("Cinder Gambit"), so a card never borrows another habitat's word.
 
 **Tokens** (units that abilities summon) are small mushroom folk: Sporeling, Puffling, Sprout,
 Cap Kid, Gill Grub and so on, sometimes with a job ("Baker Sporeling").

@@ -53,9 +53,11 @@ Decisions already made (don't re-open without a reason):
   aspects are habitats (Ember, Bog, Moss, Meadow, Glow, Frost) and, in sets generated with
   classes (`set_1000_c`, `src/cards/classes.py`), Hearthstone-style classes: a deck is one class
   plus neutral cards. Six play styles sit on a ring and each class takes two neighbouring ones
-  (decided 2026-11-18); a class never makes its two opposite styles' signatures. Neutrals are 30%
-  of the set, units only, 70% of them vanilla (keywords allowed), the rest one style's ability, and every neutral
-  pays a 1-stat-point tax (plain ones too since 2026-11-23). One cost model for all classes ([docs/stage-2-research-plan.md](docs/stage-2-research-plan.md)
+  (decided 2026-11-18); a class never makes its two opposite styles' signatures. Neutrals are 40%
+  of the set (since 2026-12-08; 30% and units only before): a quarter of them actions, the simple
+  staples any class might play (made first, so classes don't remake them), half plain units (vanilla or
+  keywords) and a quarter units with one style's ability. Every neutral unit pays a 1-stat-point tax
+  (plain ones too since 2026-11-23). One cost model for all classes ([docs/stage-2-research-plan.md](docs/stage-2-research-plan.md)
   4G). Older sets (`_g2` and before) keep random aspects and decks that draw from the whole set.
   Emergent classes (clustering, a synergy graph) are future work. Traits are jobs
   (tribes that cross aspects). In class sets each class has two home jobs, shared one each with

@@ -108,12 +108,13 @@ SUBTITLES_GENERIC = ("Apprentice", "Old Timer", "Weekend Helper", "Part-Timer", 
 
 # Action card names: an aspect word plus a noun for what the action does ("Ember Volley").
 ACTION_WORDS = {
-    "aspect_1": ("Ember", "Cinder", "Smoulder", "Bonfire"),
-    "aspect_2": ("Bog", "Murk", "Mire", "Marsh"),
-    "aspect_3": ("Moss", "Fern", "Root", "Lichen"),
-    "aspect_4": ("Meadow", "Clover", "Buttercup", "Hayfield"),
-    "aspect_5": ("Glow", "Lantern", "Starlit", "Firefly"),
-    "aspect_6": ("Frost", "Rime", "Snowdrift", "Icicle"),
+    "aspect_1": ("Ember", "Cinder", "Smoulder", "Bonfire", "Ash", "Kindling", "Scorch", "Charcoal"),
+    "aspect_2": ("Bog", "Murk", "Mire", "Marsh", "Fen", "Peat", "Silt", "Quag"),
+    "aspect_3": ("Moss", "Fern", "Root", "Lichen", "Bark", "Ivy", "Loam", "Stump"),
+    "aspect_4": ("Meadow", "Clover", "Buttercup", "Hayfield", "Daisy", "Pasture", "Thistle", "Harebell"),
+    "aspect_5": ("Glow", "Lantern", "Starlit", "Firefly", "Moonlit", "Glimmer", "Dusk", "Twilight"),
+    "aspect_6": ("Frost", "Rime", "Snowdrift", "Icicle", "Sleet", "Hoarfrost", "Thaw", "Flurry"),
+    None: ("Woodland", "Forest", "Grove", "Hollow", "Thicket", "Glade", "Copse", "Undergrowth"),  # neutral
 }
 ACTION_NOUNS = {
     "deal_damage": ("Volley", "Ambush", "Sting", "Pummel", "Barrage", "Thump", "Pelting"),
@@ -132,6 +133,8 @@ ACTION_NOUNS = {
     "gain_crystal": ("Harvest", "Sowing", "Spring Rain", "Compost", "Planting"),
     "weaken": ("Blight", "Rot", "Wilting", "Mildew", "Sapping"),
 }
+# For an action whose own habitat's names for its effect are used up: nouns that fit any effect.
+GENERIC_NOUNS = ("Trick", "Gambit", "Ploy", "Ritual", "Charm", "Scheme", "Errand", "Rumour", "Notion", "Whim")
 # Names for summoned tokens: small mushroom folk (docs/theme.md).
 TOKEN_NAMES = ("Sporeling", "Puffling", "Sprout", "Button", "Spore Cloud", "Mycelium Mite", "Toadstool Tot",
                "Gill Grub", "Cap Kid", "Fruiting Bud")

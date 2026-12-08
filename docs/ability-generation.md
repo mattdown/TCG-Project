@@ -630,3 +630,15 @@ for checking the engine and client. It uses the same pipeline.
     hand scales sit at an old 0.3 floor. The set's cost model prices them instead.
   On a sample of 1,000 class cards (seed 7): no duplicates, no start-of-turn counts, no transient
   health, and the only plain draw action is "draw 3" at 2 mana, once per class.
+- **2026-12-08, part 3's set shape** (`set_2000_p3`, seed 11): 200 cards a class and 800 neutrals,
+  with exact quotas. 200 neutral actions are made first (`NEUTRAL_ACTION_TILT`: one or two plain
+  effects, no choices, follow-ups or class-plan effects such as defeat, bounce, discard, weaken and
+  crystals), so a class can't remake a neutral staple. Neutral units are half plain (vanilla share
+  of plain ones 0.14 → 0.4) and half with one style's ability; neutral jobs are even (89–111 each).
+  Armor 2 only on units costing 5 or more (`keyword_range`). Action names: eight words per aspect,
+  woodland words for neutrals, and generic nouns before borrowing another habitat's word (98
+  borrowed names before, none after).
+  - Neutral actions: damage 53, draw 39, buffs 38, summons 32, healing 19, face damage 10, freeze 5,
+    remove damage 4; 129 of 200 have two effects.
+  - Plain neutral units are capped by the duplicate rule (same cost, stats and keywords): 68 vanilla
+    and 237 with keywords, so the generator makes ability units for the rest (295).

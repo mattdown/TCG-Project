@@ -23,7 +23,7 @@ def cards():
 
 def test_a_cards_value_comes_from_what_it_is_not_its_id_or_class(cards):
     model = CostModel(CardValueNet(hidden=16, num_layers=2))
-    card = next(c for c in cards.cards if c.abilities and c.aspects)
+    card = next(c for c in cards.cards if c.abilities and c.aspects and c.type == "unit")
     twin = replace(card, id="X-999", name="Someone Else", aspects=("aspect_6",) if card.aspects != ("aspect_6",) else ("aspect_1",))
     a, b = model.values([card, twin])
     assert a == pytest.approx(b, rel=1e-4)  # float32 sums in a different order
