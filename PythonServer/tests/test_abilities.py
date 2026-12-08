@@ -185,7 +185,7 @@ def test_new_triggers_and_counts_render():
     assert render(on("damaged", draw)) == "Whenever this unit takes damage and survives, draw a card."
     assert render(on("action_played", draw)) == "Whenever you play an action, draw a card."
     assert render(on("token_summoned", draw, condition={"count": played, "at_least": 2})) == \
-        "Whenever you summon a token, if you've played 2 or more other cards this turn, draw a card."
+        "Whenever another unit enters play on your side, if you've played 2 or more other cards this turn, draw a card."
     per_hand = {"effect": "damage_hero", "target": "opponent", "amount": {"per": {
         "owner": "you", "zone": "hand", "type": "any"}, "k": 1, "cap": 3}}
     assert render({"kind": "on_resolve", "steps": [{**per_hand, "effect": "draw", "target": "you"}]}, "action") == \

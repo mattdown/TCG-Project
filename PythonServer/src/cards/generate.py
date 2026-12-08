@@ -7,6 +7,7 @@ Every attempt is kept with the stage that stopped it and why, so the card lab
 (Blog/card_lab.py) can show what the generator throws away as well as what it keeps. The
 coverage generator uses the same pipeline. docs/ability-generation.md describes each stage.
 """
+import json
 import math
 import random
 from collections import Counter
@@ -91,6 +92,7 @@ class CardGenerator:
         self.namer = Namer(self.sampler.trace)
         self.shapes = Counter()
         self.identities: set[tuple] = set()
+        self.abilities: dict[tuple[str, ...], set[str]] = {}  # each aspect's kept abilities (() for neutral cards)
         self.attempts: list[Attempt] = []
         self._next = 0
 
@@ -146,7 +148,18 @@ class CardGenerator:
                     a.card, a.archetype = self._build(a.index, card_type, ability, a.value, start)
             except ValueError as e:
                 a.stopped_at, a.problems = "card", [str(e).split(": ", 1)[-1]]
+            else:
+                if self._repeats(a.card):
+                    a.stopped_at, a.problems = "duplicate", ["the same ability as a card its decks can already have"]
         return a
+
+    def _repeats(self, card: Card) -> bool:
+        """Whether a deck that could hold this card could already hold one with the same ability: a
+        class card against its class and the neutrals, a neutral one against every class."""
+        key = json.dumps(card.abilities, sort_keys=True)
+        pools = self.abilities.values() if not card.aspects else (self.abilities.get(card.aspects, ()),
+                                                                   self.abilities.get((), ()))
+        return any(key in pool for pool in pools)
 
     def _record_kind(self, kind: str, card_type: str, note: str):
         """The kind is one draw over the four shares, traced as two decisions: unit or action, then
@@ -193,6 +206,7 @@ class CardGenerator:
                 if a is not best:
                     a.stopped_at, a.problems = "variety", ["kept a draw whose shape had been used less instead"]
             self.shapes[skeleton(best.ability, abstract_traits=True)] += 1
+            self.abilities.setdefault(best.card.aspects, set()).add(json.dumps(best.card.abilities, sort_keys=True))
         self.namer.reserve(best.card)
         return best
 

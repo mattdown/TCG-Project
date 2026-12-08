@@ -16,6 +16,9 @@ EFFECT_VALUE = {
     "draw": 2.0, "discard": 1.5, "heal_hero": 0.5, "damage_hero": 1.0, "gain_crystal": 2.5,
     "grant_keyword": 1.0, "discard_card": 1.0,
 }
+# Drawing n cards at once is worth more than n draws of one: it digs for answers now. Each card after
+# the first adds this much on top (draw 3 costs 1.5x three draws of one; playtest, 2026-12-08).
+DRAW_EXTRA = 0.25
 STAT_VALUE = {"power": 0.5, "health": 0.5}  # per point, for one turn
 BUFF_VALUE = 1.0  # per lasting point: a unit's own stats are one point each
 ALL_TARGETS = 2.0  # hitting everything that matches, instead of one chosen card
@@ -67,6 +70,9 @@ def effect_value(step: dict, card_type: str | None = None) -> float:
         value = -BUFF_VALUE * (step["power"] + step["health"])
     elif op == "grant_keyword":
         value = KEYWORD_VALUE[step["keyword"]] * step.get("value", 1) * 0.5  # for one turn
+    elif op == "draw" and isinstance(step.get("amount"), int):  # each extra card at once is worth more
+        n = step["amount"]
+        value = EFFECT_VALUE[op] * n * (1 + DRAW_EXTRA * (n - 1))
     else:
         value = EFFECT_VALUE[op] * _amount(step.get("amount"))
     if isinstance(step["target"], dict) and "all" in step["target"]:

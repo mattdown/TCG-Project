@@ -259,3 +259,28 @@ def test_units_mostly_refer_to_their_own_job():
         own += sum(j == card.traits[0] for j in jobs)
         other += sum(j != card.traits[0] for j in jobs)
     assert own > 2 * other
+
+
+def test_a_start_of_turn_trigger_cannot_count_this_turns_events():
+    from src.cards.quality import counts_nothing_yet
+    played = {"owner": "you", "played_this_turn": True, "zone": "any", "type": "any", "not_this": True}
+    draw = [{"effect": "draw", "amount": 1, "target": "you"}]
+    at = lambda event, condition: {"kind": "triggered", "trigger": {"event": event},
+                                   "condition": condition, "steps": draw}
+    assert counts_nothing_yet(at("start_of_turn", {"count": played, "at_least": 2}))
+    assert not counts_nothing_yet(at("end_of_turn", {"count": played, "at_least": 2}))
+    assert not counts_nothing_yet(at("start_of_turn", None))
+
+
+def test_situational_statics_are_power_that_scales_while_attacking():
+    """A fixed bonus while attacking is Duelist, and health that comes and goes is gone."""
+    seen = 0
+    for seed in range(400):
+        sampler = AbilitySampler(random.Random(seed))
+        ability = sampler.raw("unit")
+        if ability["kind"] == "static" and ability["condition"] and "this_is" in ability["condition"] \
+                and ability["condition"]["this_is"] in ("attacking", "defending"):
+            seen += 1
+            assert ability["condition"]["this_is"] == "attacking"
+            assert all(m["stat"] == "power" and isinstance(m["amount"], dict) for m in ability["modifiers"])
+    assert seen

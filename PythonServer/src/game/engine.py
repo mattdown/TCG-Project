@@ -485,6 +485,7 @@ class Game:
         for other in self.state.players[p].play:
             if other != uid:
                 self._trigger(other, "another_played", about=uid)
+                self._trigger(other, "token_summoned", about=uid)  # a unit entering play, played or summoned
 
     # ------------------------------------------------------------------ abilities
 

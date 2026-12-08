@@ -2,9 +2,9 @@
 and ability cards in set shares), or a coverage set that uses every building block of the ability
 grammar. The set and coverage kinds also write a Markdown checklist next to the JSON.
 
-A set is priced by the learned cost model (models/cost.pt, or --cost-model) after the hand prices;
---hand-prices keeps the hand prices alone. The coverage set always keeps them: it tests the grammar,
-not balance."""
+A set gets the hand prices. --cost-model MODEL then moves each card towards zero surplus under a
+learned cost model, trained on the set's own games (scripts.cost_model): a model trained on one set
+priced another much worse (results.md, 2026-12-08). The coverage set always keeps the hand prices."""
 import argparse
 from collections import Counter
 from pathlib import Path
@@ -14,7 +14,7 @@ from src.cards.schema import save_card_set
 from src.cards.coverage import card_set_report, coverage_report, generate_coverage_set
 from src.cards.generate import generate_card_set
 from src.cards.vanilla import generate_keyword_set, generate_vanilla_set
-from src.paths import CARDSET_PATH, COST_MODEL_PATH
+from src.paths import CARDSET_PATH
 
 
 def main():
@@ -27,9 +27,7 @@ def main():
     parser.add_argument("--action-share", type=float, default=0.25, help="--kind set: share of action cards")
     parser.add_argument("--classes", action="store_true", help="--kind set: classes on the ring of play styles")
     parser.add_argument("--no-home-jobs", action="store_true", help="--classes: jobs drawn evenly, not two per class")
-    parser.add_argument("--cost-model", type=Path, default=COST_MODEL_PATH,
-                        help="--kind set: the learned cost model that prices the set")
-    parser.add_argument("--hand-prices", action="store_true", help="--kind set: keep the hand-written prices")
+    parser.add_argument("--cost-model", type=Path, help="--kind set: a learned cost model of this set, to price it")
     parser.add_argument("--out", type=Path, default=None, help="defaults to cardsets/<kind>_<count>.json")
     args = parser.parse_args()
 
@@ -37,12 +35,12 @@ def main():
         card_set = generate_coverage_set(args.seed)
     elif args.kind == "set":
         traces = {}
-        if not args.hand_prices and not args.cost_model.exists():
-            parser.error(f"no cost model at {args.cost_model}: train one (scripts.cost_model) or pass --hand-prices")
+        if args.cost_model and not args.cost_model.exists():
+            parser.error(f"no cost model at {args.cost_model}")
         card_set = generate_card_set(args.count, args.seed, vanilla_share=args.vanilla_share,
                                      keyword_share=args.keyword_share, action_share=args.action_share,
                                      classes=args.classes, home_jobs=not args.no_home_jobs, traces=traces,
-                                     cost_model=None if args.hand_prices else args.cost_model)
+                                     cost_model=args.cost_model)
     else:
         generate = generate_keyword_set if args.kind == "keywords" else generate_vanilla_set
         card_set = generate(args.count, args.seed)

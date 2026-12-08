@@ -64,6 +64,7 @@ ACTION_EXTRA = 2
 # with a 1-mana ability.
 MAX_SIZE = 3
 UNSIZED = ("draw", "discard")  # a hand only holds so much: dearer cards don't draw or discard more
+MAX_DRAW = 3  # draw 4 and 5 for 2 mana were staples of every deck (playtest, 2026-12-08)
 
 
 def size_for_cost(cost: int) -> int:
@@ -80,6 +81,8 @@ GRANTABLE_KEYWORDS = (("guard", 1), ("duelist", 1), ("duelist", 2), ("armor", 1)
 GRANT_DURATION = {"guard": "until_your_next_turn", "elusive": "until_your_next_turn",
                   "armor": "until_your_next_turn", "duelist": "this_turn"}
 DURATION_TEXT = {"this_turn": "this turn", "until_your_next_turn": "until the start of your next turn"}
+# "token_summoned" (the name is older than the rule): another unit enters play on your side, played or
+# summoned; tokens are units like any other (playtest, 2026-12-08).
 TRIGGERS = {"on_play": 10, "on_attack_hero": 3, "on_attack": 3, "on_defeated": 3, "start_of_turn": 3, "end_of_turn": 2,
             "another_played": 2, "opposing_defeated": 2, "ally_defeated": 2, "damaged": 2, "action_played": 2,
             "token_summoned": 2, "card_drawn": 2, "attack_survived": 2, "ally_buffed": 2, "end_of_each_turn": 1}
@@ -391,6 +394,9 @@ class AbilitySampler:
             why = "a reward is at least 2" if strong else "an action spends a whole card" if bump else ""
             size = 0 if op in UNSIZED else self.size
             top = hi + ACTION_EXTRA * (self.card_type == "action") + size
+            if op == "draw":
+                top = min(top, MAX_DRAW)
+                why = "; ".join(w for w in (why, f"a draw is at most {MAX_DRAW} cards") if w)
             why = "; ".join(w for w in (why, f"bigger for a {size}-size card" if size else "") if w)
             step["amount"] = t.small("Amount", min(lo + bump + size, top), top, why)
             if op == "remove_damage" and t.chance("Remove all damage instead?", 0.3):
@@ -463,16 +469,14 @@ class AbilitySampler:
         kind = t.weighted("Static kind", {"self_situational": 4, "lord": 3, "self_keyword": 2, "discount": 1, "debuff": 1})
         trait = self._job("Job")
         if kind == "self_situational":
-            if t.chance("Fixed amount? (else scale with a count)", 0.5):
-                amount = t.small("Amount", 1 + self.size, 2 + self.size)
-            else:
-                amount = {"per": {"owner": t.choice("Count whose units", ("you", "any")), "trait": trait}, "k": 1,
-                          "cap": t.choice("Up to", (3 + self.size, 4 + self.size))}
-            stat = "power" if t.chance("Power? (else health)", 0.8) else "health"
-            situation = "attacking" if stat == "power" else "defending"
-            t.fixed("While", situation, "power matters when attacking, health when defending")
-            return {"condition": {"this_is": situation},
-                    "modifiers": [{"subject": "this", "stat": stat, "amount": amount}]}
+            # A fixed bonus while attacking is just Duelist, and health that comes and goes is hard to
+            # read (Armor does that job): only power that scales with a count (playtest, 2026-12-08).
+            t.fixed("Amount", "a count", "a fixed bonus while attacking is the Duelist keyword")
+            amount = {"per": {"owner": t.choice("Count whose units", ("you", "any")), "trait": trait}, "k": 1,
+                      "cap": t.choice("Up to", (3 + self.size, 4 + self.size))}
+            t.fixed("While", "attacking", "power while attacking; no health that comes and goes")
+            return {"condition": {"this_is": "attacking"},
+                    "modifiers": [{"subject": "this", "stat": "power", "amount": amount}]}
         if kind == "lord":
             # +1 to one stat, or to both; usually for one job, sometimes for all your other units.
             who = {"owner": "you", "not_this": True}
@@ -911,7 +915,7 @@ def _trigger_text(t: dict) -> str:
         "ally_defeated": f"Whenever another of your {t.get('filter', {}).get('trait', '') + ' ' if t.get('filter', {}).get('trait') else ''}units is defeated",
         "damaged": "Whenever this unit takes damage and survives",
         "action_played": "Whenever you play an action",
-        "token_summoned": "Whenever you summon a token",
+        "token_summoned": "Whenever another unit enters play on your side",
         "card_drawn": "Whenever you draw a card",
         "attack_survived": "After this unit attacks, if it survives",
         "ally_buffed": f"Whenever another of your {t.get('filter', {}).get('trait', '') + ' ' if t.get('filter', {}).get('trait') else ''}units gets a lasting bonus",

@@ -120,13 +120,18 @@ at least 1 and at most 12.
   players' rule of thumb), minus the ability's price rounded to the nearest point; if that leaves
   less than a 1/1, the cost goes up. An action
   costs half its price in mana, to the nearest, and **an action worth less than 1 mana is
-  rejected** (`MIN_ACTION_PRICE`): it isn't worth a card.
-- **Then the learned cost model** (`scripts.generate_cards --kind set`, by default; `--hand-prices`
-  skips it). The prices above are only a start: `cost_model.price_set` moves each card towards
-  zero surplus under the learned cost model (`models/cost.pt`), a unit by its stats (a mana more or
-  less if they leave their range), an action by its cost. The set's notes keep each moved card's
-  hand price, since its trace still derives that one; a card redrawn by a mutation comes in at its
-  hand price. The coverage set keeps the hand prices.
+  rejected** (`MIN_ACTION_PRICE`): it isn't worth a card. Units have no minimum: a weak ability
+  leaves more of the budget for stats, and the set's own cost model prices it from games.
+- **Draws are at most 3 cards** (`MAX_DRAW`), and each card after the first is worth a quarter more
+  (`DRAW_EXTRA`: draw 3 costs 1.5× three draws of one). Draw 4 and 5 for 2 mana were in every deck.
+- **No ability twice in reach of one deck:** an ability card is a duplicate if a card of its class,
+  or a neutral, already has the same ability (a neutral one: any card at all).
+- **Then, optionally, a learned cost model** (`scripts.generate_cards --cost-model MODEL`): the
+  prices above are only a start, and `cost_model.price_set` moves each card towards zero surplus
+  under a model trained on the set's own games, a unit by its stats (a mana more or less if they
+  leave their range), an action by its cost. The set's notes keep each moved card's hand price,
+  since its trace still derives that one; a card redrawn by a mutation comes in at its hand price.
+  A model trained on another set prices much worse (results.md, 2026-12-08).
 
 Then the card-level checks run (`card_problems`). They reject abilities that could never
 matter *on this card*:
@@ -607,7 +612,21 @@ for checking the engine and client. It uses the same pipeline.
   `min_body` stat points (the median of the set's class units with abilities at the new cost). On the
   first mutation run's 72 re-costs, 42 now keep the body (the rest are rewritten instead), with stats
   0.76 above their peers' mean and ability prices 0.36 below (before: 0.81 below and 0.24 above).
-- **2026-12-08, the learned cost model prices generated sets.** `generate_card_set(cost_model=…)`
-  and, by default, `scripts.generate_cards --kind set` (`models/cost.pt`, trained on `set_1000_cc`
-  with v10). On a new seed (`set_1000_cd`, seed 7) it moved 854 of 1,000 cards, and class actions
-  went from 1–5 mana (206 of 249 at 1 or 2) to 1–8.
+- **2026-12-08, the learned cost model can price generated sets.** `generate_card_set(cost_model=…)`
+  and `scripts.generate_cards --cost-model MODEL`. On a new seed (`set_1000_cd`, seed 7) the model
+  trained on `set_1000_cc` moved 854 of 1,000 cards (class actions from 1–5 mana to 1–8), but
+  balanced it badly, so it isn't the default: each set is priced by a model of its own games.
+- **2026-12-08, playtest fixes** (the same day; general tests, no card named):
+  - situational statics are only power while attacking that scales with a count: a fixed amount
+    is Duelist, and "+N health while defending" is gone;
+  - a start-of-turn trigger can't count this turn's cards played, drawn or defeated
+    (`counts_nothing_yet`): there are none yet (3 such cards in `set_1000_ccl`);
+  - "whenever you summon a token" fires for any unit that enters play on your side, played or
+    summoned, and its text says so;
+  - no duplicate abilities within a class and its neutrals (89 extra copies in `set_1000_ccl`);
+  - draws are at most 3 cards and priced more per card the more they draw;
+  - a minimum for unit abilities (0.25 points) was tried and dropped the same day: it cut "has Guard
+    while damaged" and "+1 power for each Scholar while attacking" only because their groups'
+    hand scales sit at an old 0.3 floor. The set's cost model prices them instead.
+  On a sample of 1,000 class cards (seed 7): no duplicates, no start-of-turn counts, no transient
+  health, and the only plain draw action is "draw 3" at 2 mana, once per class.

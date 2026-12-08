@@ -35,8 +35,8 @@ Decisions already made (don't re-open without a reason):
   with 30 health, mana up to 10, units attack units or the hero. Units only attack.
 - **Blog series:** four parts (decided 2026-12-01; it was 1, 2a, 2b, 3). Part 1 setup and card
   generation; part 2 self-play and balancing as a method (on `set_1000_c*`); part 3 the method on a
-  full ~3,000-card set with the genre's usual mechanics (the second grammar batch), priced by the
-  learned cost model and balanced by the loop; part 4 a game of our own: parts 1 to 3 are the proof
+  bigger class set (200 cards a class, 800 neutrals) with the grammar as it is (decided 2026-12-08),
+  priced by a cost model trained on its own games and balanced by the loop; part 4 a game of our own: parts 1 to 3 are the proof
   of concept, part 4 adds a twist of its own on part 3's tools while keeping the usual TCG DNA. Each part ships as a
   tag on `main` (`part-1`, `part-2`) and a GitHub release with that part's agent as `tcgnet.pt`.
 - **Model:** PyTorch, with the heterogeneous GNN (`--arch gnn`) as the default model. The
@@ -124,8 +124,8 @@ Blog/           everything that isn't the game or training: the card lab (card_l
 ```
 uv sync
 uv run pytest
-uv run python -m scripts.generate_cards     # --kind keywords|vanilla|set|coverage, --count N; a set is priced
-                                            # by the learned cost model, models/cost.pt (--hand-prices: not)
+uv run python -m scripts.generate_cards     # --kind keywords|vanilla|set|coverage, --count N;
+                                            # --cost-model MODEL: price the set with a model of its own games
 uv run python -m scripts.train [--arch gnn --iterations 100 --workers 4]   # CPU by default: MPS is slower for these small graphs;
                                             # --workers: self-play processes (4 suits an M4)
 uv run python -m scripts.train --eval-cards cardsets/heldout_200.json cardsets/armor_heavy.json --wandb tcg-selfplay

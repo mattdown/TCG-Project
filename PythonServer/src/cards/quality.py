@@ -161,6 +161,28 @@ def lone_summon(ability: dict, card_type: str) -> list[str]:
     return []
 
 
+THIS_TURN = ("played_this_turn", "drawn_this_turn", "defeated_this_turn")  # filters that count this turn's events
+NEW_TURN = ("start_of_turn",)  # triggers that fire before anything has happened this turn
+
+
+def _keys(tree) -> set[str]:
+    if isinstance(tree, dict):
+        return set(tree) | {k for v in tree.values() for k in _keys(v)}
+    if isinstance(tree, list):
+        return {k for v in tree for k in _keys(v)}
+    return set()
+
+
+def counts_nothing_yet(ability: dict) -> list[str]:
+    """A trigger at the start of a turn that counts this turn's events (cards played, drawn or
+    defeated): nothing has happened yet, so the condition never holds or the count is zero."""
+    if ability.get("kind") != "triggered" or ability["trigger"]["event"] not in NEW_TURN:
+        return []
+    if _keys([ability.get("condition"), ability.get("steps")]) & set(THIS_TURN):
+        return ["counts this turn's events at the start of the turn, when there are none yet"]
+    return []
+
+
 def quality_problems(ability: dict, max_complexity: int = MAX_COMPLEXITY, card_type: str = "unit") -> list[str]:
     """Problems that make an ability not worth generating; empty means it passes."""
     problems = []
@@ -171,4 +193,5 @@ def quality_problems(ability: dict, max_complexity: int = MAX_COMPLEXITY, card_t
         problems.append(f"too narrow: {n} conditions or restrictions (budget {MAX_NARROWING})")
     problems += disconnected_steps(ability.get("steps", []), card_type)
     problems += dominated_options(ability)
+    problems += counts_nothing_yet(ability)
     return problems

@@ -479,6 +479,8 @@ def test_action_played_and_token_summoned_triggers():
     play(game, action(effect("summon", "you", amount=2, token=token)))
     assert game.state.players[1].health == 29  # one action played
     assert game.state.players[0].health == 24  # two tokens summoned
+    play(game, unit(name="Newcomer"))
+    assert game.state.players[0].health == 26  # a played unit enters play too: tokens are units
 
 
 def test_cards_played_this_turn_count_and_reset():

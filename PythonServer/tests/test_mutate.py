@@ -96,7 +96,7 @@ def test_a_recost_keeps_a_full_body(generated):
     units = [c for c in card_set.cards if c.type == "unit" and c.abilities and c.aspects and c.cost <= 3
              and scalable(traces[c.id])]
     kept = 0
-    for card in units[:12]:
+    for card in units:
         body = min_body(card, 7, peers)
         out = recost(card_set, card, traces[card.id], 7, "body", body)
         if out:
@@ -104,7 +104,7 @@ def test_a_recost_keeps_a_full_body(generated):
             assert new.power + new.health >= body + 2 * (new.cost - 7)
             assert skeleton(new.abilities[0]) == skeleton(card.abilities[0])
             kept += 1
-    assert kept >= 6
+    assert kept >= len(units) / 2
 
 
 def test_a_buff_is_a_mana_s_worth_stronger(generated):

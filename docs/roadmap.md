@@ -22,57 +22,48 @@ rarely, and since it sees card features, not IDs, a fine-tune adapts it to repri
 Pricing comes from the equilibrium, not from average decks, and repricing and double-oracle deck
 building are one loop (`src/deck_search/price_loop.py`).
 
-## Now: the full set (blog part 3)
+## Now: the part-3 set (blog part 3)
 
-The method run on a full ~3,000-card set with the genre's usual mechanics. Part 3's headline
-test: how close to balance does a set priced by the learned cost model start, before any loop?
+The method run on a bigger class set with the grammar as it is (no new mechanics; decided
+2026-12-08): 200 cards per class and 800 neutrals, priced per set by a cost model trained on that
+set's own games, then balanced by the loop. The aim is to prove the tools and write about them, not
+to build a complex game, so the set gets pinned down soon. Steps, in order:
 
-- [ ] **One search, not two** (agreed 2026-12-02; results.md, 2026-12-02): the search against
-  random decks becomes the price loop's round 0 (random decks are the mix before there is a
-  metagame), and a deck's play style becomes the six measures themselves, not its point on the
-  ring (which keeps 30–46% of them). Build it on `set_1000_cr`, alongside the grammar batch, and
-  judge it against part 2's run there (best deck 62.1%, 4.0 effective classes), so the new set's
-  first run uses the new method and the two changes aren't confused. Built (2026-12-02): round 0,
-  the CVT map over the six measures centred on the table's decks against the mix, and up to 3
-  decks a class a round from regions within 2 points of its best, with each round's map saved
-  (`round_NN.map.json`, `viability`). Left:
-  - the full run on `set_1000_cr` with v8 and the surrogate, against part 2's;
-  - a viability-map picture for the blog (each class's regions against its best, the ring as
-    the projection);
-  - the surrogate's matchup head also predicts the six measures per matchup, so a deck's style
-    against any mix is a weighted average, like its win rate, and repricing needs no games to
-    re-place a map;
-  - an aggro measure that doesn't rise with winning (+0.75 with fitness now), and a less noisy
-    fortress one (neutral Guard units take hits in every class);
-  - after the grammar batch: check that the new mechanics register in the measures (a card made
-    in play, an ability interacted with).
-- [ ] **The second grammar batch** (Card generation, below): interacting with abilities and
-  making cards, with their engine rules, graph encoding and client text. With it, class units
-  across the whole cost curve (Card generation, below), since both need a new set.
-- [ ] **Generate the ~3,000-card class set,** and check that each class gets enough strong class
-  cards: Meadow had 7 against Bog's 37 on `set_1000_cjp`, and was left out of the final mix with
-  a best deck of 50%.
+- [ ] **Armor's value:** Armor 2 is very strong in play (playtest, 2026-12-08); check what the set's
+  own cost model makes of it (2 points a point of Armor in the hand prices). The other playtest
+  fixes are in the generator (ability-generation.md, log, 2026-12-08).
+- [ ] **The set's shape:** 200 cards per class (1,200) and 800 neutrals (2,000 in all).
+  - Neutral actions (none now): about a quarter of the neutrals, so staples like "draw 3" are
+    neutral and classes keep their own. They cover the ground common to all classes: effects no
+    class is barred from (no style's signature), so any deck can play them without blurring its
+    class.
+  - More plain neutral units: vanilla and keyword-only (22 vanilla of 289 neutrals now).
+  - More job synergy: neutrals spread over the jobs, so a class's job payoffs have more to pay off,
+    and more job payoffs in classes (30% of class cards name a job now; two home jobs a class).
+- [ ] **Going first:** re-measure the first player's win rate on the current cards (the second
+  player gets 5 cards to 3 and one +1 mana; 49–54% for the first player on 2026-10-22, before
+  repricing), and adjust if it's off.
+- [ ] **Price the set with its own cost model:** play its matchups at hand prices (heuristic and
+  jitter, then v10), train, price (`scripts.cost_model --price`), as for `set_1000_ccm`. A model
+  trained on one set priced another much worse (results.md, 2026-12-08), so the generator keeps the
+  hand prices unless given a model; a model for every set is not needed.
+- [ ] **Fine-tune the agent on the new set,** then the loop: about half random and half elite
+  decks, judged with `scripts.benchmark --decks`. Balance is only as good as the agent's play, so
+  check v10 against the heuristic and against search on the new set before trusting a table.
+- [ ] **The final balance:** the price loop (surrogate-assisted) with per-card fixes until the best
+  deck stays under 60%, then a fresh search against the final mix for a deck the loop missed.
+- [ ] **Card ablations, near the final set:** take a kind of card out and check whether play and
+  deckbuilding still look the same. Cards that change nothing can go.
+- [ ] Nice to have, at the very end: remove abilities that add nothing after balancing and deck
+  formation (cards never played, or whose ability hardly ever fires or changes a result), instead
+  of a minimum value at generation (tried and dropped 2026-12-08: it cut plausible statics only
+  because of old hand scales).
+- [ ] **One search, not two** (built 2026-12-02): round 0 of the price loop is the search against
+  random decks. Left for the blog: a viability-map picture (each class's regions against its best,
+  the ring as the projection).
 - [ ] **Jobs that hold decks together:** deck search drifts off the home jobs (elites 54–59% on
-  them, against 77% for random class decks), and the best decks are slightly less focused
-  (results.md, 2026-11-24). Weight mutations by the deck's focus jobs, as `NEUTRAL_PICK` does for
-  neutrals, so a deck leaves its jobs only if that wins; and give the grammar batch more and
-  stronger job payoffs (30% of class cards name a job now), or raise `HOME_JOB`.
-- [ ] **Make the learned prices the default** (results.md, 2026-12-07): `set_1000_ccm`, priced by the
-  learned cost model, starts nearer balance than the hand prices, and the price loop from it ends
-  with the most balanced table yet (23.5 effective decks after eight rounds, class means 48–52%).
-  Next: replace the hand-written value table with the model in the generator. Check the weaken prices (some fell to 1 mana). The model
-  can't see deck context: payoffs like Enoki Scholar (discard whenever you play an action) stay the
-  loop's job.
-- [ ] **Fine-tune the agent** on the new mechanics, then P3's training on the settled set: about
-  half random and half elite decks, judged with `scripts.benchmark --decks` on the held-out
-  set's elites (v7c2, fine-tuned on random decks only, lost its lead there; results.md,
-  2026-11-19).
-- [ ] **Card ablations, near the final set:** take a kind of card out (actions that only summon,
-  say) and check whether play and deckbuilding still look the same (the metagame, the style
-  measures, what decks are built from). Cards that change nothing can go.
-- [ ] **The final balance:** the one loop (surrogate-assisted, a bigger budget for the bigger deck
-  space), with per-card fixes (`--fix-target`) until the best deck stays under 60%, then a fresh
-  search against the final mix for a deck the loop missed.
+  them, against 77% for random class decks). Weight mutations by the deck's focus jobs, as
+  `NEUTRAL_PICK` does for neutrals, so a deck leaves its jobs only if that wins.
 
 ## Later: a stronger and faster agent (stage 2, plan section 6)
 
@@ -116,15 +107,6 @@ test: how close to balance does a set priced by the learned cost model start, be
 
 Rule: general tests on the tree's shape, never rules about particular cards.
 
-- [ ] **Second grammar batch:** interacting with abilities and making cards (ability-generation.md,
-  "What's missing" 8 and 9), and what's left of 10 (split damage that can hit the hero). Items 2, 3
-  and 5 and bigger lords are built (2026-12-03, `set_1000_cb`); left for them:
-  - "another of your units gets a lasting bonus" fires on 4% of plays (results.md): growth needs
-    more lasting buffs to feed it, or an easier trigger;
-  - growth still lags in a v8 loop (Moss 45.2%, Meadow 53.3%; results.md, 2026-12-04): self-growth
-    and decay units hardly make decks, and there are few of them. Growth's working cards are burst
-    buffs and their payoffs: tilt growth towards those, or make self-growth faster;
-  - check that growth registers in the style measures (a unit that grows should count as growth).
 - [ ] **Growth check with v10** (results.md, 2026-12-04, v10): v10 sees each unit's stat changes and
   each ability's match count; re-run the growth check with it as the judge (does growth gain?).
 - [ ] **Card mutations that get played** (stage-2-research-plan.md, I; results.md 2026-12-05 and
@@ -168,8 +150,6 @@ Rule: general tests on the tree's shape, never rules about particular cards.
 - [ ] Split damage is rare (7 in `set_1000_g2`): the variety stage keeps few of one shape. Raise
   its weight if deck search needs more of it.
 
-- [ ] Keyword equivalence: write keywords in the DSL; an ability that compiles to a keyword becomes
-  the keyword ("+1 power while attacking" = Duelist +1).
 - [ ] Fits the cost curve: reject cards worth more than the top cost can pay for.
 - [ ] Job reachability: keep job conditions that a deck from the set can meet.
 - [ ] More varied "you may" costs (only 4 kinds, so they repeat).

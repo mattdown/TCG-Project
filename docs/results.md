@@ -2153,3 +2153,30 @@ Class means in the final table: 42.0–58.7% with hand prices, **48.4–51.3%** 
 - **Nerfs:** eight cards over five rounds: seven cheap units (Ghost Lamplighter, Fly-agaric Chef,
   Turkey-tail Scholar, Truffle Postman, Porcini Chef, Oyster Postman, Button Chef) plus Oyster
   Baker (7 mana 1/1 → 8 mana). No action was nerfed.
+
+### The learned prices on unseen cards: round 0 on a new seed (2026-12-08, v10)
+
+`set_1000_cd` is a new seed (7), priced by the generator's new default: the hand prices, then the
+learned cost model trained on `set_1000_cc` (`models/cost.pt`), which moved 854 of its 1,000 cards.
+`set_1000_cdh` has the same cards at hand prices. Round 0 on each, with the same settings as above:
+
+| Prices | Effective decks | Effective classes | Top class | Best deck vs the field | Class means |
+|---|---|---|---|---|---|
+| Hand prices | 3.1 | 2.7 | 53% | 88.2% | 32.8–69.1% |
+| Cost model | 1.5 | 1.2 | 97% | 78.5% | 37.8–64.8% |
+
+- **On unseen cards the model helps much less.** The class means are closer (a 27-point spread
+  against 36) and the best deck is weaker. But one Frost deck (Frost is fortress + control) takes
+  90% of the mix, winning 78.5% against the table, where on `set_1000_cc` the learned prices gave
+  a 7-point spread and 8 effective decks.
+- **The Frost deck is removal: units whose abilities damage enemy units, and cheap removal
+  actions.**
+  - The model raised the actions' costs (four of them from 1 mana to 3–5).
+  - It buffed the removal units. Porcini Miner ("at the start of your turn, deal 6 damage to
+    chosen enemy unit") went from a 5-mana 2/2 to a 4/5. Honey Baker ("at the end of your turn,
+    deal 5 damage to a random enemy unit") went from a 6-mana 1/5 to a 3/11.
+  - It left Icicle Pummel ("deal 7 damage to chosen enemy unit") at 2 mana.
+  - On `set_1000_cc` the model rated units that damage enemy units 1.4 points overpriced, so on
+    the new set it buffed them. That reading doesn't hold for repeating removal this strong.
+- **The hand prices are lopsided on this seed too** (one deck wins 88% against the field), so the
+  seed is a hard start either way.

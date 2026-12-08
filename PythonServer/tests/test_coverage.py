@@ -40,7 +40,8 @@ def test_ability_values_are_positive_and_scale():
     def draw(n):
         return {"kind": "on_resolve", "steps": [{"effect": "draw", "target": "you", "amount": n}]}
 
-    assert ability_value(draw(2)) == 2 * ability_value(draw(1))
+    assert ability_value(draw(2)) > 2 * ability_value(draw(1))  # each extra card at once is worth more (DRAW_EXTRA)
+    assert ability_value(draw(3)) - ability_value(draw(2)) > ability_value(draw(2)) - ability_value(draw(1))
     repeatable = {"kind": "triggered", "trigger": {"event": "end_of_turn"}, "condition": None,
                   "steps": draw(1)["steps"]}
     assert ability_value(repeatable) > ability_value(draw(1))
