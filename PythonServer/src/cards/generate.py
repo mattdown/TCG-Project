@@ -348,12 +348,16 @@ def generator_for(card_set: CardSet, rng: random.Random) -> CardGenerator:
 def generate_card_set(count: int, seed: int = 0, jobs: int = 6, action_share: float = 0.25,
                       vanilla_share: float = 0.04, keyword_share: float = 0.25, variety: int = 4,
                       prefix: str = "S1", classes: bool = False, home_jobs: bool = True,
-                      traces: dict | None = None) -> CardSet:
+                      traces: dict | None = None, cost_model=None) -> CardSet:
     """`count` cards through the whole pipeline: vanilla, keyword-only, and ability units and
     actions in the given shares. As in the coverage set, abilities only refer to `jobs` jobs and
     the units use the same jobs, so job conditions can be met. With classes, each class leans to two
     home jobs unless `home_jobs` is off (results.md, 2026-11-20: payoffs find their jobs).
-    A `traces` dict gets each card's derivation by id, for redrawing it later (src/cards/mutate.py)."""
+    A `traces` dict gets each card's derivation by id, for redrawing it later (src/cards/mutate.py).
+    With a `cost_model` (a path or a loaded src/cards/cost_model.CostModel), the hand prices are only
+    the start: the model then moves each card towards zero surplus (cost_model.price_set), which
+    starts a set much nearer balance (results.md, 2026-12-07). The notes keep each moved card's hand
+    price, since its trace still derives that one."""
     rng = random.Random(seed)
     job_list = tuple(rng.sample(JOBS, min(jobs, len(JOBS))))
     generator = CardGenerator(rng, job_list, action_share=action_share, variety=variety,
@@ -375,4 +379,21 @@ def generate_card_set(count: int, seed: int = 0, jobs: int = 6, action_share: fl
         notes["neutral_tax"] = {"ability": cls.NEUTRAL_TAX, "plain": cls.NEUTRAL_TAX}
         if home_jobs:
             notes["home_jobs"] = {a: list(cls.home_jobs(a, job_list)) for a in cls.CLASSES}
-    return CardSet(f"set_{count}", cards, notes)
+    card_set = CardSet(f"set_{count}", cards, notes)
+    return priced_by_model(card_set, cost_model) if cost_model is not None else card_set
+
+
+def priced_by_model(card_set: CardSet, cost_model) -> CardSet:
+    """The set priced by the learned cost model, with each moved card's hand price in its notes."""
+    from pathlib import Path
+    from src.cards.cost_model import CostModel, price_set  # torch: only when a model prices the set
+    from src.paths import ROOT
+    path = Path(cost_model) if isinstance(cost_model, (str, Path)) else None
+    name = (str(path.resolve().relative_to(ROOT)) if path and path.resolve().is_relative_to(ROOT) else str(path)
+            ) if path else type(cost_model).__name__
+    model = CostModel.load(path) if path else cost_model
+    priced, changes = price_set(model, card_set)
+    notes = priced.notes | {"costing": card_set.notes["costing"] + ", then the learned cost model "
+                                       "(src/cards/cost_model.py, price_set)",
+                            "cost_model": name, "hand_prices": {c.card: list(c.old) for c in changes}}
+    return CardSet(priced.name, priced.cards, notes)

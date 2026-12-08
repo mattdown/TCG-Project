@@ -40,7 +40,7 @@ from src.cards.schema import Card, CardSet
 from src.cards.tokens import tokens_of
 from src.deck_search.metagame import best_decks
 from src.game.actions import Action, ActionType
-from src.game.decks import has_classes, random_deck
+from src.game.decks import deck_class, has_classes, random_deck
 from src.game.engine import Game, Move, StepResult, describe_action
 from src.game.state import Phase, Zone
 from src.game.terms import (ASPECT_DESCRIPTIONS, ASPECT_NAMES, ASPECTS, KEYWORD_NAMES, KEYWORD_RULES, KEYWORDS,
@@ -58,7 +58,7 @@ class GameSession:
         """With `search` the neural opponent searches its turn (SearchAgent); without, it plays the raw policy.
         `elites` (a MAP-Elites archive of this set) offers each class's best deck: the one the smoothed
         equilibrium of `metagame` (a scripts.metagame table of that archive) plays most, or else its
-        fittest elite."""
+        fittest elite. It can also be a price loop's final.json: each class's deck its mix plays most."""
         self.card_set = card_set
         self.model_path = model_path
         self.search = search
@@ -172,6 +172,12 @@ class GameSession:
         if not elites.exists():
             raise ValueError(f"no MAP-Elites archive at {elites}")
         archive = json.loads(elites.read_text())
+        if "mix" in archive:  # a price loop's final.json: its table's decks and their mix
+            best = self._loop_best(archive)
+            ids = {c.id for c in self.card_set.cards}
+            if any(i not in ids for deck in best.values() for i in deck):
+                raise ValueError(f"{elites} has decks of {archive.get('cards')}, not of the card set {self.card_set.name}")
+            return best
         saved = None
         if metagame is not None:
             saved = json.loads(metagame.read_text())
@@ -182,6 +188,16 @@ class GameSession:
         if any(i not in ids for deck in best.values() for i in deck):
             raise ValueError(f"{elites} has decks of {archive.get('cards')}, not of the card set {self.card_set.name}")
         return best
+
+    def _loop_best(self, final: dict) -> dict[str, list[str]]:
+        """Each class's deck that a price loop's final mix plays most."""
+        best: dict[str, tuple[float, list[str]]] = {}
+        by_id = {c.id: c for c in self.card_set.cards}
+        for weight, deck in zip(final["mix"], final["decks"]):
+            aspect = deck_class([by_id[i] for i in deck]) if all(i in by_id for i in deck) else None
+            if aspect and (aspect not in best or weight > best[aspect][0]):
+                best[aspect] = (float(weight), list(deck))
+        return {a: deck for a, (_, deck) in sorted(best.items())}
 
     def _set_up(self, scenario: dict):
         """Starts the human's first turn with chosen cards, for checking single cards by hand.

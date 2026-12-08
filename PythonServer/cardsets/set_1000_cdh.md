@@ -1,0 +1,1796 @@
+# set_1000: checklist
+
+1000 cards (unit 543, action 249, keywords 173, vanilla 35; seed 7, jobs: Doctor, Forager, Scholar, Baker, Knight, Miner). 7546 draws from the grammar; stopped at: quality 1267, variety 2376, card 2723, grammar 4, duplicate 176. Costs are rough (src/cards/costing.py).
+
+- [ ] **S1-001 Chanterelle Forager – Last Act** (cost 3, 1 power · 4 health, Guard, Moss)
+  - When this unit is defeated, another chosen unit of yours gets +1 power and +1 health.
+- [ ] **S1-002 Hayfield Feeding** (cost 1, action, Meadow)
+  - A chosen unit of yours with cost 3 or less gets +4 power and +4 health.
+- [ ] **S1-003 Cinder Almanac** (cost 2, action, Ember)
+  - Draw 5 cards.
+- [ ] **S1-004 Oyster Doctor – Lurker** (cost 3, 2 power · 2 health, Elusive, Neutral)
+- [ ] **S1-005 Marsh Scouting** (cost 1, action, Bog)
+  - Draw 3 cards.
+- [ ] **S1-006 Glow Siege** (cost 2, action, Glow)
+  - Deal 4 damage to the enemy hero. Summon a 1/2 Button for each Doctor unit in play (up to 3).
+- [ ] **S1-007 Morel Scholar – Never Backs Down** (cost 4, 4 power · 4 health, Frost)
+  - Whenever this unit attacks, you may discard a card. If you do, another chosen unit of yours gets +1 power.
+- [ ] **S1-008 Smoulder Insight** (cost 1, action, Ember)
+  - Draw 3 cards. Deal 2 damage to the enemy hero.
+- [ ] **S1-009 Button Doctor – Showing Off** (cost 7, 5 power · 9 health, Glow)
+  - Whenever you summon a token, your other units get +4 power this turn.
+- [ ] **S1-010 Chanterelle Knight – Unflappable** (cost 1, 1 power · 1 health, Neutral)
+  - While this unit is defending, it gets +1 health.
+- [ ] **S1-011 Lichen Thump** (cost 2, action, Moss)
+  - Deal 7 damage to chosen enemy unit.
+- [ ] **S1-012 Enoki Forager – Thick Stalk** (cost 1, 2 power · 1 health, Meadow)
+  - While this unit is attacking, it gets +1 power.
+- [ ] **S1-013 Mire Pelting** (cost 3, action, Bog)
+  - Deal 7 damage to chosen enemy unit. If it was defeated, draw 2 cards.
+- [ ] **S1-014 Turkey-tail Knight – Fencing Champion** (cost 5, 5 power · 2 health, Duelist +3, Neutral)
+- [ ] **S1-015 Fly-agaric Forager – Stubborn Streak** (cost 7, 6 power · 9 health, Frost)
+  - While this unit is defending, it gets +4 health.
+- [ ] **S1-016 Fly-agaric Baker – Quick Jab** (cost 3, 3 power · 2 health, Duelist +1, Neutral)
+- [ ] **S1-017 Enoki Doctor – Rises to the Occasion** (cost 1, 2 power · 1 health, Glow)
+  - While this unit is attacking, it gets +1 power for each Doctor unit in play (up to +3).
+- [ ] **S1-018 Rime Pelting** (cost 1, action, Frost)
+  - Deal 4 damage to chosen enemy unit. If it was defeated, heal your hero for 3.
+- [ ] **S1-019 Marsh Barrage** (cost 1, action, Bog)
+  - Deal 2 damage to a random enemy unit. If it was defeated, draw a card for each of your units with Charge (up to 5).
+- [ ] **S1-020 Lion's-mane Baker – Weekend Helper** (cost 4, 4 power · 4 health, Neutral)
+- [ ] **S1-021 Enoki Baker – First Out the Door** (cost 8, 9 power · 6 health, Charge, Neutral)
+- [ ] **S1-022 Inkcap Baker – Plus Ones** (cost 7, 6 power · 7 health, Moss)
+  - Whenever another of your units is defeated, you may discard a card. If you do, summon a 1/5 Baker Sporeling with Guard.
+- [ ] **S1-023 Cinder Letters** (cost 2, action, Ember)
+  - Draw 3 cards. Deal 5 damage to the enemy hero.
+- [ ] **S1-024 Inkcap Forager – Weathered** (cost 2, 1 power · 1 health, Armor +1, Neutral)
+- [ ] **S1-025 Turkey-tail Miner – Now You See Me** (cost 4, 4 power · 2 health, Elusive, Neutral)
+- [ ] **S1-026 Truffle Doctor – Fights Dirty** (cost 3, 3 power · 4 health, Meadow)
+  - While this unit is attacking, it gets +1 power.
+- [ ] **S1-027 Fern Volley** (cost 1, action, Moss)
+  - Deal 3 damage to chosen enemy unit. If it was defeated, heal your hero for 4.
+- [ ] **S1-028 Button Knight – Stubborn Streak** (cost 4, 2 power · 7 health, Frost)
+  - While this unit is attacking, it gets +1 power for each Knight unit in play (up to +3).
+- [ ] **S1-029 Enoki Forager – Head First** (cost 3, 3 power · 3 health, Meadow)
+  - Whenever this unit attacks, if one of your units was defeated this turn, this unit gets +1 power and +1 health.
+- [ ] **S1-030 Morel Forager – Stretching Out** (cost 5, 7 power · 3 health, Glow)
+  - Whenever you summon a token, chosen enemy unit gets −1 power this turn for each of your Forager units (up to 5).
+- [ ] **S1-031 Bog Ambush** (cost 1, action, Bog)
+  - Deal 5 damage split at random among enemy units.
+- [ ] **S1-032 Morel Baker – Late for Work** (cost 4, 6 power · 1 health, Charge, Neutral)
+- [ ] **S1-033 Puffball Miner – Rains on Parades** (cost 5, 7 power · 3 health, Ember)
+  - At the end of each turn, deal 2 damage to the enemy hero.
+- [ ] **S1-034 Hayfield Spore Burst** (cost 2, action, Meadow)
+  - Summon two 1/2 Sprouts.
+- [ ] **S1-035 Fly-agaric Baker – Battle Scarred** (cost 9, 6 power · 12 health, Moss)
+  - Whenever this unit takes damage and survives, remove 4 damage from your other units.
+- [ ] **S1-036 Turkey-tail Miner – Captain of the Crew** (cost 2, 1 power · 1 health, Duelist +3, Glow)
+  - Your other Miner units get +1 power.
+- [ ] **S1-037 Smoulder Barrage** (cost 1, action, Ember)
+  - Deal 7 damage to chosen enemy unit with cost 2 or less. If it was defeated, summon a 2/1 Gill Grub.
+- [ ] **S1-038 Truffle Baker – Pumped Up** (cost 1, 1 power · 1 health, Frost)
+  - When this unit is defeated, you may discard a card. If you do, another chosen damaged unit of yours gets +1 power this turn.
+- [ ] **S1-039 Honey Miner – Note Taker** (cost 3, 1 power · 1 health, Elusive, Bog)
+  - At the end of your turn, choose one: • Draw a card for each card you drew this turn (up to 4). • Deal 1 damage to chosen enemy unit.
+- [ ] **S1-040 Clover Feeding** (cost 1, action, Meadow)
+  - A chosen unit of yours gets +2 power and +2 health.
+- [ ] **S1-041 Inkcap Forager – Flexing** (cost 8, 6 power · 10 health, Glow)
+  - After this unit attacks, if it survives, you may deal 3 damage to your hero. If you do, a random other unit of yours gets +5 power this turn.
+- [ ] **S1-042 Oyster Baker – Lingering Gloom** (cost 4, 2 power · 6 health, Neutral)
+  - All damaged enemy units get −1 power.
+- [ ] **S1-043 Snowcap Knight – Stands Tall** (cost 3, 4 power · 3 health, Ember)
+  - While this unit is attacking, it gets +1 power for each of your Knight units (up to +4).
+- [ ] **S1-044 Waxcap Knight – Thick Stalk** (cost 10, 9 power · 12 health, Bog)
+  - While this unit is attacking, it gets +4 power.
+- [ ] **S1-045 Snowdrift Volley** (cost 1, action, Frost)
+  - Deal 2 damage to a random enemy unit. If it was defeated, draw 3 cards.
+- [ ] **S1-046 Lion's-mane Doctor – Fights Dirty** (cost 2, 3 power · 2 health, Moss)
+  - While this unit is attacking, it gets +1 power for each of your Doctor units (up to +3).
+- [ ] **S1-047 Fly-agaric Forager – Hard to Pin Down** (cost 2, 3 power · 1 health, Neutral)
+  - While you have 2 or more other Scholar units in play, this unit has Duelist +2.
+- [ ] **S1-048 Puffball Baker – Old Habits** (cost 1, 1 power · 2 health, Frost)
+  - While this unit is damaged, it has Duelist +1.
+- [ ] **S1-049 Honey Miner – Rough and Tumble** (cost 2, 1 power · 1 health, Duelist +2, Bog)
+  - Whenever an enemy unit is defeated, deal 1 damage to a random enemy unit with cost 3 or less. If it was defeated, draw 2 cards.
+- [ ] **S1-050 Honey Knight – Tin Hat** (cost 4, 2 power · 1 health, Armor +2, Guard, Neutral)
+- [ ] **S1-051 Button Forager – Morning Rounds** (cost 7, 5 power · 5 health, Moss)
+  - At the start of your turn, deal 5 damage to chosen enemy unit. If it was defeated, heal your hero for 6.
+- [ ] **S1-052 Fly-agaric Scholar – Haggler** (cost 2, 2 power · 3 health, Meadow)
+  - Scholar cards you play cost 1 less.
+- [ ] **S1-053 Portobello Doctor – Wanderer** (cost 9, 9 power · 9 health, Neutral)
+- [ ] **S1-054 Ghost Scholar – Follows Orders** (cost 10, 12 power · 8 health, Ember)
+  - Whenever you play an action, a random other unit of yours gains Duelist +2 this turn.
+- [ ] **S1-055 Inkcap Forager – Mean Streak** (cost 5, 7 power · 4 health, Glow)
+  - While this unit is defending, it gets +1 health for each of your Forager units (up to +5).
+- [ ] **S1-056 Portobello Miner – Here to Help** (cost 5, 5 power · 3 health, Frost)
+  - When you play this unit, if you have 2 or more other Miner units in play, deal 2 damage to all enemy units.
+- [ ] **S1-057 Chanterelle Miner – Just Sprouted** (cost 5, 2 power · 8 health, Bog)
+  - When you play this unit, heal your hero for 3.
+- [ ] **S1-058 Waxcap Forager – In a Hurry** (cost 5, 3 power · 3 health, Charge, Duelist +3, Neutral)
+- [ ] **S1-059 Porcini Doctor – Big Day** (cost 1, 1 power · 1 health, Moss)
+  - When you play this unit, another chosen damaged unit of yours gets +2 power this turn.
+- [ ] **S1-060 Cinder Pelting** (cost 1, action, Ember)
+  - Deal 7 damage to chosen damaged enemy unit. If it was defeated, draw 3 cards.
+- [ ] **S1-061 Porcini Scholar – Holds the Line** (cost 5, 2 power · 7 health, Guard, Neutral)
+- [ ] **S1-062 Firefly Almanac** (cost 2, action, Glow)
+  - Draw 5 cards.
+- [ ] **S1-063 Truffle Forager – Grits Its Gills** (cost 3, 3 power · 2 health, Guard, Meadow)
+  - Whenever this unit takes damage and survives, summon a 1/1 Forager Puffling with Charge for each of your Forager units (up to 2).
+- [ ] **S1-064 Ember Scouting** (cost 3, action, Ember)
+  - Draw a card for each card you drew this turn (up to 4). Summon two 2/1 Toadstool Tots.
+- [ ] **S1-065 Snowdrift Sting** (cost 3, action, Frost)
+  - Deal 7 damage to chosen enemy unit. If it was defeated, draw a card for each enemy unit defeated this turn (up to 5).
+- [ ] **S1-066 Button Forager – First into the Fray** (cost 6, 4 power · 6 health, Charge, Glow)
+  - Whenever this unit attacks, summon a 2/2 Sporeling.
+- [ ] **S1-067 Bog Pummel** (cost 1, action, Bog)
+  - Deal 5 damage to chosen enemy unit with cost 2 or less. If it was defeated, draw a card for each card you drew this turn (up to 4).
+- [ ] **S1-068 Shiitake Scholar – New in Town** (cost 3, 3 power · 3 health, Moss)
+  - When you play this unit, you may discard a card. If you do, heal your hero for 3.
+- [ ] **S1-069 Oyster Scholar – Second Post** (cost 2, 2 power · 1 health, Neutral)
+  - Whenever you draw a card, a random enemy unit gets −1 power this turn.
+- [ ] **S1-070 Morel Scholar – Group Leader** (cost 1, 1 power · 1 health, Meadow)
+  - Whenever you summon a token, gain an empty mana crystal.
+- [ ] **S1-071 Waxcap Baker – Steady Under Pressure** (cost 5, 4 power · 7 health, Frost)
+  - While this unit is attacking, it gets +1 power for each Baker unit in play (up to +4).
+- [ ] **S1-072 Oyster Doctor – Sour Grapes** (cost 2, 2 power · 1 health, Charge, Glow)
+  - After this unit attacks, if it survives, deal 1 damage to the enemy hero.
+- [ ] **S1-073 Portobello Doctor – In a Hurry** (cost 4, 4 power · 3 health, Charge, Neutral)
+- [ ] **S1-074 Mire Thump** (cost 2, action, Bog)
+  - Deal 5 damage to a random enemy unit. If it was defeated, draw 2 cards.
+- [ ] **S1-075 Button Scholar – Old Habits** (cost 5, 6 power · 5 health, Moss)
+  - While this unit is damaged, it has Guard.
+- [ ] **S1-076 Honey Doctor – Thorn in the Side** (cost 5, 1 power · 2 health, Guard, Neutral)
+  - After this unit attacks, if it survives, deal 5 damage to chosen enemy unit. If it was defeated, draw a card for each card you drew this turn (up to 3).
+- [ ] **S1-077 Inkcap Scholar – Quick Jab** (cost 5, 6 power · 1 health, Duelist +1, Elusive, Neutral)
+- [ ] **S1-078 Lion's-mane Baker – Turning Up** (cost 1, 1 power · 1 health, Ember)
+  - When you play this unit, choose one: • Deal 1 damage to the enemy hero. • Draw a card.
+- [ ] **S1-079 Meadow Harvest** (cost 2, action, Meadow)
+  - Gain an empty mana crystal. Summon a 2/1 Cap Kid for each of your Scholar units (up to 3).
+- [ ] **S1-080 Cinder Gathering** (cost 2, action, Ember)
+  - Summon two 2/1 Cap Kids.
+- [ ] **S1-081 Fern Thump** (cost 3, action, Moss)
+  - Deal 1 damage to a random enemy unit for each of your damaged units (up to 5). If it was defeated, summon two 2/1 Spore Clouds with Armor +1.
+- [ ] **S1-082 Chanterelle Baker – Stands Guard** (cost 5, 3 power · 6 health, Guard, Neutral)
+- [ ] **S1-083 Bog Mildew** (cost 1, action, Bog)
+  - A random enemy unit loses 3 health.
+- [ ] **S1-084 Fly-agaric Knight – Bramble Brawler** (cost 2, 1 power · 1 health, Frost)
+  - At the start of your turn, deal 4 damage to chosen enemy unit.
+- [ ] **S1-085 Waxcap Doctor – Sturdy Cap** (cost 1, 1 power · 1 health, Meadow)
+  - When you play this unit, your other units get +1 power and +1 health.
+- [ ] **S1-086 Starlit Siege** (cost 2, action, Glow)
+  - Deal 2 damage to the enemy hero. Draw 4 cards.
+- [ ] **S1-087 Lion's-mane Baker – Root Network** (cost 2, 1 power · 2 health, Neutral)
+  - Whenever you play an action, gain an empty mana crystal.
+- [ ] **S1-088 Fly-agaric Baker – Brawler** (cost 2, 1 power · 1 health, Duelist +2, Neutral)
+- [ ] **S1-089 Waxcap Scholar – Iron Stalk** (cost 3, 2 power · 2 health, Armor +1, Neutral)
+- [ ] **S1-090 Button Forager – Big Brother** (cost 2, 1 power · 2 health, Guard, Neutral)
+- [ ] **S1-091 Inkcap Doctor – Dew Collector** (cost 4, 1 power · 4 health, Neutral)
+  - At the start of your turn, deal 3 damage to chosen enemy unit. If it was defeated, heal your hero for 3.
+- [ ] **S1-092 Waxcap Knight – Camouflaged** (cost 6, 2 power · 8 health, Elusive, Neutral)
+- [ ] **S1-093 Button Miner – Moonlit Rounds** (cost 2, 1 power · 2 health, Neutral)
+  - At the end of your turn, if your hero has less health than the enemy hero, deal 2 damage split at random among enemy units.
+- [ ] **S1-094 Porcini Baker – Sharp Elbows** (cost 8, 6 power · 7 health, Duelist +2, Guard, Neutral)
+- [ ] **S1-095 Snowcap Scholar – Captain of the Crew** (cost 4, 4 power · 5 health, Moss)
+  - Your other Scholar units get +1 power.
+- [ ] **S1-096 Chanterelle Doctor – Knows a Thing** (cost 3, 4 power · 2 health, Ember)
+  - Whenever you play an action, choose one: • Draw a card. • Deal 2 damage to the enemy hero.
+- [ ] **S1-097 Porcini Miner – Harvest Moon** (cost 4, 6 power · 2 health, Meadow)
+  - Whenever this unit takes damage and survives, if one of your units was defeated this turn, gain an empty mana crystal.
+- [ ] **S1-098 Chanterelle Baker – Stands Tall** (cost 6, 8 power · 5 health, Frost)
+  - While this unit is attacking, it gets +2 power.
+- [ ] **S1-099 Shiitake Miner – Behind You** (cost 3, 3 power · 1 health, Elusive, Neutral)
+- [ ] **S1-100 Murk Barrage** (cost 1, action, Bog)
+  - Deal 2 damage to all enemy units.
+- [ ] **S1-101 Portobello Forager – Tin Hat** (cost 3, 1 power · 1 health, Armor +2, Neutral)
+- [ ] **S1-102 Portobello Doctor – Stubborn Streak** (cost 6, 8 power · 5 health, Glow)
+  - While this unit is defending, it gets +3 health.
+- [ ] **S1-103 Bog Rot** (cost 2, action, Bog)
+  - Chosen enemy unit loses 3 health. Draw 2 cards.
+- [ ] **S1-104 Porcini Baker – Warm Blanket** (cost 1, 1 power · 1 health, Moss)
+  - Whenever an enemy unit is defeated, heal your hero for 2.
+- [ ] **S1-105 Ember Letters** (cost 2, action, Ember)
+  - Choose one: • Draw 4 cards. • A random enemy unit loses 2 power and 2 health.
+- [ ] **S1-106 Portobello Baker – Sunny Disposition** (cost 3, 1 power · 1 health, Armor +2, Frost)
+  - Whenever another of your Baker units gets a lasting bonus, deal 1 damage to chosen enemy unit. If it was defeated, heal your hero for 3.
+- [ ] **S1-107 Honey Doctor – Ring Fighter** (cost 5, 4 power · 4 health, Duelist +2, Neutral)
+- [ ] **S1-108 Inkcap Knight – Past Its Best** (cost 3, 3 power · 5 health, Meadow)
+  - Whenever this unit attacks, this unit loses 1 health.
+- [ ] **S1-109 Button Miner – Hard Cap** (cost 1, 1 power · 2 health, Glow)
+  - While this unit is attacking, it gets +1 power for each of your Miner units (up to +4).
+- [ ] **S1-110 Turkey-tail Knight – Weathered** (cost 3, 1 power · 3 health, Armor +1, Neutral)
+- [ ] **S1-111 Snowcap Doctor – Burning the Midnight Oil** (cost 2, 2 power · 1 health, Glow)
+  - At the end of your turn, summon a 2/1 Sporeling.
+- [ ] **S1-112 Ghost Baker – Den Mother** (cost 3, 2 power · 2 health, Armor +1, Moss)
+  - Whenever you summon a token, you may discard a card. If you do, this unit gets +2 health.
+- [ ] **S1-113 Turkey-tail Forager – Bad Review** (cost 3, 1 power · 3 health, Charge, Neutral)
+  - Whenever another of your Forager units is defeated, deal 1 damage to the enemy hero.
+- [ ] **S1-114 Honey Knight – In a Hurry** (cost 6, 9 power · 2 health, Charge, Neutral)
+- [ ] **S1-115 Ember Volley** (cost 3, action, Ember)
+  - Deal 7 damage to chosen enemy unit. If it was defeated, draw 4 cards.
+- [ ] **S1-116 Button Knight – Pours Cold Water** (cost 3, 4 power · 3 health, Bog)
+  - All damaged enemy units get −1 power.
+- [ ] **S1-117 Truffle Forager – Workshop Owner** (cost 5, 6 power · 4 health, Meadow)
+  - Your other units get +1 power.
+- [ ] **S1-118 Snowcap Forager – Shield Wall** (cost 3, 1 power · 4 health, Guard, Neutral)
+- [ ] **S1-119 Icicle Ambush** (cost 1, action, Frost)
+  - Deal 3 damage to chosen enemy unit.
+- [ ] **S1-120 Waxcap Baker – Workshop Owner** (cost 3, 4 power · 3 health, Moss)
+  - Your other Baker units get +1 power.
+- [ ] **S1-121 Waxcap Scholar – Mates' Rates** (cost 2, 2 power · 2 health, Duelist +1, Meadow)
+  - Forager cards you play cost 1 less.
+- [ ] **S1-122 Shiitake Miner – Rewinding** (cost 9, 6 power · 11 health, Bog)
+  - Whenever this unit attacks, return all enemy units with cost 3 or less to their owners’ hands.
+- [ ] **S1-123 Enoki Forager – Here to Help** (cost 2, 1 power · 1 health, Glow)
+  - When you play this unit, choose one: • Summon two 1/1 Cap Kids. • Summon a 1/2 Forager Button for each Forager unit in play (up to 3).
+- [ ] **S1-124 Ember Almanac** (cost 1, action, Ember)
+  - Draw 4 cards.
+- [ ] **S1-125 Waxcap Knight – Never Backs Down** (cost 8, 5 power · 10 health, Guard, Frost)
+  - Whenever this unit attacks, heal your hero for 5.
+- [ ] **S1-126 Smoulder Pummel** (cost 2, action, Ember)
+  - Deal 1 damage to chosen enemy unit for each damaged enemy unit (up to 4). If it was defeated, summon a 3/4 Mycelium Mite.
+- [ ] **S1-127 Portobello Baker – Fights Dirty** (cost 6, 7 power · 6 health, Bog)
+  - While this unit is attacking, it gets +2 power.
+- [ ] **S1-128 Truffle Doctor – Bigger Than Looks** (cost 2, 1 power · 1 health, Duelist +3, Glow)
+  - While this unit is attacking, it gets +1 power for each Miner unit in play (up to +4).
+- [ ] **S1-129 Lion's-mane Scholar – Grieving Friend** (cost 6, 5 power · 7 health, Moss)
+  - Whenever another of your Knight units is defeated, this unit gets +2 power and +2 health.
+- [ ] **S1-130 Button Knight – Heavy Handed** (cost 3, 3 power · 1 health, Guard, Frost)
+  - At the end of your turn, deal 1 damage to a random enemy unit for each unit defeated this turn (up to 3). If it was defeated, heal your hero for 2.
+- [ ] **S1-131 Honey Miner – Sword Hand** (cost 8, 7 power · 8 health, Duelist +1, Neutral)
+- [ ] **S1-132 Waxcap Doctor – Steady Under Pressure** (cost 5, 3 power · 8 health, Meadow)
+  - While this unit is attacking, it gets +1 power for each of your Doctor units (up to +5).
+- [ ] **S1-133 Button Baker – Captain of the Crew** (cost 2, 2 power · 1 health, Neutral)
+  - Your other units get +1 health.
+- [ ] **S1-134 Rime Gossip** (cost 1, action, Frost)
+  - Draw 2 cards. Your opponent discards 3 cards at random.
+- [ ] **S1-135 Fly-agaric Baker – Night and Day** (cost 8, 10 power · 6 health, Glow)
+  - At the end of each turn, if 2 or more units were defeated this turn, deal 4 damage to the enemy hero.
+- [ ] **S1-136 Waxcap Scholar – Tin Hat** (cost 8, 3 power · 11 health, Armor +1, Neutral)
+- [ ] **S1-137 Ghost Forager – Battle Scarred** (cost 4, 5 power · 4 health, Moss)
+  - While this unit is damaged, it has Duelist +2.
+- [ ] **S1-138 Lion's-mane Scholar – Inspiring Boss** (cost 4, 1 power · 2 health, Armor +2, Meadow)
+  - Your other units get +1 power and +1 health.
+- [ ] **S1-139 Ghost Scholar – Rises to the Occasion** (cost 4, 2 power · 5 health, Elusive, Ember)
+  - While this unit is attacking, it gets +1 power.
+- [ ] **S1-140 Marsh Almanac** (cost 2, action, Bog)
+  - Choose one: • Draw 5 cards. • Draw a card for each card you drew this turn (up to 5).
+- [ ] **S1-141 Morel Forager – Off Like a Shot** (cost 3, 3 power · 2 health, Charge, Neutral)
+- [ ] **S1-142 Bog Sting** (cost 1, action, Bog)
+  - Deal 4 damage to a random enemy unit. If it was defeated, heal your hero for 3.
+- [ ] **S1-143 Glow Gathering** (cost 3, action, Glow)
+  - Summon two 2/2 Gill Grubs.
+- [ ] **S1-144 Enoki Doctor – Old Hand** (cost 3, 1 power · 1 health, Armor +2, Neutral)
+  - Your other Knight units get +1 health.
+- [ ] **S1-145 Inkcap Baker – No Time to Lose** (cost 2, 2 power · 1 health, Charge, Neutral)
+- [ ] **S1-146 Chanterelle Knight – Picks Fights** (cost 5, 6 power · 3 health, Duelist +1, Neutral)
+- [ ] **S1-147 Shiitake Miner – Under the Leaves** (cost 2, 1 power · 1 health, Elusive, Neutral)
+- [ ] **S1-148 Puffball Scholar – Odd Job** (cost 5, 5 power · 5 health, Neutral)
+- [ ] **S1-149 Ghost Baker – Foreman** (cost 2, 2 power · 3 health, Moss)
+  - Your other Baker units get +1 health.
+- [ ] **S1-150 Frost Barrage** (cost 1, action, Frost)
+  - Deal 1 damage to chosen enemy unit for each of your damaged units (up to 5). If it was defeated, heal your hero for 6.
+- [ ] **S1-151 Bonfire Almanac** (cost 1, action, Ember)
+  - Choose one: • Draw 3 cards. • Draw a card for each card in your hand (up to 4).
+- [ ] **S1-152 Snowcap Scholar – Head of the Guild** (cost 3, 2 power · 1 health, Armor +1, Meadow)
+  - Your other units get +1 power and +1 health.
+- [ ] **S1-153 Snowcap Baker – Weathered** (cost 4, 1 power · 3 health, Armor +2, Neutral)
+- [ ] **S1-154 Enoki Doctor – Cast Iron** (cost 7, 4 power · 6 health, Armor +2, Neutral)
+- [ ] **S1-155 Fern Nurture** (cost 1, action, Moss)
+  - Your units get +2 power.
+- [ ] **S1-156 Chanterelle Baker – Bigger Than Looks** (cost 4, 5 power · 4 health, Bog)
+  - While this unit is attacking, it gets +1 power for each Baker unit in play (up to +3).
+- [ ] **S1-157 Turkey-tail Forager – Inspiring Boss** (cost 4, 6 power · 2 health, Meadow)
+  - Your other units get +1 power.
+- [ ] **S1-158 Oyster Forager – No Detours** (cost 2, 2 power · 1 health, Neutral)
+  - Whenever this unit attacks the enemy hero, return a random enemy unit to its owner’s hand.
+- [ ] **S1-159 Puffball Scholar – Trainee** (cost 2, 1 power · 3 health, Neutral)
+- [ ] **S1-160 Inkcap Doctor – Battle Scarred** (cost 2, 3 power · 2 health, Glow)
+  - While this unit is damaged, it has Duelist +2.
+- [ ] **S1-161 Snowdrift Blight** (cost 2, action, Frost)
+  - Chosen enemy unit loses 3 power.
+- [ ] **S1-162 Cinder Insight** (cost 1, action, Ember)
+  - Draw 3 cards. Deal 2 damage to the enemy hero.
+- [ ] **S1-163 Icicle Sting** (cost 1, action, Frost)
+  - Deal 2 damage to all enemy units.
+- [ ] **S1-164 Bonfire Ambush** (cost 1, action, Ember)
+  - Deal 2 damage to a random enemy unit. If it was defeated, draw 5 cards.
+- [ ] **S1-165 Starlit Spore Burst** (cost 3, action, Glow)
+  - Summon two 1/2 Sprouts with Duelist +1.
+- [ ] **S1-166 Ghost Scholar – Wanderer** (cost 10, 9 power · 11 health, Neutral)
+- [ ] **S1-167 Waxcap Baker – Unflappable** (cost 2, 1 power · 3 health, Guard, Moss)
+  - While this unit is attacking, it gets +1 power for each of your Baker units (up to +4).
+- [ ] **S1-168 Murk Volley** (cost 1, action, Bog)
+  - Deal 4 damage split at random among enemy units.
+- [ ] **S1-169 Oyster Scholar – Big Brother** (cost 4, 3 power · 4 health, Guard, Neutral)
+- [ ] **S1-170 Oyster Doctor – In the Fog** (cost 6, 7 power · 3 health, Elusive, Neutral)
+- [ ] **S1-171 Lion's-mane Knight – Padded Coat** (cost 3, 3 power · 1 health, Armor +1, Neutral)
+- [ ] **S1-172 Snowcap Doctor – Fencing Champion** (cost 8, 9 power · 4 health, Duelist +3, Neutral)
+- [ ] **S1-173 Oyster Doctor – Coupon Clipper** (cost 1, 1 power · 1 health, Duelist +1, Meadow)
+  - Doctor cards you play cost 1 less.
+- [ ] **S1-174 Turkey-tail Scholar – Padded Coat** (cost 4, 2 power · 2 health, Armor +2, Neutral)
+- [ ] **S1-175 Snowcap Baker – Lends a Hand** (cost 2, 1 power · 3 health, Moss)
+  - At the start of your turn, a random other unit of yours gains Duelist +2 this turn.
+- [ ] **S1-176 Puffball Baker – Shared Harvest** (cost 6, 5 power · 7 health, Frost)
+  - Whenever another of your units gets a lasting bonus, deal 4 damage to a random enemy unit with cost 3 or less.
+- [ ] **S1-177 Mire Insight** (cost 2, action, Bog)
+  - Draw 5 cards.
+- [ ] **S1-178 Lantern Spore Burst** (cost 2, action, Glow)
+  - Summon a 3/2 Cap Kid. Deal 4 damage to the enemy hero.
+- [ ] **S1-179 Truffle Scholar – Rush Job** (cost 5, 5 power · 4 health, Charge, Neutral)
+- [ ] **S1-180 Cinder Barrage** (cost 2, action, Ember)
+  - Deal 7 damage split at random among enemy units.
+- [ ] **S1-181 Fly-agaric Scholar – Rolling Up Sleeves** (cost 3, 1 power · 1 health, Armor +2, Meadow)
+  - Whenever this unit attacks, if you have 2 or more other Scholar units in play, gain an empty mana crystal.
+- [ ] **S1-182 Button Miner – Back to the Soil** (cost 6, 2 power · 7 health, Duelist +2, Bog)
+  - When this unit is defeated, draw 2 cards.
+- [ ] **S1-183 Inkcap Doctor – Hard to Pin Down** (cost 9, 12 power · 7 health, Glow)
+  - While you have 2 or more other Forager units in play, this unit has Duelist +2.
+- [ ] **S1-184 Inkcap Scholar – First Light** (cost 5, 7 power · 4 health, Charge, Ember)
+  - At the start of your turn, this unit loses 1 health.
+- [ ] **S1-185 Morel Scholar – Walks It Off** (cost 3, 1 power · 1 health, Armor +1, Meadow)
+  - After this unit attacks, if it survives, summon two 1/1 Mycelium Mites with Charge.
+- [ ] **S1-186 Oyster Baker – Captain of the Crew** (cost 3, 1 power · 2 health, Duelist +3, Moss)
+  - Your other units get +1 power.
+- [ ] **S1-187 Snowdrift Mildew** (cost 2, action, Frost)
+  - All enemy units lose 2 power.
+- [ ] **S1-188 Enoki Knight – Bramble Brawler** (cost 5, 1 power · 1 health, Bog)
+  - When you play this unit, deal 6 damage to chosen enemy unit. If it was defeated, draw 2 cards.
+- [ ] **S1-189 Puffball Knight – Puffed Up** (cost 4, 5 power · 3 health, Frost)
+  - Whenever an enemy unit is defeated, you may discard a card. If you do, this unit gets +1 power this turn.
+- [ ] **S1-190 Morel Knight – Off Like a Shot** (cost 2, 1 power · 2 health, Charge, Neutral)
+- [ ] **S1-191 Clover Nurture** (cost 4, action, Meadow)
+  - Your units get +2 health. Summon a 3/4 Gill Grub.
+- [ ] **S1-192 Bonfire Forecast** (cost 1, action, Ember)
+  - Draw 4 cards.
+- [ ] **S1-193 Ghost Forager – Gatecrasher** (cost 2, 3 power · 1 health, Glow)
+  - Whenever this unit attacks the enemy hero, your other units get +2 power.
+- [ ] **S1-194 Porcini Baker – After Hours** (cost 3, 1 power · 1 health, Armor +2, Moss)
+  - At the end of your turn, a random enemy unit with cost 4 or less gets −1 power until the start of your next turn.
+- [ ] **S1-195 Frost Pummel** (cost 1, action, Frost)
+  - Deal 4 damage to chosen enemy unit. If it was defeated, heal your hero for 1 for each of your units with Guard (up to 5).
+- [ ] **S1-196 Button Baker – Tough Skin** (cost 4, 3 power · 1 health, Armor +2, Neutral)
+- [ ] **S1-197 Cinder Bloom** (cost 1, action, Ember)
+  - A chosen unit of yours gets +1 power this turn for each of your units with Duelist (up to 5). Draw 4 cards.
+- [ ] **S1-198 Starlit Muster** (cost 3, action, Glow)
+  - Summon two 2/1 Fruiting Buds. Deal 2 damage to the enemy hero.
+- [ ] **S1-199 Enoki Miner – Party of Many** (cost 5, 1 power · 1 health, Duelist +3, Meadow)
+  - At the end of each turn, summon a 3/3 Cap Kid.
+- [ ] **S1-200 Turkey-tail Knight – Holds the Line** (cost 7, 4 power · 9 health, Guard, Neutral)
+- [ ] **S1-201 Turkey-tail Scholar – Mean Streak** (cost 2, 2 power · 3 health, Moss)
+  - While this unit is attacking, it gets +1 power.
+- [ ] **S1-202 Portobello Doctor – Rubs Salt In** (cost 5, 2 power · 9 health, Bog)
+  - All damaged enemy units get −1 power.
+- [ ] **S1-203 Oyster Knight – Seasoned Pro** (cost 7, 5 power · 10 health, Frost)
+  - While this unit is damaged, it has Guard.
+- [ ] **S1-204 Ghost Knight – Plated** (cost 6, 4 power · 6 health, Armor +1, Neutral)
+- [ ] **S1-205 Chanterelle Baker – Garden Club** (cost 4, 4 power · 3 health, Guard, Moss)
+  - Whenever another of your units gets a lasting bonus, another chosen Baker unit of yours gets +1 power this turn.
+- [ ] **S1-206 Fly-agaric Doctor – Odd Job** (cost 3, 3 power · 3 health, Neutral)
+- [ ] **S1-207 Chanterelle Forager – Crowd Pleaser** (cost 4, 2 power · 6 health, Meadow)
+  - Whenever another of your units gets a lasting bonus, summon a 1/1 Forager Toadstool Tot.
+- [ ] **S1-208 Cinder Gossip** (cost 2, action, Ember)
+  - Draw 5 cards. Deal 5 damage to the enemy hero.
+- [ ] **S1-209 Marsh Pummel** (cost 2, action, Bog)
+  - Deal 7 damage to chosen enemy unit with cost 3 or less. Draw 2 cards.
+- [ ] **S1-210 Shiitake Miner – Thick Stalk** (cost 3, 1 power · 5 health, Charge, Glow)
+  - While this unit is attacking, it gets +1 power for each of your Miner units (up to +4).
+- [ ] **S1-211 Inkcap Forager – Growth Spurt** (cost 5, 6 power · 4 health, Glow)
+  - Whenever this unit attacks the enemy hero, your other units get +3 power this turn.
+- [ ] **S1-212 Puffball Miner – Bigger Than Looks** (cost 4, 4 power · 5 health, Bog)
+  - While this unit is attacking, it gets +1 power.
+- [ ] **S1-213 Ember Gathering** (cost 3, action, Ember)
+  - Summon a 6/1 Puffling. Draw 2 cards.
+- [ ] **S1-214 Puffball Baker – Spills the Beans** (cost 2, 1 power · 1 health, Frost)
+  - Whenever an enemy unit is defeated, your opponent discards a card at random.
+- [ ] **S1-215 Inkcap Knight – Hide and Seek** (cost 5, 3 power · 5 health, Elusive, Neutral)
+- [ ] **S1-216 Snowcap Baker – Thick Stalk** (cost 8, 5 power · 11 health, Moss)
+  - At the start of your turn, if an enemy unit was defeated this turn, this unit gets +4 power and +4 health.
+- [ ] **S1-217 Truffle Scholar – Two for One** (cost 4, 5 power · 4 health, Meadow)
+  - Scholar cards you play cost 1 less.
+- [ ] **S1-218 Bog Pelting** (cost 2, action, Bog)
+  - Deal 6 damage to a random enemy unit. If it was defeated, draw 2 cards.
+- [ ] **S1-219 Inkcap Miner – Brawler** (cost 3, 3 power · 1 health, Duelist +2, Neutral)
+- [ ] **S1-220 Fly-agaric Forager – Flexing** (cost 8, 7 power · 9 health, Ember)
+  - After this unit attacks, if it survives, you may deal 3 damage to your hero. If you do, a random other Miner unit of yours gets +3 power this turn.
+- [ ] **S1-221 Inkcap Baker – Doorstop** (cost 3, 2 power · 3 health, Guard, Neutral)
+- [ ] **S1-222 Honey Scholar – Bigger Than Looks** (cost 2, 2 power · 3 health, Moss)
+  - While this unit is attacking, it gets +2 power.
+- [ ] **S1-223 Chanterelle Knight – Rumour Mill** (cost 7, 7 power · 7 health, Frost)
+  - Whenever another of your Knight units gets a lasting bonus, you may discard a card. If you do, draw 3 cards.
+- [ ] **S1-224 Fly-agaric Doctor – Shop Keeper** (cost 2, 1 power · 1 health, Duelist +3, Meadow)
+  - Doctor cards you play cost 1 less.
+- [ ] **S1-225 Shiitake Doctor – Full Speed** (cost 5, 4 power · 5 health, Charge, Neutral)
+- [ ] **S1-226 Lion's-mane Forager – New in Town** (cost 2, 2 power · 2 health, Glow)
+  - When you play this unit, another chosen Baker unit of yours gets +1 power this turn.
+- [ ] **S1-227 Shiitake Doctor – Late for Work** (cost 6, 6 power · 4 health, Charge, Duelist +1, Neutral)
+- [ ] **S1-228 Shiitake Miner – Thick Skin** (cost 4, 3 power · 6 health, Bog)
+  - While this unit is damaged, it has Armor +1.
+- [ ] **S1-229 Chanterelle Baker – Bouncer** (cost 2, 2 power · 1 health, Guard, Neutral)
+- [ ] **S1-230 Fly-agaric Scholar – Padded Coat** (cost 8, 7 power · 7 health, Armor +1, Neutral)
+- [ ] **S1-231 Enoki Miner – Spoiling for a Duel** (cost 9, 8 power · 9 health, Duelist +1, Neutral)
+- [ ] **S1-232 Honey Knight – Retired (Mostly)** (cost 6, 5 power · 7 health, Neutral)
+- [ ] **S1-233 Ghost Doctor – Plus Ones** (cost 2, 3 power · 1 health, Glow)
+  - Whenever you play another Forager unit, summon a 1/3 Doctor Sprout.
+- [ ] **S1-234 Honey Baker – Hard to Pin Down** (cost 1, 1 power · 1 health, Duelist +1, Ember)
+  - While you have 2 or more other Baker units in play, this unit has Duelist +2.
+- [ ] **S1-235 Ghost Baker – Fresh Bandages** (cost 6, 5 power · 7 health, Moss)
+  - Whenever this unit takes damage and survives, if you have 2 or more other Doctor units in play, heal your hero for 3.
+- [ ] **S1-236 Meadow Muster** (cost 3, action, Meadow)
+  - Summon a 2/3 Sporeling with Charge. Heal your hero for 6.
+- [ ] **S1-237 Frost Thump** (cost 1, action, Frost)
+  - Deal 6 damage to chosen enemy unit with cost 2 or less. If it was defeated, draw 2 cards.
+- [ ] **S1-238 Rime Letters** (cost 1, action, Frost)
+  - Draw 4 cards.
+- [ ] **S1-239 Snowcap Knight – Hide and Seek** (cost 10, 8 power · 10 health, Elusive, Neutral)
+- [ ] **S1-240 Bog Volley** (cost 2, action, Bog)
+  - Deal 7 damage to chosen enemy unit with cost 4 or less. If it was defeated, draw 5 cards.
+- [ ] **S1-241 Turkey-tail Forager – Doom and Gloom** (cost 1, 1 power · 1 health, Neutral)
+  - All damaged enemy units get −1 power.
+- [ ] **S1-242 Snowcap Knight – Sharp Tongue** (cost 4, 1 power · 1 health, Guard, Moss)
+  - At the end of each turn, deal damage equal to this unit's power to chosen enemy unit. If it was defeated, gain an empty mana crystal.
+- [ ] **S1-243 Inkcap Baker – Rises to the Occasion** (cost 4, 3 power · 5 health, Neutral)
+  - While this unit is attacking, it gets +1 power for each of your Forager units (up to +4).
+- [ ] **S1-244 Bonfire Pelting** (cost 1, action, Ember)
+  - Deal 1 damage to chosen enemy unit for each other card you played this turn (up to 5). If it was defeated, draw 2 cards.
+- [ ] **S1-245 Starlit Feeding** (cost 2, action, Glow)
+  - A random unit of yours gets +2 power and +2 health. Draw 2 cards.
+- [ ] **S1-246 Buttercup Sowing** (cost 2, action, Meadow)
+  - Gain an empty mana crystal. Summon a 1/2 Toadstool Tot with Charge.
+- [ ] **S1-247 Inkcap Doctor – Growth Spurt** (cost 5, 6 power · 4 health, Glow)
+  - At the end of your turn, chosen enemy unit gets −2 power until the start of your next turn.
+- [ ] **S1-248 Enoki Knight – Proud Parent** (cost 2, 2 power · 1 health, Neutral)
+  - Whenever another of your units gets a lasting bonus, deal 4 damage to chosen enemy unit. If it was defeated, draw 3 cards.
+- [ ] **S1-249 Porcini Miner – Rubs Salt In** (cost 5, 4 power · 5 health, Elusive, Bog)
+  - All damaged enemy units get −1 power.
+- [ ] **S1-250 Rime Volley** (cost 1, action, Frost)
+  - Deal 2 damage to chosen enemy unit. If it was defeated, draw a card for each unit defeated this turn (up to 4).
+- [ ] **S1-251 Cinder Raid** (cost 1, action, Ember)
+  - Deal 4 damage to the enemy hero. Draw 2 cards.
+- [ ] **S1-252 Chanterelle Scholar – Bargain Hunter** (cost 2, 3 power · 2 health, Moss)
+  - Scholar cards you play cost 1 less.
+- [ ] **S1-253 Truffle Forager – Brawler** (cost 8, 8 power · 7 health, Duelist +1, Neutral)
+- [ ] **S1-254 Portobello Forager – Night Shift** (cost 2, 1 power · 2 health, Charge, Meadow)
+  - At the end of your turn, if you have 2 or more other grown units in play, summon a 1/1 Forager Spore Cloud for each Miner unit in play (up to 2).
+- [ ] **S1-255 Lantern Colony** (cost 3, action, Glow)
+  - Summon a 1/6 Mycelium Mite. Deal 4 damage to the enemy hero.
+- [ ] **S1-256 Morel Knight – Pointy End** (cost 5, 3 power · 7 health, Ember)
+  - Whenever you play another Knight unit, deal 3 damage to all enemy units.
+- [ ] **S1-257 Turkey-tail Baker – Knows the News** (cost 4, 2 power · 1 health, Charge, Neutral)
+  - Whenever you draw a card, deal 2 damage to chosen enemy unit. If it was defeated, heal your hero for 5.
+- [ ] **S1-258 Morel Scholar – Bigger Than Looks** (cost 3, 2 power · 5 health, Bog)
+  - While this unit is attacking, it gets +1 power for each Scholar unit in play (up to +4).
+- [ ] **S1-259 Honey Baker – Takes a Knock** (cost 5, 3 power · 7 health, Moss)
+  - Whenever this unit takes damage and survives, this unit gets +2 power.
+- [ ] **S1-260 Lion's-mane Doctor – Rush Job** (cost 4, 3 power · 4 health, Charge, Neutral)
+- [ ] **S1-261 Icicle Letters** (cost 1, action, Frost)
+  - Draw 3 cards.
+- [ ] **S1-262 Honey Baker – Running Start** (cost 8, 9 power · 4 health, Charge, Elusive, Neutral)
+- [ ] **S1-263 Hayfield Growth** (cost 2, action, Meadow)
+  - A chosen unit of yours gets +3 power and +3 health.
+- [ ] **S1-264 Waxcap Baker – Night Watch** (cost 8, 7 power · 8 health, Guard, Neutral)
+- [ ] **S1-265 Hayfield Fortifying** (cost 2, action, Meadow)
+  - Your units get +3 health. Heal your hero for 3.
+- [ ] **S1-266 Snowcap Forager – Old Timer** (cost 3, 4 power · 2 health, Neutral)
+- [ ] **S1-267 Inkcap Baker – Grand Master** (cost 2, 2 power · 3 health, Moss)
+  - Your other Baker units get +1 health.
+- [ ] **S1-268 Oyster Forager – Proud Mentor** (cost 8, 11 power · 5 health, Glow)
+  - Whenever you play another Forager unit, choose one: • Summon a 2/3 Sporeling. • Summon a 3/1 Fruiting Bud for each damaged enemy unit (up to 5).
+- [ ] **S1-269 Smoulder Almanac** (cost 1, action, Ember)
+  - Choose one: • Draw a card for each card you drew this turn (up to 5). • Draw 3 cards.
+- [ ] **S1-270 Honey Baker – Spiky Temper** (cost 5, 2 power · 5 health, Frost)
+  - Whenever an enemy unit is defeated, deal 1 damage to chosen enemy unit for each card you played this turn (up to 4). If it was defeated, draw a card.
+- [ ] **S1-271 Murk Sting** (cost 1, action, Bog)
+  - Deal 7 damage to chosen damaged enemy unit. If it was defeated, heal your hero for 4.
+- [ ] **S1-272 Snowcap Doctor – Rumour Mill** (cost 7, 8 power · 3 health, Elusive, Ember)
+  - Whenever this unit attacks, if you've played 3 or more other cards this turn, choose one: • Draw 3 cards. • Summon a 1/3 Doctor Fruiting Bud for each card you drew this turn (up to 4).
+- [ ] **S1-273 Lion's-mane Doctor – First Out the Door** (cost 7, 7 power · 3 health, Charge, Duelist +3, Neutral)
+- [ ] **S1-274 Morel Knight – Light on Feet** (cost 6, 5 power · 8 health, Bog)
+  - While you have 2 or more other Baker units in play, this unit has Armor +1.
+- [ ] **S1-275 Inkcap Scholar – Just Sprouted** (cost 5, 7 power · 2 health, Meadow)
+  - When you play this unit, summon a 3/1 Toadstool Tot.
+- [ ] **S1-276 Waxcap Baker – Stormcloud** (cost 10, 11 power · 8 health, Armor +1, Frost)
+  - All damaged enemy units get −1 power.
+- [ ] **S1-277 Starlit Assault** (cost 2, action, Glow)
+  - Deal 4 damage to the enemy hero. Summon a 2/1 Fruiting Bud with Charge.
+- [ ] **S1-278 Snowcap Doctor – Night Shift** (cost 7, 4 power · 9 health, Moss)
+  - At the end of your turn, a random other unit of yours gets +3 power and +3 health.
+- [ ] **S1-279 Inkcap Scholar – Old Hand** (cost 2, 2 power · 2 health, Moss)
+  - Your other Scholar units get +1 power and +1 health.
+- [ ] **S1-280 Honey Knight – Bruised but Busy** (cost 8, 6 power · 10 health, Frost)
+  - Whenever this unit takes damage and survives, you may discard a card. If you do, heal your hero for 1 for each of your units defeated this turn (up to 5).
+- [ ] **S1-281 Portobello Doctor – Quick Jab** (cost 2, 2 power · 1 health, Duelist +1, Neutral)
+- [ ] **S1-282 Turkey-tail Forager – Group Leader** (cost 2, 1 power · 3 health, Meadow)
+  - Whenever you summon a token, deal 1 damage to the enemy hero.
+- [ ] **S1-283 Waxcap Miner – Reporting for Duty** (cost 4, 2 power · 4 health, Elusive, Bog)
+  - When you play this unit, you may deal 3 damage to your hero. If you do, draw 2 cards.
+- [ ] **S1-284 Button Forager – Heads Up** (cost 8, 10 power · 6 health, Glow)
+  - Whenever this unit attacks the enemy hero, you may deal 2 damage to your hero. If you do, a random other unit of yours gets +3 power this turn.
+- [ ] **S1-285 Smoulder Ambush** (cost 2, action, Ember)
+  - Deal 1 damage to chosen enemy unit for each damaged enemy unit (up to 4). If it was defeated, draw 5 cards.
+- [ ] **S1-286 Shiitake Baker – Sharp Tongue** (cost 8, 5 power · 9 health, Frost)
+  - Whenever this unit attacks, deal 5 damage to chosen damaged enemy unit. If it was defeated, heal your hero for 5.
+- [ ] **S1-287 Starlit Letters** (cost 3, action, Glow)
+  - Choose one: • Draw 5 cards. • Summon a 1/5 Sporeling.
+- [ ] **S1-288 Murk Pelting** (cost 2, action, Bog)
+  - Deal 5 damage to chosen enemy unit. If it was defeated, draw 4 cards.
+- [ ] **S1-289 Smoulder Sapping** (cost 3, action, Ember)
+  - A random enemy unit loses 4 power and 4 health.
+- [ ] **S1-290 Truffle Baker – Never Forgets** (cost 2, 2 power · 1 health, Moss)
+  - Whenever another of your units is defeated, deal 2 damage split at random among enemy units.
+- [ ] **S1-291 Button Doctor – Hard Cap** (cost 2, 1 power · 1 health, Elusive, Neutral)
+  - While this unit is attacking, it gets +1 power.
+- [ ] **S1-292 Button Miner – Proud Teacher** (cost 4, 6 power · 1 health, Neutral)
+  - Your other Scholar units get +1 power and +1 health.
+- [ ] **S1-293 Puffball Doctor – Village Favourite** (cost 1, 1 power · 1 health, Neutral)
+- [ ] **S1-294 Honey Forager – Hearty Meal** (cost 1, 1 power · 1 health, Meadow)
+  - At the end of your turn, this unit gets +1 power.
+- [ ] **S1-295 Morel Miner – Mean Streak** (cost 8, 12 power · 5 health, Bog)
+  - While this unit is attacking, it gets +3 power.
+- [ ] **S1-296 Cinder Scouting** (cost 3, action, Ember)
+  - Draw 2 cards. Summon a 1/4 Sprout.
+- [ ] **S1-297 Turkey-tail Doctor – Hot off the Cart** (cost 3, 2 power · 2 health, Neutral)
+  - When you play this unit, you may deal 3 damage to your hero. If you do, draw 3 cards.
+- [ ] **S1-298 Turkey-tail Forager – Shift Supervisor** (cost 4, 4 power · 3 health, Charge, Glow)
+  - Your other units get +1 health.
+- [ ] **S1-299 Portobello Knight – Stands Guard** (cost 8, 5 power · 10 health, Guard, Neutral)
+- [ ] **S1-300 Truffle Miner – Quick Jab** (cost 6, 5 power · 4 health, Duelist +3, Neutral)
+- [ ] **S1-301 Porcini Miner – First Light** (cost 5, 2 power · 2 health, Armor +1, Frost)
+  - At the start of your turn, deal 6 damage to chosen enemy unit.
+- [ ] **S1-302 Fly-agaric Scholar – In Their Memory** (cost 8, 4 power · 11 health, Guard, Moss)
+  - Whenever another of your Scholar units is defeated, heal your hero for as much as this unit's health.
+- [ ] **S1-303 Waxcap Miner – Keeps the Lamp Lit** (cost 4, 3 power · 4 health, Charge, Meadow)
+  - Whenever another of your units is defeated, this unit gets +1 power and +1 health.
+- [ ] **S1-304 Porcini Miner – Tin Hat** (cost 6, 4 power · 4 health, Armor +2, Neutral)
+- [ ] **S1-305 Oyster Knight – Spiky Temper** (cost 2, 1 power · 1 health, Neutral)
+  - At the end of each turn, deal 1 damage to chosen damaged enemy unit. If it was defeated, heal your hero for 5.
+- [ ] **S1-306 Puffball Doctor – Off Like a Shot** (cost 6, 7 power · 4 health, Charge, Neutral)
+- [ ] **S1-307 Rime Ambush** (cost 1, action, Frost)
+  - Deal 1 damage to chosen enemy unit for each unit defeated this turn (up to 3). If it was defeated, draw 4 cards.
+- [ ] **S1-308 Portobello Baker – Haggler** (cost 2, 4 power · 1 health, Moss)
+  - Baker cards you play cost 1 less.
+- [ ] **S1-309 Hayfield Colony** (cost 2, action, Meadow)
+  - Summon two 2/1 Fruiting Buds.
+- [ ] **S1-310 Puffball Doctor – Curious Cap** (cost 2, 3 power · 1 health, Glow)
+  - Whenever this unit attacks, draw a card.
+- [ ] **S1-311 Turkey-tail Doctor – Knuckle Duster** (cost 3, 1 power · 1 health, Duelist +2, Elusive, Neutral)
+- [ ] **S1-312 Truffle Baker – Den Mother** (cost 2, 1 power · 1 health, Guard, Neutral)
+  - Whenever you summon a token, chosen damaged enemy unit gets −1 power this turn.
+- [ ] **S1-313 Shiitake Scholar – Warm Blanket** (cost 2, 3 power · 1 health, Bog)
+  - When you play this unit, heal your hero for 5.
+- [ ] **S1-314 Bonfire Sting** (cost 2, action, Ember)
+  - Deal 2 damage to chosen enemy unit. If it was defeated, summon a 2/3 Button.
+- [ ] **S1-315 Button Baker – Full Speed** (cost 7, 7 power · 4 health, Charge, Duelist +2, Neutral)
+- [ ] **S1-316 Waxcap Miner – Second Post** (cost 4, 4 power · 2 health, Armor +1, Bog)
+  - Whenever you draw a card, choose one: • Deal 1 damage to the enemy hero. • Freeze chosen enemy unit with cost 4 or less: it can’t attack on its next turn.
+- [ ] **S1-317 Porcini Miner – Loose Pages** (cost 5, 5 power · 5 health, Ember)
+  - When this unit is defeated, you may discard a card. If you do, draw 2 cards.
+- [ ] **S1-318 Ghost Doctor – Swashbuckler** (cost 2, 1 power · 2 health, Duelist +1, Neutral)
+- [ ] **S1-319 Shiitake Forager – Stands Tall** (cost 7, 8 power · 7 health, Glow)
+  - While this unit is attacking, it gets +3 power.
+- [ ] **S1-320 Snowcap Doctor – Rise and Shine** (cost 4, 4 power · 4 health, Frost)
+  - At the start of your turn, if your hero has less health than the enemy hero, your opponent discards a card at random.
+- [ ] **S1-321 Button Doctor – Here to Help** (cost 2, 2 power · 2 health, Meadow)
+  - When you play this unit, all damaged enemy units get −2 power this turn.
+- [ ] **S1-322 Chanterelle Scholar – Grand Master** (cost 4, 2 power · 2 health, Armor +2, Moss)
+  - Your other units get +1 health.
+- [ ] **S1-323 Bonfire Muster** (cost 3, action, Ember)
+  - Summon two 2/2 Spore Clouds.
+- [ ] **S1-324 Moss Banquet** (cost 3, action, Moss)
+  - Heal your hero for 7. Summon a 2/3 Mycelium Mite with Duelist +1.
+- [ ] **S1-325 Honey Knight – Sharp Tongue** (cost 4, 2 power · 5 health, Bog)
+  - At the start of your turn, deal 1 damage to chosen enemy unit for each of your damaged units (up to 3). If it was defeated, draw 2 cards.
+- [ ] **S1-326 Shiitake Baker – Stubborn Streak** (cost 1, 1 power · 2 health, Frost)
+  - While this unit is defending, it gets +1 health.
+- [ ] **S1-327 Inkcap Baker – Knows a Thing** (cost 6, 5 power · 6 health, Neutral)
+  - Whenever another of your units gets a lasting bonus, draw a card for each card you played this turn (up to 5).
+- [ ] **S1-328 Shiitake Doctor – Gatekeeper** (cost 9, 8 power · 9 health, Guard, Neutral)
+- [ ] **S1-329 Porcini Miner – Thick Stalk** (cost 3, 2 power · 3 health, Duelist +2, Meadow)
+  - While this unit is attacking, it gets +1 power for each Scholar unit in play (up to +4).
+- [ ] **S1-330 Snowcap Doctor – Knows a Guy** (cost 4, 2 power · 5 health, Elusive, Glow)
+  - Doctor cards you play cost 1 less.
+- [ ] **S1-331 Ghost Doctor – Off Like a Shot** (cost 4, 3 power · 1 health, Charge, Duelist +3, Neutral)
+- [ ] **S1-332 Snowcap Miner – Steady Hand** (cost 4, 2 power · 6 health, Moss)
+  - Whenever this unit attacks, heal your hero for 2.
+- [ ] **S1-333 Enoki Baker – Dampener** (cost 5, 3 power · 8 health, Frost)
+  - All damaged enemy units get −1 power.
+- [ ] **S1-334 Ghost Miner – Hard to Pin Down** (cost 2, 3 power · 2 health, Ember)
+  - While you have 2 or more other Miner units in play, this unit has Duelist +2.
+- [ ] **S1-335 Truffle Miner – Doorstop** (cost 8, 3 power · 12 health, Guard, Neutral)
+- [ ] **S1-336 Button Baker – Friends and Family Rate** (cost 5, 8 power · 2 health, Neutral)
+  - Baker cards you play cost 1 less.
+- [ ] **S1-337 Shiitake Forager – Steady Under Pressure** (cost 6, 6 power · 6 health, Neutral)
+  - While this unit is attacking, it gets +1 power for each of your Forager units (up to +4).
+- [ ] **S1-338 Marsh Thump** (cost 1, action, Bog)
+  - Deal 4 damage to chosen enemy unit. If it was defeated, heal your hero for 3.
+- [ ] **S1-339 Firefly Siege** (cost 3, action, Glow)
+  - Deal 2 damage to the enemy hero. Summon two 2/1 Sprouts.
+- [ ] **S1-340 Button Knight – Bounces Back** (cost 2, 1 power · 2 health, Neutral)
+  - Whenever this unit takes damage and survives, if your hero has less health than the enemy hero, remove all damage from another chosen unit of yours.
+- [ ] **S1-341 Hayfield Mulching** (cost 1, action, Meadow)
+  - Your damaged units get +2 power and +2 health.
+- [ ] **S1-342 Ghost Miner – First Light** (cost 4, 2 power · 6 health, Moss)
+  - At the start of your turn, you may deal 2 damage to another chosen unit of yours. If you do, this unit gets +2 health.
+- [ ] **S1-343 Icicle Thump** (cost 2, action, Frost)
+  - Deal 5 damage to a random enemy unit. Your opponent discards 2 cards at random.
+- [ ] **S1-344 Porcini Forager – Tough Cookie** (cost 3, 1 power · 4 health, Neutral)
+  - Whenever this unit takes damage and survives, choose one: • Gain an empty mana crystal. • Deal 1 damage to a random damaged enemy unit.
+- [ ] **S1-345 Chanterelle Knight – Rough and Tumble** (cost 4, 6 power · 1 health, Bog)
+  - When you play this unit, deal 3 damage to a random enemy unit with cost 3 or less. If it was defeated, heal your hero for 2.
+- [ ] **S1-346 Puffball Forager – Thick Skin** (cost 4, 3 power · 3 health, Duelist +3, Glow)
+  - While this unit is damaged, it has Duelist +2.
+- [ ] **S1-347 Smoulder Gossip** (cost 2, action, Ember)
+  - Draw 2 cards. Summon a 2/1 Cap Kid with Duelist +1.
+- [ ] **S1-348 Morel Miner – Proud Teacher** (cost 1, 2 power · 1 health, Meadow)
+  - Your other Scholar units get +1 health.
+- [ ] **S1-349 Lion's-mane Doctor – Plated** (cost 6, 2 power · 6 health, Armor +2, Neutral)
+- [ ] **S1-350 Oyster Forager – Workshop Owner** (cost 7, 9 power · 3 health, Duelist +1, Meadow)
+  - Your other units get +2 health.
+- [ ] **S1-351 Lion's-mane Forager – Unflappable** (cost 3, 3 power · 4 health, Moss)
+  - While this unit is attacking, it gets +1 power.
+- [ ] **S1-352 Firefly Gathering** (cost 2, action, Glow)
+  - Summon a 2/2 Toadstool Tot for each card you drew this turn (up to 2). Deal 3 damage to the enemy hero.
+- [ ] **S1-353 Oyster Scholar – Grumbler** (cost 7, 5 power · 6 health, Armor +1, Neutral)
+  - Whenever you draw a card, if you've played 2 or more other cards this turn, deal 3 damage to the enemy hero.
+- [ ] **S1-354 Snowcap Baker – Swashbuckler** (cost 5, 1 power · 6 health, Duelist +3, Neutral)
+- [ ] **S1-355 Rime Wither** (cost 1, action, Frost)
+  - A chosen unit of yours gets +2 power this turn. Draw 3 cards.
+- [ ] **S1-356 Bog Barrage** (cost 1, action, Bog)
+  - Deal 2 damage to chosen enemy unit. If it was defeated, draw 2 cards.
+- [ ] **S1-357 Ghost Miner – Here to Help** (cost 6, 8 power · 4 health, Ember)
+  - When you play this unit, freeze chosen enemy unit: it can’t attack on its next turn.
+- [ ] **S1-358 Puffball Baker – Just Sprouted** (cost 3, 3 power · 3 health, Ember)
+  - When you play this unit, draw a card.
+- [ ] **S1-359 Puffball Miner – Ring Fighter** (cost 10, 12 power · 6 health, Duelist +2, Neutral)
+- [ ] **S1-360 Morel Scholar – Thick Cap** (cost 6, 5 power · 5 health, Armor +1, Neutral)
+- [ ] **S1-361 Snowdrift Feeding** (cost 1, action, Frost)
+  - A chosen unit of yours gets +2 power and +2 health. Heal your hero for 3.
+- [ ] **S1-362 Enoki Forager – Last to Leave** (cost 4, 1 power · 5 health, Meadow)
+  - At the end of your turn, summon a 1/3 Forager Fruiting Bud.
+- [ ] **S1-363 Porcini Doctor – Union Leader** (cost 1, 1 power · 2 health, Glow)
+  - Your other Forager units get +1 health.
+- [ ] **S1-364 Chanterelle Doctor – Hard Cap** (cost 6, 3 power · 10 health, Moss)
+  - While this unit is attacking, it gets +2 power.
+- [ ] **S1-365 Morel Doctor – Night Watch** (cost 8, 8 power · 7 health, Guard, Neutral)
+- [ ] **S1-366 Puffball Knight – Fashionably Early** (cost 2, 1 power · 3 health, Bog)
+  - When you play this unit, choose one: • Draw a card. • A random other unit of yours gains Duelist +1 this turn.
+- [ ] **S1-367 Shiitake Scholar – Rumour Mill** (cost 4, 4 power · 1 health, Armor +1, Neutral)
+  - Whenever you play an action, you may discard a card. If you do, draw 2 cards.
+- [ ] **S1-368 Lion's-mane Miner – Page Turner** (cost 7, 11 power · 3 health, Bog)
+  - Whenever you draw a card, if you've played 2 or more other cards this turn, freeze chosen enemy unit: it can’t attack on its next turn.
+- [ ] **S1-369 Icicle Pummel** (cost 2, action, Frost)
+  - Deal 7 damage to chosen enemy unit.
+- [ ] **S1-370 Morel Baker – Bigger Than Looks** (cost 3, 2 power · 3 health, Armor +1, Moss)
+  - While this unit is attacking, it gets +1 power for each Scholar unit in play (up to +4).
+- [ ] **S1-371 Snowcap Doctor – Comes Home** (cost 2, 2 power · 2 health, Glow)
+  - After this unit attacks, if it survives, you may deal 2 damage to your hero. If you do, summon a 1/1 Doctor Cap Kid with Charge.
+- [ ] **S1-372 Chanterelle Doctor – Bookworm** (cost 7, 9 power · 5 health, Ember)
+  - When you play this unit, if you've played 3 or more other cards this turn, choose one: • Draw a card for each of your Doctor units (up to 5). • Draw 2 cards.
+- [ ] **S1-373 Shiitake Knight – Thick Stalk** (cost 4, 6 power · 2 health, Charge, Meadow)
+  - While this unit is attacking, it gets +1 power.
+- [ ] **S1-374 Morel Scholar – Workshop Owner** (cost 5, 6 power · 2 health, Duelist +2, Meadow)
+  - Your other Scholar units get +1 power and +1 health.
+- [ ] **S1-375 Bog Thump** (cost 1, action, Bog)
+  - Deal 1 damage to chosen enemy unit for each of your units defeated this turn (up to 5). If it was defeated, draw 2 cards.
+- [ ] **S1-376 Bonfire Siege** (cost 1, action, Ember)
+  - Deal 4 damage to the enemy hero. Draw 3 cards.
+- [ ] **S1-377 Snowdrift Thump** (cost 2, action, Frost)
+  - Deal 6 damage to chosen enemy unit. If it was defeated, heal your hero for 1 for each damaged unit in play (up to 4).
+- [ ] **S1-378 Oyster Knight – Fading Fast** (cost 1, 1 power · 3 health, Moss)
+  - At the start of your turn, this unit loses 1 health.
+- [ ] **S1-379 Puffball Miner – Loose Pages** (cost 2, 1 power · 1 health, Glow)
+  - When you play this unit, draw 3 cards.
+- [ ] **S1-380 Bog Insight** (cost 1, action, Bog)
+  - Choose one: • Draw 4 cards. • Draw a card for each of your units with Armor (up to 4).
+- [ ] **S1-381 Puffball Forager – Grand Master** (cost 2, 2 power · 1 health, Neutral)
+  - Your other Forager units get +1 power and +1 health.
+- [ ] **S1-382 Shiitake Forager – Sharp Tongue** (cost 5, 3 power · 3 health, Guard, Neutral)
+  - Whenever an enemy unit is defeated, deal 4 damage to chosen damaged enemy unit.
+- [ ] **S1-383 Button Knight – Late for Work** (cost 3, 4 power · 1 health, Charge, Neutral)
+- [ ] **S1-384 Rime Pummel** (cost 1, action, Frost)
+  - Deal 4 damage to chosen enemy unit. If it was defeated, heal your hero for 1 for each card in your hand (up to 3).
+- [ ] **S1-385 Fern Barrage** (cost 2, action, Moss)
+  - Deal 7 damage to a random enemy unit. If it was defeated, heal your hero for 1 for each damaged unit in play (up to 4).
+- [ ] **S1-386 Shiitake Scholar – Off Like a Shot** (cost 6, 6 power · 5 health, Charge, Neutral)
+- [ ] **S1-387 Ghost Doctor – Rises to the Occasion** (cost 3, 4 power · 3 health, Ember)
+  - While this unit is defending, it gets +1 health for each of your Doctor units (up to +4).
+- [ ] **S1-388 Fly-agaric Scholar – Grand Master** (cost 3, 1 power · 1 health, Armor +2, Meadow)
+  - Your other units get +1 power.
+- [ ] **S1-389 Glow Feeding** (cost 1, action, Glow)
+  - Your units with cost 2 or less get +2 power and +2 health.
+- [ ] **S1-390 Frost Sting** (cost 1, action, Frost)
+  - Deal 3 damage to a random enemy unit. If it was defeated, heal your hero for 5.
+- [ ] **S1-391 Morel Doctor – Party Pooper** (cost 2, 2 power · 2 health, Glow)
+  - Whenever you summon a token, deal 1 damage to the enemy hero.
+- [ ] **S1-392 Ember Taunting** (cost 1, action, Ember)
+  - Deal 4 damage to the enemy hero. Draw 2 cards.
+- [ ] **S1-393 Morel Scholar – Hearty Meal** (cost 8, 5 power · 11 health, Moss)
+  - When this unit is defeated, a random other unit of yours with cost 3 or less gets +1 power and +1 health for each of your other grown units (up to 5).
+- [ ] **S1-394 Meadow Nurture** (cost 4, action, Meadow)
+  - Your units get +3 power and +3 health.
+- [ ] **S1-395 Ghost Knight – Part-Timer** (cost 7, 8 power · 6 health, Neutral)
+- [ ] **S1-396 Turkey-tail Knight – Quick on the Draw** (cost 2, 1 power · 3 health, Neutral)
+  - While you have 2 or more other Knight units in play, this unit has Duelist +2.
+- [ ] **S1-397 Shiitake Miner – Opening Shift** (cost 1, 1 power · 1 health, Bog)
+  - At the start of your turn, deal 2 damage to the enemy hero.
+- [ ] **S1-398 Shiitake Knight – Swashbuckler** (cost 6, 7 power · 3 health, Duelist +2, Neutral)
+- [ ] **S1-399 Inkcap Baker – Proud Teacher** (cost 9, 5 power · 12 health, Guard, Moss)
+  - Your other Baker units get +2 power.
+- [ ] **S1-400 Fly-agaric Miner – First Light** (cost 2, 2 power · 1 health, Charge, Ember)
+  - At the start of your turn, you may discard a card. If you do, your other units get +1 power this turn for each damaged enemy unit (up to 4).
+- [ ] **S1-401 Enoki Scholar – Heavy Handed** (cost 4, 3 power · 4 health, Bog)
+  - When this unit is defeated, deal 4 damage to chosen damaged enemy unit. If it was defeated, draw a card for each damaged unit in play (up to 3).
+- [ ] **S1-402 Porcini Forager – Never Forgets** (cost 2, 2 power · 1 health, Glow)
+  - Whenever another of your units is defeated, you may deal 2 damage to your hero. If you do, summon two 1/1 Gill Grubs.
+- [ ] **S1-403 Chanterelle Forager – Puffed Up** (cost 3, 1 power · 5 health, Meadow)
+  - At the end of your turn, a random enemy unit gets −1 power until the start of your next turn.
+- [ ] **S1-404 Morel Baker – Growth Spurt** (cost 8, 3 power · 12 health, Guard, Frost)
+  - At the start of your turn, your other units get +1 power this turn for each of your units defeated this turn (up to 7).
+- [ ] **S1-405 Snowcap Doctor – Proud Teacher** (cost 9, 6 power · 10 health, Neutral)
+  - Your other Doctor units get +2 power. Your other Doctor units get +2 health.
+- [ ] **S1-406 Morel Baker – Night Watch** (cost 7, 6 power · 7 health, Guard, Neutral)
+- [ ] **S1-407 Snowcap Scholar – Light on Feet** (cost 4, 5 power · 4 health, Moss)
+  - While this unit is damaged, it has Duelist +1.
+- [ ] **S1-408 Porcini Baker – Village Favourite** (cost 4, 1 power · 7 health, Neutral)
+- [ ] **S1-409 Chanterelle Baker – Steady Under Pressure** (cost 2, 3 power · 2 health, Glow)
+  - While this unit is attacking, it gets +1 power for each of your Baker units (up to +3).
+- [ ] **S1-410 Puffball Baker – Shift Supervisor** (cost 3, 3 power · 3 health, Neutral)
+  - Your other Scholar units get +1 power.
+- [ ] **S1-411 Bog Blight** (cost 2, action, Bog)
+  - Chosen enemy unit loses 2 power and 2 health.
+- [ ] **S1-412 Lion's-mane Doctor – Apprentice** (cost 8, 9 power · 7 health, Neutral)
+- [ ] **S1-413 Bonfire Insight** (cost 1, action, Ember)
+  - Draw 3 cards.
+- [ ] **S1-414 Porcini Forager – House Calls** (cost 3, 2 power · 3 health, Neutral)
+  - At the start of your turn, remove 2 damage from your other units.
+- [ ] **S1-415 Porcini Knight – Bounces Back** (cost 5, 2 power · 8 health, Frost)
+  - Whenever this unit takes damage and survives, if 2 or more units were defeated this turn, heal your hero for 3.
+- [ ] **S1-416 Snowcap Forager – Hot off the Cart** (cost 5, 2 power · 4 health, Duelist +3, Meadow)
+  - When you play this unit, if you have 2 or more other Knight units in play, summon a 1/3 Forager Button for each Forager unit in play (up to 3).
+- [ ] **S1-417 Clover Mulching** (cost 2, action, Meadow)
+  - Your units get +1 power and +1 health for each Forager unit in play (up to 4).
+- [ ] **S1-418 Shiitake Knight – Steady Under Pressure** (cost 2, 3 power · 2 health, Bog)
+  - While this unit is attacking, it gets +1 power.
+- [ ] **S1-419 Enoki Doctor – Mean Streak** (cost 9, 11 power · 8 health, Glow)
+  - While this unit is defending, it gets +1 health for each of your Doctor units (up to +6).
+- [ ] **S1-420 Honey Baker – Opening Shift** (cost 6, 3 power · 9 health, Moss)
+  - At the start of your turn, you may discard a card. If you do, heal your hero for 4.
+- [ ] **S1-421 Bonfire Barrage** (cost 2, action, Ember)
+  - Deal 5 damage to chosen enemy unit. If it was defeated, summon a 1/3 Mycelium Mite.
+- [ ] **S1-422 Morel Knight – Steady Under Pressure** (cost 4, 2 power · 6 health, Guard, Frost)
+  - While this unit is attacking, it gets +1 power.
+- [ ] **S1-423 Enoki Baker – Stout Defender** (cost 4, 4 power · 3 health, Guard, Neutral)
+- [ ] **S1-424 Enoki Scholar – Stout Defender** (cost 4, 2 power · 5 health, Guard, Neutral)
+- [ ] **S1-425 Glow Colony** (cost 2, action, Glow)
+  - Summon two 2/1 Mycelium Mites.
+- [ ] **S1-426 Lion's-mane Scholar – Captain of the Crew** (cost 5, 4 power · 6 health, Moss)
+  - Your other units get +1 power.
+- [ ] **S1-427 Ghost Knight – Fencing Champion** (cost 8, 8 power · 6 health, Duelist +2, Neutral)
+- [ ] **S1-428 Porcini Knight – Cup of Cocoa** (cost 2, 1 power · 1 health, Armor +1, Frost)
+  - Whenever another of your units is defeated, heal your hero for 4.
+- [ ] **S1-429 Chanterelle Scholar – Dampener** (cost 3, 5 power · 2 health, Bog)
+  - All damaged enemy units get −1 power.
+- [ ] **S1-430 Turkey-tail Forager – Early Riser** (cost 5, 3 power · 6 health, Meadow)
+  - At the start of your turn, summon a 2/1 Spore Cloud for each Miner unit in play (up to 3).
+- [ ] **S1-431 Shiitake Doctor – Puffed Up** (cost 4, 3 power · 5 health, Ember)
+  - Whenever this unit attacks the enemy hero, you may deal 3 damage to your hero. If you do, a random other unit of yours gets +1 power this turn.
+- [ ] **S1-432 Button Scholar – Sunny Disposition** (cost 2, 2 power · 1 health, Guard, Moss)
+  - Whenever another of your units gets a lasting bonus, you may discard a card. If you do, another chosen unit of yours gets +1 power this turn.
+- [ ] **S1-433 Bonfire Scouting** (cost 1, action, Ember)
+  - Draw 3 cards.
+- [ ] **S1-434 Puffball Forager – Bodyguard** (cost 6, 4 power · 7 health, Guard, Neutral)
+- [ ] **S1-435 Enoki Scholar – Guild Leader** (cost 2, 2 power · 2 health, Meadow)
+  - Whenever you play another Knight unit, summon two 1/1 Spore Clouds.
+- [ ] **S1-436 Snowdrift Pelting** (cost 1, action, Frost)
+  - Deal 1 damage to a random enemy unit for each of your units with Armor (up to 5). If it was defeated, draw 4 cards.
+- [ ] **S1-437 Murk Insight** (cost 2, action, Bog)
+  - Draw 5 cards. Heal your hero for 7.
+- [ ] **S1-438 Oyster Scholar – Late for Work** (cost 8, 7 power · 5 health, Charge, Duelist +3, Neutral)
+- [ ] **S1-439 Snowcap Doctor – Rough and Tumble** (cost 5, 1 power · 2 health, Duelist +3, Neutral)
+  - When you play this unit, deal 2 damage to chosen enemy unit. If it was defeated, draw 2 cards.
+- [ ] **S1-440 Turkey-tail Forager – Veteran** (cost 8, 5 power · 11 health, Neutral)
+- [ ] **S1-441 Glow Forecast** (cost 3, action, Glow)
+  - Draw 2 cards. Summon two 2/1 Mycelium Mites.
+- [ ] **S1-442 Puffball Miner – Strong Roots** (cost 4, 6 power · 2 health, Meadow)
+  - When this unit is defeated, a random other unit of yours gets +1 power.
+- [ ] **S1-443 Moss Barrage** (cost 3, action, Moss)
+  - Deal 7 damage to chosen enemy unit. If it was defeated, heal your hero for 5.
+- [ ] **S1-444 Ghost Baker – Unflappable** (cost 4, 2 power · 7 health, Frost)
+  - While this unit is defending, it gets +1 health for each Baker unit in play (up to +3).
+- [ ] **S1-445 Chanterelle Knight – Rookie** (cost 10, 8 power · 12 health, Neutral)
+- [ ] **S1-446 Lantern Scouting** (cost 2, action, Glow)
+  - Draw 5 cards. Deal 2 damage to the enemy hero.
+- [ ] **S1-447 Waxcap Miner – Bookkeeper** (cost 6, 8 power · 4 health, Ember)
+  - Whenever you play an action, you may discard a card. If you do, draw 3 cards.
+- [ ] **S1-448 Honey Doctor – Short Fuse** (cost 5, 2 power · 4 health, Neutral)
+  - Whenever this unit attacks the enemy hero, deal 6 damage to a random enemy unit. If it was defeated, draw a card for each card you drew this turn (up to 6).
+- [ ] **S1-449 Honey Scholar – Spills the Beans** (cost 5, 4 power · 4 health, Guard, Bog)
+  - Whenever you draw a card, choose one: • Your opponent discards a card at random. • Return a random enemy unit with cost 2 or less to its owner’s hand.
+- [ ] **S1-450 Morel Knight – Famous Last Words** (cost 4, 2 power · 5 health, Bog)
+  - When this unit is defeated, deal 3 damage to chosen damaged enemy unit. If it was defeated, draw a card for each card in your hand (up to 5).
+- [ ] **S1-451 Firefly Muster** (cost 2, action, Glow)
+  - Summon a 2/1 Sporeling with Charge for each Forager unit in play (up to 2). Deal 4 damage to the enemy hero.
+- [ ] **S1-452 Lion's-mane Knight – Dampener** (cost 8, 11 power · 5 health, Neutral)
+  - All damaged enemy units get −1 power.
+- [ ] **S1-453 Inkcap Miner – Dew Collector** (cost 3, 3 power · 2 health, Frost)
+  - At the start of your turn, deal 3 damage to a random enemy unit. If it was defeated, heal your hero for 3.
+- [ ] **S1-454 Buttercup Fortifying** (cost 2, action, Meadow)
+  - A random unit of yours gets +1 power and +1 health for each Forager unit in play (up to 5). Deal 4 damage to the enemy hero.
+- [ ] **S1-455 Ghost Forager – Up Before Dawn** (cost 3, 1 power · 1 health, Armor +2, Moss)
+  - At the start of your turn, another chosen unit of yours gets +1 health.
+- [ ] **S1-456 Ember Colony** (cost 1, action, Ember)
+  - Choose one: • Summon a 1/2 Sprout. • Draw 2 cards.
+- [ ] **S1-457 Murk Pummel** (cost 1, action, Bog)
+  - Deal 5 damage to chosen damaged enemy unit. If it was defeated, draw 5 cards.
+- [ ] **S1-458 Turkey-tail Baker – Gets Back Up** (cost 5, 1 power · 5 health, Armor +2, Moss)
+  - Whenever this unit takes damage and survives, you may discard a card. If you do, this unit gets +3 power this turn.
+- [ ] **S1-459 Portobello Scholar – Storms the Castle** (cost 2, 2 power · 2 health, Meadow)
+  - Whenever this unit attacks the enemy hero, you may deal 2 damage to your hero. If you do, gain an empty mana crystal.
+- [ ] **S1-460 Snowdrift Rot** (cost 1, action, Frost)
+  - Chosen enemy unit loses 2 power.
+- [ ] **S1-461 Oyster Forager – Mean Streak** (cost 8, 7 power · 10 health, Glow)
+  - While this unit is attacking, it gets +1 power for each Forager unit in play (up to +6).
+- [ ] **S1-462 Waxcap Baker – Full Speed** (cost 5, 6 power · 3 health, Charge, Neutral)
+- [ ] **S1-463 Fly-agaric Forager – Night Watch** (cost 7, 5 power · 8 health, Guard, Neutral)
+- [ ] **S1-464 Ghost Miner – Thick Stalk** (cost 3, 5 power · 1 health, Charge, Ember)
+  - While this unit is defending, it gets +1 health.
+- [ ] **S1-465 Buttercup Colony** (cost 3, action, Meadow)
+  - Summon two 2/2 Sprouts. Heal your hero for 4.
+- [ ] **S1-466 Fly-agaric Baker – Steady Hand** (cost 7, 8 power · 6 health, Moss)
+  - Whenever another of your Baker units is defeated, heal your hero for 7.
+- [ ] **S1-467 Glow Sprouting** (cost 3, action, Glow)
+  - Choose one: • Summon two 1/2 Mycelium Mites. • Summon two 2/1 Buttons.
+- [ ] **S1-468 Puffball Doctor – Steady Under Pressure** (cost 2, 2 power · 1 health, Guard, Neutral)
+  - While this unit is attacking, it gets +1 power for each Doctor unit in play (up to +3).
+- [ ] **S1-469 Honey Doctor – Heads for Home** (cost 3, 2 power · 3 health, Ember)
+  - Whenever this unit attacks the enemy hero, deal 2 damage to all enemy units.
+- [ ] **S1-470 Truffle Knight – Warm Blanket** (cost 2, 3 power · 1 health, Frost)
+  - When you play this unit, choose one: • Heal your hero for 5. • A random other unit of yours gains Armor +1 until the start of your next turn.
+- [ ] **S1-471 Inkcap Baker – Rough and Tumble** (cost 3, 3 power · 2 health, Charge, Bog)
+  - Whenever you draw a card, deal 1 damage to chosen damaged enemy unit. If it was defeated, heal your hero for 2.
+- [ ] **S1-472 Shiitake Forager – Mean Streak** (cost 7, 3 power · 9 health, Armor +1, Neutral)
+  - While this unit is attacking, it gets +1 power for each Forager unit in play (up to +5).
+- [ ] **S1-473 Waxcap Knight – Head Start** (cost 9, 10 power · 7 health, Charge, Neutral)
+- [ ] **S1-474 Morel Forager – Map Maker** (cost 3, 1 power · 2 health, Bog)
+  - At the end of your turn, draw 3 cards.
+- [ ] **S1-475 Buttercup Spore Burst** (cost 2, action, Meadow)
+  - Summon a 2/2 Sprout for each of your units with Charge (up to 2). Deal 3 damage to the enemy hero.
+- [ ] **S1-476 Starlit Onslaught** (cost 4, action, Glow)
+  - Deal 5 damage to the enemy hero. Summon two 2/2 Fruiting Buds with Duelist +1.
+- [ ] **S1-477 Ghost Knight – Quick on the Draw** (cost 8, 8 power · 8 health, Duelist +1, Moss)
+  - While you have 2 or more other Knight units in play, this unit has Guard.
+- [ ] **S1-478 Lion's-mane Doctor – Letter Opener** (cost 5, 3 power · 2 health, Duelist +3, Neutral)
+  - When this unit is defeated, draw 2 cards.
+- [ ] **S1-479 Button Doctor – Plated** (cost 3, 2 power · 1 health, Armor +1, Charge, Neutral)
+- [ ] **S1-480 Bonfire Thump** (cost 1, action, Ember)
+  - Deal 3 damage to chosen enemy unit with cost 2 or less. If it was defeated, summon a 4/1 Cap Kid.
+- [ ] **S1-481 Enoki Miner – Brawler** (cost 5, 3 power · 4 health, Duelist +3, Neutral)
+- [ ] **S1-482 Oyster Baker – Shift Supervisor** (cost 2, 1 power · 2 health, Armor +1, Frost)
+  - Your other Knight units get +1 power.
+- [ ] **S1-483 Turkey-tail Miner – Fresh Out of the Ground** (cost 3, 2 power · 4 health, Ember)
+  - When you play this unit, draw a card.
+- [ ] **S1-484 Fly-agaric Doctor – Hard Cap** (cost 2, 2 power · 1 health, Duelist +2, Glow)
+  - While this unit is attacking, it gets +1 power for each of your Knight units (up to +3).
+- [ ] **S1-485 Fly-agaric Knight – Goes for the Gills** (cost 4, 1 power · 3 health, Armor +2, Meadow)
+  - Whenever this unit attacks the enemy hero, if an enemy unit was defeated this turn, summon a 3/1 Mycelium Mite with Charge.
+- [ ] **S1-486 Honey Knight – Shift Supervisor** (cost 4, 3 power · 5 health, Frost)
+  - Your other units get +1 power.
+- [ ] **S1-487 Puffball Knight – Old Soldier** (cost 3, 1 power · 1 health, Charge, Neutral)
+  - After this unit attacks, if it survives, deal 2 damage to chosen enemy unit. If it was defeated, draw 2 cards.
+- [ ] **S1-488 Lion's-mane Baker – Bark Armour** (cost 4, 1 power · 5 health, Armor +1, Neutral)
+- [ ] **S1-489 Murk Ambush** (cost 3, action, Bog)
+  - Deal 5 damage to chosen enemy unit. Draw 3 cards.
+- [ ] **S1-490 Honey Miner – Plated** (cost 9, 4 power · 9 health, Armor +2, Guard, Neutral)
+- [ ] **S1-491 Shiitake Miner – Heads Up** (cost 6, 4 power · 8 health, Moss)
+  - Whenever this unit attacks, another chosen unit of yours gets +1 power this turn for each of your other grown units (up to 4).
+- [ ] **S1-492 Chanterelle Knight – Fights Dirty** (cost 9, 5 power · 12 health, Armor +1, Frost)
+  - While this unit is attacking, it gets +1 power for each of your Knight units (up to +6).
+- [ ] **S1-493 Ember Barrage** (cost 2, action, Ember)
+  - Deal 1 damage to chosen enemy unit for each damaged unit in play (up to 5). If it was defeated, draw 4 cards.
+- [ ] **S1-494 Inkcap Baker – Running Start** (cost 7, 7 power · 6 health, Charge, Neutral)
+- [ ] **S1-495 Enoki Scholar – Not a Scratch** (cost 4, 3 power · 4 health, Guard, Moss)
+  - After this unit attacks, if it survives, if you have 2 or more other grown units in play, remove 2 damage from another chosen unit of yours.
+- [ ] **S1-496 Honey Doctor – Knotted Laces** (cost 6, 3 power · 8 health, Neutral)
+  - Whenever an enemy unit is defeated, freeze chosen damaged enemy unit: it can’t attack on its next turn.
+- [ ] **S1-497 Honey Baker – Turning Up** (cost 1, 1 power · 1 health, Meadow)
+  - When you play this unit, your other units get +1 power this turn.
+- [ ] **S1-498 Shiitake Doctor – Steady Under Pressure** (cost 2, 1 power · 2 health, Charge, Neutral)
+  - While this unit is defending, it gets +1 health for each of your Doctor units (up to +4).
+- [ ] **S1-499 Truffle Knight – Weathered** (cost 7, 1 power · 10 health, Armor +1, Guard, Neutral)
+- [ ] **S1-500 Enoki Scholar – No Time to Lose** (cost 6, 8 power · 3 health, Charge, Neutral)
+- [ ] **S1-501 Ghost Doctor – Thick Stalk** (cost 2, 1 power · 2 health, Guard, Neutral)
+  - While this unit is attacking, it gets +1 power for each of your Doctor units (up to +4).
+- [ ] **S1-502 Glow Onslaught** (cost 1, action, Glow)
+  - Deal 2 damage to the enemy hero. Draw 3 cards.
+- [ ] **S1-503 Marsh Drill** (cost 2, action, Bog)
+  - A chosen unit of yours gains Armor +1 until the start of your next turn. Draw 5 cards.
+- [ ] **S1-504 Portobello Forager – Old Habits** (cost 2, 3 power · 2 health, Moss)
+  - While this unit is damaged, it has Guard.
+- [ ] **S1-505 Murk Letters** (cost 1, action, Bog)
+  - Choose one: • Draw 4 cards. • Draw a card for each other card you played this turn (up to 5).
+- [ ] **S1-506 Button Miner – Coming Along** (cost 8, 11 power · 4 health, Meadow)
+  - At the end of your turn, this unit gets +4 power.
+- [ ] **S1-507 Enoki Doctor – Quick Jab** (cost 2, 1 power · 1 health, Duelist +1, Guard, Neutral)
+- [ ] **S1-508 Inkcap Doctor – Old Soldier** (cost 4, 2 power · 3 health, Elusive, Ember)
+  - After this unit attacks, if it survives, return chosen enemy unit to its owner’s hand.
+- [ ] **S1-509 Honey Baker – Thorn in the Side** (cost 6, 1 power · 5 health, Frost)
+  - At the end of your turn, deal 5 damage to a random enemy unit.
+- [ ] **S1-510 Snowcap Forager – Loose Pages** (cost 8, 10 power · 5 health, Charge, Glow)
+  - When you play this unit, you may deal 3 damage to your hero. If you do, draw 2 cards.
+- [ ] **S1-511 Murk Thump** (cost 1, action, Bog)
+  - Deal 5 damage to chosen enemy unit with cost 2 or less. If it was defeated, draw 2 cards.
+- [ ] **S1-512 Bonfire Gossip** (cost 2, action, Ember)
+  - Draw 5 cards.
+- [ ] **S1-513 Puffball Scholar – Brawler** (cost 8, 12 power · 3 health, Duelist +1, Neutral)
+- [ ] **S1-514 Lantern Almanac** (cost 2, action, Glow)
+  - Draw 5 cards.
+- [ ] **S1-515 Puffball Baker – Spore Doctor** (cost 4, 4 power · 4 health, Moss)
+  - Whenever this unit takes damage and survives, heal your hero for as much as this unit's health.
+- [ ] **S1-516 Morel Miner – Part-Timer** (cost 6, 6 power · 6 health, Neutral)
+- [ ] **S1-517 Chanterelle Scholar – Big Day** (cost 7, 8 power · 4 health, Armor +1, Meadow)
+  - At the start of your turn, chosen damaged enemy unit gets −4 power this turn.
+- [ ] **S1-518 Ghost Scholar – Second Cousin** (cost 6, 9 power · 3 health, Neutral)
+- [ ] **S1-519 Snowdrift Barrage** (cost 2, action, Frost)
+  - Deal 6 damage to chosen enemy unit.
+- [ ] **S1-520 Fly-agaric Forager – Foreman** (cost 8, 10 power · 3 health, Elusive, Neutral)
+  - Your other Forager units get +2 health.
+- [ ] **S1-521 Truffle Forager – Warm Blanket** (cost 2, 2 power · 1 health, Neutral)
+  - Whenever you play another Scholar unit, heal your hero for 1 for each Forager unit in play (up to 5).
+- [ ] **S1-522 Bonfire Fumble** (cost 2, action, Ember)
+  - Your opponent discards 4 cards at random. Draw 3 cards.
+- [ ] **S1-523 Shiitake Baker – Fed Well** (cost 6, 4 power · 5 health, Duelist +2, Glow)
+  - When you play this unit, your other Knight units get +3 power and +3 health.
+- [ ] **S1-524 Lichen Feast** (cost 2, action, Moss)
+  - Heal your hero for 3. Summon a 3/3 Mycelium Mite.
+- [ ] **S1-525 Lion's-mane Baker – Heavy Handed** (cost 4, 1 power · 3 health, Armor +2, Frost)
+  - Whenever this unit takes damage and survives, deal 4 damage to a random damaged enemy unit. If it was defeated, heal your hero for 3.
+- [ ] **S1-526 Porcini Knight – Instinct** (cost 2, 3 power · 2 health, Bog)
+  - While you have 2 or more other Miner units in play, this unit has Duelist +2.
+- [ ] **S1-527 Waxcap Miner – Sturdy Cap** (cost 5, 4 power · 6 health, Meadow)
+  - Whenever you summon a token, this unit gets +3 power.
+- [ ] **S1-528 Inkcap Baker – Not a Scratch** (cost 3, 2 power · 4 health, Frost)
+  - After this unit attacks, if it survives, deal 1 damage to chosen enemy unit.
+- [ ] **S1-529 Turkey-tail Scholar – Grand Entrance** (cost 5, 2 power · 4 health, Guard, Moss)
+  - When you play this unit, deal 3 damage to chosen enemy unit. If it was defeated, heal your hero for 5.
+- [ ] **S1-530 Waxcap Baker – Spoiling for a Duel** (cost 4, 3 power · 3 health, Duelist +2, Neutral)
+- [ ] **S1-531 Oyster Miner – Village Favourite** (cost 6, 10 power · 2 health, Neutral)
+- [ ] **S1-532 Chanterelle Doctor – Bark Armour** (cost 6, 6 power · 4 health, Armor +1, Neutral)
+- [ ] **S1-533 Truffle Doctor – Babysitter** (cost 4, 5 power · 3 health, Glow)
+  - Whenever you summon a token, another chosen Forager unit of yours gets +1 power.
+- [ ] **S1-534 Inkcap Miner – Union Leader** (cost 4, 5 power · 4 health, Meadow)
+  - Your other Knight units get +1 power.
+- [ ] **S1-535 Shiitake Doctor – Inspiring Boss** (cost 3, 1 power · 2 health, Armor +1, Neutral)
+  - Your other units get +1 power.
+- [ ] **S1-536 Ghost Miner – Shield Wall** (cost 3, 3 power · 2 health, Guard, Neutral)
+- [ ] **S1-537 Shiitake Miner – Bookworm** (cost 4, 2 power · 1 health, Charge, Bog)
+  - Whenever an enemy unit is defeated, choose one: • Draw 3 cards. • Deal 3 damage to chosen enemy unit.
+- [ ] **S1-538 Cinder Ambush** (cost 2, action, Ember)
+  - Deal 2 damage to a random enemy unit. If it was defeated, summon two 2/1 Toadstool Tots.
+- [ ] **S1-539 Turkey-tail Forager – Gatecrasher** (cost 3, 2 power · 4 health, Meadow)
+  - Whenever this unit attacks the enemy hero, summon a 1/1 Forager Toadstool Tot for each of your units with Guard (up to 3).
+- [ ] **S1-540 Mire Surge** (cost 1, action, Bog)
+  - A chosen unit of yours gets +3 power this turn. Draw 3 cards.
+- [ ] **S1-541 Turkey-tail Forager – Pointy End** (cost 4, 2 power · 3 health, Neutral)
+  - When you play this unit, deal 2 damage to a random enemy unit. If it was defeated, gain an empty mana crystal.
+- [ ] **S1-542 Root Fortifying** (cost 2, action, Moss)
+  - A chosen unit of yours with cost 4 or less gets +4 health. Summon two 1/3 Fruiting Buds.
+- [ ] **S1-543 Cinder Pummel** (cost 2, action, Ember)
+  - Deal 6 damage to a random enemy unit. If it was defeated, draw a card for each card you drew this turn (up to 5).
+- [ ] **S1-544 Chanterelle Baker – Unflappable** (cost 4, 2 power · 7 health, Frost)
+  - While this unit is defending, it gets +1 health for each Baker unit in play (up to +4).
+- [ ] **S1-545 Puffball Forager – Master of Disguise** (cost 8, 10 power · 4 health, Elusive, Neutral)
+- [ ] **S1-546 Fly-agaric Forager – Crowd Herder** (cost 3, 2 power · 2 health, Elusive, Glow)
+  - Whenever you summon a token, your other units get +1 power this turn.
+- [ ] **S1-547 Smoulder Letters** (cost 1, action, Ember)
+  - Draw 3 cards.
+- [ ] **S1-548 Chanterelle Scholar – Note Taker** (cost 4, 2 power · 5 health, Guard, Bog)
+  - Whenever you play an action, choose one: • Draw a card. • Deal 1 damage to a random damaged enemy unit.
+- [ ] **S1-549 Buttercup Nurture** (cost 2, action, Meadow)
+  - A chosen unit of yours gets +4 power and +4 health.
+- [ ] **S1-550 Starlit Raid** (cost 1, action, Glow)
+  - Deal 2 damage to the enemy hero. Draw a card for each of your Forager units (up to 5).
+- [ ] **S1-551 Chanterelle Doctor – Off the Boat** (cost 9, 11 power · 7 health, Frost)
+  - When you play this unit, a random other unit of yours gains Duelist +2 this turn.
+- [ ] **S1-552 Porcini Scholar – Hearty Meal** (cost 10, 8 power · 12 health, Moss)
+  - Whenever this unit attacks, another chosen unit of yours gets +1 health for each of your other grown units (up to 8).
+- [ ] **S1-553 Fly-agaric Forager – Short Fuse** (cost 5, 1 power · 1 health, Frost)
+  - At the end of each turn, deal 4 damage to a random enemy unit. If it was defeated, heal your hero for 4.
+- [ ] **S1-554 Fly-agaric Forager – Carries On** (cost 4, 7 power · 1 health, Glow)
+  - Whenever another of your Forager units is defeated, deal 1 damage to the enemy hero.
+- [ ] **S1-555 Lion's-mane Baker – Weathered** (cost 5, 3 power · 3 health, Armor +2, Neutral)
+- [ ] **S1-556 Moss Fortifying** (cost 5, action, Moss)
+  - Your units get +4 power and +4 health.
+- [ ] **S1-557 Portobello Forager – Second Helping** (cost 5, 4 power · 6 health, Meadow)
+  - When you play this unit, another chosen unit of yours gets +3 power this turn.
+- [ ] **S1-558 Portobello Miner – Seasoned Pro** (cost 3, 5 power · 2 health, Bog)
+  - While you have 2 or more other Miner units in play, this unit has Duelist +1.
+- [ ] **S1-559 Cinder Forecast** (cost 1, action, Ember)
+  - Draw 4 cards.
+- [ ] **S1-560 Portobello Knight – Hard to Pin Down** (cost 8, 9 power · 7 health, Neutral)
+  - While this unit is damaged, it has Guard.
+- [ ] **S1-561 Turkey-tail Forager – Grumbler** (cost 8, 11 power · 5 health, Ember)
+  - Whenever you draw a card, if you have 3 or more other Forager units in play, deal 3 damage to the enemy hero.
+- [ ] **S1-562 Portobello Miner – Loose Pages** (cost 2, 2 power · 1 health, Charge, Glow)
+  - When you play this unit, choose one: • Draw a card. • Deal 1 damage to the enemy hero.
+- [ ] **S1-563 Waxcap Knight – Thick Cap** (cost 4, 4 power · 2 health, Armor +1, Neutral)
+- [ ] **S1-564 Lichen Pelting** (cost 1, action, Moss)
+  - Deal 6 damage to chosen damaged enemy unit. If it was defeated, heal your hero for 1 for each of your units defeated this turn (up to 3).
+- [ ] **S1-565 Morel Scholar – Sharp Tongue** (cost 5, 2 power · 5 health, Guard, Bog)
+  - Whenever an enemy unit is defeated, deal 2 damage to a random enemy unit. If it was defeated, draw a card.
+- [ ] **S1-566 Clover Colony** (cost 1, action, Meadow)
+  - Summon a 2/1 Toadstool Tot. Gain an empty mana crystal.
+- [ ] **S1-567 Portobello Knight – Hard Cap** (cost 7, 6 power · 8 health, Guard, Frost)
+  - While this unit is attacking, it gets +3 power.
+- [ ] **S1-568 Ghost Scholar – Training Day** (cost 6, 7 power · 5 health, Meadow)
+  - Whenever another of your units gets a lasting bonus, if you have 2 or more other Scholar units in play, a random other unit of yours gains Duelist +1 this turn.
+- [ ] **S1-569 Enoki Knight – Head Start** (cost 3, 2 power · 3 health, Charge, Neutral)
+- [ ] **S1-570 Fly-agaric Baker – Head of the Guild** (cost 7, 3 power · 9 health, Neutral)
+  - Your other Baker units get +2 power. Your other Baker units get +2 health.
+- [ ] **S1-571 Ghost Doctor – Picks Up the Pieces** (cost 1, 1 power · 1 health, Frost)
+  - Whenever an enemy unit is defeated, you may discard a card. If you do, heal your hero for 5.
+- [ ] **S1-572 Lion's-mane Miner – Second Cousin** (cost 6, 7 power · 5 health, Neutral)
+- [ ] **S1-573 Honey Doctor – Brave to a Fault** (cost 2, 2 power · 2 health, Ember)
+  - Whenever this unit attacks, summon a 1/1 Doctor Button.
+- [ ] **S1-574 Marsh Pelting** (cost 2, action, Bog)
+  - Deal 5 damage to a random enemy unit. If it was defeated, draw a card for each of your units with Charge (up to 5).
+- [ ] **S1-575 Lantern Sprouting** (cost 2, action, Glow)
+  - Summon two 1/2 Sporelings.
+- [ ] **S1-576 Button Baker – Head of the Guild** (cost 5, 3 power · 4 health, Armor +2, Moss)
+  - Your other Baker units get +1 health.
+- [ ] **S1-577 Waxcap Forager – Front Door Policy** (cost 4, 6 power · 2 health, Ember)
+  - Whenever this unit attacks the enemy hero, deal 1 damage to the enemy hero.
+- [ ] **S1-578 Portobello Doctor – Rolling Up Sleeves** (cost 7, 9 power · 5 health, Glow)
+  - Whenever this unit attacks, deal 3 damage to the enemy hero.
+- [ ] **S1-579 Lion's-mane Baker – Battle Scarred** (cost 3, 3 power · 4 health, Moss)
+  - While you have 2 or more other Baker units in play, this unit has Guard.
+- [ ] **S1-580 Oyster Miner – Plated** (cost 4, 3 power · 3 health, Armor +1, Neutral)
+- [ ] **S1-581 Mire Sting** (cost 3, action, Bog)
+  - Deal 7 damage to chosen enemy unit. If it was defeated, draw a card for each unit defeated this turn (up to 3).
+- [ ] **S1-582 Chanterelle Scholar – Second Nature** (cost 4, 2 power · 7 health, Frost)
+  - While this unit is damaged, it has Duelist +2.
+- [ ] **S1-583 Chanterelle Forager – Sturdy Cap** (cost 4, 7 power · 1 health, Meadow)
+  - Whenever this unit attacks the enemy hero, this unit gets +1 health.
+- [ ] **S1-584 Oyster Baker – Sharp Elbows** (cost 6, 5 power · 6 health, Duelist +1, Neutral)
+- [ ] **S1-585 Icicle Barrage** (cost 2, action, Frost)
+  - Deal 6 damage to a random enemy unit. If it was defeated, heal your hero for 1 for each damaged enemy unit (up to 4).
+- [ ] **S1-586 Button Forager – Mean Streak** (cost 5, 5 power · 6 health, Moss)
+  - While this unit is attacking, it gets +2 power.
+- [ ] **S1-587 Cinder Sting** (cost 1, action, Ember)
+  - Deal 1 damage to a random enemy unit for each card you drew this turn (up to 3). If it was defeated, draw 5 cards.
+- [ ] **S1-588 Shiitake Miner – Coupon Clipper** (cost 2, 3 power · 1 health, Charge, Glow)
+  - Miner cards you play cost 1 less.
+- [ ] **S1-589 Portobello Baker – Head Start** (cost 6, 3 power · 8 health, Charge, Neutral)
+- [ ] **S1-590 Mire Volley** (cost 1, action, Bog)
+  - Deal 2 damage split at random among enemy units. Your opponent discards 3 cards at random.
+- [ ] **S1-591 Ghost Forager – Bigger Than Looks** (cost 7, 11 power · 4 health, Meadow)
+  - While this unit is attacking, it gets +1 power for each Knight unit in play (up to +6).
+- [ ] **S1-592 Root Barrage** (cost 1, action, Moss)
+  - Deal 6 damage to chosen enemy unit with cost 2 or less. Heal your hero for 3.
+- [ ] **S1-593 Honey Miner – Quick on the Draw** (cost 2, 3 power · 2 health, Ember)
+  - While this unit is damaged, it has Duelist +2.
+- [ ] **S1-594 Button Baker – Fights Dirty** (cost 3, 2 power · 5 health, Frost)
+  - While this unit is defending, it gets +1 health for each Baker unit in play (up to +4).
+- [ ] **S1-595 Chanterelle Doctor – Spoiling for a Duel** (cost 5, 3 power · 4 health, Duelist +2, Guard, Neutral)
+- [ ] **S1-596 Fly-agaric Baker – Lingering Gloom** (cost 7, 3 power · 12 health, Bog)
+  - All damaged enemy units get −1 power.
+- [ ] **S1-597 Waxcap Forager – Shift Supervisor** (cost 5, 4 power · 6 health, Meadow)
+  - Your other Scholar units get +1 power and +1 health.
+- [ ] **S1-598 Turkey-tail Scholar – Rainmaker** (cost 3, 2 power · 3 health, Neutral)
+  - After this unit attacks, if it survives, gain an empty mana crystal.
+- [ ] **S1-599 Honey Baker – Bark Armour** (cost 8, 7 power · 5 health, Armor +1, Duelist +2, Neutral)
+- [ ] **S1-600 Lion's-mane Doctor – Thick Stalk** (cost 2, 4 power · 1 health, Glow)
+  - While this unit is attacking, it gets +1 power for each of your Forager units (up to +4).
+- [ ] **S1-601 Morel Forager – Running Start** (cost 7, 8 power · 4 health, Charge, Duelist +1, Neutral)
+- [ ] **S1-602 Lantern Muster** (cost 3, action, Glow)
+  - Summon a 2/5 Toadstool Tot. Deal 3 damage to the enemy hero.
+- [ ] **S1-603 Button Doctor – Village Favourite** (cost 6, 4 power · 8 health, Neutral)
+- [ ] **S1-604 Frost Ambush** (cost 1, action, Frost)
+  - Deal 3 damage to chosen enemy unit. If it was defeated, heal your hero for 1 for each unit defeated this turn (up to 5).
+- [ ] **S1-605 Morel Miner – Padded Coat** (cost 6, 5 power · 3 health, Armor +2, Neutral)
+- [ ] **S1-606 Puffball Miner – Brawler** (cost 3, 2 power · 2 health, Duelist +2, Neutral)
+- [ ] **S1-607 Chanterelle Miner – Showing Off** (cost 5, 7 power · 3 health, Ember)
+  - At the end of your turn, you may deal 2 damage to your hero. If you do, your other units get +2 power until the start of your next turn.
+- [ ] **S1-608 Shiitake Knight – Doorstop** (cost 7, 3 power · 10 health, Guard, Neutral)
+- [ ] **S1-609 Waxcap Doctor – Stormcloud** (cost 3, 1 power · 2 health, Armor +2, Bog)
+  - All damaged enemy units get −1 power.
+- [ ] **S1-610 Morel Knight – Grand Master** (cost 5, 3 power · 8 health, Moss)
+  - Your other Knight units get +1 health.
+- [ ] **S1-611 Puffball Scholar – Head Count** (cost 1, 1 power · 1 health, Meadow)
+  - Whenever you summon a token, gain an empty mana crystal.
+- [ ] **S1-612 Ghost Doctor – Quick on the Draw** (cost 1, 1 power · 2 health, Ember)
+  - While this unit is damaged, it has Duelist +1.
+- [ ] **S1-613 Oyster Forager – Fights Dirty** (cost 5, 7 power · 4 health, Glow)
+  - While this unit is attacking, it gets +1 power for each Knight unit in play (up to +4).
+- [ ] **S1-614 Puffball Forager – Sour Grapes** (cost 5, 6 power · 1 health, Duelist +3, Meadow)
+  - Whenever another of your units gets a lasting bonus, deal 2 damage to the enemy hero.
+- [ ] **S1-615 Chanterelle Scholar – Unflappable** (cost 5, 4 power · 7 health, Moss)
+  - While this unit is defending, it gets +1 health for each Scholar unit in play (up to +5).
+- [ ] **S1-616 Button Knight – Full Speed** (cost 10, 12 power · 7 health, Charge, Neutral)
+- [ ] **S1-617 Truffle Scholar – Tough Skin** (cost 5, 2 power · 6 health, Armor +1, Neutral)
+- [ ] **S1-618 Marsh Volley** (cost 1, action, Bog)
+  - Deal 2 damage to a random enemy unit. If it was defeated, draw a card for each other card you played this turn (up to 5).
+- [ ] **S1-619 Honey Miner – Thick Stalk** (cost 5, 5 power · 6 health, Frost)
+  - While this unit is attacking, it gets +3 power.
+- [ ] **S1-620 Snowcap Miner – Rises to the Occasion** (cost 6, 4 power · 8 health, Guard, Bog)
+  - While this unit is attacking, it gets +1 power for each Scholar unit in play (up to +4).
+- [ ] **S1-621 Buttercup Muster** (cost 4, action, Meadow)
+  - Summon two 2/1 Sprouts with Armor +1.
+- [ ] **S1-622 Shiitake Scholar – Inspiring Boss** (cost 8, 6 power · 6 health, Guard, Neutral)
+  - Your other units get +2 power. Your other units get +2 health.
+- [ ] **S1-623 Smoulder Scouting** (cost 2, action, Ember)
+  - Choose one: • Draw 5 cards. • Deal 3 damage split at random among enemy units.
+- [ ] **S1-624 Enoki Miner – Kicks When Down** (cost 5, 7 power · 3 health, Neutral)
+  - All damaged enemy units get −1 power.
+- [ ] **S1-625 Button Baker – House Calls** (cost 2, 3 power · 1 health, Moss)
+  - Whenever you summon a token, remove 3 damage from another chosen damaged unit of yours.
+- [ ] **S1-626 Lantern Mulching** (cost 1, action, Glow)
+  - A chosen unit of yours gets +4 power.
+- [ ] **S1-627 Button Baker – Rises to the Occasion** (cost 7, 7 power · 8 health, Frost)
+  - While this unit is defending, it gets +1 health for each Knight unit in play (up to +6).
+- [ ] **S1-628 Porcini Knight – Stands Tall** (cost 2, 2 power · 2 health, Charge, Ember)
+  - While this unit is attacking, it gets +1 power.
+- [ ] **S1-629 Shiitake Scholar – Mean Streak** (cost 1, 1 power · 2 health, Moss)
+  - While this unit is defending, it gets +1 health for each Scholar unit in play (up to +3).
+- [ ] **S1-630 Firefly Colony** (cost 3, action, Glow)
+  - Summon two 1/2 Buttons. Deal 3 damage to the enemy hero.
+- [ ] **S1-631 Truffle Scholar – Battle Scarred** (cost 4, 5 power · 3 health, Duelist +1, Meadow)
+  - While you have 2 or more other Scholar units in play, this unit has Duelist +1.
+- [ ] **S1-632 Lion's-mane Miner – Flexing** (cost 7, 9 power · 3 health, Charge, Neutral)
+  - At the start of your turn, another chosen unit of yours gets +3 power this turn.
+- [ ] **S1-633 Fly-agaric Knight – Victory Lap** (cost 4, 1 power · 1 health, Armor +2, Frost)
+  - Whenever an enemy unit is defeated, deal 2 damage to a random enemy unit. If it was defeated, heal your hero for 3.
+- [ ] **S1-634 Inkcap Scholar – Spiky Temper** (cost 2, 2 power · 1 health, Bog)
+  - When this unit is defeated, deal 2 damage to chosen enemy unit. If it was defeated, draw a card.
+- [ ] **S1-635 Oyster Scholar – Stubborn Streak** (cost 2, 2 power · 2 health, Neutral)
+  - While this unit is defending, it gets +2 health.
+- [ ] **S1-636 Puffball Baker – Hard to Pin Down** (cost 4, 3 power · 6 health, Meadow)
+  - While this unit is damaged, it has Armor +1.
+- [ ] **S1-637 Mire Barrage** (cost 1, action, Bog)
+  - Deal 7 damage to chosen enemy unit with cost 4 or less. If it was defeated, draw 3 cards.
+- [ ] **S1-638 Oyster Forager – Spoilsport** (cost 8, 6 power · 10 health, Glow)
+  - Whenever you summon a token, deal damage equal to this unit's power to the enemy hero.
+- [ ] **S1-639 Portobello Baker – Captain of the Crew** (cost 4, 1 power · 2 health, Armor +2, Moss)
+  - Your other units get +1 power and +1 health.
+- [ ] **S1-640 Snowcap Doctor – Old Habits** (cost 2, 4 power · 1 health, Ember)
+  - While you have 2 or more other Doctor units in play, this unit has Duelist +1.
+- [ ] **S1-641 Truffle Knight – Second Helping** (cost 6, 8 power · 3 health, Neutral)
+  - Whenever this unit attacks the enemy hero, another chosen unit of yours gets +2 power this turn.
+- [ ] **S1-642 Rime Sting** (cost 2, action, Frost)
+  - Deal 5 damage to a random enemy unit. If it was defeated, gain an empty mana crystal.
+- [ ] **S1-643 Hayfield Sprouting** (cost 2, action, Meadow)
+  - Summon two 1/2 Fruiting Buds. Heal your hero for 3.
+- [ ] **S1-644 Porcini Scholar – Knuckle Duster** (cost 4, 4 power · 2 health, Duelist +2, Neutral)
+- [ ] **S1-645 Ghost Baker – Steady Under Pressure** (cost 5, 5 power · 6 health, Moss)
+  - While this unit is attacking, it gets +1 power for each Scholar unit in play (up to +4).
+- [ ] **S1-646 Lion's-mane Knight – Stands Guard** (cost 5, 4 power · 5 health, Guard, Neutral)
+- [ ] **S1-647 Marsh Sapping** (cost 2, action, Bog)
+  - All enemy units lose 2 power.
+- [ ] **S1-648 Bonfire Letters** (cost 1, action, Ember)
+  - Draw 4 cards.
+- [ ] **S1-649 Starlit Gathering** (cost 2, action, Glow)
+  - Summon two 1/2 Toadstool Tots.
+- [ ] **S1-650 Snowcap Scholar – Seasoned Pro** (cost 5, 6 power · 5 health, Frost)
+  - While this unit is damaged, it has Duelist +1.
+- [ ] **S1-651 Fly-agaric Knight – Grim Reminder** (cost 6, 6 power · 6 health, Charge, Bog)
+  - All damaged enemy units get −1 power.
+- [ ] **S1-652 Shiitake Scholar – Sword Hand** (cost 10, 7 power · 11 health, Duelist +2, Neutral)
+- [ ] **S1-653 Clover Spore Burst** (cost 2, action, Meadow)
+  - Summon two 2/1 Pufflings.
+- [ ] **S1-654 Turkey-tail Baker – Retired (Mostly)** (cost 2, 3 power · 1 health, Neutral)
+- [ ] **S1-655 Puffball Forager – Tin Hat** (cost 3, 1 power · 2 health, Armor +1, Guard, Neutral)
+- [ ] **S1-656 Enoki Doctor – Gatekeeper** (cost 6, 3 power · 8 health, Guard, Neutral)
+- [ ] **S1-657 Portobello Baker – Rises to the Occasion** (cost 2, 2 power · 3 health, Moss)
+  - While this unit is attacking, it gets +1 power for each of your Forager units (up to +4).
+- [ ] **S1-658 Enoki Doctor – Rumour Mill** (cost 2, 1 power · 1 health, Charge, Ember)
+  - At the end of each turn, you may deal 3 damage to your hero. If you do, draw 2 cards.
+- [ ] **S1-659 Porcini Doctor – Fights Dirty** (cost 4, 4 power · 5 health, Glow)
+  - While this unit is attacking, it gets +1 power for each Doctor unit in play (up to +3).
+- [ ] **S1-660 Porcini Scholar – Reporting for Duty** (cost 7, 5 power · 6 health, Guard, Frost)
+  - When you play this unit, deal 5 damage to chosen damaged enemy unit. If it was defeated, heal your hero for 5.
+- [ ] **S1-661 Moss Mulching** (cost 2, action, Moss)
+  - A random unit of yours gets +3 power and +3 health. Gain an empty mana crystal.
+- [ ] **S1-662 Clover Banquet** (cost 3, action, Meadow)
+  - Heal your hero for 5. Summon two 2/2 Sprouts.
+- [ ] **S1-663 Glow Mulching** (cost 2, action, Glow)
+  - A random unit of yours gets +4 power and +4 health.
+- [ ] **S1-664 Icicle Volley** (cost 2, action, Frost)
+  - Deal 6 damage to chosen enemy unit. If it was defeated, draw a card for each of your units with Guard (up to 5).
+- [ ] **S1-665 Ember Gossip** (cost 1, action, Ember)
+  - Choose one: • Draw 3 cards. • A random enemy unit loses 2 health.
+- [ ] **S1-666 Marsh Sting** (cost 1, action, Bog)
+  - Deal 2 damage to chosen enemy unit. If it was defeated, draw a card for each card in your hand (up to 4).
+- [ ] **S1-667 Morel Doctor – Picks Fights** (cost 7, 9 power · 3 health, Duelist +2, Neutral)
+- [ ] **S1-668 Turkey-tail Knight – Light on Feet** (cost 3, 2 power · 5 health, Moss)
+  - While this unit is damaged, it has Duelist +1.
+- [ ] **S1-669 Portobello Knight – Unkind Words** (cost 1, 1 power · 1 health, Neutral)
+  - All damaged enemy units get −1 power.
+- [ ] **S1-670 Portobello Doctor – Plated** (cost 5, 4 power · 4 health, Armor +1, Neutral)
+- [ ] **S1-671 Fly-agaric Knight – Unflappable** (cost 4, 3 power · 5 health, Neutral)
+  - While this unit is attacking, it gets +2 power.
+- [ ] **S1-672 Enoki Knight – Just Sprouted** (cost 5, 2 power · 1 health, Neutral)
+  - When you play this unit, deal 5 damage to a random enemy unit. If it was defeated, draw a card for each of your units with Duelist (up to 5).
+- [ ] **S1-673 Turkey-tail Forager – Foreman** (cost 3, 2 power · 1 health, Duelist +2, Meadow)
+  - Your other units get +1 power and +1 health.
+- [ ] **S1-674 Inkcap Forager – Fencing Champion** (cost 7, 4 power · 8 health, Duelist +2, Neutral)
+- [ ] **S1-675 Lantern Assault** (cost 3, action, Glow)
+  - Deal 2 damage to the enemy hero. Summon a 4/3 Button.
+- [ ] **S1-676 Snowdrift Pummel** (cost 3, action, Frost)
+  - Deal 5 damage to chosen enemy unit. If it was defeated, draw 5 cards.
+- [ ] **S1-677 Turkey-tail Doctor – Cast Iron** (cost 4, 1 power · 1 health, Armor +2, Elusive, Neutral)
+- [ ] **S1-678 Chanterelle Doctor – Spiky Temper** (cost 3, 2 power · 1 health, Elusive, Ember)
+  - Whenever you play an action, deal 4 damage to a random enemy unit.
+- [ ] **S1-679 Turkey-tail Doctor – First Out the Door** (cost 9, 8 power · 9 health, Charge, Neutral)
+- [ ] **S1-680 Shiitake Forager – Gatekeeper** (cost 9, 6 power · 11 health, Guard, Neutral)
+- [ ] **S1-681 Mire Pummel** (cost 1, action, Bog)
+  - Deal 6 damage to a random damaged enemy unit. If it was defeated, draw 5 cards.
+- [ ] **S1-682 Inkcap Baker – Charging Ahead** (cost 4, 2 power · 1 health, Armor +2, Neutral)
+  - Whenever this unit attacks, if you have 2 or more other grown units in play, you may deal 2 damage to your hero. If you do, draw 3 cards.
+- [ ] **S1-683 Ghost Miner – Loose Pages** (cost 4, 4 power · 2 health, Elusive, Ember)
+  - Whenever this unit attacks, you may discard a card. If you do, draw a card for each card you played this turn (up to 3).
+- [ ] **S1-684 Portobello Baker – Sunrise Watch** (cost 3, 4 power · 2 health, Moss)
+  - At the start of your turn, deal 1 damage to a random enemy unit. If it was defeated, heal your hero for 1 for each of your other grown units (up to 4).
+- [ ] **S1-685 Morel Knight – Head Start** (cost 10, 12 power · 6 health, Charge, Duelist +1, Neutral)
+- [ ] **S1-686 Snowcap Miner – Bouncer** (cost 6, 6 power · 5 health, Guard, Neutral)
+- [ ] **S1-687 Porcini Doctor – Picking a Fight** (cost 4, 5 power · 2 health, Duelist +1, Glow)
+  - Whenever this unit attacks, you may deal 2 damage to your hero. If you do, your other units get +2 power this turn.
+- [ ] **S1-688 Enoki Baker – Short Fuse** (cost 3, 1 power · 1 health, Frost)
+  - After this unit attacks, if it survives, deal 5 damage to chosen enemy unit.
+- [ ] **S1-689 Morel Doctor – Dampener** (cost 3, 4 power · 3 health, Bog)
+  - All damaged enemy units get −1 power.
+- [ ] **S1-690 Meadow Spore Burst** (cost 1, action, Meadow)
+  - Summon a 1/2 Gill Grub for each enemy unit defeated this turn (up to 2).
+- [ ] **S1-691 Honey Miner – Bodyguard** (cost 5, 6 power · 3 health, Guard, Neutral)
+- [ ] **S1-692 Oyster Baker – Hard Cap** (cost 3, 2 power · 5 health, Moss)
+  - While this unit is attacking, it gets +1 power for each Baker unit in play (up to +4).
+- [ ] **S1-693 Morel Baker – Last One Standing** (cost 2, 1 power · 1 health, Charge, Neutral)
+  - Whenever another of your units is defeated, draw a card.
+- [ ] **S1-694 Firefly Spore Burst** (cost 3, action, Glow)
+  - Summon a 3/4 Button with Duelist +1. Deal 2 damage to the enemy hero.
+- [ ] **S1-695 Rime Thump** (cost 1, action, Frost)
+  - Deal 1 damage to chosen enemy unit for each unit defeated this turn (up to 5). If it was defeated, draw 2 cards.
+- [ ] **S1-696 Inkcap Baker – First Out the Door** (cost 8, 7 power · 6 health, Charge, Elusive, Neutral)
+- [ ] **S1-697 Turkey-tail Baker – Spoiling for a Duel** (cost 10, 12 power · 7 health, Duelist +1, Neutral)
+- [ ] **S1-698 Inkcap Forager – Two for One** (cost 6, 10 power · 3 health, Meadow)
+  - Forager cards you play cost 1 less.
+- [ ] **S1-699 Waxcap Baker – Head Start** (cost 3, 1 power · 4 health, Charge, Neutral)
+- [ ] **S1-700 Puffball Miner – Dampener** (cost 3, 5 power · 2 health, Bog)
+  - All damaged enemy units get −1 power.
+- [ ] **S1-701 Chanterelle Miner – Seasoned Pro** (cost 2, 4 power · 1 health, Ember)
+  - While you have 2 or more other Miner units in play, this unit has Duelist +1.
+- [ ] **S1-702 Lion's-mane Baker – Just Sprouted** (cost 4, 5 power · 2 health, Charge, Glow)
+  - When you play this unit, if you have 2 or more other Forager units in play, another chosen unit of yours gets +1 power this turn.
+- [ ] **S1-703 Honey Knight – Thick Stalk** (cost 5, 8 power · 3 health, Bog)
+  - While this unit is defending, it gets +1 health for each Knight unit in play (up to +4).
+- [ ] **S1-704 Oyster Baker – Last Bloom** (cost 2, 2 power · 3 health, Neutral)
+  - At the start of your turn, this unit loses 1 power.
+- [ ] **S1-705 Bonfire Volley** (cost 1, action, Ember)
+  - Deal 1 damage to a random enemy unit for each damaged enemy unit (up to 5). If it was defeated, draw 2 cards.
+- [ ] **S1-706 Turkey-tail Miner – No Time to Lose** (cost 7, 4 power · 9 health, Charge, Neutral)
+- [ ] **S1-707 Puffball Scholar – Second Nature** (cost 7, 8 power · 7 health, Frost)
+  - While this unit is damaged, it has Duelist +1.
+- [ ] **S1-708 Lichen Fortifying** (cost 1, action, Moss)
+  - A chosen unit of yours gets +2 power and +2 health. Gain an empty mana crystal.
+- [ ] **S1-709 Enoki Forager – Ring Fighter** (cost 10, 9 power · 8 health, Duelist +3, Neutral)
+- [ ] **S1-710 Fly-agaric Scholar – Shift Supervisor** (cost 5, 8 power · 2 health, Meadow)
+  - Your other units get +1 health.
+- [ ] **S1-711 Honey Forager – Workshop Owner** (cost 8, 7 power · 7 health, Neutral)
+  - Your other units get +2 power.
+- [ ] **S1-712 Shiitake Knight – Coming Along** (cost 1, 1 power · 1 health, Glow)
+  - Whenever another of your units is defeated, you may deal 2 damage to your hero. If you do, another chosen unit of yours gets +1 health for each of your units defeated this turn (up to 3).
+- [ ] **S1-713 Oyster Baker – Stormcloud** (cost 3, 4 power · 3 health, Frost)
+  - All damaged enemy units get −1 power.
+- [ ] **S1-714 Porcini Scholar – Heads Up** (cost 7, 6 power · 8 health, Moss)
+  - When you play this unit, another chosen unit of yours gets +3 power this turn.
+- [ ] **S1-715 Lion's-mane Knight – Thick Stalk** (cost 2, 2 power · 2 health, Guard, Bog)
+  - While this unit is attacking, it gets +1 power for each of your Knight units (up to +4).
+- [ ] **S1-716 Ember Forecast** (cost 1, action, Ember)
+  - Draw 2 cards. Deal 4 damage to the enemy hero.
+- [ ] **S1-717 Lion's-mane Forager – Hearty Meal** (cost 3, 2 power · 4 health, Meadow)
+  - At the end of each turn, this unit gets +1 power.
+- [ ] **S1-718 Puffball Forager – Instinct** (cost 5, 5 power · 6 health, Meadow)
+  - While this unit is damaged, it has Duelist +1.
+- [ ] **S1-719 Snowcap Miner – Hide and Seek** (cost 3, 1 power · 3 health, Elusive, Neutral)
+- [ ] **S1-720 Murk Forecast** (cost 2, action, Bog)
+  - Draw 4 cards. Heal your hero for 3.
+- [ ] **S1-721 Inkcap Knight – Scrapper** (cost 6, 8 power · 3 health, Ember)
+  - After this unit attacks, if it survives, choose one: • Draw a card for each card you played this turn (up to 5). • Summon a 1/2 Gill Grub.
+- [ ] **S1-722 Turkey-tail Doctor – Mean Streak** (cost 1, 1 power · 2 health, Glow)
+  - While this unit is defending, it gets +1 health.
+- [ ] **S1-723 Enoki Scholar – Proud Teacher** (cost 3, 2 power · 3 health, Armor +1, Moss)
+  - Your other Scholar units get +1 power.
+- [ ] **S1-724 Honey Knight – Heavy Handed** (cost 7, 5 power · 8 health, Frost)
+  - When this unit is defeated, deal 1 damage to chosen enemy unit with cost 3 or less for each enemy unit defeated this turn (up to 6). If it was defeated, draw 2 cards.
+- [ ] **S1-725 Chanterelle Baker – Workshop Owner** (cost 2, 1 power · 2 health, Neutral)
+  - Your other units get +1 health.
+- [ ] **S1-726 Porcini Knight – Compost Keeper** (cost 5, 4 power · 6 health, Meadow)
+  - When this unit is defeated, gain an empty mana crystal.
+- [ ] **S1-727 Portobello Baker – Instinct** (cost 3, 3 power · 4 health, Moss)
+  - While you have 2 or more other Baker units in play, this unit has Duelist +1.
+- [ ] **S1-728 Button Doctor – Fruiting Body** (cost 2, 1 power · 3 health, Glow)
+  - At the start of your turn, your other Doctor units get +1 power and +1 health.
+- [ ] **S1-729 Cinder Colony** (cost 3, action, Ember)
+  - Summon a 5/1 Puffling. Deal 2 damage to the enemy hero.
+- [ ] **S1-730 Marsh Ambush** (cost 2, action, Bog)
+  - Deal 6 damage split at random among enemy units.
+- [ ] **S1-731 Waxcap Knight – Back to Square One** (cost 3, 3 power · 3 health, Frost)
+  - When you play this unit, return chosen damaged enemy unit to its owner’s hand.
+- [ ] **S1-732 Puffball Knight – Bigger Than Looks** (cost 3, 4 power · 3 health, Bog)
+  - While this unit is attacking, it gets +1 power for each of your Knight units (up to +3).
+- [ ] **S1-733 Waxcap Scholar – Swashbuckler** (cost 5, 4 power · 3 health, Duelist +3, Neutral)
+- [ ] **S1-734 Fly-agaric Miner – Picking a Fight** (cost 3, 5 power · 1 health, Moss)
+  - Whenever this unit attacks, you may discard a card. If you do, this unit gets +1 health.
+- [ ] **S1-735 Morel Doctor – Hard Cap** (cost 3, 4 power · 3 health, Glow)
+  - While this unit is attacking, it gets +2 power.
+- [ ] **S1-736 Honey Baker – Showing Off** (cost 4, 3 power · 5 health, Frost)
+  - Whenever another of your units is defeated, you may discard a card. If you do, another chosen unit of yours gets +1 power this turn.
+- [ ] **S1-737 Snowcap Knight – Plated** (cost 10, 10 power · 6 health, Armor +1, Elusive, Neutral)
+- [ ] **S1-738 Chanterelle Scholar – Bigger Than Looks** (cost 4, 4 power · 5 health, Meadow)
+  - While this unit is defending, it gets +1 health.
+- [ ] **S1-739 Porcini Baker – Hard to Pin Down** (cost 3, 2 power · 2 health, Duelist +3, Ember)
+  - While this unit is damaged, it has Duelist +1.
+- [ ] **S1-740 Ghost Scholar – Steady Under Pressure** (cost 3, 4 power · 3 health, Meadow)
+  - While this unit is attacking, it gets +1 power for each Scholar unit in play (up to +3).
+- [ ] **S1-741 Turkey-tail Knight – Morning Rounds** (cost 10, 8 power · 8 health, Armor +1, Frost)
+  - At the start of your turn, deal 1 damage to a random enemy unit for each of your units with Guard (up to 7). If it was defeated, heal your hero for 8.
+- [ ] **S1-742 Ember Insight** (cost 1, action, Ember)
+  - Choose one: • Draw 2 cards. • Summon a 1/2 Cap Kid.
+- [ ] **S1-743 Porcini Doctor – Thick Skinned** (cost 8, 4 power · 11 health, Neutral)
+  - Whenever this unit takes damage and survives, another chosen unit of yours gets +4 power this turn.
+- [ ] **S1-744 Lion's-mane Forager – Seasoned Pro** (cost 2, 3 power · 2 health, Glow)
+  - While this unit is damaged, it has Duelist +2.
+- [ ] **S1-745 Marsh Insight** (cost 1, action, Bog)
+  - Choose one: • Draw 3 cards. • Deal 2 damage to chosen enemy unit.
+- [ ] **S1-746 Waxcap Forager – Proud Teacher** (cost 4, 1 power · 5 health, Armor +1, Moss)
+  - Your other units get +1 health.
+- [ ] **S1-747 Bonfire Pummel** (cost 1, action, Ember)
+  - Deal 5 damage to chosen enemy unit with cost 3 or less. If it was defeated, summon a 1/3 Puffling for each of your units defeated this turn (up to 2).
+- [ ] **S1-748 Honey Miner – No Time to Wait** (cost 1, 1 power · 1 health, Glow)
+  - Whenever this unit attacks, summon a 1/1 Miner Cap Kid.
+- [ ] **S1-749 Shiitake Baker – Unflappable** (cost 4, 3 power · 4 health, Armor +1, Moss)
+  - While this unit is defending, it gets +1 health for each Baker unit in play (up to +4).
+- [ ] **S1-750 Mire Ambush** (cost 2, action, Bog)
+  - Deal 6 damage to chosen enemy unit. If it was defeated, heal your hero for 7.
+- [ ] **S1-751 Morel Knight – Hard Cap** (cost 3, 1 power · 6 health, Frost)
+  - While this unit is attacking, it gets +1 power for each of your Baker units (up to +3).
+- [ ] **S1-752 Lion's-mane Miner – Little Helpers** (cost 5, 2 power · 7 health, Meadow)
+  - After this unit attacks, if it survives, summon a 2/3 Cap Kid.
+- [ ] **S1-753 Button Baker – Plated** (cost 6, 2 power · 5 health, Armor +2, Guard, Neutral)
+- [ ] **S1-754 Fly-agaric Scholar – Never Alone** (cost 2, 3 power · 1 health, Meadow)
+  - After this unit attacks, if it survives, summon a 1/1 Scholar Sporeling.
+- [ ] **S1-755 Lion's-mane Forager – Kicks When Down** (cost 5, 2 power · 8 health, Neutral)
+  - All damaged enemy units get −1 power.
+- [ ] **S1-756 Snowcap Scholar – Tin Hat** (cost 7, 4 power · 8 health, Armor +1, Neutral)
+- [ ] **S1-757 Chanterelle Doctor – Hard to Pin Down** (cost 1, 2 power · 1 health, Glow)
+  - While you have 2 or more other Forager units in play, this unit has Duelist +1.
+- [ ] **S1-758 Shiitake Scholar – Under the Leaves** (cost 8, 8 power · 6 health, Elusive, Neutral)
+- [ ] **S1-759 Snowcap Knight – Inspiring Boss** (cost 6, 4 power · 7 health, Armor +1, Moss)
+  - Your other Knight units get +1 power.
+- [ ] **S1-760 Ember Ambush** (cost 2, action, Bog)
+  - Deal 4 damage to chosen enemy unit. If it was defeated, draw a card for each of your units defeated this turn (up to 3).
+- [ ] **S1-761 Oyster Miner – Compost Heap** (cost 3, 4 power · 1 health, Neutral)
+  - Whenever another of your units gets a lasting bonus, if you have 3 or more other grown units in play, summon a 1/1 Miner Gill Grub.
+- [ ] **S1-762 Ember Assault** (cost 2, action, Ember)
+  - Deal 2 damage to the enemy hero. Draw 4 cards.
+- [ ] **S1-763 Porcini Knight – Curious Cap** (cost 7, 8 power · 6 health, Frost)
+  - When you play this unit, if your hero has less health than the enemy hero, draw 3 cards.
+- [ ] **S1-764 Chanterelle Knight – Nurse on Call** (cost 2, 1 power · 1 health, Armor +1, Moss)
+  - Whenever another of your Forager units gets a lasting bonus, you may discard a card. If you do, heal your hero for 1 for each of your other grown units (up to 3).
+- [ ] **S1-765 Button Miner – Rises to the Occasion** (cost 6, 7 power · 4 health, Charge, Neutral)
+  - While this unit is attacking, it gets +1 power for each Miner unit in play (up to +5).
+- [ ] **S1-766 Portobello Miner – Wet Blanket** (cost 3, 3 power · 2 health, Charge, Ember)
+  - At the start of your turn, deal 1 damage to the enemy hero.
+- [ ] **S1-767 Oyster Scholar – Nursery Keeper** (cost 5, 8 power · 1 health, Charge, Glow)
+  - Whenever you summon a token, another chosen unit of yours gets +2 power this turn.
+- [ ] **S1-768 Oyster Miner – Safety First** (cost 4, 2 power · 6 health, Frost)
+  - Whenever an enemy unit is defeated, you may discard a card. If you do, another chosen unit of yours gains Armor +1 until the start of your next turn.
+- [ ] **S1-769 Fly-agaric Scholar – Part-Timer** (cost 9, 11 power · 7 health, Neutral)
+- [ ] **S1-770 Hayfield Gathering** (cost 2, action, Meadow)
+  - Summon a 1/3 Puffling with Charge. Heal your hero for 1 for each Scholar unit in play (up to 4).
+- [ ] **S1-771 Portobello Baker – Second Helping** (cost 1, 1 power · 1 health, Bog)
+  - Whenever you draw a card, you may discard a card. If you do, another chosen unit of yours gets +1 power this turn.
+- [ ] **S1-772 Lion's-mane Forager – Knuckle Duster** (cost 8, 9 power · 6 health, Duelist +1, Neutral)
+- [ ] **S1-773 Oyster Forager – Sharp Elbows** (cost 4, 4 power · 1 health, Duelist +3, Neutral)
+- [ ] **S1-774 Button Miner – Old Hand** (cost 5, 5 power · 6 health, Meadow)
+  - Your other Miner units get +1 health.
+- [ ] **S1-775 Button Forager – Night Owl** (cost 8, 4 power · 12 health, Neutral)
+- [ ] **S1-776 Icicle Pelting** (cost 1, action, Frost)
+  - Deal 4 damage to chosen damaged enemy unit. If it was defeated, draw 4 cards.
+- [ ] **S1-777 Inkcap Scholar – Bad Review** (cost 1, 1 power · 1 health, Glow)
+  - Whenever this unit attacks the enemy hero, if 2 or more enemy units were defeated this turn, deal 1 damage to the enemy hero.
+- [ ] **S1-778 Lion's-mane Miner – Bookkeeper** (cost 4, 5 power · 3 health, Ember)
+  - Whenever you play an action, draw a card.
+- [ ] **S1-779 Snowdrift Ambush** (cost 2, action, Bog)
+  - Deal 6 damage split at random among enemy units.
+- [ ] **S1-780 Button Scholar – Inspiring Boss** (cost 3, 2 power · 5 health, Moss)
+  - Your other Scholar units get +1 health.
+- [ ] **S1-781 Starlit Colony** (cost 1, action, Glow)
+  - Summon a 2/1 Sporeling. Deal 2 damage to the enemy hero.
+- [ ] **S1-782 Porcini Baker – Letter Waiter** (cost 3, 2 power · 3 health, Neutral)
+  - Whenever you draw a card, you may discard a card. If you do, heal your hero for 1 for each Baker unit in play (up to 3).
+- [ ] **S1-783 Lion's-mane Miner – New in Town** (cost 4, 6 power · 2 health, Ember)
+  - When you play this unit, defeat chosen damaged enemy unit.
+- [ ] **S1-784 Buttercup Mulching** (cost 1, action, Meadow)
+  - Your Doctor units get +2 power and +2 health.
+- [ ] **S1-785 Porcini Forager – Waiting in the Wings** (cost 4, 1 power · 2 health, Guard, Neutral)
+  - Whenever an enemy unit is defeated, return chosen enemy unit to its owner’s hand.
+- [ ] **S1-786 Icicle Rot** (cost 1, action, Frost)
+  - All damaged enemy units lose 2 health.
+- [ ] **S1-787 Fern Blight** (cost 2, action, Moss)
+  - All enemy units lose 1 health for each of your units defeated this turn (up to 4).
+- [ ] **S1-788 Morel Knight – Going Soft** (cost 5, 7 power · 5 health, Bog)
+  - Whenever this unit attacks, this unit loses 1 health.
+- [ ] **S1-789 Smoulder Forecast** (cost 1, action, Ember)
+  - Draw 3 cards.
+- [ ] **S1-790 Chanterelle Knight – Sharp Tongue** (cost 5, 1 power · 2 health, Armor +2, Frost)
+  - When this unit is defeated, deal 1 damage to chosen enemy unit for each damaged unit in play (up to 5). If it was defeated, draw a card for each damaged unit in play (up to 6).
+- [ ] **S1-791 Snowcap Forager – Early Riser** (cost 5, 6 power · 4 health, Moss)
+  - At the start of your turn, this unit gets +1 power and +1 health for each of your other grown units (up to 5).
+- [ ] **S1-792 Bog Wilting** (cost 2, action, Bog)
+  - All enemy units lose 2 power.
+- [ ] **S1-793 Shiitake Forager – Stubborn Streak** (cost 5, 10 power · 1 health, Glow)
+  - While this unit is attacking, it gets +1 power for each Forager unit in play (up to +5).
+- [ ] **S1-794 Oyster Forager – Grand Entrance** (cost 2, 2 power · 2 health, Meadow)
+  - When you play this unit, gain an empty mana crystal.
+- [ ] **S1-795 Oyster Knight – Hard to Pin Down** (cost 2, 2 power · 1 health, Armor +1, Frost)
+  - While you have 2 or more other Knight units in play, this unit has Armor +1.
+- [ ] **S1-796 Ember Thump** (cost 1, action, Ember)
+  - Deal 2 damage to a random enemy unit. Draw 2 cards.
+- [ ] **S1-797 Enoki Forager – Bright and Early** (cost 5, 3 power · 6 health, Duelist +3, Meadow)
+  - At the start of your turn, this unit loses 1 health.
+- [ ] **S1-798 Porcini Forager – Holds the Line** (cost 7, 8 power · 5 health, Guard, Neutral)
+- [ ] **S1-799 Firefly Growth** (cost 1, action, Glow)
+  - A chosen unit of yours gets +1 power and +1 health for each of your Forager units (up to 4).
+- [ ] **S1-800 Turkey-tail Baker – Tough Cookie** (cost 4, 3 power · 4 health, Guard, Moss)
+  - Whenever this unit takes damage and survives, deal 1 damage to chosen damaged enemy unit. If it was defeated, heal your hero for 2.
+- [ ] **S1-801 Murk Mildew** (cost 2, action, Bog)
+  - Chosen enemy unit loses 2 power and 2 health.
+- [ ] **S1-802 Frost Volley** (cost 2, action, Frost)
+  - Deal 6 damage to chosen enemy unit. If it was defeated, heal your hero for 6.
+- [ ] **S1-803 Fly-agaric Forager – Bigger Than Looks** (cost 2, 3 power · 2 health, Glow)
+  - While this unit is defending, it gets +1 health.
+- [ ] **S1-804 Inkcap Knight – Volunteer** (cost 4, 3 power · 5 health, Neutral)
+- [ ] **S1-805 Lichen Barrage** (cost 1, action, Bog)
+  - Deal 4 damage to a random enemy unit. If it was defeated, heal your hero for 4.
+- [ ] **S1-806 Porcini Doctor – Quiet Feet** (cost 6, 8 power · 2 health, Elusive, Neutral)
+- [ ] **S1-807 Puffball Doctor – Rough and Tumble** (cost 8, 7 power · 7 health, Duelist +1, Neutral)
+  - Whenever another of your Doctor units gets a lasting bonus, deal 4 damage to chosen enemy unit. If it was defeated, heal your hero for 5.
+- [ ] **S1-808 Shiitake Scholar – Tough Skin** (cost 3, 2 power · 1 health, Armor +1, Guard, Neutral)
+- [ ] **S1-809 Puffball Forager – Full Speed** (cost 6, 5 power · 4 health, Charge, Elusive, Neutral)
+- [ ] **S1-810 Lion's-mane Knight – Proud Teacher** (cost 4, 5 power · 3 health, Meadow)
+  - Your other Knight units get +1 power and +1 health.
+- [ ] **S1-811 Chanterelle Scholar – Tough Skin** (cost 7, 8 power · 4 health, Armor +1, Neutral)
+- [ ] **S1-812 Hayfield Gossip** (cost 1, action, Ember)
+  - Choose one: • Draw a card for each of your units defeated this turn (up to 5). • Deal 4 damage split at random among enemy units.
+- [ ] **S1-813 Fly-agaric Scholar – Unflappable** (cost 9, 7 power · 10 health, Armor +1, Moss)
+  - While this unit is defending, it gets +1 health for each of your Miner units (up to +7).
+- [ ] **S1-814 Clover Thump** (cost 1, action, Bog)
+  - Deal 1 damage to chosen enemy unit for each card in your hand (up to 3). If it was defeated, draw 4 cards.
+- [ ] **S1-815 Ghost Miner – Hard Shell** (cost 4, 2 power · 3 health, Armor +1, Guard, Neutral)
+- [ ] **S1-816 Portobello Miner – Apprentice** (cost 2, 2 power · 2 health, Neutral)
+- [ ] **S1-817 Fern Feeding** (cost 1, action, Moss)
+  - A random unit of yours gets +2 power and +2 health.
+- [ ] **S1-818 Shiitake Doctor – Stout Defender** (cost 5, 1 power · 8 health, Guard, Neutral)
+- [ ] **S1-819 Oyster Baker – Spoiling for a Duel** (cost 4, 6 power · 1 health, Duelist +1, Neutral)
+- [ ] **S1-820 Chanterelle Forager – Ring Fighter** (cost 4, 3 power · 4 health, Duelist +1, Neutral)
+- [ ] **S1-821 Shiitake Scholar – Late for Work** (cost 4, 5 power · 2 health, Charge, Neutral)
+- [ ] **S1-822 Lichen Gossip** (cost 2, action, Ember)
+  - Choose one: • Draw 4 cards. • Summon a 1/2 Button with Charge.
+- [ ] **S1-823 Enoki Forager – Daydreamer** (cost 4, 2 power · 6 health, Neutral)
+- [ ] **S1-824 Porcini Miner – Comfort Food** (cost 8, 6 power · 10 health, Frost)
+  - Whenever this unit takes damage and survives, if your hero has less health than the enemy hero, you may discard a card. If you do, heal your hero for 7.
+- [ ] **S1-825 Snowcap Scholar – Grand Entrance** (cost 5, 7 power · 3 health, Meadow)
+  - When you play this unit, another chosen unit of yours gets +3 power this turn.
+- [ ] **S1-826 Ghost Knight – Crowd Herder** (cost 3, 2 power · 1 health, Armor +1, Neutral)
+  - Whenever you summon a token, if you have 2 or more other Knight units in play, you may deal 2 damage to your hero. If you do, gain an empty mana crystal.
+- [ ] **S1-827 Morel Miner – Old Habits** (cost 2, 1 power · 2 health, Duelist +1, Neutral)
+  - While you have 2 or more other Scholar units in play, this unit has Duelist +2.
+- [ ] **S1-828 Porcini Doctor – Knows the Ropes** (cost 8, 12 power · 4 health, Charge, Glow)
+  - While you have 2 or more other Doctor units in play, this unit has Duelist +1.
+- [ ] **S1-829 Shiitake Doctor – Unflappable** (cost 6, 4 power · 8 health, Neutral)
+  - While this unit is defending, it gets +2 health.
+- [ ] **S1-830 Clover Spring Rain** (cost 3, action, Meadow)
+  - Gain an empty mana crystal. Summon two 3/1 Gill Grubs.
+- [ ] **S1-831 Ghost Scholar – Seasoned Pro** (cost 1, 2 power · 1 health, Moss)
+  - While you have 2 or more other Baker units in play, this unit has Duelist +1.
+- [ ] **S1-832 Ghost Miner – Unkind Words** (cost 5, 6 power · 2 health, Duelist +3, Bog)
+  - All damaged enemy units get −1 power.
+- [ ] **S1-833 Button Baker – Bark Armour** (cost 7, 6 power · 6 health, Armor +1, Neutral)
+- [ ] **S1-834 Porcini Miner – Note Taker** (cost 1, 1 power · 1 health, Ember)
+  - Whenever you play an action, choose one: • Draw a card. • Deal 1 damage to the enemy hero.
+- [ ] **S1-835 Morel Doctor – Friends and Family Rate** (cost 4, 4 power · 4 health, Duelist +1, Glow)
+  - Scholar cards you play cost 1 less.
+- [ ] **S1-836 Ghost Miner – Odd Job** (cost 7, 4 power · 10 health, Neutral)
+- [ ] **S1-837 Button Knight – Mean Streak** (cost 5, 3 power · 7 health, Guard, Frost)
+  - While this unit is defending, it gets +1 health for each Knight unit in play (up to +5).
+- [ ] **S1-838 Oyster Forager – Slow Rot** (cost 4, 4 power · 2 health, Elusive, Bog)
+  - Whenever this unit attacks the enemy hero, chosen enemy unit with cost 2 or less loses 1 power and 1 health.
+- [ ] **S1-839 Snowcap Scholar – Second Nature** (cost 10, 10 power · 11 health, Moss)
+  - While this unit is damaged, it has Armor +1.
+- [ ] **S1-840 Meadow Colony** (cost 1, action, Meadow)
+  - Summon a 2/1 Mycelium Mite for each of your grown units (up to 2).
+- [ ] **S1-841 Truffle Knight – Hot off the Cart** (cost 5, 1 power · 4 health, Frost)
+  - When you play this unit, return all enemy units to their owners’ hands.
+- [ ] **S1-842 Truffle Doctor – Prickly Customer** (cost 2, 1 power · 1 health, Charge, Ember)
+  - Whenever you draw a card, deal 1 damage to all damaged enemy units.
+- [ ] **S1-843 Button Doctor – Follow the Leader** (cost 2, 2 power · 1 health, Charge, Glow)
+  - Whenever this unit attacks the enemy hero, summon a 4/1 Doctor Gill Grub with Charge.
+- [ ] **S1-844 Inkcap Knight – Fashionably Early** (cost 3, 2 power · 4 health, Frost)
+  - When you play this unit, deal 1 damage to chosen damaged enemy unit. If it was defeated, heal your hero for 2.
+- [ ] **S1-845 Truffle Doctor – Full Bloom** (cost 3, 3 power · 3 health, Meadow)
+  - Whenever you summon a token, if you have 3 or more other Doctor units in play, this unit gets +2 health.
+- [ ] **S1-846 Glow Spore Burst** (cost 2, action, Glow)
+  - Summon a 3/1 Button for each other card you played this turn (up to 3).
+- [ ] **S1-847 Root Volley** (cost 1, action, Moss)
+  - Deal 2 damage to all enemy units.
+- [ ] **S1-848 Ember Sting** (cost 1, action, Ember)
+  - Deal 3 damage to a random enemy unit. If it was defeated, draw 2 cards.
+- [ ] **S1-849 Honey Doctor – Master of Disguise** (cost 8, 5 power · 9 health, Elusive, Neutral)
+- [ ] **S1-850 Frost Pelting** (cost 1, action, Bog)
+  - Deal 3 damage to chosen enemy unit. Your opponent discards 2 cards at random.
+- [ ] **S1-851 Snowcap Baker – Mean Streak** (cost 7, 3 power · 8 health, Armor +2, Frost)
+  - While this unit is attacking, it gets +1 power for each Baker unit in play (up to +5).
+- [ ] **S1-852 Enoki Scholar – Map Maker** (cost 2, 1 power · 2 health, Neutral)
+  - Whenever you play an action, you may deal 3 damage to your hero. If you do, draw 2 cards.
+- [ ] **S1-853 Morel Miner – Sharp Tongue** (cost 7, 3 power · 9 health, Neutral)
+  - Whenever you play an action, deal 3 damage to chosen enemy unit. If it was defeated, heal your hero for 4.
+- [ ] **S1-854 Button Miner – Knows the Ropes** (cost 3, 2 power · 2 health, Armor +1, Neutral)
+  - While you have 2 or more other Miner units in play, this unit has Duelist +2.
+- [ ] **S1-855 Lion's-mane Forager – Roll Call** (cost 1, 1 power · 1 health, Meadow)
+  - Whenever you summon a token, a random other unit of yours with cost 3 or less gets +2 power.
+- [ ] **S1-856 Portobello Scholar – Spore Spreader** (cost 4, 4 power · 3 health, Glow)
+  - At the start of your turn, summon two 2/1 Scholar Pufflings.
+- [ ] **S1-857 Starlit Pummel** (cost 3, action, Bog)
+  - Deal 7 damage to chosen enemy unit. If it was defeated, draw a card for each of your units with Duelist (up to 4).
+- [ ] **S1-858 Chanterelle Miner – Odd Job** (cost 8, 10 power · 6 health, Neutral)
+- [ ] **S1-859 Portobello Miner – Hard to Pin Down** (cost 2, 2 power · 3 health, Moss)
+  - While you have 2 or more other Miner units in play, this unit has Armor +1.
+- [ ] **S1-860 Inkcap Forager – Second Nature** (cost 4, 4 power · 2 health, Duelist +3, Ember)
+  - While this unit is damaged, it has Duelist +1.
+- [ ] **S1-861 Ghost Miner – Tough Critic** (cost 6, 5 power · 7 health, Ember)
+  - Whenever you draw a card, deal 3 damage to the enemy hero.
+- [ ] **S1-862 Firefly Sprouting** (cost 3, action, Glow)
+  - Summon two 1/2 Cap Kids. Deal 2 damage to the enemy hero.
+- [ ] **S1-863 Morel Scholar – Under the Leaves** (cost 6, 4 power · 6 health, Elusive, Neutral)
+- [ ] **S1-864 Lichen Pummel** (cost 2, action, Moss)
+  - Deal 4 damage to chosen enemy unit. If it was defeated, gain an empty mana crystal.
+- [ ] **S1-865 Ghost Scholar – Stubborn Streak** (cost 2, 3 power · 2 health, Bog)
+  - While this unit is attacking, it gets +1 power.
+- [ ] **S1-866 Chanterelle Doctor – Not a Scratch** (cost 2, 1 power · 2 health, Meadow)
+  - After this unit attacks, if it survives, summon a 1/3 Sprout with Guard.
+- [ ] **S1-867 Rime Barrage** (cost 2, action, Frost)
+  - Deal 5 damage to chosen enemy unit. If it was defeated, heal your hero for 1 for each card you drew this turn (up to 5).
+- [ ] **S1-868 Snowcap Baker – Opportunist** (cost 2, 2 power · 1 health, Frost)
+  - Whenever an enemy unit is defeated, deal 2 damage to chosen enemy unit with cost 4 or less. If it was defeated, heal your hero for 3.
+- [ ] **S1-869 Porcini Miner – Rumour Mill** (cost 2, 1 power · 1 health, Elusive, Bog)
+  - Whenever an enemy unit is defeated, choose one: • Draw a card. • Defeat a random enemy unit with cost 4 or less.
+- [ ] **S1-870 Inkcap Scholar – Shift Supervisor** (cost 3, 5 power · 2 health, Moss)
+  - Your other Scholar units get +1 power.
+- [ ] **S1-871 Bonfire Assault** (cost 1, action, Ember)
+  - Deal 4 damage to the enemy hero. Draw 3 cards.
+- [ ] **S1-872 Enoki Baker – Knows the Ropes** (cost 2, 2 power · 2 health, Neutral)
+  - While you have 2 or more other Baker units in play, this unit has Armor +1.
+- [ ] **S1-873 Porcini Forager – Storms the Castle** (cost 6, 4 power · 8 health, Glow)
+  - Whenever this unit attacks the enemy hero, summon a 5/1 Forager Toadstool Tot.
+- [ ] **S1-874 Snowcap Doctor – Inspiring Boss** (cost 5, 5 power · 5 health, Meadow)
+  - Your other Doctor units get +1 power and +1 health.
+- [ ] **S1-875 Fly-agaric Knight – Tin Hat** (cost 9, 4 power · 10 health, Armor +2, Neutral)
+- [ ] **S1-876 Shiitake Scholar – Bodyguard** (cost 8, 9 power · 6 health, Guard, Neutral)
+- [ ] **S1-877 Waxcap Forager – Quick Jab** (cost 7, 11 power · 2 health, Duelist +1, Neutral)
+- [ ] **S1-878 Portobello Knight – Rough and Tumble** (cost 4, 3 power · 4 health, Frost)
+  - At the start of your turn, deal 2 damage to chosen enemy unit. If it was defeated, heal your hero for as much as this unit's health.
+- [ ] **S1-879 Shiitake Knight – Second Cousin** (cost 6, 8 power · 4 health, Neutral)
+- [ ] **S1-880 Glow Almanac** (cost 1, action, Glow)
+  - Draw 3 cards.
+- [ ] **S1-881 Root Gossip** (cost 1, action, Ember)
+  - Draw 4 cards.
+- [ ] **S1-882 Inkcap Scholar – Full Speed** (cost 7, 6 power · 7 health, Charge, Neutral)
+- [ ] **S1-883 Chanterelle Miner – Iron Stalk** (cost 4, 2 power · 4 health, Armor +1, Neutral)
+- [ ] **S1-884 Ghost Scholar – Flexing** (cost 4, 4 power · 2 health, Charge, Neutral)
+  - Whenever you play another Scholar unit, chosen enemy unit gets −1 power this turn.
+- [ ] **S1-885 Truffle Knight – Goes for the Gills** (cost 9, 8 power · 8 health, Elusive, Bog)
+  - Whenever this unit attacks the enemy hero, choose one: • Your opponent discards a card at random. • Draw 2 cards.
+- [ ] **S1-886 Enoki Knight – Stands Tall** (cost 1, 1 power · 2 health, Meadow)
+  - While this unit is defending, it gets +1 health for each of your Knight units (up to +3).
+- [ ] **S1-887 Chanterelle Baker – Instinct** (cost 7, 5 power · 10 health, Moss)
+  - While this unit is damaged, it has Guard.
+- [ ] **S1-888 Glow Barrage** (cost 1, action, Bog)
+  - Deal 1 damage to chosen enemy unit for each card you drew this turn (up to 3). If it was defeated, draw 4 cards.
+- [ ] **S1-889 Ghost Doctor – Old Habits** (cost 1, 1 power · 2 health, Glow)
+  - While this unit is damaged, it has Duelist +1.
+- [ ] **S1-890 Truffle Scholar – Old Hand** (cost 1, 1 power · 2 health, Meadow)
+  - Your other Forager units get +1 power.
+- [ ] **S1-891 Inkcap Scholar – Bigger Than Looks** (cost 7, 4 power · 7 health, Armor +2, Moss)
+  - While this unit is attacking, it gets +1 power for each of your Baker units (up to +6).
+- [ ] **S1-892 Snowdrift Wilting** (cost 2, action, Frost)
+  - All enemy units lose 2 power.
+- [ ] **S1-893 Button Forager – Bouncer** (cost 6, 5 power · 6 health, Guard, Neutral)
+- [ ] **S1-894 Honey Doctor – Ready for Anything** (cost 6, 6 power · 4 health, Charge, Ember)
+  - Whenever you play an action, deal 2 damage to chosen enemy unit. If it was defeated, draw a card for each card you drew this turn (up to 6).
+- [ ] **S1-895 Root Scouting** (cost 2, action, Ember)
+  - Draw 3 cards. Your opponent discards 4 cards at random.
+- [ ] **S1-896 Inkcap Baker – Bark Armour** (cost 5, 5 power · 1 health, Armor +2, Neutral)
+- [ ] **S1-897 Oyster Baker – Sharp Tongue** (cost 5, 2 power · 5 health, Bog)
+  - Whenever an enemy unit is defeated, deal 2 damage to chosen enemy unit. If it was defeated, draw a card.
+- [ ] **S1-898 Lion's-mane Baker – Night Owl** (cost 5, 6 power · 4 health, Neutral)
+- [ ] **S1-899 Starlit Sprouting** (cost 2, action, Glow)
+  - Summon two 1/2 Buttons.
+- [ ] **S1-900 Puffball Scholar – Retired (Mostly)** (cost 4, 6 power · 2 health, Neutral)
+- [ ] **S1-901 Honey Scholar – Clockwork** (cost 5, 2 power · 1 health, Elusive, Neutral)
+  - At the end of each turn, deal 2 damage to chosen enemy unit.
+- [ ] **S1-902 Turkey-tail Knight – Head of the Guild** (cost 4, 3 power · 3 health, Guard, Moss)
+  - Your other units get +1 power and +1 health.
+- [ ] **S1-903 Inkcap Baker – Big Day** (cost 3, 3 power · 3 health, Frost)
+  - When you play this unit, another chosen unit of yours with cost 4 or less gets +1 power this turn.
+- [ ] **S1-904 Morel Knight – Inspiring Boss** (cost 3, 3 power · 2 health, Neutral)
+  - Your other Knight units get +1 power and +1 health.
+- [ ] **S1-905 Button Knight – Grand Master** (cost 4, 3 power · 3 health, Charge, Meadow)
+  - Your other units get +1 power and +1 health.
+- [ ] **S1-906 Morel Forager – Hard to Pin Down** (cost 3, 2 power · 5 health, Meadow)
+  - While this unit is damaged, it has Guard.
+- [ ] **S1-907 Ember Wilting** (cost 1, action, Ember)
+  - All enemy units lose 1 health.
+- [ ] **S1-908 Hayfield Pummel** (cost 1, action, Frost)
+  - Deal 2 damage to all enemy units.
+- [ ] **S1-909 Honey Miner – Rises to the Occasion** (cost 4, 7 power · 2 health, Glow)
+  - While this unit is defending, it gets +1 health.
+- [ ] **S1-910 Oyster Scholar – Hardy Perennial** (cost 6, 5 power · 7 health, Moss)
+  - After this unit attacks, if it survives, you may discard a card. If you do, gain an empty mana crystal.
+- [ ] **S1-911 Buttercup Volley** (cost 1, action, Bog)
+  - Deal 3 damage to chosen enemy unit.
+- [ ] **S1-912 Shiitake Baker – Odd Job** (cost 7, 6 power · 8 health, Neutral)
+- [ ] **S1-913 Honey Miner – Heads Up** (cost 4, 3 power · 5 health, Moss)
+  - Whenever another of your Miner units is defeated, chosen enemy unit gets −1 power this turn for each of your damaged units (up to 5).
+- [ ] **S1-914 Cinder Thump** (cost 1, action, Bog)
+  - Deal 1 damage to chosen enemy unit for each card you drew this turn (up to 3). If it was defeated, draw 3 cards.
+- [ ] **S1-915 Enoki Forager – Quick Jab** (cost 6, 6 power · 2 health, Duelist +3, Guard, Neutral)
+- [ ] **S1-916 Starlit Insight** (cost 2, action, Ember)
+  - Draw 2 cards. Summon a 1/2 Sprout.
+- [ ] **S1-917 Snowcap Baker – Quick Jab** (cost 4, 3 power · 2 health, Duelist +3, Neutral)
+- [ ] **S1-918 Snowcap Knight – Kicks When Down** (cost 7, 3 power · 11 health, Guard, Frost)
+  - All damaged enemy units get −1 power.
+- [ ] **S1-919 Shiitake Scholar – Proud Teacher** (cost 9, 8 power · 10 health, Glow)
+  - Your other Scholar units get +2 power.
+- [ ] **S1-920 Truffle Scholar – Heads Up** (cost 4, 4 power · 2 health, Charge, Neutral)
+  - Whenever you play an action, you may deal 2 damage to your hero. If you do, a random other unit of yours gets +1 power this turn.
+- [ ] **S1-921 Button Scholar – Stepping Up** (cost 4, 4 power · 4 health, Meadow)
+  - Whenever another of your Scholar units is defeated, remove all damage from another chosen unit of yours.
+- [ ] **S1-922 Portobello Doctor – Fights Dirty** (cost 2, 2 power · 3 health, Glow)
+  - While this unit is attacking, it gets +1 power for each Doctor unit in play (up to +4).
+- [ ] **S1-923 Enoki Forager – Captain of the Crew** (cost 6, 7 power · 4 health, Meadow)
+  - Your other units get +1 power and +1 health.
+- [ ] **S1-924 Starlit Thump** (cost 2, action, Bog)
+  - Deal 2 damage to all enemy units. Draw 2 cards.
+- [ ] **S1-925 Chanterelle Doctor – Second Cousin** (cost 5, 8 power · 2 health, Neutral)
+- [ ] **S1-926 Shiitake Doctor – Behind You** (cost 7, 7 power · 5 health, Elusive, Neutral)
+- [ ] **S1-927 Smoulder Sting** (cost 1, action, Ember)
+  - Deal 2 damage to a random enemy unit. If it was defeated, draw 5 cards.
+- [ ] **S1-928 Shiitake Doctor – Stubborn Streak** (cost 3, 4 power · 2 health, Neutral)
+  - While this unit is attacking, it gets +1 power.
+- [ ] **S1-929 Portobello Forager – Steady Hands** (cost 2, 1 power · 3 health, Frost)
+  - At the end of each turn, you may discard a card. If you do, remove all damage from another chosen unit of yours with cost 4 or less.
+- [ ] **S1-930 Lion's-mane Baker – Grand Master** (cost 7, 4 power · 10 health, Moss)
+  - Your other Baker units get +2 health.
+- [ ] **S1-931 Morel Doctor – Stretching Out** (cost 5, 6 power · 4 health, Ember)
+  - Whenever this unit attacks, chosen enemy unit gets −3 power this turn.
+- [ ] **S1-932 Honey Doctor – Second Nature** (cost 2, 1 power · 3 health, Guard, Bog)
+  - While this unit is damaged, it has Armor +1.
+- [ ] **S1-933 Snowcap Miner – Shift Supervisor** (cost 3, 2 power · 1 health, Duelist +2, Glow)
+  - Your other units get +1 power and +1 health.
+- [ ] **S1-934 Ghost Scholar – In a Hurry** (cost 5, 5 power · 1 health, Charge, Duelist +3, Neutral)
+- [ ] **S1-935 Truffle Baker – Bark Armour** (cost 10, 6 power · 12 health, Armor +1, Neutral)
+- [ ] **S1-936 Puffball Baker – Hard Cap** (cost 5, 3 power · 7 health, Guard, Frost)
+  - While this unit is attacking, it gets +1 power for each of your Baker units (up to +5).
+- [ ] **S1-937 Shiitake Baker – Mulch Master** (cost 4, 3 power · 3 health, Armor +1, Moss)
+  - At the end of your turn, you may discard a card. If you do, gain an empty mana crystal.
+- [ ] **S1-938 Button Miner – Old Habits** (cost 4, 4 power · 5 health, Meadow)
+  - While you have 2 or more other Miner units in play, this unit has Duelist +2.
+- [ ] **S1-939 Truffle Knight – In Their Memory** (cost 4, 3 power · 3 health, Guard, Neutral)
+  - Whenever another of your Knight units is defeated, choose one: • Heal your hero for as much as this unit's health. • This unit gets +1 power this turn.
+- [ ] **S1-940 Firefly Ambush** (cost 3, action, Bog)
+  - Deal 6 damage to chosen enemy unit. If it was defeated, draw 3 cards.
+- [ ] **S1-941 Lantern Gathering** (cost 2, action, Glow)
+  - Summon a 2/1 Fruiting Bud for each Doctor unit in play (up to 3).
+- [ ] **S1-942 Inkcap Scholar – Swashbuckler** (cost 8, 10 power · 4 health, Duelist +2, Neutral)
+- [ ] **S1-943 Shiitake Baker – Thick Cap** (cost 6, 3 power · 5 health, Armor +2, Neutral)
+- [ ] **S1-944 Cinder Volley** (cost 1, action, Frost)
+  - Deal 2 damage to chosen enemy unit. If it was defeated, draw a card for each other card you played this turn (up to 4).
+- [ ] **S1-945 Puffball Baker – Bigger Than Looks** (cost 2, 2 power · 2 health, Neutral)
+  - While this unit is attacking, it gets +1 power.
+- [ ] **S1-946 Ghost Doctor – Daydreamer** (cost 4, 5 power · 3 health, Neutral)
+- [ ] **S1-947 Honey Miner – Hard Cap** (cost 7, 3 power · 12 health, Moss)
+  - While this unit is attacking, it gets +1 power for each of your Miner units (up to +5).
+- [ ] **S1-948 Ghost Miner – Union Leader** (cost 4, 6 power · 3 health, Meadow)
+  - Your other Forager units get +1 power.
+- [ ] **S1-949 Inkcap Baker – Unflappable** (cost 3, 4 power · 1 health, Elusive, Ember)
+  - While this unit is attacking, it gets +1 power for each of your Baker units (up to +4).
+- [ ] **S1-950 Frost Mildew** (cost 2, action, Frost)
+  - All enemy units lose 2 health.
+- [ ] **S1-951 Glow Muster** (cost 3, action, Glow)
+  - Summon two 1/2 Buttons with Charge.
+- [ ] **S1-952 Lion's-mane Knight – Brings Friends** (cost 4, 4 power · 4 health, Ember)
+  - Whenever this unit attacks, summon a 1/1 Puffling.
+- [ ] **S1-953 Button Miner – Grand Entrance** (cost 5, 4 power · 1 health, Elusive, Bog)
+  - When you play this unit, deal 3 damage to all damaged enemy units.
+- [ ] **S1-954 Morel Scholar – Trainee** (cost 5, 1 power · 9 health, Neutral)
+- [ ] **S1-955 Puffball Doctor – Rises to the Occasion** (cost 5, 6 power · 3 health, Charge, Neutral)
+  - While this unit is attacking, it gets +1 power for each of your Doctor units (up to +5).
+- [ ] **S1-956 Puffball Miner – Padded Coat** (cost 7, 3 power · 6 health, Armor +2, Guard, Neutral)
+- [ ] **S1-957 Lichen Tangle** (cost 3, action, Moss)
+  - Freeze chosen enemy unit: it can’t attack on its next turn. Summon a 2/5 Puffling.
+- [ ] **S1-958 Snowcap Scholar – Rises to the Occasion** (cost 3, 2 power · 4 health, Guard, Meadow)
+  - While this unit is attacking, it gets +1 power for each Scholar unit in play (up to +4).
+- [ ] **S1-959 Truffle Baker – Fresh Out of the Ground** (cost 4, 1 power · 2 health, Armor +2, Neutral)
+  - When you play this unit, heal your hero for 3.
+- [ ] **S1-960 Shiitake Miner – Mean Streak** (cost 10, 9 power · 10 health, Elusive, Bog)
+  - While this unit is attacking, it gets +4 power.
+- [ ] **S1-961 Oyster Scholar – Tough Skin** (cost 6, 3 power · 4 health, Armor +2, Guard, Neutral)
+- [ ] **S1-962 Porcini Doctor – Fashionably Early** (cost 4, 5 power · 2 health, Charge, Ember)
+  - When you play this unit, deal 1 damage to the enemy hero.
+- [ ] **S1-963 Turkey-tail Forager – Good Compost** (cost 2, 1 power · 2 health, Guard, Meadow)
+  - At the end of your turn, this unit gets +1 power for each of your other grown units (up to 5).
+- [ ] **S1-964 Honey Miner – Clocking In** (cost 7, 7 power · 6 health, Duelist +1, Moss)
+  - At the start of your turn, you may discard a card. If you do, this unit gets +3 health.
+- [ ] **S1-965 Ghost Doctor – Stubborn Streak** (cost 4, 5 power · 3 health, Charge, Glow)
+  - While this unit is attacking, it gets +1 power for each Forager unit in play (up to +4).
+- [ ] **S1-966 Button Doctor – Grand Master** (cost 4, 5 power · 2 health, Neutral)
+  - Your other Doctor units get +1 power and +1 health.
+- [ ] **S1-967 Oyster Baker – Unbowed** (cost 3, 1 power · 1 health, Armor +2, Frost)
+  - After this unit attacks, if it survives, this unit gets +1 power this turn for each of your other grown units (up to 3).
+- [ ] **S1-968 Honey Doctor – Union Leader** (cost 3, 1 power · 1 health, Armor +2, Neutral)
+  - Your other Doctor units get +1 health.
+- [ ] **S1-969 Root Spore Burst** (cost 3, action, Glow)
+  - Summon two 2/1 Sprouts with Charge.
+- [ ] **S1-970 Lion's-mane Forager – Instinct** (cost 2, 1 power · 1 health, Duelist +3, Meadow)
+  - While you have 2 or more other Forager units in play, this unit has Armor +1.
+- [ ] **S1-971 Inkcap Scholar – Shop Keeper** (cost 5, 4 power · 5 health, Charge, Neutral)
+  - Doctor cards you play cost 1 less.
+- [ ] **S1-972 Lion's-mane Knight – Lives to Tell** (cost 2, 2 power · 1 health, Guard, Frost)
+  - After this unit attacks, if it survives, if you have 3 or more other grown units in play, heal your hero for 5.
+- [ ] **S1-973 Inkcap Doctor – Sharp Elbows** (cost 5, 3 power · 5 health, Duelist +2, Neutral)
+- [ ] **S1-974 Ember Pummel** (cost 1, action, Ember)
+  - Deal 5 damage to chosen enemy unit with cost 2 or less. If it was defeated, draw 2 cards.
+- [ ] **S1-975 Truffle Forager – Cast Iron** (cost 5, 2 power · 3 health, Armor +2, Charge, Neutral)
+- [ ] **S1-976 Porcini Forager – Big Day** (cost 2, 2 power · 2 health, Bog)
+  - When you play this unit, you may deal 1 damage to another chosen unit of yours. If you do, your other units get +1 power this turn.
+- [ ] **S1-977 Root Banquet** (cost 3, action, Moss)
+  - Heal your hero for 3. Summon a 2/3 Spore Cloud with Armor +1.
+- [ ] **S1-978 Moss Thump** (cost 1, action, Bog)
+  - Deal 4 damage to chosen enemy unit.
+- [ ] **S1-979 Oyster Miner – Night Watch** (cost 4, 5 power · 2 health, Guard, Neutral)
+- [ ] **S1-980 Portobello Doctor – Fashionably Early** (cost 4, 1 power · 7 health, Frost)
+  - When you play this unit, another chosen unit of yours with cost 4 or less gains Duelist +1 this turn.
+- [ ] **S1-981 Chanterelle Baker – In Their Memory** (cost 9, 12 power · 5 health, Neutral)
+  - Whenever another of your Baker units is defeated, you may deal 2 damage to your hero. If you do, a random other unit of yours gets +5 power this turn.
+- [ ] **S1-982 Fly-agaric Forager – Sword Hand** (cost 3, 2 power · 3 health, Duelist +1, Neutral)
+- [ ] **S1-983 Oyster Miner – Stout Defender** (cost 5, 5 power · 4 health, Guard, Neutral)
+- [ ] **S1-984 Snowcap Baker – New in Town** (cost 3, 3 power · 3 health, Glow)
+  - When you play this unit, deal 3 damage to the enemy hero.
+- [ ] **S1-985 Puffball Scholar – Sword Hand** (cost 6, 10 power · 1 health, Duelist +1, Neutral)
+- [ ] **S1-986 Waxcap Miner – Steady Under Pressure** (cost 10, 12 power · 8 health, Charge, Ember)
+  - While this unit is attacking, it gets +1 power for each of your Baker units (up to +6).
+- [ ] **S1-987 Shiitake Scholar – Bruised but Busy** (cost 5, 5 power · 4 health, Neutral)
+  - Whenever this unit takes damage and survives, another chosen unit of yours gets +2 power this turn.
+- [ ] **S1-988 Turkey-tail Scholar – Wanderer** (cost 3, 2 power · 4 health, Neutral)
+- [ ] **S1-989 Buttercup Growth** (cost 2, action, Meadow)
+  - A chosen unit of yours with cost 3 or less gets +4 power. Summon a 1/4 Sporeling.
+- [ ] **S1-990 Oyster Baker – Stands Tall** (cost 4, 4 power · 2 health, Duelist +3, Moss)
+  - While this unit is defending, it gets +1 health for each of your Baker units (up to +4).
+- [ ] **S1-991 Oyster Miner – Spoiling for Trouble** (cost 3, 1 power · 1 health, Armor +2, Bog)
+  - Whenever this unit attacks, if you've played 2 or more other cards this turn, draw a card for each card you played this turn (up to 5).
+- [ ] **S1-992 Snowcap Knight – Stepping Up** (cost 5, 2 power · 4 health, Frost)
+  - Whenever another of your units is defeated, deal 4 damage to chosen enemy unit. If it was defeated, heal your hero for 4.
+- [ ] **S1-993 Snowcap Baker – Shop Keeper** (cost 5, 5 power · 5 health, Neutral)
+  - Baker cards you play cost 1 less.
+- [ ] **S1-994 Moss Feeding** (cost 2, action, Moss)
+  - Your damaged units get +3 power and +3 health. Gain an empty mana crystal.
+- [ ] **S1-995 Smoulder Thump** (cost 1, action, Ember)
+  - Deal 6 damage to a random enemy unit with cost 3 or less. If it was defeated, draw a card for each damaged unit in play (up to 4).
+- [ ] **S1-996 Waxcap Miner – Grumbler** (cost 2, 1 power · 1 health, Charge, Neutral)
+  - Whenever this unit attacks, choose one: • Deal 2 damage to the enemy hero. • Deal damage equal to this unit's power to the enemy hero.
+- [ ] **S1-997 Waxcap Knight – Never Alone** (cost 2, 1 power · 2 health, Neutral)
+  - Whenever this unit attacks the enemy hero, you may deal 3 damage to your hero. If you do, summon two 2/1 Fruiting Buds.
+- [ ] **S1-998 Inkcap Doctor – Proud Parent** (cost 5, 5 power · 5 health, Meadow)
+  - Whenever another of your Doctor units gets a lasting bonus, summon a 2/1 Cap Kid for each of your Doctor units (up to 4).
+- [ ] **S1-999 Shiitake Forager – Foreman** (cost 1, 1 power · 1 health, Glow)
+  - Your other units get +1 power.
+- [ ] **S1-1000 Honey Knight – Bigger Than Looks** (cost 2, 1 power · 1 health, Elusive, Neutral)
+  - While this unit is attacking, it gets +1 power for each of your Doctor units (up to +3).

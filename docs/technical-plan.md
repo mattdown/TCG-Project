@@ -512,7 +512,9 @@ problem: judging cards needs a trained agent, and training an agent needs cards.
 The rounds used a rough value table scaled by measured factors (results.md, "Card pricing"),
 then prices from the metagame. The learned cost model (section 6) fits step 2 with matchups
 between decks instead of win rate when played: a card's value is its share of its deck's
-strength, which needs no adjustment for when it was played.
+strength, which needs no adjustment for when it was played. Since 2026-12-08 it prices every
+generated set (after the hand prices, which it moves towards zero surplus), and the price loop
+starts from there.
 
 **Main risk: balance relative to a flawed agent.** If the system only ever measures itself,
 it can settle on a "balance" that only its own agent believes in. Mitigations:

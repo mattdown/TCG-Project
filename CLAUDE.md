@@ -124,7 +124,8 @@ Blog/           everything that isn't the game or training: the card lab (card_l
 ```
 uv sync
 uv run pytest
-uv run python -m scripts.generate_cards     # --kind keywords|vanilla|set|coverage, --count N
+uv run python -m scripts.generate_cards     # --kind keywords|vanilla|set|coverage, --count N; a set is priced
+                                            # by the learned cost model, models/cost.pt (--hand-prices: not)
 uv run python -m scripts.train [--arch gnn --iterations 100 --workers 4]   # CPU by default: MPS is slower for these small graphs;
                                             # --workers: self-play processes (4 suits an M4)
 uv run python -m scripts.train --eval-cards cardsets/heldout_200.json cardsets/armor_heavy.json --wandb tcg-selfplay
@@ -153,7 +154,9 @@ uv run python -m scripts.cost_model --data data/matchups/set_1000_cjp.heuristic.
                                             # (~1 min); --jitter N plays the data's decks on nudged copies
                                             # of its set, which pins down what stats and mana are worth
 uv run python -m scripts.server            # tcp://*:5555 for the Unity client; the AI searches its turn (--no-search: raw policy);
-                                            # --elites ARCHIVE offers each class's best deck (data/elites/set_1000_c_share.json)
+                                            # --elites ARCHIVE offers each class's best deck (data/elites/set_1000_c_share.json,
+                                            # or a price loop's final.json: the latest is cardsets/set_1000_ccl.json
+                                            # with data/elites/set_1000_ccl_final.json and models/tcgnet_v10.pt)
 ```
 
 Blog tools, from the repository root:

@@ -571,6 +571,16 @@ def test_the_best_deck_follows_the_metagame(class_set, elites, tmp_path):
 
 
 
+def test_the_best_deck_can_come_from_a_price_loop(class_set, elites, tmp_path):
+    _, archive = elites
+    decks = [e["deck"] for e in archive["elites"]]
+    final = tmp_path / "final.json"
+    final.write_text(json.dumps({"cards": "test", "decks": decks, "mix": [0.7, 0.1, 0.2], "table": []}))
+    s = GameSession(class_set, elites=final)
+    assert deal(s, {"mode": "class", "aspect": "aspect_1", "pick": "best"})["deck"] == sorted(decks[0])
+    assert deal(s, {"mode": "class", "aspect": "aspect_2", "pick": "best"})["deck"] == sorted(decks[2])
+
+
 @pytest.mark.parametrize("seat", [0, 1])
 def test_each_player_s_deck_kind_is_in_the_state(class_set, elites, seat):
     s = GameSession(class_set, elites=elites[0])

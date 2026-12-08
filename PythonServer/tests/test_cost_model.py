@@ -113,3 +113,14 @@ def test_neutral_cards_are_priced_a_tax_below_class_cards(cards):
     neutral = np.array([not c.aspects for c in priced.cards]) & np.array(units)
     classy = ~np.array([not c.aspects for c in priced.cards]) & np.array(units)
     assert v[neutral].mean() < v[classy].mean() - 0.5
+
+
+def test_the_generator_prices_a_set_with_a_cost_model_and_keeps_the_hand_prices():
+    hand = generate_card_set(200, seed=2, classes=True, prefix="T")
+    priced = generate_card_set(200, seed=2, classes=True, prefix="T", cost_model=RuleModel())
+    moved = priced.notes["hand_prices"]
+    assert moved and priced.notes["cost_model"] == "RuleModel"
+    for old, new in zip(hand.cards, priced.cards):
+        assert (old.id, old.abilities, old.keywords) == (new.id, new.abilities, new.keywords)
+        assert moved.get(new.id, [new.cost, new.power, new.health]) == [old.cost, old.power, old.health]
+    assert RuleModel().values(priced.cards).std() < RuleModel().values(hand.cards).std()

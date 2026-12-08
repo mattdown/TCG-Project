@@ -120,8 +120,13 @@ at least 1 and at most 12.
   players' rule of thumb), minus the ability's price rounded to the nearest point; if that leaves
   less than a 1/1, the cost goes up. An action
   costs half its price in mana, to the nearest, and **an action worth less than 1 mana is
-  rejected** (`MIN_ACTION_PRICE`): it isn't worth a card. That uses the measured prices now and
-  the cost network once it's reliable.
+  rejected** (`MIN_ACTION_PRICE`): it isn't worth a card.
+- **Then the learned cost model** (`scripts.generate_cards --kind set`, by default; `--hand-prices`
+  skips it). The prices above are only a start: `cost_model.price_set` moves each card towards
+  zero surplus under the learned cost model (`models/cost.pt`), a unit by its stats (a mana more or
+  less if they leave their range), an action by its cost. The set's notes keep each moved card's
+  hand price, since its trace still derives that one; a card redrawn by a mutation comes in at its
+  hand price. The coverage set keeps the hand prices.
 
 Then the card-level checks run (`card_problems`). They reject abilities that could never
 matter *on this card*:
@@ -602,3 +607,7 @@ for checking the engine and client. It uses the same pipeline.
   `min_body` stat points (the median of the set's class units with abilities at the new cost). On the
   first mutation run's 72 re-costs, 42 now keep the body (the rest are rewritten instead), with stats
   0.76 above their peers' mean and ability prices 0.36 below (before: 0.81 below and 0.24 above).
+- **2026-12-08, the learned cost model prices generated sets.** `generate_card_set(cost_model=…)`
+  and, by default, `scripts.generate_cards --kind set` (`models/cost.pt`, trained on `set_1000_cc`
+  with v10). On a new seed (`set_1000_cd`, seed 7) it moved 854 of 1,000 cards, and class actions
+  went from 1–5 mana (206 of 249 at 1 or 2) to 1–8.

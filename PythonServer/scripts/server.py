@@ -7,7 +7,12 @@ See src/server/session.py for the request types.
 
 --elites offers each class's best deck: the one the smoothed equilibrium of the archive's metagame
 table (--metagame; by default data/metagame/<archive>.<model>.json or <archive>.heuristic.json, if
-there is one) plays most, or else the class's fittest elite.
+there is one) plays most, or else the class's fittest elite. It also takes a price loop's final.json:
+each class's deck its final mix plays most. The latest set, priced by the learned cost model and
+eight loop rounds:
+
+    uv run python -m scripts.server --cards cardsets/set_1000_ccl.json --model models/tcgnet_v10.pt \
+        --elites data/elites/set_1000_ccl_final.json
 """
 import argparse
 import json
@@ -46,8 +51,10 @@ def main():
     except ValueError as e:
         parser.error(str(e))
     if args.elites:
-        print(f"Best decks for {len(session.best)} classes from {args.elites}"
-              f"{', by the smoothed equilibrium of ' + str(metagame) if metagame else ', by fitness'}", flush=True)
+        loop = "mix" in json.loads(args.elites.read_text())
+        how = (", by the price loop's final mix" if loop else ", by the smoothed equilibrium of " + str(metagame)
+               if metagame else ", by fitness")
+        print(f"Best decks for {len(session.best)} classes from {args.elites}{how}", flush=True)
     socket = zmq.Context().socket(zmq.REP)
     socket.bind(f"tcp://*:{args.port}")
     print(f"Server ready on tcp://*:{args.port} ({len(session.card_set)} cards"
