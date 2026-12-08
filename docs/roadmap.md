@@ -59,9 +59,8 @@ test: how close to balance does a set priced by the learned cost model start, be
   stronger job payoffs (30% of class cards name a job now), or raise `HOME_JOB`.
 - [ ] **Make the learned prices the default** (results.md, 2026-12-07): `set_1000_ccm`, priced by the
   learned cost model, starts nearer balance than the hand prices, and the price loop from it ends
-  with the most balanced table yet (13.9 effective decks, class means 48–51%). Next: replace the
-  hand-written value table with the model in the generator, and run a round or two more to see
-  whether round 5's Bog deck stays fixed. Check the weaken prices (some fell to 1 mana). The model
+  with the most balanced table yet (23.5 effective decks after eight rounds, class means 48–52%).
+  Next: replace the hand-written value table with the model in the generator. Check the weaken prices (some fell to 1 mana). The model
   can't see deck context: payoffs like Enoki Scholar (discard whenever you play an action) stay the
   loop's job.
 - [ ] **Fine-tune the agent** on the new mechanics, then P3's training on the settled set: about

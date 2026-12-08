@@ -2131,7 +2131,22 @@ Class means in the final table: 42.0–58.7% with hand prices, **48.4–51.3%** 
   never went below 3.5 effective classes until round 5.
 - **Round 5 still found a strong deck.** A Bog deck took 72% of the mix, winning 71% against the
   field. Its per-card fixes (two nerfs) and the group step brought the final table back to 13.9
-  effective decks. One more round would show whether the fix holds.
+  effective decks.
+- **Three more rounds (2026-12-08, `--resume`, `set_1000_ccm_v10_loop_r6`): the fix held, and the
+  table kept getting more varied.**
+
+  | Round | Effective decks | Classes / top class / best deck | Class means | Cards used |
+  |---|---|---|---|---|
+  | 6 | 16.8 | 5.4 / 28% / 58.0% | 49.3–50.8% | 27% |
+  | 7 | 18.1 | 5.3 / 25% / 62.9% | 47.3–53.1% | 27% |
+  | 8 | 24.8 | 5.1 / 36% / 57.0% | 45.6–53.3% | 32% |
+  | Final prices | **23.5** | **5.1 / 37% / 56.4%** | **48.1–52.2%** | |
+
+  - No search found a deck above 63% against the field. Bog leads the final mix (37%), then
+    Glow 18%, Moss 16%, Meadow 13%, Frost 10%, Ember 6%.
+  - The loop barely moved prices: 3 to 5 groups a round and one nerf (Fly-agaric Lamplighter,
+    2 mana 3/3 → 2/2).
+  - Cards used rose from 20% at round 0 to 32%.
 - **The loop left the cost model's curve alone.** It changed 109 cards: 73 units and 36 actions.
   Thirty-four actions went down a mana and two went up. Class actions still cost 1 to 8 mana
   (1: 42, 2: 76, 3: 50, 4: 42, 5: 30, 6: 16, 7: 8, 8: 3).
