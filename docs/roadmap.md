@@ -40,8 +40,9 @@ to build a complex game, so the set gets pinned down soon. Steps, in order:
 - [ ] **The final balance:** after ten rounds and the re-tag to home jobs only, four more rounds
   on `set_2000_p3h` end at a 58.3% best deck and 17.0 effective decks, but only 3.5 effective
   classes: Moss is the weakest class every round (43–47%) and Moss and Glow are nearly out of the final mix
-  (results.md, 2026-12-09). Next: a fresh search against the final mix for a deck the loop missed,
-  and a look at whether Moss needs more than group prices (per-card fixes are for strong decks).
+  (results.md, 2026-12-09). A fresh 10,000-evaluation search against that mix found a Bog deck at
+  62.9% against the table (61.3% against the mix) and Moss decks at 58–59%, which the loop's short
+  best responses had missed: the loop needs longer or fresh searches before its numbers can be trusted.
   The set's cheap end was then filled (`set_2000_p3c`: 8% of cards at 1 mana, 20% at 2), so the loop
   runs on that set first.
 - [ ] **Draw to a curve at generation:** the next generated set should reject draws whose cost falls

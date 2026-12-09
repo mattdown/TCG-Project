@@ -2367,6 +2367,36 @@ job, which moved with them. 57 more class cards had an ability about a job outsi
   the mix in rounds 2–4, yet is almost absent from the final mix, so the class picture still swings
   from table to table. 9% of the set is used.
 
+### A fresh search against the p3h loop's final mix (2026-12-09, v11)
+
+Does the loop's final table on `set_2000_p3h` hide a deck it missed? A per-class MAP-Elites search
+from scratch (`scripts.map_elites --against .../final.json`: 16 opponents drawn from the final mix,
+CVT axes, 200 cells a class), played by v11 and screened by the loop's surrogate: 10,000 evaluations
+(320,000 games in 7,463 s; 928 elites, 77% coverage, best +14.8). Its top 10 elites per class then
+played the final table's 36 decks (`scripts.metagame --against`, 20 games a pair, 43,200 games in
+836 s). The table's own best deck wins 58.3% against its decks and 51.7% against its mix.
+
+| Class | Best fresh deck vs the table's decks | vs the mix |
+|---|---|---|
+| Bog | **62.9%** | **61.3%** |
+| Moss | 59.2% | 56.3% (another deck) |
+| Frost | 51.2% | 48.5% |
+| Meadow | 49.4% | 48.1% |
+| Glow | 45.0% | 41.5% |
+| Ember | 42.8% | 41.2% |
+
+- **The loop missed a Bog deck:** 62.9% against the table and 61.3% against the mix, about 10 points
+  above anything in the mix. 4 of the 60 fresh decks beat the table's best (58.3%).
+- **Moss is stronger than the loop's tables said:** three fresh Moss decks win 58–59% against the
+  table, though Moss was the weakest class in every round (43–47%) and 1% of the final mix. The
+  loop's short best responses (1,500 evaluations, started from the population) didn't find them.
+- As on `set_1000_cjp` (2026-11-21), a long fresh search finds stronger decks than the loop's best
+  responses, so the loop's final numbers flatter the set. This search ran on `set_2000_p3h`,
+  before the curve fill.
+- Archive `data/elites/set_2000_p3h_vs_final.json` (+ `.history.json`); table
+  `data/metagame/set_2000_p3h_vs_final.vs_final.tcgnet_v11.json`; logs
+  `PythonServer/data/map_elites_p3h_vs_final.log`, `metagame_p3h_vs_final.log`.
+
 ### Filling the cheap end of the curve (2026-12-09, `set_2000_p3c`)
 
 The part-3 set had 3% of its cards at 1 mana and 13% at 2, but the final mix's decks spend 8.6% of
