@@ -141,8 +141,10 @@ uv run python -m scripts.puzzles --model models/a.pt   # does it find lethal? pu
 uv run python -m scripts.map_elites --cards cardsets/set_1000_g2.json   # deck search (heuristic agent, ~12 min);
                                             # writes data/elites/<set>.json; --rescore ARCHIVE --agent MODEL;
                                             # --surrogate models/surrogate_gnn_120k.pt: screens each batch with it
+                                            # --against LOOP/final.json: opponents from a price loop's final mix
 uv run python -m scripts.metagame data/elites/heldout_200_c.json   # matchup table of the top elites per class,
                                             # its equilibria and balance targets (~1 min; --agent MODEL, --load)
+                                            # --against LOOP/final.json: the elites against that table instead
 uv run python -m scripts.price_loop --cards cardsets/set_1000_cr.json --rounds 8   # prices from the metagame,
                                             # from round 0 (a search against random decks); or an ARCHIVE's top elites;
                                             # (~6 min a round); writes data/price_loop/<set>_loop/ with each round's map;

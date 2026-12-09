@@ -2345,4 +2345,24 @@ job, which moved with them. 57 more class cards had an ability about a job outsi
   were "+1 power for each X while attacking". Each repeat after the first got a new ability under
   its class's tilt (job forced, only home jobs, no repeats; all 70 on the first try) and was priced
   by the set's cost model (`cost_p3_v10_j`, six passes over those cards only).
-- The set is not yet played: its job-counting abilities need a few loop rounds.
+- **Four loop rounds on it** (`--resume data/price_loop/set_2000_p3h_start`, which is r10's final
+  table pointed at `set_2000_p3h`; r10's surrogate and the same settings; out
+  `data/price_loop/set_2000_p3h_v11_loop/`, log `PythonServer/data/price_loop_p3h_v11_loop.log`,
+  about 2 hours):
+
+| Round | Effective decks | Effective classes | Top class | Best deck vs the field | Class means | Cards repriced |
+|---|---|---|---|---|---|---|
+| 1 | 17.2 | 4.2 | 47% | 60.0% | 47.1–56.4% | 202 |
+| 2 | 22.3 | 4.3 | 33% | 57.0% | 45.8–53.0% | 234 |
+| 3 | 19.7 | 4.2 | 31% | 58.4% | 43.2–54.4% | 68 |
+| 4 | 21.7 | 4.3 | 31% | 58.9% | 45.6–53.8% | 157 |
+| Final prices | **17.0** | **3.5** | **41%** | **58.3%** | | |
+
+- **The re-tag didn't break the balance:** every round's best deck is at or under 60%, and the
+  tables are wider than before the re-tag (17–22 effective decks against 7–15 in rounds 7–10).
+  The final table keeps the target (58.3%, r10 had 57.5%) with more effective decks (17.0 against 14.8).
+- **But fewer classes share the mix:** Meadow 41%, Bog 39%, Frost 10%, Ember 8%, Glow 1%, Moss 1%
+  (3.5 effective classes, r10 had 5.1). Moss is the weakest class in every round (43–47%), so
+  home jobs only may have cost Moss more than the others. Glow averages 52–53% and holds 21–31% of
+  the mix in rounds 2–4, yet is almost absent from the final mix, so the class picture still swings
+  from table to table. 9% of the set is used.

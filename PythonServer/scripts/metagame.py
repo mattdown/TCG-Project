@@ -7,6 +7,8 @@ Nash and smoothed (quantal response) equilibria, and the balance targets.
 
 Takes the --top fittest elites of each class, plays every pair --games times (each deal in both
 seats) and writes the table to data/metagame/<archive>.<agent>.json; --load re-reports a saved one.
+--against FINAL plays those elites against a price loop's final table instead of each other: does a
+fresh search find a deck that beats the table's best?
 """
 import argparse
 import json
@@ -48,6 +50,33 @@ def report(saved: dict, temperature: float):
         print(f"{name(names[r]):>8}  " + "".join(f"{ct[r, k]:8.1%}" for k in order))
 
 
+def against(args, archive: dict, elites: list[dict], card_set):
+    """The elites against a price loop's final table: each one's mean win rate against the table's
+    decks (the table's own `best_vs_field` measure) and against its mix."""
+    final = json.loads(args.against.read_text())
+    table_decks, mix = [tuple(d) for d in final["decks"]], np.array(final["mix"])
+    own = np.array(final["table"]).mean(1)
+    decks = [tuple(e["deck"]) for e in elites]
+    start = time.perf_counter()
+    with Matchups(card_set, args.agent, args.games, args.workers, args.seed) as matchups:
+        rates = np.array(matchups.play([(d, t) for d in decks for t in table_decks])).reshape(len(decks), -1)
+    seconds = time.perf_counter() - start
+    print(f"{rates.size * args.games:,} games in {seconds:.0f} s; the table's best deck: {own.max():.1%} "
+          f"against its decks, {(np.array(final['table']) @ mix).max():.1%} against its mix")
+    vs_field, vs_mix = rates.mean(1), rates @ mix
+    print(f"{'class':>8} {'fitness':>8} {'vs table':>9} {'vs mix':>7}")
+    for k in np.argsort(-vs_field):
+        print(f"{name(elites[k].get('class')):>8} {elites[k]['fitness']:+8.1f} {vs_field[k]:9.1%} {vs_mix[k]:7.1%}")
+    out = args.out or Path("data/metagame") / f"{args.archive.stem}.vs_final.{Path(args.agent).stem}.json"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps({"archive": str(args.archive), "against": str(args.against), "agent": args.agent,
+                               "games": args.games, "decks": [list(d) for d in decks],
+                               "classes": [e.get("class") for e in elites], "fitness": [e["fitness"] for e in elites],
+                               "rates": np.round(rates, 4).tolist(), "vs_table": np.round(vs_field, 4).tolist(),
+                               "vs_mix": np.round(vs_mix, 4).tolist()}))
+    print(f"Wrote {out}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("archive", type=Path, nargs="?", help="a MAP-Elites archive (data/elites/...)")
@@ -58,6 +87,8 @@ def main():
     parser.add_argument("--workers", type=int, default=8)
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--temperature", type=float, default=0.02, help="the smoothed equilibrium's")
+    parser.add_argument("--against", type=Path, help="a price loop's final.json to play the elites against")
+    parser.add_argument("--cards", type=Path, help="the set (default: the archive's)")
     parser.add_argument("--out", type=Path)
     args = parser.parse_args()
     if args.load:
@@ -68,7 +99,10 @@ def main():
     archive = json.loads(args.archive.read_text())
     elites = top_elites(archive, args.top)
     decks = [tuple(e["deck"]) for e in elites]
-    card_set = load_card_set(ROOT / archive["cards"])
+    card_set = load_card_set(args.cards or ROOT / archive["cards"])
+    if args.against:
+        against(args, archive, elites, card_set)
+        return
     start = time.perf_counter()
     with Matchups(card_set, args.agent, args.games, args.workers, args.seed) as matchups:
         table = matchups.table(decks)

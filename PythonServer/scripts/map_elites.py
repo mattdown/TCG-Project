@@ -4,10 +4,13 @@
     uv run python -m scripts.map_elites --cards cardsets/set_1000_cjp.json --per-class --surrogate models/surrogate_gnn_120k.pt
     uv run python -m scripts.map_elites --cards cardsets/set_1000_cr.json --per-class --axes cvt --cells 200
     uv run python -m scripts.map_elites --rescore data/elites/set_1000_g2.json --agent models/tcgnet_v6b.pt --workers 8
+    uv run python -m scripts.map_elites --cards LOOP/set.json --per-class --against LOOP/final.json --agent MODEL
 
 The search writes the archive (its elites, cell boundaries and settings) as JSON; --history also
-writes every evaluation. --rescore plays an archive's elites against the same field with another
-agent and prints how the two agents' fitness compares. --surrogate screens each batch's decks with
+writes every evaluation. --against plays a price loop's final table instead of random decks: the
+field is drawn from its mix, so the search looks for a deck the loop missed. --rescore plays an
+archive's elites against the same field with another agent and prints how the two agents' fitness
+compares. --surrogate screens each batch's decks with
 a deck surrogate first (src/deck_search/assisted.py).
 """
 import argparse
@@ -15,18 +18,26 @@ import json
 import time
 from pathlib import Path
 
+import random
+
 import numpy as np
 
 from src.cards.schema import load_card_set
 from src.game.decks import deck_class
 from src.deck_search.map_elites import MEASURES, Config, Evaluator, field_decks, map_elites
+from src.deck_search.price_loop import mix_field
 
 
 def search(args):
     card_set = load_card_set(args.cards)
     cfg = Config(budget=args.budget, initial=args.initial, opponents=args.opponents, axes=tuple(args.axes),
                  grid=args.grid, cells=args.cells, per_class=args.per_class, slide_every=args.slide_every, batch=args.batch, fixed_seeds=args.fixed_seeds, seed=args.seed)
-    field = field_decks(card_set, cfg.opponents, cfg.seed)
+    if args.against:
+        final = json.loads(args.against.read_text())
+        field = mix_field([tuple(d) for d in final["decks"]], np.array(final["mix"]), cfg.opponents,
+                          random.Random(cfg.seed))
+    else:
+        field = field_decks(card_set, cfg.opponents, cfg.seed)
     start = time.perf_counter()
     proposer = None
     if args.surrogate:
@@ -46,7 +57,7 @@ def search(args):
     for e in out["elites"]:
         e["class"] = deck_class([by_id[i] for i in e["deck"]])
     out.update(cards=str(args.cards), agent=args.agent, surrogate=str(args.surrogate) if args.surrogate else None,
-               field=[list(d) for d in field],
+               field=[list(d) for d in field], against=str(args.against) if args.against else None,
                seconds=round(seconds, 1), games_per_second=round(games / seconds, 1))
     args.out = args.out or Path("data/elites") / f"{card_set.name}.json"
     args.out.parent.mkdir(parents=True, exist_ok=True)
@@ -109,6 +120,8 @@ def main():
     parser.add_argument("--assist-explore", type=float, default=0.25, help="share of each batch that's plain mutations")
     parser.add_argument("--retrain-every", type=int, default=1000, help="real evaluations between surrogate fine-tunes")
     parser.add_argument("--history", action="store_true", help="also write every evaluation")
+    parser.add_argument("--against", type=Path, default=None,
+                        help="a price loop's final.json: the field is drawn from its mix, not random decks")
     parser.add_argument("--rescore", type=Path, default=None, help="an archive to re-score with --agent")
     parser.add_argument("--out", type=Path, default=None)
     args = parser.parse_args()

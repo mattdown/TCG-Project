@@ -37,10 +37,11 @@ to build a complex game, so the set gets pinned down soon. Steps, in order:
 - [ ] **The agent:** v11 (v10 fine-tuned on `set_2000_p3m`, half elite decks) beats v10 56% on elite
   decks, but search within a turn beats the raw policy 71% (results.md, 2026-12-08). If tables look
   odd, a longer fine-tune or search in training (P4) comes before more balancing.
-- [ ] **The final balance:** the loop with v11 reached a 57.5% best deck, 14.8 effective decks
-  and class means 47–52% after ten rounds (results.md, 2026-12-09). The set was then re-tagged to
-  home jobs only (`set_2000_p3h`), so it needs a few more rounds; then a fresh search against the
-  final mix for a deck the loop missed.
+- [ ] **The final balance:** after ten rounds and the re-tag to home jobs only, four more rounds
+  on `set_2000_p3h` end at a 58.3% best deck and 17.0 effective decks, but only 3.5 effective
+  classes: Moss is the weakest class every round (43–47%) and Moss and Glow are nearly out of the final mix
+  (results.md, 2026-12-09). Next: a fresh search against the final mix for a deck the loop missed,
+  and a look at whether Moss needs more than group prices (per-card fixes are for strong decks).
 - [ ] **Card ablations, near the final set:** take a kind of card out and check whether play and
   deckbuilding still look the same. Cards that change nothing can go.
 - [ ] Nice to have, at the very end: remove abilities that add nothing after balancing and deck
