@@ -284,7 +284,7 @@ def group_surplus(rows: list[dict]) -> dict[str, tuple[float, int]]:
 
 
 def price_set(model: CostModel, card_set: CardSet, passes: int = 3, max_points: int = 4, max_mana: int = 2,
-              tax: int | None = None, name: str | None = None) -> tuple[CardSet, list]:
+              tax: int | None = None, name: str | None = None, only: set[str] | None = None) -> tuple[CardSet, list]:
     """The set with each card's stats (units) or cost (actions) moved towards zero surplus: every
     card as good a pick as the average one, by the model's values (roadmap, part 3: how near balance
     does a set priced this way start?). A unit moves by its surplus in stat points (keeping its shape,
@@ -292,7 +292,8 @@ def price_set(model: CostModel, card_set: CardSet, passes: int = 3, max_points: 
     model's own mana value). Neutral cards aim `tax` points below zero (classes.NEUTRAL_TAX: a class
     card is a little better than a neutral one). Values move as the set does (the average card,
     what a mana is worth), so it takes a few passes; each moves a card at most `max_points` or
-    `max_mana`, so one odd reading can't throw a card far. Returns the set and every changed card."""
+    `max_mana`, so one odd reading can't throw a card far. With `only`, just those card ids move (new
+    cards in a priced set). Returns the set and every changed card."""
     from src.cards.classes import NEUTRAL_TAX
     from src.cards.reprice import MAX_COST, MIN_ACTION_COST, Change, fit
     from src.cards.vanilla import MAX_STATS, MIN_STATS_VALUE
@@ -309,6 +310,9 @@ def price_set(model: CostModel, card_set: CardSet, passes: int = 3, max_points: 
         surplus = (v - v.mean()) / point + np.array([tax if not c.aspects else 0 for c in cards])
         moved = []
         for c, s in zip(cards, surplus):
+            if only is not None and c.id not in only:
+                moved.append(c)
+                continue
             if c.type == "action":
                 step = max(-max_mana, min(max_mana, round(s / mana)))
                 moved.append(replace(c, cost=min(max(c.cost + step, MIN_ACTION_COST), MAX_COST)) if step else c)

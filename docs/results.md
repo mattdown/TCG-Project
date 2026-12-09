@@ -2312,3 +2312,37 @@ Six rounds from `set_2000_p3m`, with v11 and the 6-card rule, and the same setti
   weakest class (44.0%), and Glow is level (50.1%).
 - **Few cards are used:** 8–13% of the set per table. A 36-deck table can't hold much more of a
   2,000-card set, so this is a limit of the table, not a sign of dead cards.
+
+**Four more rounds** (`--resume data/price_loop/set_2000_p3m_v11_loop`, that loop's surrogate, the
+same settings; out `data/price_loop/set_2000_p3m_v11_loop_r10/`, log
+`PythonServer/data/price_loop_p3m_v11_loop_r10.log`, about 2½ hours awake):
+
+| Round | Effective decks | Effective classes | Top class | Best deck vs the field | Class means |
+|---|---|---|---|---|---|
+| 7 | 13.9 | 3.4 | 47% | 62.0% | 44.6–55.6% |
+| 8 | 15.3 | 3.1 | 62% | 60.9% | 45.4–54.2% |
+| 9 | 12.9 | 4.3 | 38% | 63.6% | 45.8–52.9% |
+| 10 | 7.3 | 3.1 | 61% | 66.9% | 47.6–55.4% |
+| Final prices | **14.8** | **5.1** | **28%** | **57.5%** | **47.0–52.0%** |
+
+- **The target is met:** the best deck wins 57.5% against the field, under 60%. This is the
+  best final table so far (`set_1000_ccm`'s loop: 13.9 effective decks, 58.5%, 48.4–51.3%).
+- **Every class is in the mix:** Meadow 28%, Frost 25%, Ember 20%, Glow 15%, Moss 8%, Bog 4%.
+  Moss is back to level (50.0%), and Bog is now the lowest class (47.0%).
+- The rounds still swing (round 10's table had 7.3 effective decks), so the final table, played
+  after the last reprice, is the one to judge by.
+
+**Home jobs only** (`scripts.retag_jobs`, 2026-12-09): the final set re-tagged so each class's
+units have only its two home jobs, `set_2000_p3h`. 276 class units moved (30–56 a class), each to
+the home job its class had fewer of, so each class's two jobs are now within one unit of even.
+Names follow the job; stats and costs stay. 100 of the moved units had an ability about their own
+job, which moved with them. 57 more class cards had an ability about a job outside their class
+(Meadow 21, Glow 16, Ember 9, Moss 5, Bog 3, Frost 3), such as Moss's "Sailor cards you play cost
+1 less"; that job moved to a home job too.
+- **With two jobs, abilities that differed only by job collide:** 70 class cards repeated an
+  ability their decks could already have (Moss 17, Meadow 16, Glow 12, Ember 11, Bog 7, Frost 7),
+  such as two Meadow units with "your other Beekeeper units get +1 health" (one was Postman). Most
+  were "+1 power for each X while attacking". Each repeat after the first got a new ability under
+  its class's tilt (job forced, only home jobs, no repeats; all 70 on the first try) and was priced
+  by the set's cost model (`cost_p3_v10_j`, six passes over those cards only).
+- The set is not yet played: its job-counting abilities need a few loop rounds.

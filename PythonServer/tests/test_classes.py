@@ -99,3 +99,56 @@ def test_class_units_with_abilities_fill_the_curve_and_big_ones_get_bigger_numbe
     assert len(big) >= 0.08 * len(units)
     mean = lambda cs: sum(price(c.abilities[0], "unit") for c in cs) / len(cs)
     assert mean(big) > 1.5 * mean(small)
+
+
+def test_retagging_puts_every_class_unit_on_a_home_job_and_keeps_the_rest(class_set):
+    import json
+    from src.cards.names import full_name
+    from src.cards.retag import retag_home_jobs
+    jobs = tuple(class_set.notes["jobs"])
+    from src.cards.retag import _named_jobs
+    retagged, moved, refs = retag_home_jobs(class_set)
+    assert moved  # the lean lets other jobs through, so some units move
+    before = {c.id: c for c in class_set.cards}
+    for card in retagged.cards:
+        old = before[card.id]
+        assert (card.cost, card.power, card.health, card.keywords, card.subtitle) == \
+               (old.cost, old.power, old.health, old.keywords, old.subtitle)
+        if card.type == "unit" and card.aspects:
+            assert card.traits[0] in cls.home_jobs(card.aspects[0], jobs)
+            assert card.name.endswith(card.traits[0])
+        if card.aspects:
+            home = cls.home_jobs(card.aspects[0], jobs)
+            assert all(j in home for a in card.abilities for j in _named_jobs(a))
+        if card.id in moved:
+            own = json.dumps(old.abilities).count(f'"trait": "{old.traits[0]}"')
+            assert json.dumps(card.abilities).count(f'"trait": "{card.traits[0]}"') >= own
+        elif card.id not in refs:
+            assert card == old
+    assert len({full_name(c) for c in retagged.cards}) == len(retagged.cards)
+
+
+def test_repeats_left_by_retagging_are_redrawn_and_traces_keep_the_new_jobs():
+    from src.cards.mutate import recost
+    from src.cards.retag import _named_jobs, redraw_repeats, repeats_in, retag_home_jobs, retag_trace
+    traces = {}
+    cards = generate_card_set(400, seed=3, classes=True, prefix="T", traces=traces)
+    before = {c.id: c for c in cards.cards}
+    retagged, moved, refs = retag_home_jobs(cards)
+    after = {c.id: c for c in retagged.cards}
+    for cid in set(moved) | set(refs):
+        swaps = ({before[cid].traits[0]: after[cid].traits[0]} if cid in moved else {}) | refs.get(cid, {})
+        traces[cid] = retag_trace(traces[cid], swaps)
+    redrawn_set, redrawn = redraw_repeats(retagged, traces)
+    assert not repeats_in(redrawn_set)
+    jobs = tuple(cards.notes["jobs"])
+    for card in redrawn_set.cards:
+        if card.aspects:
+            assert all(j in cls.home_jobs(card.aspects[0], jobs) for a in card.abilities for j in _named_jobs(a))
+    # A recost replays the trace: a re-tagged unit's ability stays about its new jobs.
+    options = [after[i] for i in sorted(set(moved) | set(refs))
+               if after[i].type == "unit" and after[i].abilities and i not in redrawn]
+    unit = max(options, key=lambda c: len(_named_jobs(list(c.abilities))))
+    out = recost(retagged, unit, traces[unit.id], unit.cost, "test")
+    assert out is not None
+    assert set(_named_jobs(out[0].abilities)) <= set(cls.home_jobs(unit.aspects[0], jobs))

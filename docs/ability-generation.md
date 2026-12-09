@@ -642,3 +642,11 @@ for checking the engine and client. It uses the same pipeline.
     remove damage 4; 129 of 200 have two effects.
   - Plain neutral units are capped by the duplicate rule (same cost, stats and keywords): 68 vanilla
     and 237 with keywords, so the generator makes ability units for the rest (295).
+- **2026-12-09:** Home jobs only, after generation (`src/cards/retag.py`, `scripts.retag_jobs`).
+  The generator only leans class units to their two home jobs, so about a third of each class had
+  one of the other four. Re-tagging a priced set moves those units (and any class ability about a
+  job outside the class) onto a home job, renaming the unit and patching its trace. Abilities that
+  differed only by job then collide, so the repeats are drawn again (`mutate.rewrite`'s draw, the
+  job forced) until they name only home jobs and repeat nothing, and priced by the set's cost
+  model (`price_set(only=...)`). On `set_2000_p3h`: 276 units moved, 57 abilities moved, 70 redrawn.
+  The generator itself still only leans: a new set needs the same step.
