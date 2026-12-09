@@ -290,7 +290,9 @@ class GameSession:
     def _apply(self, action: Action) -> dict:
         record = {**action.to_dict(), "player": self.game.state.decision_player,
                   "text": describe_action(self.game, action)}
-        record["result"] = self._result_view(self.game.step(action, record=True))
+        result = self.game.step(action, record=True)
+        record["result"] = self._result_view(result)
+        record["result"]["stages"] = [self._result_view(stage) for stage in result.stages()]
         return record
 
     def view(self) -> dict:

@@ -106,7 +106,9 @@ def test_attack_preview_matches_the_result():
     assert amounts(attacks[tough]["preview"]["damage"]) == {attacker: 1, tough: 3}
     assert attacks[tough]["preview"]["defeated"] == []
     response = s.handle({"type": "act", "action_index": attacks[weak]["index"]})
-    assert response["action"]["result"] == preview
+    result = response["action"]["result"]
+    assert {k: v for k, v in result.items() if k != "stages"} == preview
+    assert result["stages"] == [preview]  # no abilities: one stage, the whole result
     assert response["state"]["players"][0]["play"][0]["damage"] == 2
 
 
@@ -146,7 +148,8 @@ def test_every_action_record_has_a_result(session):
             records = session.handle({"type": "ai_turn"})["actions"]
         for record in records:
             assert set(record["result"]) == {"damage", "defeated", "hero_damage", "hero_healed", "mana_spent", "crystals",
-                                             "attacked", "moves", "abilities", "healed", "effects", "summoned"}
+                                             "attacked", "moves", "abilities", "healed", "effects", "summoned",
+                                             "stages"}
 
 
 def test_ai_draws_and_put_backs_stay_hidden():

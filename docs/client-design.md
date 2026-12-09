@@ -132,7 +132,7 @@ States:
 | Buffed / debuffed | stat number in green / red |
 | Selected | lifted 10 px, gold glow |
 | Target | red glow |
-| Playable (in hand), or can still attack (your units) | teal glow, a tight rim about 8 px past the frame so it's clear which card in the fan it belongs to |
+| Playable (in hand), or can still attack (your units) | teal glow hugging the card's outline (the frame, cost gem, badges and job banner: `Tools/make_card_glow.py` bakes it from the art into `Art/Generated/card_glow_unit.png` and `card_glow_action.png`; rerun it when the frame or part art changes), so it's clear which card in the fan it belongs to |
 | Affordable but can't be played now (an action with nothing to target: `unusable`) | yellow glow; dropping it on the field, or PLAY on the inspect screen, shows the reason in a short popup |
 | A "choose one" option with nothing to choose | its answer button is greyed out |
 | END TURN with nothing else left to do | the button pulses with a teal glow |
@@ -167,6 +167,10 @@ in play. The client doesn't need any of this: the legal actions already say it.
 The opponent's played card and each of their abilities that starts resolving are lifted from
 where they are (their hand, or their unit on the board) and held large in the middle for 10
 seconds (`GameController.ReadHold`), or until a tap; a unit then flies back to its place.
+An action's result plays out in stages (the result's `stages`): what the action itself did
+first (an attack's damage and defeats), then each ability it set off. Each stage's animations
+finish before the next ability shows, so an on-defeat trigger is read only once the unit has
+gone, and the game over screen waits for the last blow's animations.
 
 Drag previews come from each legal action's server-side `preview`
 ([client-protocol.md](client-protocol.md)), so the client never computes a result itself.

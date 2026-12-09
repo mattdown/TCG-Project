@@ -106,6 +106,11 @@ namespace Tcg.Board
         int _ghostSlots;
         float _handStep;
         int _peek = -1, _unpeeked = -1;
+        bool _resultPlayed;
+        readonly Dictionary<int, (CardDef def, Sprite art)> _left = new Dictionary<int, (CardDef, Sprite)>();  // for the log
+        bool _floated;  // a number floated up since PlayResult began
+        const float FloatTime = 0.9f;  // PlayOut already played the action's result: the render only lays out
+        readonly Dictionary<int, (CardDef def, Vector3 at)> _departed = new Dictionary<int, (CardDef, Vector3)>();  // opponent units defeated this action
 
         void Awake()
         {
@@ -139,7 +144,12 @@ namespace Tcg.Board
         {
             var previous = State;
             Defs = defs;
-            if (animate && previous != null && action?.result != null) PlayResult(action, previous.human_seat);
+            if (animate && previous != null && action?.result != null && !_resultPlayed)
+            {
+                _spawnAt.Clear();
+                PlayResult(action, action.result, previous.human_seat);
+            }
+            _resultPlayed = false;
             State = s;
             Defs = defs;
             OpponentName = opponentName;
@@ -195,6 +205,14 @@ namespace Tcg.Board
         }
 
         public CardView CardByUid(int uid) => _cards.TryGetValue(uid, out var v) ? v : null;
+
+        /// <summary>A card's definition and art, on the board or taken off it by the last action's result.</summary>
+        public (CardDef def, Sprite art) Lookup(int uid)
+        {
+            var view = CardByUid(uid);
+            if (view != null) return (view.Def, view.Art.sprite);
+            return _left.TryGetValue(uid, out var gone) ? gone : (null, null);
+        }
 
         public bool IsInHumanHand(int uid) => Zone(uid) == "hand";
         public bool IsHumanUnit(int uid) => Zone(uid) == "human_play";
@@ -351,16 +369,28 @@ namespace Tcg.Board
             yield return seq.WaitForCompletion();
         }
 
+        /// <summary>How long the last part of a result takes to play out: what to wait for before the game over screen.</summary>
+        public float ResultTime { get; private set; }
+
+        /// <summary>How long a new layout takes to slide cards into place.</summary>
+        public float LayoutTime => Move;
+
         /// <summary>
-        /// The opponent's cards worth reading before their effects play out: the card they played,
-        /// then each of their cards whose ability starts resolving (on either player's action).
-        /// Each is the card itself, lifted from where it is and held large in the middle for
-        /// <paramref name="hold"/> seconds, or until a tap.
+        /// Plays out what <paramref name="action"/> did, before the new state is laid out. The
+        /// opponent's played card is read large first. Then the result's stages, in order: what the
+        /// action itself did (an attack's damage and defeats), then each ability's part. Before each
+        /// ability's part the last one's animations finish, and an ability of the opponent's is read
+        /// large (the card itself, or a copy where it was defeated), so a trigger shows after what set it off.
+        /// Reading holds for <paramref name="hold"/> seconds, or until a tap.
         /// </summary>
-        public IEnumerator Spotlight(GameAction action, float hold)
+        public IEnumerator PlayOut(GameAction action, float hold)
         {
             var r = action?.result;
+            ResultTime = 0f;
             if (r == null || State == null) yield break;
+            _spawnAt.Clear();
+            _departed.Clear();
+            _left.Clear();
             var shown = new List<int>();
             if (action.type == ActionTypes.Play && action.card.HasValue && action.player != State.human_seat)
                 foreach (var m in r.moves)
@@ -376,12 +406,42 @@ namespace Tcg.Board
                         yield return Enlarge(played, string.Format(UiText.OpponentPlays, OpponentName), hold, false);
                         break;
                     }
-            foreach (int uid in r.abilities)
+            // An older server sends no stages: the whole result is one, with every ability read first.
+            var stages = r.stages != null && r.stages.Count > 0 ? r.stages : null;
+            if (stages == null)
             {
-                var view = CardByUid(uid);
-                if (shown.Contains(uid) || !IsOpponentUnit(uid) || view?.Def == null) continue;
+                foreach (int uid in r.abilities) yield return ReadAbility(uid, hold, shown);
+                stages = new List<ActionResult> { r };
+            }
+            for (int i = 0; i < stages.Count; i++)
+            {
+                if (i > 0 && stages[i].abilities.Count > 0)
+                {
+                    if (ResultTime > 0f) yield return new WaitForSeconds(ResultTime);
+                    yield return ReadAbility(stages[i].abilities[0], hold, shown);
+                }
+                ResultTime = PlayResult(action, stages[i], State.human_seat);
+            }
+            _resultPlayed = true;
+        }
+
+        /// <summary>Reads an opponent's ability large: their unit on the board, or a copy where it was just defeated.</summary>
+        IEnumerator ReadAbility(int uid, float hold, List<int> shown)
+        {
+            if (shown.Contains(uid)) yield break;
+            string caption = string.Format(UiText.OpponentAbility, OpponentName);
+            var view = CardByUid(uid);
+            if (view != null && IsOpponentUnit(uid) && view.Def != null)
+            {
                 shown.Add(uid);
-                yield return Enlarge(view, string.Format(UiText.OpponentAbility, OpponentName), hold, true);
+                yield return Enlarge(view, caption, hold, true);
+            }
+            else if (view == null && _departed.TryGetValue(uid, out var gone))
+            {
+                shown.Add(uid);
+                var copy = ShowOutside(gone.def, gone.at);
+                yield return Enlarge(copy, caption, hold, false);
+                if (copy != null) Resolved(copy).OnComplete(() => Destroy(copy.gameObject));
             }
         }
 
@@ -658,15 +718,19 @@ namespace Tcg.Board
         /// involved, hero damage and healing, and cards moving to the discard pile or from a deck
         /// or hidden hand.
         /// </summary>
-        void PlayResult(GameAction action, int humanSeat)
+        /// <returns>How long its animations take, in seconds.</returns>
+        float PlayResult(GameAction action, ActionResult r, int humanSeat)
         {
-            var r = action.result;
-            _spawnAt.Clear();
+            float time = 0f;
+            void Takes(float seconds) => time = Mathf.Max(time, seconds);
+            _floated = false;
             // Which card did what: pulse each ability's source in order.
             for (int i = 0; i < r.abilities.Count; i++)
             {
                 var source = CardByUid(r.abilities[i]);
-                if (source != null) DOVirtual.DelayedCall(i * 0.3f, () => { if (source) source.Pulse(); });
+                if (source == null) continue;
+                DOVirtual.DelayedCall(i * 0.3f, () => { if (source) source.Pulse(); });
+                Takes(i * 0.3f + 0.45f);
             }
             foreach (var d in r.damage)
             {
@@ -711,13 +775,13 @@ namespace Tcg.Board
                     if (view == null && m.card_id != null && Defs.TryGetValue(m.card_id, out var def))
                         view = ShowOutside(def, OpponentBacks.position);
                     if (view == null) continue;
-                    if (played) Leave(view, human ? ShowPlayed : Resolved);  // theirs was just read large
-                    else if (m.from == Zones.Play) Leave(view, Defeat);
-                    else Leave(view, Discarded);
+                    if (played) Takes(Leave(view, human ? ShowPlayed : Resolved));  // theirs was just read large
+                    else if (m.from == Zones.Play) Takes(Leave(view, Defeat));
+                    else Takes(Leave(view, Discarded));
                 }
                 else if (m.from == Zones.Play && m.to == Zones.Hand && !human && view != null)
                 {
-                    Leave(view, v => FlyInto(v, OpponentBacks));  // returned to a hidden hand
+                    Takes(Leave(view, v => FlyInto(v, OpponentBacks)));  // returned to a hidden hand
                 }
                 else if (m.from == Zones.Hand && m.to == Zones.Play && !human && m.uid.HasValue)
                 {
@@ -728,6 +792,8 @@ namespace Tcg.Board
                     _spawnAt[m.uid.Value] = HumanInfoText.transform.position;  // your deck count
                 }
             }
+            if (_floated) Takes(FloatTime);
+            return time;
         }
 
         /// <summary>A card the board doesn't hold (the opponent's action or discard), shown from <paramref name="from"/>.</summary>
@@ -790,14 +856,18 @@ namespace Tcg.Board
         }
 
         /// <summary>Takes a card off the board (it's no longer in any zone the board shows) and animates it out.</summary>
-        void Leave(CardView view, System.Func<CardView, Sequence> animation)
+        /// <returns>How long its animation takes.</returns>
+        float Leave(CardView view, System.Func<CardView, Sequence> animation)
         {
+            if (Zone(view.Uid) == "opponent_play" && view.Def != null) _departed[view.Uid] = (view.Def, view.Rect.position);
+            if (view.Uid >= 0) _left[view.Uid] = (view.Def, view.Art.sprite);
             _cards.Remove(view.Uid);
             _zoneOf.Remove(view.Uid);
             view.Input.Handler = null;
             view.Rect.DOKill();
             view.transform.SetParent(TopLayer, true);
-            animation(view).OnComplete(() => Destroy(view.gameObject));
+            var seq = animation(view).OnComplete(() => Destroy(view.gameObject));
+            return seq.Duration();
         }
 
         static Sequence FlyInto(CardView view, RectTransform target)
@@ -885,6 +955,7 @@ namespace Tcg.Board
 
         void FloatText(Vector3 world, string text, Color colour)
         {
+            _floated = true;
             var rt = Ui.Node("Float", TopLayer);
             rt.sizeDelta = new Vector2(200, 40);
             rt.position = world;

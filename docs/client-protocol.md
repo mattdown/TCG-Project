@@ -532,6 +532,7 @@ The engine records them while it applies the rules (`StepResult` in `src/game/en
 | `healed` | damage removed from each unit (uid, amount) |
 | `summoned` | tokens that entered play: `{"uid", "player", "card_id"}`, in order. They also appear in the player's `play` in the new state (fresh). Animate them appearing next to the card whose ability summoned them; a token that leaves play goes to the discard pile, even when returned to hand |
 | `effects` | lasting changes abilities made: `{"uid", "kind", "stat", "keyword", "value", "this_turn", "lasts"}`; `lasts` is `this_turn`, `until_your_next_turn` (e.g. a granted Guard or Armor, which lasts through the opponent's turn), `until_its_next_turn` (freeze), `while_in_play` or `permanent`; `this_turn` is true only for `this_turn`; `kind` is `stat` (e.g. `power` −1), `keyword` (granted) or `freeze` |
+| `stages` | action records only (not previews): the same result split where each ability started resolving, each stage in this table's shape. The first is what the action itself did (an attack's damage and defeats, a play's mana and move); each later one is one ability's part, its source first in `abilities`. The client plays them in order, finishing each stage's animations before the next ability shows, so a trigger appears after what set it off. Without abilities there is one stage, the whole result |
 
 **Hidden moves.** The AI's draws and mulligan put-backs keep only who and where:
 `{"uid": null, "card_id": null, "player": 1, "from": "deck", "to": "hand"}`. Every other move

@@ -223,10 +223,12 @@ namespace Tcg.Board
             }
             bool animate = _state != null;
             if (animate) yield return Board.Bash(r.action);
-            if (animate) yield return Board.Spotlight(r.action, ReadHold);
-            _log.Record(r.action, _state, Board, _opponentName);  // before the render takes defeated cards away
+            if (animate) yield return Board.PlayOut(r.action, ReadHold);
+            _log.Record(r.action, _state, Board, _opponentName);
             _state = r.state;
             Board.Render(_state, _cards, _opponentName, animate, r.action);
+            // The last blow lands, and its numbers float away, before the game over screen.
+            if (animate && _state.game_over) yield return new WaitForSeconds(Mathf.Max(Board.ResultTime, Board.LayoutTime) + 0.4f);
             Interaction.OnStateChanged(_state, _cards, _opponentName);
             _graph.transform.SetAsLastSibling();
             if (_graph.IsOpen) RequestGraph();

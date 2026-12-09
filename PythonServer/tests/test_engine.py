@@ -608,3 +608,15 @@ def test_amount_equal_to_this_units_power_and_scaling_summons():
     game.step(Action(ActionType.PLAY, put_in_hand(game, 1, crowd)))
     assert len(game.state.players[1].play) == 3 + 2  # three Bakers, capped at two
     assert hitter in game.state.players[0].play
+
+
+def test_a_result_splits_where_each_ability_starts():
+    game = started_game()
+    on_defeated = {"kind": "triggered", "trigger": {"event": "on_defeated"}, "condition": None,
+                   "steps": [{"effect": "damage_hero", "amount": 1, "target": "opponent"}]}
+    attacker = put_in_play(game, 0, unit(power=3, health=3))
+    defender = put_in_play(game, 1, unit(power=1, health=2, abilities=(on_defeated,)))
+    result = game.step(Action(ActionType.ATTACK, attacker, defender), record=True)
+    combat, trigger = result.stages()
+    assert combat.defeated == [defender] and combat.damage == {defender: 3, attacker: 1} and not combat.abilities
+    assert trigger.abilities == [defender] and trigger.hero_damage == {0: 1} and not trigger.defeated

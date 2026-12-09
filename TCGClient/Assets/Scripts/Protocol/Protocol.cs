@@ -239,6 +239,9 @@ namespace Tcg.Protocol
         public List<int> abilities = new List<int>();     // sources of abilities that started resolving, in order
         public List<UidAmount> healed = new List<UidAmount>();
         public List<EffectRecord> effects = new List<EffectRecord>();
+        /// <summary>Action records: the result split where each ability started resolving (the action's own part
+        /// first, then each ability's, its source first in abilities). Null from older servers and in previews.</summary>
+        public List<ActionResult> stages;
 
         public int DamageTo(int uid)
         {

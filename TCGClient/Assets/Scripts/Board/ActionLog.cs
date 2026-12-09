@@ -95,7 +95,7 @@ namespace Tcg.Board
 
         /// <summary>
         /// Records <paramref name="action"/>, taken in <paramref name="before"/>. Call it before the
-        /// board renders the new state, while the cards it names are still on the board.
+        /// board renders the new state: the board still knows the cards its result took away.
         /// </summary>
         public void Record(GameAction action, GameState before, BoardView board, string opponentName)
         {
@@ -110,7 +110,7 @@ namespace Tcg.Board
             {
                 foreach (var m in r.moves)
                     if (m.uid == uid && m.card_id != null && board.Defs.TryGetValue(m.card_id, out var def)) return def.name;
-                return board.CardByUid(uid)?.Def?.name ?? "?";
+                return board.Lookup(uid).def?.name ?? "?";
             }
             string Hero(int player) => player == me ? UiText.YourHero : string.Format(UiText.TheirHero, opponentName);
 
@@ -146,8 +146,8 @@ namespace Tcg.Board
             if (IsOpen) Rebuild();
 
             // A chip for actions with a card to show: its art, and what it did in a number.
-            var actor = action.card.HasValue ? board.CardByUid(action.card.Value) : null;
-            if (actor == null || actor.Art.sprite == null) return;
+            var art = action.card.HasValue ? board.Lookup(action.card.Value).art : null;
+            if (art == null) return;
             string badge = null;
             Color badgeColour = Palette.Health;
             if (action.type == ActionTypes.Attack && action.target.HasValue && r.DamageTo(action.target.Value) > 0)
@@ -159,7 +159,7 @@ namespace Tcg.Board
                 badge = r.ManaFor(action.player.Value).ToString();
                 badgeColour = Palette.Energy;
             }
-            AddChip(actor.Art.sprite, accent, badge, badgeColour);
+            AddChip(art, accent, badge, badgeColour);
         }
 
         static string Signed(int v) => v >= 0 ? $"+{v}" : $"−{-v}";

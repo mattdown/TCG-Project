@@ -23,6 +23,8 @@ namespace Tcg.View
         [Header("Parts")]
         public RectTransform Visual;
         public Image GlowHalo;
+        [Tooltip("The glow's shape, baked from the card's outline: with the stat badges, and without for action cards.")]
+        public Sprite GlowUnit, GlowAction;
         [Tooltip("The painted frame over the art, and its shadow.")]
         public Image Frame, FrameShadow;
         public Image Art;
@@ -105,6 +107,7 @@ namespace Tcg.View
             NameText.text = def.name;
             SubtitleText.text = def.subtitle ?? "";
             foreach (var go in UnitOnly) go.SetActive(!def.IsAction);
+            if (GlowUnit != null) GlowHalo.sprite = def.IsAction && GlowAction != null ? GlowAction : GlowUnit;
 
             // The unit's job, or the card type for action cards.
             TraitText.text = def.traits != null && def.traits.Count > 0

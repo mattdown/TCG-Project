@@ -261,12 +261,12 @@ public static class ClientAssetBuilder
         Img(shield, shieldArt, Color.white).preserveAspect = false;
         cv.GuardShield = shield.gameObject;
         shield.gameObject.SetActive(false);
-        // Sized to the painted frame, which pokes out further at the top and bottom than at the sides.
-        // Drawn at 2.5x the glow sprite's density, so its falloff is a tight rim (about 8 units past
-        // the frame) that can't be mistaken for a neighbour's in the hand's fan.
-        cv.GlowHalo = Img(Stretch("GlowHalo", visual, -9.95f, -13.38f, -13.06f, -16.85f), _glow, Color.white);
-        cv.GlowHalo.type = Image.Type.Sliced;
-        cv.GlowHalo.pixelsPerUnitMultiplier = 2.5f;
+        // Baked from the card's own outline (Tools/make_card_glow.py: the frames, the job banner and,
+        // for units, the stat badges), 16 units of room each side, so the rim hugs the card's shape
+        // and can't be mistaken for a neighbour's in the hand's fan.
+        cv.GlowUnit = Sprite("card_glow_unit");
+        cv.GlowAction = Sprite("card_glow_action");
+        cv.GlowHalo = Img(Stretch("GlowHalo", visual, -16, -16, -16, -16), cv.GlowUnit, Color.white);
         cv.GlowHalo.gameObject.SetActive(false);
         cv.TargetOutline = Ui.Outline(Stretch("TargetRing", visual, 0, -4.63f, -3, -8.5f), Palette.GlowTarget, 16);
         cv.TargetOutline.gameObject.SetActive(false);

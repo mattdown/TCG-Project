@@ -14,7 +14,8 @@ is made by the engine's random numbers instead.
 """
 import random
 from collections import Counter
-from dataclasses import dataclass, field
+import copy
+from dataclasses import dataclass, field, fields
 
 from src.cards.abilities import Renderer
 from src.cards.schema import Card, CardSet
@@ -76,6 +77,36 @@ class StepResult:
     effects: list[ActiveEffect] = field(default_factory=list)  # lasting changes abilities made
     summoned: list[int] = field(default_factory=list)  # tokens that entered play
     prevented: dict[int, int] = field(default_factory=dict)  # uid → combat damage its Armor stopped
+    starts: list["StepResult"] = field(default_factory=list)  # the result so far as each ability started
+
+    def snapshot(self) -> "StepResult":
+        """A copy of what's recorded so far, without the earlier snapshots."""
+        return StepResult(**{f.name: copy.copy(getattr(self, f.name)) for f in fields(self) if f.name != "starts"})
+
+    def since(self, earlier: "StepResult") -> "StepResult":
+        """What was recorded after <earlier>, a snapshot of this result."""
+        out = StepResult()
+        for f in fields(self):
+            if f.name == "starts":
+                continue
+            now, then = getattr(self, f.name), getattr(earlier, f.name)
+            if isinstance(now, dict):
+                setattr(out, f.name, {k: v - then.get(k, 0) for k, v in now.items() if v != then.get(k, 0)})
+            else:
+                setattr(out, f.name, now[len(then):])
+        return out
+
+    def stages(self) -> list["StepResult"]:
+        """
+        The result split where each ability started resolving: what the step itself did (an
+        attack's damage and defeats), then each ability's part, starting with its source in
+        abilities. The client plays them in turn, so a trigger shows after what set it off.
+        """
+        out, before = [], StepResult()
+        for mark in [*self.starts, self]:
+            out.append(mark.since(before))
+            before = mark
+        return out
 
 
 class Game:
@@ -537,6 +568,7 @@ class Game:
                         continue
                     s.turn_abilities += 1
                     if self._result:
+                        self._result.starts.append(self._result.snapshot())
                         self._result.abilities.append(top.source)
                     top.node = node.next
                 case "end":
