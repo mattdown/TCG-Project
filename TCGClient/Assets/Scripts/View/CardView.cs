@@ -32,7 +32,7 @@ namespace Tcg.View
         public GameObject FrozenOverlay;
         [Tooltip("A veil over the art: Elusive and hasn't attacked, so enemies can't target it.")]
         public GameObject HiddenOverlay;
-        [Tooltip("A shield behind the card: it has Guard, so its keyword isn't written in the text box.")]
+        [Tooltip("A steel frame around a unit in play with Guard, whose keyword then isn't written in the text box.")]
         public GameObject GuardShield;
         public TMP_Text NameText, SubtitleText, BodyText, TraitText, CostText, PowerText, HealthText;
         public Image TargetOutline;
@@ -61,6 +61,8 @@ namespace Tcg.View
         public CardInput Input => _input ? _input : _input = GetComponent<CardInput>();
 
         CardInput _input;
+        CardInstance _instance;
+        bool _inPlay, _hasGuard;
         RectTransform _badge;
         TMPro.TMP_Text _badgeText;
 
@@ -73,8 +75,9 @@ namespace Tcg.View
             bool frozen = instance != null && instance.frozen;
             FrozenOverlay.SetActive(frozen);
             HiddenOverlay.SetActive(instance != null && instance.hidden);
-            if (GuardShield != null)
-                GuardShield.SetActive(!def.IsAction && KeywordValues.Of(instance?.keywords ?? def.keywords, CardText.Guard) > 0);
+            _instance = instance;
+            _hasGuard = !def.IsAction && KeywordValues.Of(instance?.keywords ?? def.keywords, CardText.Guard) > 0;
+            RefreshGuard(true, 0f);  // e.g. an ability granted Guard to a unit in play
 
             // Current values from the server, coloured against the printed ones.
             int cost = instance?.cost ?? def.cost;
@@ -88,7 +91,7 @@ namespace Tcg.View
             int damage = instance?.damage ?? 0;
             HealthText.text = (health - damage).ToString();
             HealthText.color = damage > 0 ? Palette.StatDown : Compare(health, def.health);
-            SetBodyText(CardText.Build(def, instance, GuardShield != null));
+            SetBodyText(CardText.Build(def, instance, GuardFrameShown));
         }
 
         /// <summary>Gives a card made from a bare definition the uid it will have (the opponent's card as they play it).</summary>
@@ -113,7 +116,46 @@ namespace Tcg.View
             TraitText.text = def.traits != null && def.traits.Count > 0
                 ? string.Join(" · ", def.traits)
                 : TitleCase(def.type);
-            SetBodyText(CardText.Build(def, null, GuardShield != null));
+            SetBodyText(CardText.Build(def, null, GuardFrameShown));
+        }
+
+        bool GuardFrameShown => GuardShield != null && _inPlay && _hasGuard;
+
+        /// <summary>
+        /// Whether the card is a unit on the board: only there does Guard show as its frame (in hand,
+        /// it's written in the text). A frame that appears slams down into place after
+        /// <paramref name="delay"/> seconds, e.g. once a played unit has landed.
+        /// </summary>
+        public void SetInPlay(bool inPlay, float delay = 0f)
+        {
+            if (inPlay == _inPlay) return;
+            _inPlay = inPlay;
+            if (Def != null && !Def.IsAction) SetBodyText(CardText.Build(Def, _instance, GuardFrameShown));
+            RefreshGuard(true, delay);
+        }
+
+        void RefreshGuard(bool animate, float delay)
+        {
+            if (GuardShield == null) return;
+            bool show = GuardFrameShown;
+            var rt = (RectTransform)GuardShield.transform;
+            if (show == GuardShield.activeSelf) return;  // a slam under way carries on
+            var group = GuardShield.GetComponent<CanvasGroup>();
+            if (group == null) group = GuardShield.AddComponent<CanvasGroup>();
+            rt.DOKill();
+            group.DOKill();
+            GuardShield.SetActive(show);
+            rt.localScale = Vector3.one;
+            group.alpha = 1f;
+            if (!show || !animate) return;
+            // A solid landing: from large and clear, it drops onto the card, which gives a little.
+            group.alpha = 0f;
+            rt.localScale = Vector3.one * 1.4f;
+            var seq = DOTween.Sequence().SetTarget(rt);
+            seq.AppendInterval(delay);
+            seq.Append(rt.DOScale(1f, 0.22f).SetEase(Ease.InQuad));
+            seq.Join(group.DOFade(1f, 0.12f));
+            seq.AppendCallback(() => Visual.DOPunchScale(Vector3.one * -0.05f, 0.25f, 8));
         }
 
         /// <summary>The class's frame (neutral cards, and any class without one, keep the neutral

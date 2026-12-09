@@ -582,7 +582,9 @@ namespace Tcg.Board
                     view.Rect.localScale = Vector3.one * 0.4f;
                 }
                 var pos = new Vector2(centre + (i - (n - 1) / 2f) * (slot + gap) * fit, 0f);
+                bool arriving = Zone(c.uid) != zone;
                 Place(view, pos, Vector3.one * FieldScale * fit, Quaternion.identity, animate);
+                view.SetInPlay(true, arriving && animate ? Move : 0f);  // a Guard frame lands after the unit does
                 view.Rect.SetSiblingIndex(i);
                 // Your units that can still do something glow, like playable cards in your hand.
                 bool ready = zone == "human_play" && (HasAction(c.uid, ActionTypes.Attack) ||
@@ -611,6 +613,7 @@ namespace Tcg.Board
                 if (!known && animate && _spawnAt.TryGetValue(c.uid, out var from))
                     view.Rect.position = from;  // drawn: in from your deck
                 PlaceInHand(view, i, n, animate);
+                view.SetInPlay(false);
                 view.SetMark(playable.Contains(c.uid) ? CardMark.Playable
                     : c.unusable != null ? CardMark.Unusable : CardMark.None);
                 _zoneOf[c.uid] = "hand";

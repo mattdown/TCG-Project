@@ -118,10 +118,12 @@ inspected. Every card on the field shows its full text.
 - **Health:** on the red shield in the bottom-right corner at the same height, showing health
   *left* (damage lowers the number).
 - The badges poke out past the card's sides, so units on the field sit 14 px apart.
-- **Guard:** a unit with Guard sits on a shield whose rim shows past the frame, and the keyword
-  isn't written in its text box (the inspect screen still explains it). The shield is a placeholder
-  (`Tools/make_placeholder_sprites.py` → `Art/Generated/guard_shield.png`, 182×254 behind the
-  150×210 card); the final art goes in `Art/Sprites/guard_shield.png`, which the builder prefers.
+- **Guard:** a unit in play with Guard gets a steel frame around the card
+  (`Art/Sprites/guard_shield.png`, 1503×2000: 189×254 around the 150×210 card, its rounded
+  top-left corner around the cost gem), and the keyword isn't written in its text box (the inspect
+  screen still explains it). In hand it's written as usual. The frame slams down as the unit lands:
+  from 1.4× and clear to full size, then the card gives a little. Without the art the builder falls
+  back to the placeholder (`Tools/make_placeholder_sprites.py` → `Art/Generated/guard_shield.png`).
 
 States:
 

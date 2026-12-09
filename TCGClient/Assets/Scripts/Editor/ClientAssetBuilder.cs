@@ -254,10 +254,15 @@ public static class ClientAssetBuilder
 
         var visual = Stretch("Visual", rootRt, 0, 0, 0, 0);
         cv.Visual = visual;
-        // Guard: a shield behind the card, its rim showing past the frame. The final art
-        // (Art/Sprites/guard_shield.png) replaces the placeholder (Tools/make_placeholder_sprites.py).
-        var shieldArt = ArtSprite("guard_shield.png") ?? Sprite("guard_shield");
-        var shield = Stretch("GuardShield", visual, -16, -18, -16, -26);
+        // Guard, on units in play: a steel frame around the card (Art/Sprites/guard_shield.png,
+        // 1503x2000), 189x254 units (fitted by eye in the prefab), its rounded top-left corner around
+        // the cost gem; without it,
+        // the placeholder shield (Tools/make_placeholder_sprites.py).
+        var shieldArt = ArtSprite("guard_shield.png");
+        var shield = shieldArt != null
+            ? Stretch("GuardShield", visual, -17.27f, -19.42f, -22f, -24.46f)
+            : Stretch("GuardShield", visual, -16, -18, -16, -26);
+        if (shieldArt == null) shieldArt = Sprite("guard_shield");
         Img(shield, shieldArt, Color.white).preserveAspect = false;
         cv.GuardShield = shield.gameObject;
         shield.gameObject.SetActive(false);
