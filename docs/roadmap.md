@@ -43,8 +43,9 @@ to build a complex game, so the set gets pinned down soon. Steps, in order:
   (results.md, 2026-12-09). A fresh 10,000-evaluation search against that mix found a Bog deck at
   62.9% against the table (61.3% against the mix) and Moss decks at 58–59%, which the loop's short
   best responses had missed: the loop needs longer or fresh searches before its numbers can be trusted.
-  The set's cheap end was then filled (`set_2000_p3c`: 8% of cards at 1 mana, 20% at 2), so the loop
-  runs on that set first.
+  The set's cheap end was then filled (`set_2000_p3c`), and four rounds with the fresh decks added
+  end at a 59.4% best deck, 17.4 effective decks and 5.5 effective classes, with Glow the weakest
+  class. Next: another fresh search against this final mix, to see whether the loop now holds.
 - [ ] **Draw to a curve at generation:** the next generated set should reject draws whose cost falls
   off a target curve (`curve.TARGET_CURVE`), after pricing, instead of filling the cheap end after
   the loop; and the cost model's pricing should be able to lower a unit's cost.

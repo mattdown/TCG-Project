@@ -2427,3 +2427,30 @@ that model, and any that lands at another cost is drawn again (up to 6 rounds).
   model rates cheapest, so it may also pick ones it underrates (such as a 1-mana "summon a 3/1 for
   each other card you played this turn"): the loop's per-card fixes are the check.
 
+**Four loop rounds on `set_2000_p3c`**, starting from the p3h loop's final table with the fresh
+search's 10 best decks added (the six that won at least 53% against that table, Bog and Moss, and
+each other class's best; the start table's 10 least played decks made room). Same settings as
+before (v11, 20 games a pair, population 36, 1,500-evaluation best responses, the p3h loop's
+surrogate); out `data/price_loop/set_2000_p3c_v11_loop/`, log
+`PythonServer/data/price_loop_p3c_v11_loop.log`, about 2 hours.
+
+| Round | Effective decks | Effective classes | Top class | Best deck vs the field | Class means |
+|---|---|---|---|---|---|
+| 1 | 11.8 | 2.7 | 66% (Bog) | 63.6% | 40.8–55.0% |
+| 2 | 18.4 | 3.8 | 33% | 59.7% | 39.8–56.8% |
+| 3 | 22.1 | 4.6 | 34% | 58.0% | 47.6–55.9% |
+| 4 | 11.9 | 4.1 | 46% (Frost) | 61.8% | 47.1–56.5% |
+| Final prices | **17.4** | **5.5** | **26%** | **59.4%** | |
+
+- **The fresh decks shake the table up, and the loop absorbs them:** the strong Bog deck takes 66%
+  of round 1's mix, as the fresh search said it would, and two rounds of repricing bring the best
+  deck back under 60%. Moss, the weakest class on p3h, is the strongest class in rounds 1–3.
+- **The final table is the best spread of classes so far:** Meadow 26%, Moss 23%, Ember 19%,
+  Bog 15%, Frost 9%, Glow 7% (5.5 effective classes; p3h's final had 3.5 and a 58.3% best deck).
+  Glow is the weakest class in every round (40–48%).
+- **The curve holds:** 9% of cards at 1 mana and 19% at 2 after the loop (8% and 20% before it);
+  31 of the 288 new cards moved, about as many down as up. The final mix's decks put 13% of their
+  slots at 1 mana and 29% at 2.
+- **The new cards don't carry decks:** they are 7.6% of the final mix's deck slots against 14.4%
+  of the set, and neither per-card nerf (Murk Gossip, Inkcap Postman) hit one.
+
