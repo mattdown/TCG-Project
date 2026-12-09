@@ -2366,3 +2366,34 @@ job, which moved with them. 57 more class cards had an ability about a job outsi
   home jobs only may have cost Moss more than the others. Glow averages 52–53% and holds 21–31% of
   the mix in rounds 2–4, yet is almost absent from the final mix, so the class picture still swings
   from table to table. 9% of the set is used.
+
+### Filling the cheap end of the curve (2026-12-09, `set_2000_p3c`)
+
+The part-3 set had 3% of its cards at 1 mana and 13% at 2, but the final mix's decks spend 8.6% of
+their slots on 1-mana cards and 27.8% on 2-mana ones: players would find little to build a curve
+from. The causes, from the generated set (`set_2000_p3`, 15% at 1 mana) to the loop's:
+- **Generation:** of 124 units drawn at a 1-mana starting cost, 56 rose to 2–4 because their
+  ability didn't fit; a 1-mana plain neutral can only be a 1/1 after the neutral tax, so only one
+  exists and other 1-mana plain draws were duplicates, redrawn at other costs.
+- **The cost model's pricing only raises units:** a strong unit loses stats, and at 1 mana it has
+  none to lose, so it gains a mana; nothing lowers a unit's cost. 1-mana units went 69 → 32.
+- **Actions spread up the curve:** hand prices put 236 actions at 1 mana; the cost model's steep
+  action prices moved them to every cost (66 left at 1), and the loop's group scales to 24.
+
+`scripts.fill_curve` (`src/cards/curve.py`) fills each pool's (each class's, and the neutrals')
+1- and 2-mana shortfall against a target curve (1: 10%, 2: 20%, 3: 18%, 4: 15%, 5: 12%, 6: 9%,
+7: 7%, 8: 4%, 9: 3%, 10: 2%), taking cards from the dearer costs above target in proportion to
+their excess, the least used first (in each class's fittest quarter of the elites of the p3h loop's
+four round maps). Each is drawn again as a new card of its class, styles, kind, job and species:
+a unit at the new starting cost, an action set to the new cost and picked, out of 12 draws, as the
+one the set's cost model (`cost_p3_v10_j`) finds fairest there. The new cards are then priced by
+that model, and any that lands at another cost is drawn again (up to 6 rounds).
+- **288 cards replaced** (Neutral 180, Bog 27, Ember 22, Moss 21, Frost 20, Meadow 12, Glow 6);
+  239 landed at their target cost. The curve went from 1: 3%, 2: 13%, 3: 17%, 4: 17%, 5: 15%,
+  6: 12%, 7: 10%, 8: 6%, 9: 5%, 10: 3% to 1: 8%, 2: 20%, 3: 18%, 4: 15%, 5: 12%, 6: 9%, 7: 8%,
+  8: 4%, 9: 3%, 10: 2%.
+- With actions picked by hand price only, 92 of 141 actions landed at 3–10 mana once the model
+  priced them; picking by the model's own verdict fixed that. The pick favours the actions the
+  model rates cheapest, so it may also pick ones it underrates (such as a 1-mana "summon a 3/1 for
+  each other card you played this turn"): the loop's per-card fixes are the check.
+

@@ -152,3 +152,33 @@ def test_repeats_left_by_retagging_are_redrawn_and_traces_keep_the_new_jobs():
     out = recost(retagged, unit, traces[unit.id], unit.cost, "test")
     assert out is not None
     assert set(_named_jobs(out[0].abilities)) <= set(cls.home_jobs(unit.aspects[0], jobs))
+
+
+def test_filling_the_curve_replaces_the_least_used_dear_cards_with_cheap_ones_of_the_same_kind():
+    from src.cards.curve import TARGET_CURVE, plan, pool_of, replace_to_curve
+    traces = {}
+    cards = generate_card_set(400, seed=4, classes=True, prefix="T", traces=traces)
+    by_id = {c.id: c for c in cards.cards}
+    used = Counter({c.id: 5 for c in cards.cards if c.cost >= 6 and c.id.endswith("1")})
+    planned = plan(cards, used)
+    assert planned and set(planned.values()) <= {1, 2}
+    for cid, cost in planned.items():
+        assert by_id[cid].abilities and by_id[cid].cost > 2
+    # the least used go first: a used card is picked only if every unused one of its pool and cost is
+    for cid in planned:
+        c = by_id[cid]
+        if used[cid]:
+            assert all(o.id in planned for o in cards.cards if pool_of(o) == pool_of(c) and o.cost == c.cost
+                       and o.abilities and not used[o.id])
+    new_set, replaced = replace_to_curve(cards, traces, planned)
+    after = {c.id: c for c in new_set.cards}
+    assert len(replaced) >= 0.8 * len(planned)
+    for cid, (old, new, _) in replaced.items():
+        assert after[cid].cost == planned[cid]
+        assert (new.type, new.aspects, new.traits) == (old.type, old.aspects, old.traits)
+    # no pool is filled past the target
+    for pool in {pool_of(c) for c in cards.cards}:
+        n = sum(pool_of(c) == pool for c in cards.cards)
+        for k in (1, 2):
+            count = lambda s: sum(pool_of(c) == pool and c.cost == k for c in s.cards)
+            assert count(new_set) <= max(count(cards), round(TARGET_CURVE[k] * n))

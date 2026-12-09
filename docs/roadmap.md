@@ -42,6 +42,11 @@ to build a complex game, so the set gets pinned down soon. Steps, in order:
   classes: Moss is the weakest class every round (43–47%) and Moss and Glow are nearly out of the final mix
   (results.md, 2026-12-09). Next: a fresh search against the final mix for a deck the loop missed,
   and a look at whether Moss needs more than group prices (per-card fixes are for strong decks).
+  The set's cheap end was then filled (`set_2000_p3c`: 8% of cards at 1 mana, 20% at 2), so the loop
+  runs on that set first.
+- [ ] **Draw to a curve at generation:** the next generated set should reject draws whose cost falls
+  off a target curve (`curve.TARGET_CURVE`), after pricing, instead of filling the cheap end after
+  the loop; and the cost model's pricing should be able to lower a unit's cost.
 - [ ] **Card ablations, near the final set:** take a kind of card out and check whether play and
   deckbuilding still look the same. Cards that change nothing can go.
 - [ ] Nice to have, at the very end: remove abilities that add nothing after balancing and deck
