@@ -2245,3 +2245,70 @@ surplus spread is 0.73 points, and only 4 cards sit above +3, all four already a
     `set_1000_ccl`.
   - The best deck at learned prices (61.1%) is already near the loop's 60% target, before any round.
     That is the best start so far: `set_1000_ccm` round 0 had 8.2 effective decks, best deck 66.7%.
+
+### Going first on the part-3 set, and v11 (2026-12-08, `set_2000_p3m`)
+
+**Going first** (`scripts.experiments first`, 300 random deck pairs, each deck going first once:
+600 games a row, about ±2 points):
+
+| Second player gets | Heuristic | v10 | Mean |
+|---|---|---|---|
+| 3/5 cards, 1 spore (the rule until now) | 55.3% | 56.3% | 55.8% |
+| 3/4 cards, 1 spore | 57.3% | 65.2% | 61.3% |
+| 3/5 cards, 0 spores | 62.5% | 63.5% | 63.0% |
+| 3/5 cards, 2 spores | 46.8% | 46.0% | 46.4% |
+| **3/6 cards, 1 spore** | 53.5% | 47.7% | **50.6%** |
+
+The second player now starts with 6 cards (`GameConfig.opening_hand`). The experiment's variant
+labels were stale (three of five were the same rules) and are fixed.
+
+**v10 on the new set** (400 paired games; search is `--search`, within a turn; 5 opening cards):
+
+| | Random decks | Round-0 elite decks (top 10 a class) |
+|---|---|---|
+| v10 vs heuristic | 70.0% | 69.5% |
+| v10 + search vs heuristic | 88.0% | |
+| v10 + search vs v10 | 71.3% | |
+
+**v11:** v10 fine-tuned for 300 iterations on `set_2000_p3m` with the 6-card rule (`--init
+models/tcgnet_v10.pt --seed 5`), about 1 h. Half of each side's decks come from round 0's map
+(437 elites; `--decks`, `--deck-share 0.5`, new). Log `PythonServer/data/train_v11.log`;
+400 paired games under the new rule (logs `data/bench_v11_p3m*.log`):
+
+| | Random decks | Round-0 elite decks |
+|---|---|---|
+| v10 vs heuristic | 72.2% | 72.5% |
+| v11 vs heuristic | 76.0% | 77.5% |
+| v11 vs v10 | 51.5% | **55.8%** |
+
+- **v11 is a little better, mostly on elite decks** (55.8% is about 2.3 standard errors), the decks
+  the metagame table is made of. v11 judges the part-3 loop.
+- **Search still finds much better play within a turn** (71% against the raw policy). The tables
+  are judged by the raw policy, so they are only as good as its play.
+
+### The part-3 loop with v11 (2026-12-09, `set_2000_p3m`)
+
+Six rounds from `set_2000_p3m`, with v11 and the 6-card rule, and the same settings as the
+`set_1000_ccm` loop (`--games 20 --population 36 --search-budget 1500 --round0-budget 2500`, the
+`set_1000_cjpt_v8b` surrogate, 8 workers). Out `data/price_loop/set_2000_p3m_v11_loop/`, log
+`PythonServer/data/price_loop_p3m_v11_loop.log`, about 7 hours. The loop changed 418 cards.
+
+| Round | Effective decks | Effective classes | Top class | Best deck vs the field | Class means | Cards used |
+|---|---|---|---|---|---|---|
+| 0 (start) | 8.9 | 3.1 | 59% | 68.7% | 38.6–60.9% | 13% |
+| 1 | 10.1 | 2.8 | 64% | 67.9% | 39.7–60.9% | 12% |
+| 2 | 11.0 | 4.6 | 37% | 67.8% | 40.0–55.8% | 10% |
+| 3 | 7.5 | 3.8 | 37% | 71.9% | 43.6–53.8% | 9% |
+| 4 | 11.0 | 3.8 | 36% | 64.5% | 43.1–54.2% | 11% |
+| 5 | 7.4 | 2.5 | 64% | 67.8% | 46.5–53.8% | 9% |
+| 6 | 11.3 | 3.8 | 37% | 63.8% | 43.1–55.3% | 8% |
+| Final prices | **12.3** | **4.1** | **32%** | **62.1%** | **44.0–54.3%** | |
+
+- **Round 0 is worse than v10's** under the old rule (8.9 effective decks and a 68.7% best deck,
+  against 13.0 and 61.1%). v11 finds stronger decks, and Frost leads (60.9%).
+- **The loop brings it back but stops short of the target:** a 62.1% best deck, not under 60%,
+  and class means 44.0–54.3% (`set_1000_ccm`'s loop ended at 58.5% and 48.4–51.3%).
+- **Final mix:** Bog 32%, Meadow 31%, Ember 25%, Frost 6%, Glow 5%, Moss 0%. Moss is now the
+  weakest class (44.0%), and Glow is level (50.1%).
+- **Few cards are used:** 8–13% of the set per table. A 36-deck table can't hold much more of a
+  2,000-card set, so this is a limit of the table, not a sign of dead cards.

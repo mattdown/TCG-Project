@@ -97,6 +97,26 @@ def test_mirror_games_give_both_players_the_same_deck(monkeypatch):
     assert len(decks) == 3 and all(a == b for a, b in decks)
 
 
+def test_games_can_deal_elite_decks(monkeypatch, tmp_path):
+    import json
+    import src.training.ppo as ppo
+    from src.game.decks import random_deck
+    cards = generate_vanilla_set()
+    elite = sorted(c.id for c in random_deck(cards, random.Random(7)))
+    path = tmp_path / "final.json"
+    path.write_text(json.dumps({"decks": [elite], "mix": [1.0]}))
+    decks = []
+    real_game = ppo.Game
+    monkeypatch.setattr(ppo, "Game", lambda a, b, **kw: decks.append((a, b)) or real_game(a, b, **kw))
+    net = create_model("gnn", hidden=16, num_layers=1)
+    elites = ppo.load_decks(str(path), cards)
+    collect_games(net, cards, 2, random.Random(0), "cpu", elite_decks=elites, deck_share=1.0)
+    assert all(sorted(c.id for c in d) == elite for pair in decks for d in pair)
+    decks.clear()
+    collect_games(net, cards, 2, random.Random(0), "cpu", elite_decks=elites, deck_share=0.0)
+    assert all(sorted(c.id for c in d) != elite for pair in decks for d in pair)
+
+
 def test_paired_matches_are_mirrored_and_repeatable():
     from src.agents.heuristic_agent import HeuristicAgent
     from src.agents.match import play_match

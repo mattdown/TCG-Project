@@ -129,7 +129,8 @@ uv run pytest
 uv run python -m scripts.generate_cards     # --kind keywords|vanilla|set|coverage, --count N;
                                             # --cost-model MODEL: price the set with a model of its own games
 uv run python -m scripts.train [--arch gnn --iterations 100 --workers 4]   # CPU by default: MPS is slower for these small graphs;
-                                            # --workers: self-play processes (4 suits an M4)
+                                            # --workers: self-play processes (4 suits an M4); --decks ARCHIVE_OR_FINAL
+                                            # --deck-share 0.5: half of each side's decks from a search's elites
 uv run python -m scripts.train --eval-cards cardsets/heldout_200.json cardsets/armor_heavy.json --wandb tcg-selfplay
                                             # evals on held-out sets during training; logs to W&B
 uv run python -m scripts.benchmark --games 400 --no-random --cards cardsets/heldout_200.json cardsets/armor_heavy.json \

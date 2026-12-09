@@ -69,6 +69,8 @@ class PPOConfig:
     pool_size: int = 8  # snapshots kept (the heuristic agent is always in the league)
     init: str = ""  # checkpoint to start from (its arch and size win over the fields above)
     mirror_share: float = 0.0  # share of games with the same deck on both sides: the result is down to play, not deck luck
+    decks: str = ""  # MAP-Elites archive or price loop final.json on the first training set: its decks, for deck_share
+    deck_share: float = 0.5  # with decks: each side's chance of an elite deck instead of a random one
     outcomes: bool = True  # False hides the action-outcome features in self-play (an ablation)
     puzzles: str = ""  # puzzle file (scripts/puzzles.py) on the training cards, for puzzle episodes
     puzzle_games: int = 0  # puzzle episodes a iteration, on top of the games
@@ -111,12 +113,15 @@ def _sample(net: nn.Module, observations: list, device: str):
 def collect_games(net: nn.Module, card_sets: CardSet | list[CardSet], num_games: int, rng: random.Random,
                   device: str, gamma: float = 1.0, gae_lambda: float = 0.95, league: list | None = None,
                   league_share: float = 0.0, outcomes: bool = True, mirror_share: float = 0.0,
-                  puzzles: list[Puzzle] | None = None, puzzle_games: int = 0):
+                  puzzles: list[Puzzle] | None = None, puzzle_games: int = 0,
+                  elite_decks: list[list[str]] | None = None, deck_share: float = 0.0):
     """Plays num_games games, a league_share of them against league opponents (frozen networks or
     agents) and a mirror_share with the same deck on both sides, plus puzzle_games puzzle episodes
     (one turn each, from puzzles on these card sets). Returns the training steps, the average game
     length in turns, the learner's results against the league as (wins, games), and the share of
-    puzzle episodes it won (None without any). outcomes=False zeroes the action-outcome features."""
+    puzzle episodes it won (None without any). outcomes=False zeroes the action-outcome features.
+    With elite_decks (card IDs on the first card set), each side of a game on that set plays one with
+    chance deck_share: strong decks are what the metagame table is made of, so the agent must play them well."""
     def look(game: Game):
         obs = observe(game, game.state.decision_player)
         if not outcomes:
@@ -124,11 +129,18 @@ def collect_games(net: nn.Module, card_sets: CardSet | list[CardSet], num_games:
         return obs
 
     card_sets = card_sets if isinstance(card_sets, list) else [card_sets]
+    by_id = {c.id: c for c in card_sets[0].cards} if elite_decks else {}
+
+    def deal(cs: CardSet) -> list:
+        if elite_decks and cs is card_sets[0] and rng.random() < deck_share:
+            return [by_id[i] for i in rng.choice(elite_decks)]
+        return random_deck(cs, rng)
+
     games, matchups = [], []
     for _ in range(num_games):
         cs = rng.choice(card_sets)
-        deck = random_deck(cs, rng)
-        other = list(deck) if rng.random() < mirror_share else random_deck(cs, rng)
+        deck = deal(cs)
+        other = list(deck) if rng.random() < mirror_share else deal(cs)
         games.append(Game(deck, other, seed=rng.randrange(2**31)))
         matchups.append(LeagueGame(rng.randrange(2), rng.randrange(len(league)))
                         if league and rng.random() < league_share else None)
@@ -290,13 +302,17 @@ def train(cfg: PPOConfig, card_sets: CardSet | list[CardSet], out_path, log=prin
     optimizer = torch.optim.Adam(net.parameters(), lr=cfg.lr)
     snapshots: list[nn.Module] = []
     puzzles = _load_puzzles(cfg.puzzles, card_sets) if cfg.puzzle_games else None
+    elite_decks = load_decks(cfg.decks, card_sets[0]) if cfg.decks else None
+    if elite_decks:
+        log(f"{len(elite_decks)} elite decks from {cfg.decks}, each side's deck {cfg.deck_share:.0%} of the time")
     best = -1.0
     with SelfPlayPool(cfg.workers, card_sets, puzzles) if cfg.workers else contextlib.nullcontext() as pool:
         for it in range(1, cfg.iterations + 1):
             t0 = time.time()
             league = [HeuristicAgent(), *snapshots]
             options = dict(gamma=cfg.gamma, gae_lambda=cfg.gae_lambda, league_share=cfg.league_share,
-                           outcomes=cfg.outcomes, mirror_share=cfg.mirror_share)
+                           outcomes=cfg.outcomes, mirror_share=cfg.mirror_share,
+                           elite_decks=elite_decks, deck_share=cfg.deck_share)
             if pool:
                 collected = pool.collect(net, cfg.games_per_iteration, rng, league, cfg.puzzle_games, **options)
             else:
@@ -341,6 +357,16 @@ def train(cfg: PPOConfig, card_sets: CardSet | list[CardSet], out_path, log=prin
     if run:
         run.finish()
     return net
+
+
+def load_decks(path: str, card_set: CardSet) -> list[list[str]]:
+    """Every deck of a MAP-Elites archive (its elites) or of a price loop's final.json (its table)."""
+    data = json.loads(Path(path).read_text())
+    decks = [e["deck"] for e in data["elites"]] if "elites" in data else data["decks"]
+    ids = {c.id for c in card_set.cards}
+    if not decks or any(i not in ids for d in decks for i in d):
+        raise ValueError(f"{path} has decks that aren't of the training set {card_set.name}")
+    return [list(d) for d in decks]
 
 
 def _load_puzzles(path: str, card_sets: list[CardSet]) -> list[Puzzle]:

@@ -61,7 +61,8 @@ def main():
         runs = []
         for path in args.decks:
             archive = json.loads(path.read_text())
-            runs.append((ROOT / archive["cards"], archive))
+            cards = archive["cards"]  # a path, or (a price loop's maps) the set's name
+            runs.append((ROOT / (cards if cards.endswith(".json") else f"cardsets/{cards}.json"), archive))
     for cards, archive in runs:
         card_set = load_card_set(cards)
         decks = elite_decks(archive, card_set, args.top) if archive else None

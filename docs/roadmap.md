@@ -29,17 +29,14 @@ The method run on a bigger class set with the grammar as it is (no new mechanics
 set's own games, then balanced by the loop. The aim is to prove the tools and write about them, not
 to build a complex game, so the set gets pinned down soon. Steps, in order:
 
-- [ ] **Going first:** re-measure the first player's win rate on the current cards (the second
-  player gets 5 cards to 3 and one +1 mana; 49–54% for the first player on 2026-10-22, before
-  repricing), and adjust if it's off.
 - [ ] **Price the set with its own cost model:** done once: `set_2000_p3m`, by
   `models/cost_p3_v10_j.pt`, starts round 0 at 13 effective decks with the best deck at 61%
   (results.md, 2026-12-08). Left: action prices that look too steep. Draw seems overvalued ("draw
   3" at 5 mana, 26 actions at 10), so check them in play and with the loop before trusting them. A
   model for every set is not needed: the generator keeps the hand prices unless given a model.
-- [ ] **Fine-tune the agent on the new set,** then the loop: about half random and half elite
-  decks, judged with `scripts.benchmark --decks`. Balance is only as good as the agent's play, so
-  check v10 against the heuristic and against search on the new set before trusting a table.
+- [ ] **The agent:** v11 (v10 fine-tuned on `set_2000_p3m`, half elite decks) beats v10 56% on elite
+  decks, but search within a turn beats the raw policy 71% (results.md, 2026-12-08). If tables look
+  odd, a longer fine-tune or search in training (P4) comes before more balancing.
 - [ ] **The final balance:** the price loop (surrogate-assisted) with per-card fixes until the best
   deck stays under 60%, then a fresh search against the final mix for a deck the loop missed.
 - [ ] **Card ablations, near the final set:** take a kind of card out and check whether play and

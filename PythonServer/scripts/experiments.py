@@ -94,11 +94,11 @@ VARIANTS = {"stripped": stripped, "refunded": refunded, "no actions": no_actions
 
 # Compensation for going second: opening hands (first, second) and Spare Spores.
 FIRST_PLAYER_RULES = {
-    "now: 3/4 cards, 1 spore": GameConfig(),
-    "3/5 cards, 1 spore": GameConfig(opening_hand=(3, 5)),
-    "3/4 cards, 2 spores": GameConfig(spare_spores=2),
-    "3/5 cards, 2 spores": GameConfig(opening_hand=(3, 5), spare_spores=2),
-    "3/4 cards, 3 spores": GameConfig(spare_spores=3),
+    "now: 3/5 cards, 1 spore": GameConfig(),
+    "3/4 cards, 1 spore": GameConfig(opening_hand=(3, 4)),
+    "3/5 cards, 0 spores": GameConfig(spare_spores=0),
+    "3/5 cards, 2 spores": GameConfig(spare_spores=2),
+    "3/6 cards, 1 spore": GameConfig(opening_hand=(3, 6)),
 }
 
 

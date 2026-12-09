@@ -35,7 +35,7 @@ NEEDS_SOURCE_IN_PLAY = ("damaged",)
 class GameConfig:
     hero_health: int = 30
     max_mana: int = 10
-    opening_hand: tuple[int, int] = (3, 5)  # first player, second player (4 left the first player winning 59%)
+    opening_hand: tuple[int, int] = (3, 6)  # first player, second player (4 left the first player winning 59%, 5 about 56%)
     spare_spores: int = 1  # the second player's one-off +1 mana, this many times
     max_board: int = 7
     max_hand: int = 10  # a card drawn into a full hand is discarded
