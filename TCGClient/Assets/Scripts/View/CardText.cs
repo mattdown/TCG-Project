@@ -21,7 +21,11 @@ namespace Tcg.View
         /// <summary>Aspect (class) names and descriptions from card_set, by aspect ID and "neutral".</summary>
         public static IReadOnlyDictionary<string, AspectInfo> Aspects = new Dictionary<string, AspectInfo>();
 
-        public static string Build(CardDef def, CardInstance instance)
+        /// <summary>The Guard keyword's key: cards show it as a shield rather than a word.</summary>
+        public const string Guard = "guard";
+
+        /// <param name="shieldGuard">Leave Guard out of the text: the card shows it as a shield.</param>
+        public static string Build(CardDef def, CardInstance instance, bool shieldGuard = false)
         {
             var sb = new StringBuilder();
             var keywords = instance?.keywords ?? def.keywords;
@@ -29,7 +33,7 @@ namespace Tcg.View
                 foreach (var kv in keywords)
                 {
                     int value = KeywordValues.Of(keywords, kv.Key);
-                    if (value <= 0) continue;
+                    if (value <= 0 || (shieldGuard && kv.Key == Guard && !def.IsAction)) continue;
                     bool granted = KeywordValues.Of(def.keywords, kv.Key) < value;
                     string word = $"<b>{KeywordLabel(kv.Key, value)}.</b> ";
                     sb.Append($"<color={(granted ? Granted : Bold)}>{word}</color>");

@@ -357,6 +357,33 @@ def interaction():
     c.save("gem_dashed")
 
 
+def guard_shield():
+    """Placeholder Guard shield behind a card (182x254 canvas px, the card inset 16 / 18 / 16 / 26).
+
+    Only its rim shows past the card. The final art goes in Assets/Art/Sprites/guard_shield.png,
+    which the asset builder prefers to this one.
+    """
+    w, h = 182, 254
+    cx = w / 2
+    shield = (f"M4 24C40 24 70 16 {cx} 3C112 16 142 24 178 24V150"
+              f"C178 200 130 232 {cx} 251C52 232 4 200 4 150Z")
+    c = Canvas(0, 0, w, h, SCALE)
+
+    def inset(k):
+        cy = h * 0.45
+        c.transform = lambda p: (cx + (p[0] - cx) * k, cy + (p[1] - cy) * k)
+
+    c.shape(shield, fill="#1E2738")
+    inset(0.965)
+    c.shape(shield, fill="#7E93B4")
+    inset(0.93)
+    c.shape(shield, fill="#C9D6EA")
+    inset(0.91)
+    c.shape(shield, fill="#5D7397")
+    c.transform = lambda p: p
+    c.save("guard_shield")
+
+
 if __name__ == "__main__":
     rounded_slice()
     glow()
@@ -367,4 +394,5 @@ if __name__ == "__main__":
     field()
     art()
     interaction()
+    guard_shield()
     print(f"wrote {len(list(OUT.glob('*.png')))} sprites to {OUT}")

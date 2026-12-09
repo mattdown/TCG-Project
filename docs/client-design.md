@@ -82,9 +82,10 @@ Landscape only, designed at 1280×720 (16:9). Wider phones get extra space at th
 | Area | Where |
 |---|---|
 | Opponent bar | top strip: the enemy hero panel with deck and hand counts beside it (left); mana crystals and the help button, with the DEV / GNN dev buttons under it (right); painted card backs (`Art/Sprites/card_back.png`), the size of your cards, hang 62 px in at top centre in a mirror of your hand's fan |
-| Opponent units | one centred row near the top: cards at 96% of hand size with a small gap; up to 6 fit at that size, a full row of 7 shrinks a little |
+| Opponent units | one row near the top: cards at 96% of hand size, 14 px apart. Rows keep clear of only the HUD level with them (`BoardView.FreeSpan`): a crowded row first closes its gaps (down to 6 px), then moves right, off the enemy hero panel, and shrinks only if it still doesn't fit, so a full row of 7 stays full size at 1280 wide |
 | Arena | the painted forest clearing (`Art/Sprites/game_background.jpeg`), scaled to cover the screen with its centre line on the divider between the unit rows (`View/BackgroundFit.cs`), under a dark fade at the top and bottom for the HUD |
-| Your units | one centred row below the divider, the same size; the play zone that lights up for a drag is sized to the fullest row |
+| Your units | one centred row below the divider, the same size; the play zone that lights up for a drag is sized to a full row of 7 |
+| Action log | a narrow strip down the left edge, between the heroes: the latest 6 actions as chips (the acting card's art, rimmed in its player's colour, with the damage it dealt or the mana it cost), newest on top. Tapping it opens the history: every action this game, grouped by turn, as the server's action text plus what its result did ("Enoki Postman took 2 damage. Porcini Chef took 1 damage.") (`Board/ActionLog.cs`) |
 | Your hero | bottom left: your hero panel, with the deck count beside it |
 | Your mana, END TURN | bottom right, from the bottom up: your mana pill, END TURN, the turn number |
 | Hand | fanned along the bottom centre, partly off-screen |
@@ -117,6 +118,10 @@ inspected. Every card on the field shows its full text.
 - **Health:** on the red shield in the bottom-right corner at the same height, showing health
   *left* (damage lowers the number).
 - The badges poke out past the card's sides, so units on the field sit 14 px apart.
+- **Guard:** a unit with Guard sits on a shield whose rim shows past the frame, and the keyword
+  isn't written in its text box (the inspect screen still explains it). The shield is a placeholder
+  (`Tools/make_placeholder_sprites.py` → `Art/Generated/guard_shield.png`, 182×254 behind the
+  150×210 card); the final art goes in `Art/Sprites/guard_shield.png`, which the builder prefers.
 
 States:
 
@@ -127,7 +132,7 @@ States:
 | Buffed / debuffed | stat number in green / red |
 | Selected | lifted 10 px, gold glow |
 | Target | red glow |
-| Playable (in hand), or can still attack (your units) | teal glow |
+| Playable (in hand), or can still attack (your units) | teal glow, a tight rim about 8 px past the frame so it's clear which card in the fan it belongs to |
 | Affordable but can't be played now (an action with nothing to target: `unusable`) | yellow glow; dropping it on the field, or PLAY on the inspect screen, shows the reason in a short popup |
 | A "choose one" option with nothing to choose | its answer button is greyed out |
 | END TURN with nothing else left to do | the button pulses with a teal glow |
@@ -149,6 +154,8 @@ bright in its action colour under the finger, with a label. Highlights come from
 | Drag a hand card | your side of the field | `play` | green zone, "Drop to play · N mana"; a light slot shows where it lands; the crystals it will spend are outlined |
 | Drag an arrow from a unit | an enemy unit | `attack` | valid targets get red rings, others dim; the hovered one shows the result ("Defeated", "Takes 2") |
 | Drag an arrow from a unit | the enemy hero | `attack_hero` | the hero panel glows red; the heart shows the health left, in gold |
+| Mouse over a hand card | — | read it | the card rises straight and large (1.6×) above its slot; the slot under the mouse picks the card, so sliding along the fan reads each in turn |
+| Hold a hand card (touch) | — | read it | after 0.25 s, or as soon as the finger slides sideways, the card under the finger shows large; sliding left and right reads the others; moving up 50 px plays the one showing (it follows the finger as a drag); letting go does nothing. A quick swipe straight up still plays at once |
 | Tap any card | — | inspect | the card at ~2× with an explanation box per keyword; the card keeps its teal glow if it can be played or attack; hand cards also get a PLAY button, grey when not legal; from a hand card, ◀ ▶ arrows (or the ← → keys) step through your hand with a "3 / 7" count, greyed at either end; board cards have no arrows |
 
 Rules behind the highlights (from `src/game/engine.py`): any enemy unit can be attacked, but
@@ -156,6 +163,10 @@ while the enemy has a Guard unit, attacks must go to one; hidden Elusive units c
 attacked; a unit can attack once per turn, not on the turn it's played (unless it has Charge);
 a card can be played if its cost is at most your mana and, for a unit, you have fewer than 7
 in play. The client doesn't need any of this: the legal actions already say it.
+
+The opponent's played card and each of their abilities that starts resolving are lifted from
+where they are (their hand, or their unit on the board) and held large in the middle for 10
+seconds (`GameController.ReadHold`), or until a tap; a unit then flies back to its place.
 
 Drag previews come from each legal action's server-side `preview`
 ([client-protocol.md](client-protocol.md)), so the client never computes a result itself.

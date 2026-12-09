@@ -325,6 +325,8 @@ namespace Tcg.Board
             }
         }
 
+        public void OnCardPress(CardView card, PointerEventData e) { }
+        public void OnCardRelease(CardView card, PointerEventData e) { }
         public bool OnCardDragStart(CardView card, PointerEventData e) => false;
         public void OnCardDrag(CardView card, PointerEventData e) { }
         public void OnCardDragEnd(CardView card, PointerEventData e) { }

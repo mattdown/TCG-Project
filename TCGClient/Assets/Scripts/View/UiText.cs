@@ -48,6 +48,19 @@ namespace Tcg.View
         public const string FrozenChip = "Frozen: can't attack next turn";
         public const string HiddenChip = "Hidden until it attacks";
 
+        // The action log and its history. {0}: a card's or hero's name, {1}: an amount.
+        public const string LogTitle = "Log";
+        public const string HistoryTitle = "History";
+        public const string HistoryEmpty = "Nothing has happened yet.";
+        public const string LogTurn = "Turn {0} · {1}";  // {0}: the turn, {1}: whose it is
+        public const string YourHero = "Your hero";
+        public const string TheirHero = "{0}’s hero";    // {0}: the opponent's name
+        public const string LogTook = "{0} took {1} damage.";
+        public const string LogHealed = "{0} healed {1}.";
+        public const string LogGot = "{0} got {1}.";      // {1}: "+2/+0", a keyword, Frozen
+        public const string LogDefeated = "{0} was defeated.";
+        public const string LogDrew = "{0} drew {1}.";    // {0}: You or the opponent's name, {1}: how many cards
+
         // Dev scenario panel.
         public const string DevButton = "DEV";
         public const string DevTitle = "Start a scenario";

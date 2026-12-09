@@ -29,7 +29,7 @@ namespace Tcg.Board
         [Tooltip("Pause between the AI's decisions, in seconds.")]
         public float AiStepDelay = 0.6f;
         [Tooltip("How long the opponent's played cards and abilities stay up to read; a tap skips it.")]
-        public float ReadHold = 3f;
+        public float ReadHold = 10f;
 
         readonly Dictionary<string, CardDef> _cards = new Dictionary<string, CardDef>();
         GameState _state;
@@ -38,6 +38,7 @@ namespace Tcg.Board
         JObject _scenario;  // the dev panel's last scenario: NEW GAME replays it
         int? _scenarioSeed;
         GraphOverlay _graph;
+        ActionLog _log;
         DeckOptionsResponse _deckOptions;  // what the deck choice offers; no classes: no choice
         DeckChoice _deck;                  // the last deck chosen; dev scenarios reuse it
         DeckChoice _opponentDeck;          // the AI's: a random class's best deck, or null for a random one
@@ -60,6 +61,8 @@ namespace Tcg.Board
                 _scenarioSeed = seed;
                 NewGame(Opponent);
             };
+            _log = ActionLog.Create(Board);
+            Board.LogStrip = _log.Strip;
             _graph = GraphOverlay.Create(Board.Root, Board);
             _graph.Requested += RequestGraph;
             _graph.NodeRequested += RequestGraphNode;
@@ -159,6 +162,7 @@ namespace Tcg.Board
                 if (!Check(r)) return;
                 _opponentName = r.opponent;
                 _state = null;  // a fresh board: nothing to animate from
+                _log.Clear();
                 Board.ShowMessage(null);
                 StartCoroutine(Advance(r));
             });
@@ -220,6 +224,7 @@ namespace Tcg.Board
             bool animate = _state != null;
             if (animate) yield return Board.Bash(r.action);
             if (animate) yield return Board.Spotlight(r.action, ReadHold);
+            _log.Record(r.action, _state, Board, _opponentName);  // before the render takes defeated cards away
             _state = r.state;
             Board.Render(_state, _cards, _opponentName, animate, r.action);
             Interaction.OnStateChanged(_state, _cards, _opponentName);

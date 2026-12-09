@@ -7,6 +7,7 @@ using Tcg.View;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 namespace Tcg.Board
@@ -15,6 +16,9 @@ namespace Tcg.Board
     /// Drag to act, tap to inspect (docs/client-design.md, "Interaction"). Every drop zone comes
     /// from the state's legal_actions: a zone lights up only if a matching action exists, and a
     /// drop sends that action's index. Previews come from the server's action previews.
+    /// Hand cards show large to read: under the mouse, or on a touch screen while a finger holds
+    /// one; sliding the finger along the hand reads each card in turn, and moving it up plays the
+    /// one showing.
     /// </summary>
     public class BoardInteraction : MonoBehaviour, ICardInputHandler
     {
@@ -43,8 +47,20 @@ namespace Tcg.Board
         DropZone _field;
         RectTransform _finger;
 
-        CardView _dragged;
+        const float HoldToPeek = 0.25f;  // seconds a finger rests on a hand card before it shows large
+        const float LiftToPlay = 50f;    // canvas units a finger moves up, while reading the hand, to play the card
+
+        CardView _source;   // the card the pointer went down on: its CardInput sends the drag events
+        CardView _dragged;  // the card being moved; after sliding along the hand, not the source
         bool _arrowMode;
+        CardView _touchPress;   // a finger down on a hand card
+        float _touchPressTime;
+        Vector2 _touchAt;       // where that finger is, in screen pixels
+        bool _scrubbing;        // reading the hand: the card under the finger shows large
+        float _scrubLow;        // the finger's lowest point while reading, in screen pixels
+        bool _skipTap;          // the press showed a card large: letting go isn't a tap
+        Canvas _canvas;
+        readonly List<RaycastResult> _hits = new List<RaycastResult>();
         readonly List<GameAction> _options = new List<GameAction>();
         GameAction _hover;
 
@@ -54,6 +70,7 @@ namespace Tcg.Board
         void Start()
         {
             Ui.Theme = Board.Theme;
+            _canvas = Board.Root.GetComponentInParent<Canvas>().rootCanvas;
             Board.InputHandler = this;
             var root = Board.Root;
             int below = root.Find("Fade").GetSiblingIndex() + 1;
@@ -114,6 +131,11 @@ namespace Tcg.Board
 
         public void OnCardTap(CardView card)
         {
+            if (_skipTap)
+            {
+                _skipTap = false;
+                return;
+            }
             if (_dragged != null || Board.State == null || card.Def == null) return;
             var s = Board.State;
             if (Interactive && s.pending != null)
@@ -167,22 +189,98 @@ namespace Tcg.Board
             return null;
         }
 
+        // --- reading the hand
+
+        Camera EventCamera => _canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : _canvas.worldCamera;
+
+        /// <summary>Nothing else is going on: no drag, and no overlay over the hand.</summary>
+        bool CanPeek => Board.State != null && _dragged == null && !_inspect.IsOpen && !_help.IsOpen &&
+                        !Board.State.InMulligan;
+
+        void Update()
+        {
+            if (Board.State == null || _inspect == null) return;
+            int peek = -1;
+            if (CanPeek)
+            {
+                if (_touchPress != null)
+                {
+                    if (!_scrubbing && Time.unscaledTime - _touchPressTime >= HoldToPeek) StartScrub();
+                    peek = _scrubbing ? Board.HandCardAt(_touchAt, EventCamera, true) : Board.Peeked;
+                }
+                else if (Mouse.current != null && Pointer.current == Mouse.current)
+                {
+                    var at = Mouse.current.position.ReadValue();
+                    // Only when a hand card is what the mouse is over, so overlays and the log block it.
+                    var top = CardUnder(at);
+                    if (top != null && Board.IsInHumanHand(top.Uid))
+                    {
+                        peek = Board.HandCardAt(at, EventCamera, false);
+                        if (peek < 0) peek = top.Uid;  // over the large card itself, above the fan
+                    }
+                }
+            }
+            Board.SetPeek(peek);
+        }
+
+        /// <summary>The card the pointer is over, if a card is the topmost thing there.</summary>
+        CardView CardUnder(Vector2 screen)
+        {
+            if (EventSystem.current == null) return null;
+            _hits.Clear();
+            EventSystem.current.RaycastAll(new PointerEventData(EventSystem.current) { position = screen }, _hits);
+            return _hits.Count > 0 ? _hits[0].gameObject.GetComponentInParent<CardView>() : null;
+        }
+
+        void StartScrub()
+        {
+            _scrubbing = true;
+            _skipTap = true;
+            _scrubLow = _touchAt.y;
+        }
+
+        public void OnCardPress(CardView card, PointerEventData e)
+        {
+            _skipTap = false;
+            if (!CardInput.IsTouch(e) || Board.State == null || !Board.IsInHumanHand(card.Uid)) return;
+            _touchPress = card;
+            _touchPressTime = Time.unscaledTime;
+            _touchAt = e.position;
+            _scrubbing = false;
+        }
+
+        public void OnCardRelease(CardView card, PointerEventData e)
+        {
+            if (card != _touchPress) return;
+            _touchPress = null;
+            _scrubbing = false;
+            Board.SetPeek(-1);
+        }
+
         // --- drags
 
         public bool OnCardDragStart(CardView card, PointerEventData e)
         {
-            if (!Interactive || Board.State == null || _inspect.IsOpen) return false;
+            if (Board.State == null || _inspect.IsOpen) return false;
             int uid = card.Uid;
+            if (card == _touchPress)
+            {
+                // A finger: straight up plays the card; along the hand (or after holding it) reads it.
+                var moved = e.position - e.pressPosition;
+                _touchAt = e.position;
+                if (_scrubbing || Mathf.Abs(moved.x) > moved.y || !Interactive)
+                {
+                    if (!_scrubbing) StartScrub();
+                    _source = card;
+                    return true;
+                }
+            }
+            if (!Interactive) return false;
             _options.Clear();
             _hover = null;
             if (Board.IsInHumanHand(uid))
             {
-                Collect(uid, ActionTypes.Play);
-                _arrowMode = false;
-                card.Rect.DOKill();
-                card.transform.SetParent(Board.TopLayer, true);
-                card.SetMark(CardMark.None);
-                if (_options.Count > 0) _field.Show(false, null);
+                StartPlayDrag(card);
             }
             else if (Board.IsHumanUnit(uid))
             {
@@ -203,11 +301,29 @@ namespace Tcg.Board
             {
                 return false;
             }
+            _source = card;
             _dragged = card;
             _finger.gameObject.SetActive(true);
             _finger.SetAsLastSibling();
             OnCardDrag(card, e);
             return true;
+        }
+
+        /// <summary>Picks a hand card up to play it: it leaves the fan and follows the finger.</summary>
+        void StartPlayDrag(CardView card)
+        {
+            _scrubbing = false;
+            _touchPress = null;
+            Board.SetPeek(-1);
+            Collect(card.Uid, ActionTypes.Play);
+            _arrowMode = false;
+            card.Rect.DOKill();
+            card.transform.SetParent(Board.TopLayer, true);
+            card.SetMark(CardMark.None);
+            if (_options.Count > 0) _field.Show(false, null);
+            _dragged = card;
+            _finger.gameObject.SetActive(true);
+            _finger.SetAsLastSibling();
         }
 
         void Collect(int uid, params string[] types)
@@ -216,9 +332,21 @@ namespace Tcg.Board
                 if (a.card == uid && Array.IndexOf(types, a.type) >= 0) _options.Add(a);
         }
 
-        public void OnCardDrag(CardView card, PointerEventData e)
+        public void OnCardDrag(CardView source, PointerEventData e)
         {
-            if (_dragged != card) return;
+            if (source != _source) return;
+            if (_dragged == null)
+            {
+                // Reading the hand: once the finger moves up, play the card that's showing.
+                _touchAt = e.position;
+                _scrubLow = Mathf.Min(_scrubLow, e.position.y);
+                var peeked = Board.CardByUid(Board.Peeked);
+                if (!Interactive || peeked == null || e.position.y - _scrubLow < LiftToPlay * _canvas.scaleFactor) return;
+                _options.Clear();
+                _hover = null;
+                StartPlayDrag(peeked);
+            }
+            var card = _dragged;
             RectTransformUtility.ScreenPointToLocalPointInRectangle(Board.TopLayer, e.position, e.pressEventCamera, out var p);
             _finger.anchoredPosition = p;
             if (!_arrowMode)
@@ -326,9 +454,19 @@ namespace Tcg.Board
             _hover = null;
         }
 
-        public void OnCardDragEnd(CardView card, PointerEventData e)
+        public void OnCardDragEnd(CardView source, PointerEventData e)
         {
-            if (_dragged != card) return;
+            if (source != _source) return;
+            _source = null;
+            var card = _dragged;
+            if (card == null)
+            {
+                // Let go while reading the hand: nothing happens.
+                _scrubbing = false;
+                _touchPress = null;
+                Board.SetPeek(-1);
+                return;
+            }
             var chosen = _hover;
             ClearHover();
             _field.Hide();

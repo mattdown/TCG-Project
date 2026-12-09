@@ -30,6 +30,8 @@ namespace Tcg.View
         public GameObject FrozenOverlay;
         [Tooltip("A veil over the art: Elusive and hasn't attacked, so enemies can't target it.")]
         public GameObject HiddenOverlay;
+        [Tooltip("A shield behind the card: it has Guard, so its keyword isn't written in the text box.")]
+        public GameObject GuardShield;
         public TMP_Text NameText, SubtitleText, BodyText, TraitText, CostText, PowerText, HealthText;
         public Image TargetOutline;
         [Tooltip("The card's parts, for the help screen's callouts.")]
@@ -69,6 +71,8 @@ namespace Tcg.View
             bool frozen = instance != null && instance.frozen;
             FrozenOverlay.SetActive(frozen);
             HiddenOverlay.SetActive(instance != null && instance.hidden);
+            if (GuardShield != null)
+                GuardShield.SetActive(!def.IsAction && KeywordValues.Of(instance?.keywords ?? def.keywords, CardText.Guard) > 0);
 
             // Current values from the server, coloured against the printed ones.
             int cost = instance?.cost ?? def.cost;
@@ -82,8 +86,11 @@ namespace Tcg.View
             int damage = instance?.damage ?? 0;
             HealthText.text = (health - damage).ToString();
             HealthText.color = damage > 0 ? Palette.StatDown : Compare(health, def.health);
-            SetBodyText(CardText.Build(def, instance));
+            SetBodyText(CardText.Build(def, instance, GuardShield != null));
         }
+
+        /// <summary>Gives a card made from a bare definition the uid it will have (the opponent's card as they play it).</summary>
+        public void SetUid(int uid) => Uid = uid;
 
         static Color Compare(int now, int printed) =>
             now > printed ? Palette.StatUp : now < printed ? Palette.StatDown : Color.white;
@@ -103,7 +110,7 @@ namespace Tcg.View
             TraitText.text = def.traits != null && def.traits.Count > 0
                 ? string.Join(" · ", def.traits)
                 : TitleCase(def.type);
-            SetBodyText(CardText.Build(def, null));
+            SetBodyText(CardText.Build(def, null, GuardShield != null));
         }
 
         /// <summary>The class's frame (neutral cards, and any class without one, keep the neutral
@@ -145,7 +152,7 @@ namespace Tcg.View
                 Color c = mark == CardMark.Playable ? Palette.GlowPlayable
                     : mark == CardMark.Selected ? Palette.GlowSelected
                     : mark == CardMark.Unusable ? Palette.GlowUnusable : Palette.GlowTarget;
-                GlowHalo.color = c.WithAlpha(mark == CardMark.Selected ? 0.75f : 0.65f);
+                GlowHalo.color = c.WithAlpha(mark == CardMark.Unusable ? 0.7f : 0.95f);
             }
             Visual.anchoredPosition = new Vector2(0f, mark == CardMark.Selected ? SelectedLift : 0f);
         }

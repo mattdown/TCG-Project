@@ -233,7 +233,7 @@ the command in `caffeinate -ims` (and `nohup ... &`) so the Mac doesn't sleep. T
   main-thread dispatcher), `Protocol/` (JSON models, snake_case like the protocol), `View/`
   (`CardView`, palette, `Ui` building blocks and `UiTheme`, the client's few chrome strings in
   `UiText`), `Board/` (`BoardView` renders a state and animates action results,
-  `BoardInteraction` handles drags, drop zones and taps, `Overlays.cs` has inspect, mulligan,
+  `BoardInteraction` handles drags, drop zones, taps and reading hand cards large (hover, or hold and slide on touch), `ActionLog` the log strip and history, `Overlays.cs` has inspect, mulligan,
   game over and the deck choice (from `deck_options`, before each game), `GameController` runs the request flow and steps the AI with `ai_move`).
   The human's decisions are commands (`Commands.cs`): each step picks its action from the
   latest `legal_actions`, so a multi-step choice like the mulligan is picked locally and sent

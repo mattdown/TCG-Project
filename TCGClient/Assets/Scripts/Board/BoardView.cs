@@ -19,10 +19,13 @@ namespace Tcg.Board
     public class BoardView : MonoBehaviour
     {
         const float FieldScale = 0.96f;
-        const float RowGap = 14f;  // room for the stat badges, which poke out past the card's sides; a full row of 7 shrinks to fit
-        const float MaxRowWidth = 920f;  // keeps a full row of 7 clear of the hero panels in the left corners
-        /// <summary>The most a row of units can take up, for the drop zone around your row.</summary>
-        public static Vector2 RowSize => new Vector2(MaxRowWidth, CardView.Height * FieldScale);
+        const float RowGap = 14f;     // room for the stat badges, which poke out past the card's sides
+        const float MinRowGap = 6f;   // a crowded row closes its gaps to this before its cards shrink
+        const float RowClearance = 10f;  // between a row and the HUD beside it
+        const int MaxUnits = 7;
+        /// <summary>A full row at full size, for the drop zone around your row.</summary>
+        public static Vector2 RowSize => new Vector2(MaxUnits * CardView.Width * FieldScale + (MaxUnits - 1) * RowGap,
+            CardView.Height * FieldScale);
         const float HandStep = 118f;
         const float HandMaxWidth = 700f;
         const float BackVisible = 62f;     // how far the opponent's hand hangs into the board
@@ -31,6 +34,9 @@ namespace Tcg.Board
         const float BashGap = 26f;      // between attacker and target as it lines up
         const float BashOverlap = 22f;  // how far the attacker's edge sinks into the target on impact
         const float SpotlightScale = 1.7f;
+        const float PeekScale = 1.6f;    // a hand card read large
+        const float PeekBottom = 6f;     // its bottom edge, above the screen's
+        const float PeekMove = 0.12f;    // quick, so sliding along the hand keeps up
 
         public UiTheme Theme;
         [Tooltip("The painted mana crystal, full and spent.")]
@@ -83,6 +89,9 @@ namespace Tcg.Board
         public RectTransform Root => (RectTransform)transform;
         public int HeroHealth => State != null && State.hero_health > 0 ? State.hero_health : 30;
 
+        /// <summary>The action log's strip down the left edge, which rows of units keep clear of.</summary>
+        public RectTransform LogStrip { get; set; }
+
         /// <summary>Above the cards: dragged cards, arrows and effects.</summary>
         public RectTransform TopLayer { get; private set; }
 
@@ -95,6 +104,8 @@ namespace Tcg.Board
         Image _heroRing;
         CanvasGroup _handGroup;
         int _ghostSlots;
+        float _handStep;
+        int _peek = -1, _unpeeked = -1;
 
         void Awake()
         {
@@ -343,7 +354,8 @@ namespace Tcg.Board
         /// <summary>
         /// The opponent's cards worth reading before their effects play out: the card they played,
         /// then each of their cards whose ability starts resolving (on either player's action).
-        /// Each is held large in the middle for <paramref name="hold"/> seconds, or until a tap.
+        /// Each is the card itself, lifted from where it is and held large in the middle for
+        /// <paramref name="hold"/> seconds, or until a tap.
         /// </summary>
         public IEnumerator Spotlight(GameAction action, float hold)
         {
@@ -354,8 +366,14 @@ namespace Tcg.Board
                 foreach (var m in r.moves)
                     if (m.uid == action.card && m.card_id != null && Defs.TryGetValue(m.card_id, out var def))
                     {
+                        // From their hidden hand: this is the card from now on. A unit flies on to its
+                        // place in the next layout; an action card resolves from the middle.
+                        var played = ShowOutside(def, OpponentBacks.position);
+                        played.SetUid(m.uid.Value);
+                        played.Input.Handler = InputHandler;
+                        _cards[m.uid.Value] = played;
                         shown.Add(m.uid.Value);
-                        yield return ShowCard(def, string.Format(UiText.OpponentPlays, OpponentName), hold);
+                        yield return Enlarge(played, string.Format(UiText.OpponentPlays, OpponentName), hold, false);
                         break;
                     }
             foreach (int uid in r.abilities)
@@ -363,32 +381,52 @@ namespace Tcg.Board
                 var view = CardByUid(uid);
                 if (shown.Contains(uid) || !IsOpponentUnit(uid) || view?.Def == null) continue;
                 shown.Add(uid);
-                yield return ShowCard(view.Def, string.Format(UiText.OpponentAbility, OpponentName), hold);
+                yield return Enlarge(view, string.Format(UiText.OpponentAbility, OpponentName), hold, true);
             }
         }
 
-        IEnumerator ShowCard(CardDef def, string caption, float hold)
+        /// <summary>
+        /// Lifts <paramref name="card"/> over a dimmed board, large in the middle with a caption, until a
+        /// tap or <paramref name="hold"/> seconds; then, with <paramref name="goBack"/>, back to its place.
+        /// </summary>
+        IEnumerator Enlarge(CardView card, string caption, float hold, bool goBack)
         {
             var root = Ui.Stretch("Spotlight", TopLayer, 0, 0, 0, 0);
             var group = root.gameObject.AddComponent<CanvasGroup>();
             Ui.Scrim(root, "Scrim", 0.5f);  // catches the tap, so it doesn't land on the board
-            var card = Instantiate(CardPrefab, root);
-            card.Bind(def, null);
-            card.Input.Handler = null;
-            card.Group.blocksRaycasts = false;
-            card.Rect.anchorMin = card.Rect.anchorMax = new Vector2(0.5f, 0.5f);
-            card.Rect.anchoredPosition = new Vector2(0f, 10f);
-            card.Rect.localScale = Vector3.one * SpotlightScale * 0.7f;
-            card.Rect.DOScale(SpotlightScale, 0.25f).SetEase(Ease.OutBack);
             float half = CardView.Height * SpotlightScale / 2f;
             Ui.Display(At(root, half + 34f), caption, 24);
             Ui.Body(At(root, -half - 22f), UiText.TapToContinue, 14, Palette.SubtleText, TextAlignmentOptions.Center);
             group.alpha = 0f;
             group.DOFade(1f, 0.15f);
 
+            var home = card.transform.parent;
+            int sibling = card.transform.GetSiblingIndex();
+            var from = card.Rect.position;
+            var scale = card.Rect.localScale;
+            var rotation = card.Rect.localRotation;
+            bool blocks = card.Group.blocksRaycasts;
+            var rt = card.Rect;
+            rt.DOKill();
+            rt.SetParent(root, true);  // above the scrim
+            card.Group.blocksRaycasts = false;
+            var middle = root.TransformPoint(root.rect.center + new Vector2(0f, 10f));
+            rt.DOMove(middle, 0.3f).SetEase(Ease.OutCubic);
+            rt.DOScale(SpotlightScale, 0.3f).SetEase(Ease.OutBack);
+            rt.DOLocalRotateQuaternion(Quaternion.identity, 0.3f);
+
             yield return WaitOrTap(hold);
             group.DOFade(0f, 0.2f).OnComplete(() => Destroy(root.gameObject));
-            yield return new WaitForSeconds(0.2f);
+            if (card == null) yield break;
+            rt.DOKill();
+            rt.SetParent(home, true);
+            card.Group.blocksRaycasts = blocks;
+            if (!goBack) yield break;
+            rt.SetSiblingIndex(sibling);
+            rt.DOMove(from, 0.25f).SetEase(Ease.OutCubic);
+            rt.DOScale(scale, 0.25f).SetEase(Ease.OutCubic);
+            rt.DOLocalRotateQuaternion(rotation, 0.25f);
+            yield return new WaitForSeconds(0.25f);
         }
 
         static RectTransform At(RectTransform parent, float y)
@@ -427,12 +465,51 @@ namespace Tcg.Board
             return view;
         }
 
+        /// <summary>
+        /// The HUD a row of units must stay clear of: the hero panels, buttons and the action log.
+        /// Only the ones level with the row count, so a row can use the full width between them.
+        /// </summary>
+        IEnumerable<RectTransform> RowObstacles()
+        {
+            yield return OpponentHero;
+            yield return HumanHero;
+            yield return (RectTransform)EndTurnButton.transform;
+            yield return (RectTransform)SpareSporeButton.transform;
+            yield return (RectTransform)HelpButton.transform;
+            if (LogStrip != null) yield return LogStrip;
+        }
+
+        /// <summary>The span (in <paramref name="row"/>'s x) a row of cards can take without covering the HUD.</summary>
+        (float left, float right) FreeSpan(RectTransform row, float halfHeight)
+        {
+            var corners = new Vector3[4];
+            var at = Root.InverseTransformPoint(row.position);
+            float left = Root.rect.xMin + RowClearance, right = Root.rect.xMax - RowClearance;
+            foreach (var o in RowObstacles())
+            {
+                if (o == null || !o.gameObject.activeInHierarchy) continue;
+                o.GetWorldCorners(corners);
+                Vector2 min = Root.InverseTransformPoint(corners[0]), max = Root.InverseTransformPoint(corners[2]);
+                if (max.y < at.y - halfHeight || min.y > at.y + halfHeight) continue;
+                if ((min.x + max.x) / 2f < at.x) left = Mathf.Max(left, max.x + RowClearance);
+                else right = Mathf.Min(right, min.x - RowClearance);
+            }
+            return (left - at.x, right - at.x);
+        }
+
         void LayoutRow(RectTransform row, List<CardInstance> units, string zone, HashSet<int> seen, bool animate, int extraSlots)
         {
             int n = units.Count + extraSlots;
             float slot = CardView.Width * FieldScale;
-            float width = n * slot + (n - 1) * RowGap;
-            float fit = width > MaxRowWidth ? MaxRowWidth / width : 1f;
+            // Full size wherever the row fits between the HUD: first its gaps close, then it moves
+            // off centre (the enemy hero's panel only blocks the left), and only then do cards shrink.
+            var (lo, hi) = FreeSpan(row, CardView.Height * FieldScale / 2f);
+            float room = hi - lo;
+            float gap = RowGap;
+            if (n > 1 && n * slot + (n - 1) * gap > room) gap = Mathf.Max(MinRowGap, (room - n * slot) / (n - 1));
+            float width = n * slot + (n - 1) * gap;
+            float fit = width > room ? room / width : 1f;
+            float centre = Mathf.Clamp(0f, lo + width * fit / 2f, Mathf.Max(lo + width * fit / 2f, hi - width * fit / 2f));
             for (int i = 0; i < units.Count; i++)
             {
                 var c = units[i];
@@ -444,7 +521,7 @@ namespace Tcg.Board
                     view.Rect.position = from;  // e.g. played from the opponent's hand
                     view.Rect.localScale = Vector3.one * 0.4f;
                 }
-                var pos = new Vector2((i - (n - 1) / 2f) * (slot + RowGap) * fit, 0f);
+                var pos = new Vector2(centre + (i - (n - 1) / 2f) * (slot + gap) * fit, 0f);
                 Place(view, pos, Vector3.one * FieldScale * fit, Quaternion.identity, animate);
                 view.Rect.SetSiblingIndex(i);
                 // Your units that can still do something glow, like playable cards in your hand.
@@ -455,7 +532,7 @@ namespace Tcg.Board
             }
             if (extraSlots > 0)
             {
-                _ghost.anchoredPosition = new Vector2((n - 1) / 2f * (slot + RowGap) * fit, 0f);
+                _ghost.anchoredPosition = new Vector2(centre + (n - 1) / 2f * (slot + gap) * fit, 0f);
                 _ghost.localScale = Vector3.one * fit;
             }
         }
@@ -463,32 +540,94 @@ namespace Tcg.Board
         void LayoutHand(List<CardInstance> hand, HashSet<int> playable, HashSet<int> seen, bool animate)
         {
             int n = hand.Count;
-            float step = n > 1 ? Mathf.Min(HandStep, (HandMaxWidth - CardView.Width) / (n - 1)) : 0f;
+            _handStep = n > 1 ? Mathf.Min(HandStep, (HandMaxWidth - CardView.Width) / (n - 1)) : 0f;
+            if (!hand.Exists(c => c.uid == _peek)) _peek = -1;
             for (int i = 0; i < n; i++)
             {
                 var c = hand[i];
                 bool known = _cards.ContainsKey(c.uid);
                 var view = CardFor(c, Hand);
                 seen.Add(c.uid);
-                // The fan pivots each card on its bottom centre, which sits on a shallow arc; the
-                // arc follows x so a big, tightly packed hand doesn't curl off the screen.
-                float x = (i - (n - 1) / 2f) * step;
-                float u = x / HandStep;
-                float angle = -u * 4f;
-                var bottom = new Vector2(x, -26f - u * u * 6f);
-                float rad = angle * Mathf.Deg2Rad;
-                var centre = bottom + new Vector2(-Mathf.Sin(rad), Mathf.Cos(rad)) * (CardView.Height / 2f);
                 if (!known && animate && _spawnAt.TryGetValue(c.uid, out var from))
                     view.Rect.position = from;  // drawn: in from your deck
-                Place(view, centre, Vector3.one, Quaternion.Euler(0f, 0f, angle), animate);
-                view.Rect.SetSiblingIndex(i);
+                PlaceInHand(view, i, n, animate);
                 view.SetMark(playable.Contains(c.uid) ? CardMark.Playable
                     : c.unusable != null ? CardMark.Unusable : CardMark.None);
                 _zoneOf[c.uid] = "hand";
             }
+            if (_peek >= 0) CardByUid(_peek)?.Rect.SetAsLastSibling();  // the later cards' places moved it down
         }
 
-        static void Place(CardView view, Vector2 pos, Vector3 scale, Quaternion rotation, bool animate)
+        /// <summary>
+        /// Puts hand card <paramref name="i"/> of <paramref name="n"/> in the fan, or, if it's the one
+        /// being peeked at, straight and large above its slot, on top of the others.
+        /// </summary>
+        void PlaceInHand(CardView view, int i, int n, bool animate)
+        {
+            // The fan pivots each card on its bottom centre, which sits on a shallow arc; the
+            // arc follows x so a big, tightly packed hand doesn't curl off the screen.
+            float x = (i - (n - 1) / 2f) * _handStep;
+            if (view.Uid == _peek)
+            {
+                float edge = Root.rect.width / 2f - CardView.Width * PeekScale / 2f - 8f;
+                var at = new Vector2(Mathf.Clamp(x, -edge, edge), PeekBottom + CardView.Height * PeekScale / 2f);
+                Place(view, at, Vector3.one * PeekScale, Quaternion.identity, animate, PeekMove);
+                view.Rect.SetAsLastSibling();
+                return;
+            }
+            float u = x / HandStep;
+            float angle = -u * 4f;
+            var bottom = new Vector2(x, -26f - u * u * 6f);
+            float rad = angle * Mathf.Deg2Rad;
+            var centre = bottom + new Vector2(-Mathf.Sin(rad), Mathf.Cos(rad)) * (CardView.Height / 2f);
+            Place(view, centre, Vector3.one, Quaternion.Euler(0f, 0f, angle), animate, view.Uid == _unpeeked ? PeekMove : Move);
+            view.Rect.SetSiblingIndex(i);
+        }
+
+        /// <summary>The hand card being read large (mouse over it, or a finger held on it); -1 for none.</summary>
+        public int Peeked => _peek;
+
+        /// <summary>Shows hand card <paramref name="uid"/> large above its slot (-1: none), and puts the last one back.</summary>
+        public void SetPeek(int uid)
+        {
+            if (uid == _peek || State?.Human.hand == null) return;
+            int old = _peek;
+            _peek = uid;
+            var hand = State.Human.hand;
+            foreach (int changed in new[] { old, uid })
+            {
+                int i = hand.FindIndex(c => c.uid == changed);
+                var view = CardByUid(changed);
+                // A card being dragged has left the hand's transform: the drag owns it.
+                if (i < 0 || view == null || view.transform.parent != Hand) continue;
+                _unpeeked = changed == old ? old : -1;
+                PlaceInHand(view, i, hand.Count, true);
+                // Back in the fan, the cards after it still go on top.
+                if (changed == old)
+                    for (int j = i + 1; j < hand.Count; j++) CardByUid(hand[j].uid)?.Rect.SetSiblingIndex(j);
+            }
+            _unpeeked = -1;
+            if (_peek >= 0) CardByUid(_peek)?.Rect.SetAsLastSibling();
+        }
+
+        /// <summary>
+        /// The hand card whose slot is under <paramref name="screen"/>, by its place in the fan rather
+        /// than the cards' current shapes, so a large peeked card doesn't hide its neighbours' slots.
+        /// <paramref name="anyHeight"/>: only the x counts (a finger sliding along the hand). -1 if none.
+        /// </summary>
+        public int HandCardAt(Vector2 screen, Camera cam, bool anyHeight)
+        {
+            var hand = State?.Human.hand;
+            if (hand == null || hand.Count == 0) return -1;
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(Hand, screen, cam, out var p);
+            int n = hand.Count;
+            float half = (n - 1) / 2f * _handStep + CardView.Width / 2f;
+            if (!anyHeight && (p.y < -40f || p.y > CardView.Height - 30f || Mathf.Abs(p.x) > half)) return -1;
+            int i = _handStep > 0f ? Mathf.RoundToInt(p.x / _handStep + (n - 1) / 2f) : 0;
+            return hand[Mathf.Clamp(i, 0, n - 1)].uid;
+        }
+
+        static void Place(CardView view, Vector2 pos, Vector3 scale, Quaternion rotation, bool animate, float time = Move)
         {
             var rt = view.Rect;
             rt.DOKill();
@@ -502,9 +641,9 @@ namespace Tcg.Board
                 rt.localRotation = rotation;
                 return;
             }
-            rt.DOAnchorPos(pos, Move).SetEase(Ease.OutCubic);
-            rt.DOScale(scale, Move).SetEase(Ease.OutCubic);
-            rt.DOLocalRotateQuaternion(rotation, Move).SetEase(Ease.OutCubic);
+            rt.DOAnchorPos(pos, time).SetEase(Ease.OutCubic);
+            rt.DOScale(scale, time).SetEase(Ease.OutCubic);
+            rt.DOLocalRotateQuaternion(rotation, time).SetEase(Ease.OutCubic);
         }
 
         bool HasAction(int uid, string type)
@@ -569,11 +708,10 @@ namespace Tcg.Board
                 if (m.to == Zones.Discard)
                 {
                     // An action card resolving, a unit defeated, or a card discarded from a hand.
-                    if (played && !human) continue;  // already shown large by Spotlight
                     if (view == null && m.card_id != null && Defs.TryGetValue(m.card_id, out var def))
                         view = ShowOutside(def, OpponentBacks.position);
                     if (view == null) continue;
-                    if (played) Leave(view, ShowPlayed);
+                    if (played) Leave(view, human ? ShowPlayed : Resolved);  // theirs was just read large
                     else if (m.from == Zones.Play) Leave(view, Defeat);
                     else Leave(view, Discarded);
                 }
@@ -613,6 +751,15 @@ namespace Tcg.Board
             seq.AppendInterval(0.7f);
             seq.Append(view.Group.DOFade(0f, 0.3f));
             seq.Join(view.Rect.DOScale(0.6f, 0.3f));
+            return seq;
+        }
+
+        /// <summary>The opponent's action card, already read large in the middle, fades as it resolves.</summary>
+        static Sequence Resolved(CardView view)
+        {
+            var seq = DOTween.Sequence();
+            seq.Append(view.Group.DOFade(0f, 0.35f));
+            seq.Join(view.Rect.DOScale(view.Rect.localScale * 0.8f, 0.35f));
             return seq;
         }
 
