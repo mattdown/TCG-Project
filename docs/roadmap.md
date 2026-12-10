@@ -45,7 +45,9 @@ to build a complex game, so the set gets pinned down soon. Steps, in order:
   best responses had missed: the loop needs longer or fresh searches before its numbers can be trusted.
   The set's cheap end was then filled (`set_2000_p3c`), and four rounds with the fresh decks added
   end at a 59.4% best deck, 17.4 effective decks and 5.5 effective classes, with Glow the weakest
-  class. Next: another fresh search against this final mix, to see whether the loop now holds.
+  class. A fresh search against this mix found nothing above the table's best (59.0%, Moss), so the
+  loop holds on p3c; Glow and Bog are the weak classes (best fresh decks 48.5%). Next: lift Glow and
+  Bog, or call this set balanced for part 3.
 - [ ] **Draw to a curve at generation:** the next generated set should reject draws whose cost falls
   off a target curve (`curve.TARGET_CURVE`), after pricing, instead of filling the cheap end after
   the loop; and the cost model's pricing should be able to lower a unit's cost.

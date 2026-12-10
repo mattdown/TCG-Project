@@ -2454,3 +2454,30 @@ surrogate); out `data/price_loop/set_2000_p3c_v11_loop/`, log
 - **The new cards don't carry decks:** they are 7.6% of the final mix's deck slots against 14.4%
   of the set, and neither per-card nerf (Murk Gossip, Inkcap Postman) hit one.
 
+### A fresh search against the p3c loop's final mix (2026-12-09, v11)
+
+The same check as on p3h: a per-class MAP-Elites search from scratch against 16 opponents drawn
+from `set_2000_p3c_v11_loop/final.json`'s mix (CVT axes, 200 cells a class, v11, the loop's
+surrogate): 10,000 evaluations (320,000 games in 6,447 s; 948 elites, 79% coverage, best +10.3).
+Its top 10 elites per class then played the final table's decks (20 games a pair, 43,200 games in
+761 s). The table's own best deck wins 59.4% against its decks and 51.6% against its mix.
+
+| Class | Best fresh deck vs the table's decks | Best vs the mix |
+|---|---|---|
+| Moss | 59.0% | 56.8% |
+| Meadow | 57.4% | 53.1% |
+| Frost | 56.9% | 56.5% |
+| Ember | 51.5% | 51.8% |
+| Bog | 48.5% | 45.9% |
+| Glow | 48.5% | 43.7% |
+
+- **The loop holds this time:** none of the 60 fresh decks beats the table's best (59.4%); the best,
+  a Moss deck, wins 59.0%. On p3h the same search found a Bog deck 4.6 points above the table's best.
+- A few fresh decks beat the mix itself by more than its own decks do (Moss 56.8%, Frost 56.5%
+  against 51.6%), so the mix's equilibrium isn't exact, but no deck breaks the 60% target.
+- **Glow and Bog are the weak classes:** their best fresh decks win under 49% against the table,
+  matching Glow's place in every loop round. Bog fell from the strongest class on p3h to among the
+  weakest after the loop's group prices.
+- Archive `data/elites/set_2000_p3c_vs_final.json` (+ `.history.json`); table
+  `data/metagame/set_2000_p3c_vs_final.vs_final.tcgnet_v11.json`; logs
+  `PythonServer/data/map_elites_p3c_vs_final.log`, `metagame_p3c_vs_final.log`.
