@@ -22,7 +22,7 @@ CARD = (150, 210)    # card units
 PAD = 16             # units of glow room around the card: the builder insets the halo by this
 K = 4                # texture px per unit
 FRAME_ORIGIN, FRAME_SCALE = (-0.6, -10.9), 0.1127
-ART_WINDOW = (264, 218, 856, 862)  # frame-art px, as the builder's ArtWindow
+ART_WINDOW = (264, 214.7, 856, 705.3)  # frame-art px, as the builder's ArtWindow (stretched frame)
 # (file, width in units, focus point in card units, focus as a fraction of the sprite, y down)
 BADGES = [("card_attack.png", 39.43, (12.71, 203.91), (0.510, 0.632)),
           ("card_defence.png", 30.07, (137.97, 202.19), (0.5, 0.47))]

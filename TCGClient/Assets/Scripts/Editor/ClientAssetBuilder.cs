@@ -290,7 +290,9 @@ public static class ClientAssetBuilder
 
         // The art sits behind the frame, clipped to the oval window's bounds (the frame hides the corners).
         // A stencil Mask, not RectMask2D: that clips to a screen-aligned rect, so it breaks on the tilted hand.
-        var window = FrameBox("ArtWindow", visual, 264, 218, 856, 862);
+        // The window, name, subtitle and text rows are the stretched frame's (Tools/stretch_card_frames.py:
+        // the window gave 160 px of height to the text box).
+        var window = FrameBox("ArtWindow", visual, 264, 214.7f, 856, 705.3f);
         Img(window, null, Color.white);
         window.gameObject.AddComponent<Mask>().showMaskGraphic = false;
         var artSprites = new List<Sprite>();
@@ -298,7 +300,7 @@ public static class ClientAssetBuilder
             foreach (var n in ArtNames) artSprites.Add(Sprite($"art_{a}_{n}"));
         cv.ArtSprites = artSprites.ToArray();
         var artBox = Node("Art", window);
-        float artHeight = 862 * FrameScale;
+        float artHeight = 705.3f * FrameScale;
         Anchor(artBox, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(artHeight * 1.5f, artHeight));
         cv.Art = Img(artBox, artSprites[2], Color.white);
 
@@ -317,13 +319,13 @@ public static class ClientAssetBuilder
         cv.Frame = Img(FrameBox("Frame", visual, 0, 0, FramePx.x, FramePx.y), frame, Color.white);
 
         // The name inked on the parchment banner; the subtitle on the tab under it.
-        cv.NameText = Text(FrameBox("Name", visual, 215, 1092, 940, 150), "Card name", f.Display, 14.5f, Palette.ParchmentBold,
+        cv.NameText = Text(FrameBox("Name", visual, 215, 932, 940, 150), "Card name", f.Display, 14.5f, Palette.ParchmentBold,
             TextAlignmentOptions.Center, f.NameInk);
         cv.NameText.characterSpacing = -3f;
         cv.NameText.enableAutoSizing = true;
         cv.NameText.fontSizeMin = 7;
         cv.NameText.fontSizeMax = 14.5f;
-        cv.SubtitleText = Text(FrameBox("Subtitle", visual, 440, 1268, 485, 90), "", f.Body, 8.5f,
+        cv.SubtitleText = Text(FrameBox("Subtitle", visual, 440, 1108, 485, 90), "", f.Body, 8.5f,
             Palette.ParchmentText, TextAlignmentOptions.Center);
         cv.SubtitleText.fontStyle = FontStyles.Italic;
         cv.SubtitleText.enableAutoSizing = true;
@@ -331,7 +333,7 @@ public static class ClientAssetBuilder
         cv.SubtitleText.fontSizeMax = 8.5f;
 
         // Most of the parchment's width, above the badges in the bottom corners.
-        cv.BodyText = Text(FrameBox("Text", visual, 248.5f, 1379.7f, 871.5f, 390.2f), "", f.Body, 10, Palette.ParchmentText,
+        cv.BodyText = Text(FrameBox("Text", visual, 248.5f, 1219.7f, 871.5f, 550.2f), "", f.Body, 10, Palette.ParchmentText,
             TextAlignmentOptions.Center);
         cv.BodyText.textWrappingMode = TextWrappingModes.Normal;
         cv.BodyText.lineSpacing = -12f;

@@ -4,10 +4,10 @@
 <style>
 /* The card as the Unity client draws it (ClientAssetBuilder.BuildCardPrefab): a 150x210 card in card units (--u),
    the plain painted frame (Art/Sprites/card_frame_action.png) spilling past it, the card's art behind the frame's
-   window, and the sword, shield and job banner parts at the prefab's positions. Type sizes are TMP's, in card units. */
+   window (shortened by Tools/stretch_card_frames.py), and the sword, shield and job banner parts at the prefab's positions. Type sizes are TMP's, in card units. */
 .pcard { --w: 420px; --u: calc(var(--w) / 151.24); position: relative; width: calc(var(--u) * 150); height: calc(var(--u) * 210); }
 .pcard > * { position: absolute; margin: 0; }
-.pcard .art { left: calc(var(--u) * 29.15); top: calc(var(--u) * 13.67); width: calc(var(--u) * 96.47); height: calc(var(--u) * 97.15);
+.pcard .art { left: calc(var(--u) * 29.15); top: calc(var(--u) * 13.3); width: calc(var(--u) * 96.47); height: calc(var(--u) * 79.49);
   overflow: hidden; background: #0B1612; }
 .pcard .art img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; }  /* CardView.ArtRaise */
 .pcard.no-art .art img { visibility: hidden; }
@@ -24,12 +24,12 @@
 .pcard .banner { left: calc(var(--u) * 33.12); top: calc(var(--u) * 188.57); width: calc(var(--u) * 88); }
 .pcard .job { left: calc(var(--u) * 41.12); top: calc(var(--u) * 196.87); width: calc(var(--u) * 70.5); height: calc(var(--u) * 11.4);
   display: grid; place-items: center; white-space: nowrap; overflow: hidden; font: 700 calc(var(--u) * 9) Outfit; letter-spacing: .04em; color: var(--ink); }
-.pcard .name { left: calc(var(--u) * 23.63); top: calc(var(--u) * 112.17); width: calc(var(--u) * 105.94); height: calc(var(--u) * 16.9);
+.pcard .name { left: calc(var(--u) * 23.63); top: calc(var(--u) * 94.14); width: calc(var(--u) * 105.94); height: calc(var(--u) * 16.9);
   display: grid; place-items: center; white-space: nowrap; overflow: hidden; font: 400 calc(var(--u) * 14.5) "Marcellus SC", serif;
   letter-spacing: -.03em; color: var(--ink); -webkit-text-stroke: .025em var(--ink); text-shadow: 0 .07em 0 rgba(255, 242, 204, .35); }
-.pcard .sub { left: calc(var(--u) * 48.99); top: calc(var(--u) * 132); width: calc(var(--u) * 54.66); height: calc(var(--u) * 10.14);
+.pcard .sub { left: calc(var(--u) * 48.99); top: calc(var(--u) * 113.97); width: calc(var(--u) * 54.66); height: calc(var(--u) * 10.14);
   display: grid; place-items: center; white-space: nowrap; overflow: hidden; font: italic 500 calc(var(--u) * 8.5) Outfit; color: var(--parchment); }
-.pcard .text { left: calc(var(--u) * 27.41); top: calc(var(--u) * 144.59); width: calc(var(--u) * 98.22); height: calc(var(--u) * 43.98);
+.pcard .text { left: calc(var(--u) * 27.41); top: calc(var(--u) * 126.56); width: calc(var(--u) * 98.22); height: calc(var(--u) * 62.01);
   display: flex; flex-direction: column; justify-content: safe center; overflow: hidden; text-align: center;
   font: 500 calc(var(--u) * 10)/1.12 Outfit; color: var(--parchment); }
 .pcard .text b { font-weight: 800; color: var(--ink); }

@@ -1,9 +1,10 @@
 # Class card frames: Gemini prompts
 
-One frame per class (habitat); neutral cards keep today's frame,
-`Assets/Art/Sprites/card_frame_action.png`.
+One frame per class (habitat); neutral cards keep the woodland frame,
+`ArtSource/ui/frame_neutral.png` (unstretched; the client's `card_frame_action.png` is it after
+`Tools/stretch_card_frames.py`).
 
-**How to use.** Start a new Gemini chat for each class, attach `card_frame_action.png`, and paste
+**How to use.** Start a new Gemini chat for each class, attach `ArtSource/ui/frame_neutral.png`, and paste
 that class's prompt on its own. Each prompt is complete: one class per request, so Gemini makes one
 full-size card rather than a sheet of them.
 
@@ -13,8 +14,9 @@ badges and the job banner cover the bottom corners and the bottom edge, so decor
 top and sides only.
 
 Save each result as `ArtSource/ui/frame_<habitat>.jpeg` (`frame_ember.jpeg`, …) and run
-`Tools/cut_card_frames.py`, which keys the green screen into `Assets/Art/Sprites/card_frame_aspect_N.png`;
-then rebuild the client assets. Check each result by laying it over the neutral frame at 50%
+`Tools/cut_card_frames.py`, which keys the green screen into `Assets/Art/Sprites/card_frame_aspect_N.png`
+and gives every frame its shorter window and taller text box; then rebuild the client assets. Check
+each result by laying it over `frame_neutral.png` (the unstretched one) at 50%
 opacity: the window, banner and text box edges must line up. (Frost's first, white-birch version had
 no contrast; the prompt below is the dark pine one that worked.)
 

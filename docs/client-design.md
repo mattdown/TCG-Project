@@ -102,7 +102,11 @@ inspected. Every card on the field shows its full text.
   the oval window. The builder places every part in the frame art's own pixels
   (`ClientAssetBuilder.FrameBox`), so every class frame keeps the neutral frame's layout: they
   were made by editing it in Gemini (prompts in `Tools/card_art/class_frames.md`) on a green
-  screen, keyed by `Tools/cut_card_frames.py` from `ArtSource/ui/frame_<habitat>.jpeg`.
+  screen, keyed by `Tools/cut_card_frames.py` from `ArtSource/ui/frame_<habitat>.jpeg`. That
+  script then gives every frame, the neutral one too (from `ArtSource/ui/frame_neutral.png`), a
+  shorter art window and a taller text box (`Tools/stretch_card_frames.py`: the window's height
+  squashed by 160 px, the banner and tab moved up, the text box's plain middle stretched), so the
+  text has room without new art; the builder's placements are the stretched frame's.
 - **Card parts:** the attack badge, the defence shield and the job banner are cut from the
   green-screen sheet `ArtSource/ui/card_parts_sheet.jpg` by `Tools/cut_card_parts.py` into
   `Art/Sprites/card_attack.png`, `card_defence.png` and `card_job_banner.png`. The builder places

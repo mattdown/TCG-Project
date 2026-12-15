@@ -1,8 +1,10 @@
 """Key the class card frames off their green screens (ArtSource/ui/frame_<habitat>.jpeg).
 
 Writes transparent PNGs to Assets/Art/Sprites/card_frame_<aspect id>.png (card_frame_aspect_1.png
-for Ember, …), the size of the neutral frame (card_frame_action.png), since the client places the
-cost, name and text in that frame's pixels. The frames come from the prompts in
+for Ember, …), the size of the neutral frame (ArtSource/ui/frame_neutral.png), since the client
+places the cost, name and text in that frame's pixels. Every frame, the neutral one too
+(card_frame_action.png), is then given a shorter art window and a taller text box by
+stretch_card_frames.py, so running this again starts from the sources and never stretches twice. The frames come from the prompts in
 Tools/card_art/class_frames.md. Run from TCGClient/:
 
     uv run --no-project --with pillow --with numpy --with scipy python Tools/cut_card_frames.py
@@ -17,11 +19,12 @@ from PIL import Image
 from scipy import ndimage
 
 from cut_card_parts import bleed, despill, key
+from stretch_card_frames import stretch
 
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / "ArtSource" / "ui"
 OUT = ROOT / "Assets" / "Art" / "Sprites"
-NEUTRAL = OUT / "card_frame_action.png"
+NEUTRAL = SOURCE / "frame_neutral.png"  # the woodland frame, before stretching
 
 HABITATS = {  # docs/theme.md
     "aspect_1": "ember",
@@ -57,10 +60,13 @@ def cut(path: Path, size: tuple[int, int]) -> Image.Image:
 
 
 def main():
-    size = Image.open(NEUTRAL).size
+    neutral = Image.open(NEUTRAL)
+    size = neutral.size
+    stretch(neutral).save(OUT / "card_frame_action.png")
+    print(f"card_frame_action.png  (neutral)  {size[0]}x{size[1]}")
     for aspect, habitat in HABITATS.items():
         source = next(SOURCE.glob(f"frame_{habitat}.*"))
-        frame = cut(source, size)
+        frame = stretch(cut(source, size))
         frame.save(OUT / f"card_frame_{aspect}.png")
         print(f"card_frame_{aspect}.png  ({habitat})  {frame.width}x{frame.height}")
 
