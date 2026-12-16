@@ -16,6 +16,13 @@ stat points. Fair means every card is as good a pick as any other, so the averag
 zero. The check that this means something: for vanilla units, the stats at which a card of each
 cost is worth the average card should come out near the generator's rule, 2 × cost + 1, without
 the model being told it.
+
+With `curve=True` a deck also gets a value for its mana curve (card_value.CurveNet), added to its
+cards' sum: one or two dear finishers can win while many lose, which no sum of card values can
+say (results.md, 2026-12-14). A card's price then includes what its cost does to a deck's curve:
+the curve term's change when a card of that cost replaces an average card, averaged over the
+decks in the games it learned from (`marginal`). `values` is that priced value; `card_values` the
+card's own.
 """
 import math
 import random
@@ -32,31 +39,67 @@ from src.cards.costing import price_group
 from src.cards.schema import Card, CardSet, load_card_set
 from src.deck_search.matchup_data import MatchupData
 from src.graph.abilities import card_ability_graph
-from src.model.card_value import CardValueNet, card_batch
+from src.model.card_value import CURVE_BINS, CardValueNet, CurveNet, card_batch, deck_curve
 from src.paths import ROOT
 
 
 class CostModel:
     """The network, with helpers to value cards."""
 
-    def __init__(self, net: CardValueNet | None = None):
+    def __init__(self, net: CardValueNet | None = None, curve: CurveNet | bool | None = None):
         self.net = net or CardValueNet()
+        self.curve = CurveNet() if curve is True else (curve or None)
+        self.marginal = np.zeros(CURVE_BINS, dtype=np.float32)  # what a card of each cost adds to a deck's curve
 
-    def values(self, cards: list[Card], graphs=None) -> np.ndarray:
+    def parameters(self):
+        return [*self.net.parameters(), *(self.curve.parameters() if self.curve else [])]
+
+    def card_values(self, cards: list[Card], graphs=None) -> np.ndarray:
         self.net.eval()
         with torch.no_grad():
             return self.net(card_batch(cards, graphs)).numpy()
 
+    def values(self, cards: list[Card], graphs=None) -> np.ndarray:
+        """Each card's value with what its cost adds to a deck's curve: what pricing reads."""
+        v = self.card_values(cards, graphs)
+        return v + self.marginal[np.clip([c.cost for c in cards], 0, CURVE_BINS - 1)] if self.curve else v
+
+    def curve_values(self, curves: torch.Tensor) -> torch.Tensor:
+        if self.curve is None:
+            return torch.zeros(curves.shape[:-1])
+        self.curve.eval()
+        with torch.no_grad():
+            return self.curve(curves)
+
+    def set_marginal(self, data: list["Games"]):
+        """The curve term's change when one card of each cost replaces an average card, averaged
+        over every deck in `data` (as often as it played)."""
+        if self.curve is None:
+            return
+        ref = torch.cat([g.curve.reshape(-1, CURVE_BINS) for g in data if g.curve is not None])
+        if not len(ref):
+            return
+        base = self.curve_values(ref)
+        swaps = ref[:, None, :] * (1 - 1 / 30) + torch.eye(CURVE_BINS)[None] / 30  # [decks, cost, bins]
+        self.marginal = (self.curve_values(swaps) - base[:, None]).mean(0).numpy()
+
     def save(self, path: Path, extra: dict | None = None):
         path.parent.mkdir(parents=True, exist_ok=True)
-        torch.save({"hparams": self.net.hparams, "state": self.net.state_dict(), **(extra or {})}, path)
+        curve = {"curve_hparams": self.curve.hparams, "curve_state": self.curve.state_dict(),
+                 "marginal": self.marginal.tolist()} if self.curve else {}
+        torch.save({"hparams": self.net.hparams, "state": self.net.state_dict(), **curve, **(extra or {})}, path)
 
     @classmethod
     def load(cls, path: Path) -> "CostModel":
         saved = torch.load(path, weights_only=False)
         net = CardValueNet(**saved["hparams"])
         net.load_state_dict(saved["state"])
-        return cls(net)
+        model = cls(net)
+        if "curve_state" in saved:
+            model.curve = CurveNet(**saved["curve_hparams"])
+            model.curve.load_state_dict(saved["curve_state"])
+            model.marginal = np.array(saved["marginal"], dtype=np.float32)
+        return model
 
 
 @dataclass
@@ -69,13 +112,15 @@ class Games:
     coef: torch.Tensor  # [pairs, K] copies in A − copies in B (0 for padding)
     win: torch.Tensor  # [pairs] A's win rate
     games: torch.Tensor  # [pairs]
+    curve: torch.Tensor | None = None  # [pairs, 2, CURVE_BINS] deck A's and B's mana curves
 
     def __len__(self):
         return len(self.win)
 
     def subset(self, rows) -> "Games":
         rows = torch.as_tensor(rows, dtype=torch.long)
-        return Games(self.name, self.cards, self.idx[rows], self.coef[rows], self.win[rows], self.games[rows])
+        return Games(self.name, self.cards, self.idx[rows], self.coef[rows], self.win[rows], self.games[rows],
+                     None if self.curve is None else self.curve[rows])
 
 
 def games_of(data: MatchupData, name: str = "", card_set: CardSet | None = None) -> Games:
@@ -91,19 +136,26 @@ def games_of(data: MatchupData, name: str = "", card_set: CardSet | None = None)
     for r, row in enumerate(rows):
         if row:
             idx[r, :len(row)], coef[r, :len(row)] = zip(*row)
+    cost = {c.id: c.cost for c in card_set.cards}
+    curves = np.stack([deck_curve([cost[i] for i in d]) for d in data.decks])
+    pair_curves = np.stack([curves[[a, b]] for a, b, _ in data.pairs]) if data.pairs else np.zeros((0, 2, CURVE_BINS))
     return Games(name or Path(data.cards).stem, list(card_set.cards), torch.from_numpy(idx), torch.from_numpy(coef),
                  torch.tensor([w for _, _, w in data.pairs], dtype=torch.float32),
-                 torch.full((len(rows),), float(data.games)))
+                 torch.full((len(rows),), float(data.games)), torch.from_numpy(pair_curves.astype(np.float32)))
 
 
-def logits(values: torch.Tensor, g: Games) -> torch.Tensor:
-    return (g.coef * values[g.idx]).sum(-1)
+def logits(values: torch.Tensor, g: Games, curve_values: torch.Tensor | None = None) -> torch.Tensor:
+    """A's logit of beating B: its cards' values less B's, plus (with `curve_values`, [pairs, 2])
+    its curve's value less B's."""
+    out = (g.coef * values[g.idx]).sum(-1)
+    return out if curve_values is None else out + curve_values[:, 0] - curve_values[:, 1]
 
 
 def metrics(model: CostModel, g: Games) -> dict:
     """As the deck surrogate's (surrogate.pair_metrics): Brier score, always-50%, the noise floor
     and the share of the room between them the model closes."""
-    p = torch.sigmoid(logits(torch.from_numpy(model.values(g.cards)), g)).numpy()
+    curve = model.curve_values(g.curve) if model.curve is not None and g.curve is not None else None
+    p = torch.sigmoid(logits(torch.from_numpy(model.card_values(g.cards)), g, curve)).numpy()
     w, n = g.win.numpy(), g.games.numpy()
     brier, constant = float(np.mean((p - w) ** 2)), float(np.mean((0.5 - w) ** 2))
     floor = float(np.mean(w * (1 - w) / np.maximum(n - 1, 1)))
@@ -136,13 +188,15 @@ def train(model: CostModel, data: list[Games], cfg: TrainConfig = TrainConfig(),
     torch.manual_seed(cfg.seed)
     parts = [split(g, cfg.val_share, cfg.seed) for g in data]
     batches = {id(g.cards): card_batch(g.cards) for g in data}
-    net = model.net
-    opt = torch.optim.AdamW(net.parameters(), lr=cfg.lr, weight_decay=cfg.weight_decay)
+    net, curve_net = model.net, model.curve
+    opt = torch.optim.AdamW(model.parameters(), lr=cfg.lr, weight_decay=cfg.weight_decay)
     rng = random.Random(cfg.seed)
     best, best_state, stale, history = math.inf, None, 0, []
     for epoch in range(1, cfg.epochs + 1):
         start = time.time()
         net.train()
+        if curve_net is not None:
+            curve_net.train()
         steps = [(t, rows) for t, (tr, _) in enumerate(parts)
                  for rows in torch.randperm(len(tr)).split(cfg.batch)]
         rng.shuffle(steps)
@@ -150,10 +204,11 @@ def train(model: CostModel, data: list[Games], cfg: TrainConfig = TrainConfig(),
         for t, rows in steps:
             g = parts[t][0].subset(rows)
             values = net(batches[id(g.cards)])
-            loss = (F.binary_cross_entropy_with_logits(logits(values, g), g.win, reduction="none") * g.games).sum() / g.games.sum()
+            curve = curve_net(g.curve) if curve_net is not None and g.curve is not None else None
+            loss = (F.binary_cross_entropy_with_logits(logits(values, g, curve), g.win, reduction="none") * g.games).sum() / g.games.sum()
             opt.zero_grad()
             loss.backward()
-            torch.nn.utils.clip_grad_norm_(net.parameters(), 1.0)
+            torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
             opt.step()
             total += loss.item()
         val = {tr.name: metrics(model, va) for tr, va in parts if len(va)}
@@ -167,12 +222,16 @@ def train(model: CostModel, data: list[Games], cfg: TrainConfig = TrainConfig(),
         if brier < best:
             best, stale = brier, 0
             best_state = {k: v.clone() for k, v in net.state_dict().items()}
+            best_curve = {k: v.clone() for k, v in curve_net.state_dict().items()} if curve_net is not None else None
         else:
             stale += 1
             if stale >= cfg.patience:
                 break
     if best_state is not None:
         net.load_state_dict(best_state)
+        if curve_net is not None:
+            curve_net.load_state_dict(best_curve)
+    model.set_marginal(data)
     return {"history": history, "best_val_brier": best}
 
 
@@ -295,8 +354,6 @@ def price_set(model: CostModel, card_set: CardSet, passes: int = 3, max_points: 
     `max_mana`, so one odd reading can't throw a card far. With `only`, just those card ids move (new
     cards in a priced set). Returns the set and every changed card."""
     from src.cards.classes import NEUTRAL_TAX
-    from src.cards.reprice import MAX_COST, MIN_ACTION_COST, Change, fit
-    from src.cards.vanilla import MAX_STATS, MIN_STATS_VALUE
 
     tax = NEUTRAL_TAX if tax is None else tax
     start = {c.id: c for c in card_set.cards}
@@ -308,31 +365,42 @@ def price_set(model: CostModel, card_set: CardSet, passes: int = 3, max_points: 
         mana = max(0.5, -stats["cost"] / point)  # stat points a mana is worth
         v = model.values(cards)
         surplus = (v - v.mean()) / point + np.array([tax if not c.aspects else 0 for c in cards])
-        moved = []
-        for c, s in zip(cards, surplus):
-            if only is not None and c.id not in only:
-                moved.append(c)
-                continue
-            if c.type == "action":
-                step = max(-max_mana, min(max_mana, round(s / mana)))
-                moved.append(replace(c, cost=min(max(c.cost + step, MIN_ACTION_COST), MAX_COST)) if step else c)
-                continue
-            step = max(-max_points, min(max_points, round(s)))
-            if not step:
-                moved.append(c)
-                continue
-            cost, total = c.cost, c.power + c.health - step
-            while total < MIN_STATS_VALUE and cost < MAX_COST:
-                cost, total = cost + 1, total + round(mana)
-            while total > sum(MAX_STATS.values()) and cost > 1:
-                cost, total = cost - 1, total - round(mana)
-            cost, power, health = fit(c, cost, min(max(total, MIN_STATS_VALUE), sum(MAX_STATS.values())))
-            moved.append(replace(c, cost=cost, power=power, health=health))
+        moved = [c if only is not None and c.id not in only else
+                 move_card(c, s / mana if c.type == "action" else s, mana, max_points, max_mana)
+                 for c, s in zip(cards, surplus)]
         if moved == cards:
             break
         cards = moved
-    changes = [Change(c.id, price_group(c.abilities[0], c.type) if c.abilities else f"{c.type}, plain",
-                      (start[c.id].cost, start[c.id].power, start[c.id].health), (c.cost, c.power, c.health))
-               for c in cards if (c.cost, c.power, c.health) != (start[c.id].cost, start[c.id].power, start[c.id].health)]
+    changes = changes_between(start, cards)
     notes = card_set.notes | {"priced_by": "cost model", "priced_from": card_set.name}
     return CardSet(name or card_set.name, cards, notes), changes
+
+
+def move_card(card: Card, surplus: float, mana: float, max_points: int, max_mana: int) -> Card:
+    """The card moved towards zero surplus: an action's cost by `surplus` (in mana here), a unit's
+    stats by `surplus` stat points, keeping its shape, a mana more or less when the stats would leave
+    their range (`mana`: stat points a mana is worth). Each move is rounded and capped."""
+    from src.cards.reprice import MAX_COST, MIN_ACTION_COST, fit
+    from src.cards.vanilla import MAX_STATS, MIN_STATS_VALUE
+
+    if card.type == "action":
+        step = max(-max_mana, min(max_mana, round(surplus)))
+        return replace(card, cost=min(max(card.cost + step, MIN_ACTION_COST), MAX_COST)) if step else card
+    step = max(-max_points, min(max_points, round(surplus)))
+    if not step:
+        return card
+    cost, total = card.cost, card.power + card.health - step
+    while total < MIN_STATS_VALUE and cost < MAX_COST:
+        cost, total = cost + 1, total + round(mana)
+    while total > sum(MAX_STATS.values()) and cost > 1:
+        cost, total = cost - 1, total - round(mana)
+    cost, power, health = fit(card, cost, min(max(total, MIN_STATS_VALUE), sum(MAX_STATS.values())))
+    return replace(card, cost=cost, power=power, health=health)
+
+
+def changes_between(start: dict[str, Card], cards: list[Card]) -> list:
+    """A reprice.Change for every card whose cost or stats differ from `start`'s."""
+    from src.cards.reprice import Change
+    key = lambda c: (c.cost, c.power, c.health)
+    return [Change(c.id, price_group(c.abilities[0], c.type) if c.abilities else f"{c.type}, plain",
+                   key(start[c.id]), key(c)) for c in cards if key(c) != key(start[c.id])]

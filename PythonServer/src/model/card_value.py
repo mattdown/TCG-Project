@@ -4,6 +4,10 @@ A card node (its static features, as the gameplay GNN's) and its ability nodes (
 in play, src/graph/abilities.py), joined only by the card's own edges (part_of, next, uses), so a
 card's value can't depend on the deck around it: deck context is the price loop's job. GATv2 message
 passing per edge type with residuals and layer norm, as the deck surrogate's GNN; then a scalar.
+
+CurveNet is the one deck-level term beside it: a value for a deck's mana curve (the share of its
+cards at each cost), so the model can learn what no sum of card values can, such as one or two
+dear finishers helping a deck and many hurting it.
 """
 import numpy as np
 import torch
@@ -81,3 +85,25 @@ class CardValueNet(nn.Module):
             out = conv(x, edges) if edges else {}
             x = {nt: norms[nt](h + F.relu(out[nt])) if nt in out else norms[nt](h) for nt, h in x.items()}
         return self.value_head(x["card"]).squeeze(-1)
+
+
+CURVE_BINS = 11  # costs 0 to 10
+
+
+def deck_curve(costs: list[int]) -> np.ndarray:
+    """The share of a deck's cards at each cost."""
+    out = np.zeros(CURVE_BINS, dtype=np.float32)
+    for c in costs:
+        out[min(max(c, 0), CURVE_BINS - 1)] += 1
+    return out / max(1, len(costs))
+
+
+class CurveNet(nn.Module):
+    def __init__(self, hidden: int = 32):
+        super().__init__()
+        self.hparams = {"hidden": hidden}
+        self.body = mlp(CURVE_BINS, hidden, 1)
+
+    def forward(self, curves: torch.Tensor) -> torch.Tensor:
+        """One value per curve: [..., CURVE_BINS] → [...]."""
+        return self.body(curves).squeeze(-1)

@@ -49,7 +49,7 @@ def load_games(paths: list[Path]) -> list[Games]:
         pad = lambda t: torch.nn.functional.pad(t, (0, k - t.size(1)))
         out.append(Games(Path(cards).stem, parts[0].cards, torch.cat([pad(g.idx) for g in parts]),
                          torch.cat([pad(g.coef) for g in parts]), torch.cat([g.win for g in parts]),
-                         torch.cat([g.games for g in parts])))
+                         torch.cat([g.games for g in parts]), torch.cat([g.curve for g in parts])))
     return out
 
 
@@ -80,6 +80,9 @@ def report(model: CostModel, args):
     print("  by cost (points): " + ", ".join(
         f"{c}: P {s['power'] / point:.2f} H {s['health'] / point:.2f} cost {s['cost'] / point:+.2f}"
         for c, s in stats["by_cost"].items()))
+    if model.curve is not None:
+        print("What a card's cost adds to a deck's curve (stat points, against an average card): " + ", ".join(
+            f"{c}: {m / point:+.2f}" for c, m in enumerate(model.marginal)))
     line = fair_line(model, card_set)
     print(f"Vanilla fair line: stats ≈ {line['slope']:.2f} × cost + {line['intercept']:.2f} (the generator's rule: 2 × cost + 1)")
     print("  " + ", ".join(f"{c}: {s:.1f}" for c, s in line["fair_stats"].items()))
@@ -118,6 +121,7 @@ def main():
     parser.add_argument("--epochs", type=int, default=TrainConfig.epochs)
     parser.add_argument("--lr", type=float, default=TrainConfig.lr)
     parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--curve", action="store_true", help="a new model also values each deck's mana curve")
     parser.add_argument("--report", type=Path, help="a card set to report on")
     parser.add_argument("--top", type=int, default=15)
     parser.add_argument("--scales-before", type=Path)
@@ -134,7 +138,7 @@ def main():
     torch.set_num_threads(8)
     if args.jitter:
         return make_jittered(args)
-    model = CostModel.load(args.load) if args.load else CostModel()
+    model = CostModel.load(args.load) if args.load else CostModel(curve=args.curve)
     if args.data:
         result = train(model, load_games(args.data), TrainConfig(epochs=args.epochs, lr=args.lr, seed=args.seed))
         for g in load_games(args.eval):

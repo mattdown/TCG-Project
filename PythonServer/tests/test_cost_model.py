@@ -6,8 +6,8 @@ import numpy as np
 import pytest
 import torch
 
-from src.cards.cost_model import (CostModel, TrainConfig, games_of, jitter, logits, price_set, stat_values, surpluses,
-                                  train)
+from src.cards.cost_model import (CostModel, TrainConfig, games_of, jitter, logits, metrics, price_set, stat_values,
+                                  surpluses, train)
 from src.cards.generate import generate_card_set
 from src.cards.vanilla import generate_vanilla_set
 from src.deck_search.map_elites import deck_of
@@ -63,6 +63,33 @@ def test_it_learns_that_stats_win_when_they_do():
     rows = {r["id"]: r["surplus"] for r in surpluses(model, card_set, s)}
     ids = list(rows)
     assert np.corrcoef([rows[i] for i in ids], [stats[i] for i in ids])[0, 1] > 0.8
+
+
+def test_the_curve_term_learns_what_no_sum_of_cards_can(tmp_path):
+    """Matchups decided by how many dear cards a deck has, best at two: one more helps a deck with
+    none and hurts one with four, so only the curve term can fit it; its marginal is read off the
+    decks the games came from, and saving keeps it."""
+    card_set = generate_vanilla_set(80, seed=4)
+    rng = random.Random(2)
+    decks = [deck_of(random_deck(card_set, rng)) for _ in range(400)]
+    cost = {c.id: c.cost for c in card_set.cards}
+    score = lambda d: -1.0 * (sum(cost[i] >= 7 for i in d) - 2) ** 2
+    pairs = []
+    for _ in range(4000):
+        a, b = rng.sample(range(len(decks)), 2)
+        pairs.append((a, b, float(1 / (1 + np.exp(score(decks[b]) - score(decks[a]))))))
+    g = games_of(MatchupData("unused", "synthetic", 8, decks, pairs), card_set=card_set)
+    assert g.curve.shape == (len(pairs), 2, 11) and torch.allclose(g.curve.sum(-1), torch.ones(len(pairs), 2))
+    cfg = TrainConfig(epochs=30, batch=512, lr=3e-3)
+    torch.manual_seed(0)
+    flat, curved = CostModel(CardValueNet(hidden=16, num_layers=1)), CostModel(CardValueNet(hidden=16, num_layers=1), curve=True)
+    train(flat, [g], cfg, log=None)
+    train(curved, [g], cfg, log=None)
+    assert metrics(curved, g)["explained"] > metrics(flat, g)["explained"] + 0.04
+    assert curved.marginal.any()
+    curved.save(tmp_path / "m.pt")
+    loaded = CostModel.load(tmp_path / "m.pt")
+    assert np.allclose(loaded.values(card_set.cards), curved.values(card_set.cards), atol=1e-5)
 
 
 def test_jittered_sets_nudge_cards_within_their_rules_and_record_it(cards):

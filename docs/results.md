@@ -2481,3 +2481,165 @@ Its top 10 elites per class then played the final table's decks (20 games a pair
 - Archive `data/elites/set_2000_p3c_vs_final.json` (+ `.history.json`); table
   `data/metagame/set_2000_p3c_vs_final.vs_final.tcgnet_v11.json`; logs
   `PythonServer/data/map_elites_p3c_vs_final.log`, `metagame_p3c_vs_final.log`.
+
+### The cost model retrained on `set_2000_p3c`'s own games (2026-12-14)
+
+Playing p3c, Murk Whim ("deal 2 to a chosen enemy unit; if it's defeated, draw 2") felt far too
+dear at 8 mana. The set's cost model (`cost_p3_v10_j`) had moved it from its hand price, 1, to 7 (the
+most six passes allow), and the loop's damage and draw groups took it to 8; its two copies in other
+classes went the same way. Was that the model or its data? The old model learned from games on the
+hand-priced set, where nearly every action cost 1 to 3, so it had no evidence about these cards at
+7 or 8. The same recipe on p3c after the loop: 60,000 pairs from the fresh search's archive played
+by the heuristic, three jittered copies at 20,000 pairs each (`models/cost_p3c_h_j.pt`, 86–91%
+explained), then a fine-tune on 8,000 pairs and one jittered copy at 4,000 played by v11
+(`models/cost_p3c_v11_j.pt`, 93–95% on the set, 86–88% on the copy). About 50 minutes in all;
+log `PythonServer/data/cost_retrain_p3c.log`.
+
+| Card (cost now) | Old model's fair cost | Retrained, heuristic | Retrained, v11 |
+|---|---|---|---|
+| Murk Whim, Charcoal Barrage, Frost Barrage (8) | 7 | 2 | 3 |
+| Hoarfrost Pummel, Cinder Pelting, Mire Ambush (8) | 7–8 | 2 | 3 |
+| Peat Ritual, Kindling Thump (8) | 7 | 3 | 3 |
+| Ash Barrage, random target (6) | 7 | 3 | 3 |
+| Ash Pummel: deal 2, draw 1 a card in hand (3) | 4 | 2 | 3 |
+| Fen Pummel: deal up to 4, draw 2 (2) | 2 | 2 | 3 |
+
+| Actions at | 1–3 mana | 4–6 | 7–10 | Mean \|surplus\| | Over +1 / under −1 |
+|---|---|---|---|---|---|
+| Old model, mean surplus | +0.18 | +0.23 | +0.23 | 0.61 mana | 76 / 26 |
+| Retrained on v11's games | +0.44 | −0.85 | −1.77 | 1.13 mana | 124 / 206 |
+
+- **The data was the problem, not the model's design:** on games where these cards cost 8, the
+  model puts them at 3, as play suggested, and its prices are consistent again (Fen Pummel, the
+  stronger card, no longer costs a third of Murk Whim).
+- **Dear actions are overpriced across the set:** −1.8 mana on average at 7–10 and −0.9 at 4–6,
+  while cheap ones are slightly underpriced. The old model's prices looked fair only by its own
+  reading of the hand-priced games.
+- The lesson is the one PPO's design encodes: a model trained on one set of prices can't be trusted
+  far from them. The new model's "fair at 3" is itself a reading from games at 8, so prices should
+  move a bounded step per round of fresh games, with the model retrained between steps.
+
+### Pricing `set_2000_p3c` in steps with fresh games between them (2026-12-14, v11)
+
+The cost model in a trust region (`src/cards/price_steps.py`, `scripts.price_steps`): four members,
+each trained from scratch on its own bootstrap copy of p3c's heuristic games and jittered copies,
+then fine-tuned on v11's (members started from one trained model barely disagreed: spread 0.10
+mana on actions, against 0.27 from scratch). Each step a card moves by the members' mean surplus
+less their spread, at most 1 mana or 2 stat points; then 4,000 fresh pairs (archive history plus
+2,000 random decks) are played by v11 at the new prices, the members predict them, then fine-tune
+on them. Four steps, 50 minutes; out `data/price_steps/set_2000_p3c/`, log
+`PythonServer/data/price_steps_p3c.log`.
+
+| Step | Cards moved | Actions' mean \|surplus\| (spread) | Units' (spread) | Fresh games explained, before / after training | Spread of pair results (Brier at 50%) |
+|---|---|---|---|---|---|
+| Start | | | | | 0.058 |
+| 1 | 1,116 | 1.06 mana (0.27) | 1.56 points (0.56) | 55% / 68% | 0.052 |
+| 2 | 618 | 0.63 (0.28) | 0.89 (0.53) | 33% / 52% | 0.049 |
+| 3 | 473 | 0.49 (0.29) | 0.72 (0.48) | 26% / 44% | 0.046 |
+| 4 | 479 | 0.41 (0.29) | 0.73 (0.46) | 25% / 41% | 0.044 |
+
+| In each step's games | Start | 1 | 2 | 3 | 4 |
+|---|---|---|---|---|---|
+| Win rate per extra unit (for an action) | +1.05 | +0.87 | +0.92 | +0.75 | +0.41 |
+| Win rate per extra 7+ mana card | −1.79 | −0.55 | +0.25 | +0.88 | +1.32 |
+| Actions at 7–10 mana | 86 | 62 | 46 | 38 | 21 |
+
+- **Murk Whim** (and its two copies) goes 8 → 7 → 6 → 5 → 5 and stops: −2.5 ± 0.25 mana at step 1,
+  −0.6 ± 0.08 at step 4. The retrained model's one-shot reading (fair at 3) overshot, as expected
+  from a reading made at 8. Fen Pummel goes 2 → 3.
+- **Actions settle:** the mean surplus falls from 1.06 to 0.41 mana, and moves fall from 352 to 56.
+- **The set gets more balanced by the games themselves,** not just by the model: pair results sit
+  closer to 50% every step (0.058 → 0.044). "Explained before training" falls for the same reason:
+  less spread to explain, while the Brier score stays about 0.040.
+- **Units are drained, with the games' backing:** units lose 1.2 stat points on average (class
+  and neutral alike), and the advantage of a unit over an action falls from +1.05 to +0.41.
+- **The dear end overshoots:** dear cards go from too weak (−1.8 points each) to too strong (+1.3),
+  as 7+ mana actions fall from 86 to 21 cards; step 4 turns to nerfing dear units (126 of its 404).
+  The data lags the prices by one step, so a bounded step still overshoots where many cards move the
+  same way at once.
+
+**Three damped steps on from step 4** (`--resume --damping 0.5 --max-points 1`: a card moves only
+when the members agree on a full mana or stat point, a unit at most one point a step; 37 minutes,
+log `PythonServer/data/price_steps_p3c_resume.log`):
+
+| Step | Cards moved | Actions' mean \|surplus\| | Units' | Fresh games explained, before / after | Win rate per extra unit | Per extra 7+ mana card | Spread of pair results |
+|---|---|---|---|---|---|---|---|
+| 5 | 83 (77 units nerfed) | 0.41 mana | 0.63 points | 29% / 41% | +0.30 | +1.35 | 0.046 |
+| 6 | 74 (71) | 0.40 | 0.67 | 32% / 43% | +0.42 | +0.96 | 0.043 |
+| 7 | 75 (70) | 0.43 | 0.65 | 34% / 40% | +0.25 | +1.22 | 0.044 |
+
+- **Actions have settled:** 2 to 5 move a step; Murk Whim stays at 5, Fen Pummel at 3.
+- **Units are still nerfed about 70 a step, one way,** and the games still back it, weakly: a unit
+  over an action is worth +0.25 to +0.4 points of win rate (+1.05 at the start).
+- **The dear-card edge is real but not per card:** among searched decks only, each 7+ mana card
+  is worth +1.2 to +1.8 points at steps 4–7, while a higher mean cost loses (−0.6 to −2.2 points
+  a mana). One or two finishers win and many lose: a deck-level curve effect, which a model that
+  sums per-card values can't price, so the members don't move dear cards back up.
+- Pair results stop getting closer to 50% after step 4 (0.044 to 0.046): this is about as far as
+  per-card pricing goes on this set.
+
+**Four price-loop rounds on step 7** (`set_2000_p3s`: step 7 renamed; from the p3c loop's final
+decks and mix, the same settings as the p3c loop: v11, 20 games a pair, population 36, 1,500
+evaluations a best response; about 2 hours, log `PythonServer/data/price_loop_p3s_v11_loop.log`,
+out `data/price_loop/set_2000_p3s_v11_loop/`):
+
+| Round | Effective decks | Effective classes | Top class | Best deck vs the field | p3c loop's best deck |
+|---|---|---|---|---|---|
+| 1 | 4.5 | 3.9 | 46% | 71.1% | 63.6% |
+| 2 | 12.5 | 5.1 | 33% | 62.9% | 59.7% |
+| 3 | 3.9 | 2.6 | 51% | 77.8% | 58.0% |
+| 4 | 5.6 | 3.4 | 41% | 68.2% | 61.8% |
+| Final | 8.9 | 5.6 | 28% (Meadow) | 63.2% | 59.4% |
+
+| Final table | p3c loop | p3s loop |
+|---|---|---|
+| Effective decks | 17.4 | 8.9 |
+| Cards used | 14% | 11% |
+| 7+ mana cards in a deck (mix-weighted) | 2.1 | 5.3 |
+| Mean cost of a deck's cards | 3.35 | 4.12 |
+| Murk Whim | 8 mana | 5 |
+
+- **Stepwise pricing made the metagame worse, not better:** the rounds swing further (one class
+  takes half the mix in round 3, with a 77.8% deck) and the final table is narrower, with the best
+  deck further from 50%. Classes end about as even (5.6 effective; Frost and Ember weakest at 10%).
+- **The decks went dear:** the final mix plays 5.3 cards of 7+ mana a deck, against 2.1 on p3c,
+  mostly big units the steps had already nerfed (Fly-agaric Beekeeper 10/9 → 8/7 at 7 mana is in
+  over half the mix). Nerfing units across the board about 70 a step made cheap units worse
+  against dear ones, and the deck-level edge of dear cards, which the cost model can't see,
+  decided the metagame.
+- So per-card steps fixed the single cards the model was sure of (Murk Whim, overpriced actions)
+  but shouldn't run on unchecked: three or four steps, then the loop, or a cost model that sees
+  the deck's curve.
+
+## A curve term in the cost model (2026-12-14)
+
+`--curve` (`cost_model.CostModel(curve=True)`, `card_value.CurveNet`) adds a value for each deck's
+mana curve (its share of cards at each cost, 11 bins, a 32-unit MLP) to the sum of its cards' values.
+A card's price then includes its cost's marginal on the curve: the change when one card of that cost
+replaces an average card, averaged over the decks in the games. Trained as the flat model (heuristic
+data and three jittered copies from scratch, then v11's games on p3c, its jittered copy and steps
+1–6 at lr 3e-4), judged on step 7's 4,000 pairs, which neither saw (log
+`PythonServer/data/cost_curve_fit.log`; `models/cost_p3c_{h,v11}_{curve,flat}.pt`):
+
+| Held-out step 7 | Flat | Curve |
+|---|---|---|
+| Heuristic only: explained | −45% | −46% |
+| + v11's games: explained | 35% | 40% |
+| Brier (50%: 0.0441, floor 0.0294) | 0.0389 | 0.0382 |
+
+The curve it learned, on the p3c loop's final decks, swapping 3- and 4-drops for 8-drops (stat
+points for the whole deck, against the mix's own curves, 2.1 dear cards on average):
+
+| 7+ mana cards | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+|---|---|---|---|---|---|---|---|---|---|
+| Curve value | −0.07 | +0.01 | +0.01 | −0.06 | −0.18 | −0.34 | −0.54 | −0.76 | −1.01 |
+
+- **The shape is the one the step results pointed to:** one or two finishers are best, more hurt,
+  and the loss grows with each one.
+- **But it's small:** eight dear cards cost the deck about one stat point in all (about 1% of win
+  rate), and the marginal a card's cost adds is within ±0.4 points at every cost.
+- **Dear cards are a little cheap card by card, under both models:** on step 7, cards of 7–10 mana
+  are +0.3 points above the average card (flat +0.29, curve +0.31), and those of 1–3 mana are about
+  even (−0.05 and −0.14). This fits the p3s loop's decks going dear, and spare mana late in a game
+  when played by hand. So the swing to dear decks is the cards being good, not a curve effect that
+  per-card pricing missed.

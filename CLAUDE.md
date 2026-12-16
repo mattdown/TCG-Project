@@ -81,7 +81,7 @@ PythonServer/   Python 3.12, managed with uv. Run everything from here.
   src/cards/    card schema (pure data), generators (vanilla, keywords, coverage), ability
                 sampler / validator / card text, quality tests, the card pipeline
                 (generate.py), derivation traces (trace.py), rough costing, repricing a set
-                in place (reprice.py), re-tagging a class set to its home jobs (retag.py), filling a set's cheap end of the curve (curve.py), classes (classes.py: the ring of play styles), the learned cost
+                in place (reprice.py), re-tagging a class set to its home jobs (retag.py), filling a set's cheap end of the curve (curve.py), pricing in small steps with fresh games between them (price_steps.py: an ensemble of cost models, a trust region), classes (classes.py: the ring of play styles), the learned cost
                 model (cost_model.py: card values from matchups, a Bradley–Terry model over a card GNN,
                 src/model/card_value.py)
   src/game/     rules engine, decks, terms.py (every player-facing name)
@@ -153,6 +153,10 @@ uv run python -m scripts.retag_jobs SET --traces TRACES --cost-model MODEL --out
                                             # each class's units on its two home jobs; repeats redrawn and priced
 uv run python -m scripts.fill_curve SET --traces TRACES --maps LOOP/round_0*.map.json --cost-model MODEL --out cardsets/NAME.json
                                             # least used dear cards redrawn as 1- and 2-mana cards (no --out: the plan)
+uv run python -m scripts.price_steps SET --pretrain HEURISTIC_DATA --data V11_DATA --archive ARCHIVE \
+    --agent models/tcgnet_v11.pt --steps 4 --out data/price_steps/NAME   # cost-model pricing in steps: each card
+                                            # moves at most a mana (2 stat points) by what an ensemble agrees on,
+                                            # then fresh games at the new prices and a fine-tune (~15 min a step)
 uv run python -m scripts.matchups data/elites/set_1000_cjp.json --pairs 40000   # deck pairs from a search's
                                             # history, 8 games each (~5 min; --agent MODEL is ~100x slower)
 uv run python -m scripts.surrogate --arch gnn --data data/matchups/set_1000_cjp.heuristic.json \
@@ -161,7 +165,8 @@ uv run python -m scripts.surrogate --arch gnn --data data/matchups/set_1000_cjp.
 uv run python -m scripts.cost_model --data data/matchups/set_1000_cjp.heuristic.json --out models/cost.pt \
     --report cardsets/set_1000_cjp.json     # the learned cost model: card values from matchup data
                                             # (~1 min); --jitter N plays the data's decks on nudged copies
-                                            # of its set, which pins down what stats and mana are worth
+                                            # of its set, which pins down what stats and mana are worth;
+                                            # --curve: a new model also values each deck's mana curve
 uv run python -m scripts.server            # tcp://*:5555 for the Unity client; the AI searches its turn (--no-search: raw policy);
                                             # --elites ARCHIVE offers each class's best deck (data/elites/set_1000_c_share.json,
                                             # or a price loop's final.json: the latest is cardsets/set_1000_ccl.json

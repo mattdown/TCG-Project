@@ -48,6 +48,18 @@ to build a complex game, so the set gets pinned down soon. Steps, in order:
   class. A fresh search against this mix found nothing above the table's best (59.0%, Moss), so the
   loop holds on p3c; Glow and Bog are the weak classes (best fresh decks 48.5%). Next: lift Glow and
   Bog, or call this set balanced for part 3.
+- [ ] **The cost model in the loop, with a trust region:** built (`scripts.price_steps`, 2026-12-14).
+  Seven steps on p3c (four full, three damped) settle actions (Murk Whim 8 → 5) and bring pair
+  results closer to 50% until step 4; after that units drift down about 70 a step and dear cards
+  keep a deck-level edge (one or two finishers win, many lose) that a sum of per-card values can't
+  price (results.md, 2026-12-14). Four loop rounds on step 7 (`set_2000_p3s`) came out worse
+  than on p3c (best deck 63.2% against 59.4%, 8.9 effective decks against 17.4): the decks went dear
+  (5.3 cards of 7+ mana against 2.1), A curve term in the cost model (`--curve`)
+  predicts held-out games a little better (40% explained against 35%) and finds the expected
+  shape (one or two finishers best), but the effect is small: about one stat point for eight
+  dear cards. Dear cards are about +0.3 points each, card by card, so the p3s loop's dear decks
+  come from the cards being good. Open: whether p3s (dearer decks, wider swings) or p3c is part
+  3's set, from play; with the curve model as the default for any later pricing.
 - [ ] **Draw to a curve at generation:** the next generated set should reject draws whose cost falls
   off a target curve (`curve.TARGET_CURVE`), after pricing, instead of filling the cheap end after
   the loop; and the cost model's pricing should be able to lower a unit's cost.
