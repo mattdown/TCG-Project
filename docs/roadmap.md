@@ -65,10 +65,14 @@ to build a complex game, so the set gets pinned down soon. Steps, in order:
   the loop; and the cost model's pricing should be able to lower a unit's cost.
 - [ ] **Card ablations, near the final set:** take a kind of card out and check whether play and
   deckbuilding still look the same. Cards that change nothing can go.
-- [ ] Nice to have, at the very end: remove abilities that add nothing after balancing and deck
-  formation (cards never played, or whose ability hardly ever fires or changes a result), instead
-  of a minimum value at generation (tried and dropped 2026-12-08: it cut plausible statics only
-  because of old hand scales).
+- [ ] **Remove abilities that add nothing** (measured 2026-12-16, results.md): on p3s, 97 unit
+  abilities are both worth under half a stat point to the cost model and fire under 25% of the
+  times they're played (73 of them 20+ words), plus 52 low-worth statics; the list is
+  `data/fire/set_2000_p3s.flags.json`. Stripped and repriced as `set_2000_p3t`; four loop rounds end with
+  the best table yet (20.8 effective decks, best deck 56.7%; Moss still low at 5%). Next: the 52
+  low-worth statics; at generation, count a rare trigger against the narrowing budget and add a word budget. (A minimum
+  value at generation was tried and dropped 2026-12-08: it cut plausible statics only because of
+  old hand scales.)
 - [ ] **One search, not two** (built 2026-12-02): round 0 of the price loop is the search against
   random decks. Left for the blog: a viability-map picture (each class's regions against its best,
   the ring as the projection).

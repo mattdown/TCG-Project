@@ -2643,3 +2643,69 @@ points for the whole deck, against the mix's own curves, 2.1 dear cards on avera
   even (−0.05 and −0.14). This fits the p3s loop's decks going dear, and spare mana late in a game
   when played by hand. So the swing to dear decks is the cards being good, not a curve effect that
   per-card pricing missed.
+
+## Abilities that add nothing: cost-model worth against firing (2026-12-16)
+
+Can the cost model find abilities that could go? Each unit ability's **worth** is the card's value
+less the same card without it, in stat points, by the four step-pricing members
+(`data/price_steps/set_2000_p3c/member_*.pt`, on `set_2000_p3s`, the p3s loop's final prices); the
+curve model agrees (correlation 0.89). **Firing** comes from `scripts.experiments fire --per-card`
+(new): 3,000 deck pairs of v11 self-play on random class decks (6,000 games, 126,024 ability plays,
+median 94 plays a card), and a card fired if any effect of it hit something at least once while it
+was in play (`data/fire/set_2000_p3s.tcgnet_v11.json`, log `PythonServer/data/fire_p3s.log`).
+
+| 1,083 units with an ability | Cards |
+|---|---|
+| Worth under 0.5 points with confidence (mean + spread), drawbacks (decay) left out | 227 |
+| Triggered, 10+ plays | 853 (median fire rate 34%) |
+| … low worth / the rest: median fire rate | 21% / 38% |
+| Low worth and firing under 25% | 97 (73 of 20+ words; 35 in the final table's decks) |
+| Statics with low worth (firing doesn't apply) | 52 of 214 |
+
+- **The two signals agree:** worth and fire rate correlate +0.51 over triggered abilities, so the
+  cost model's low readings are mostly abilities that rarely happen, not misreadings.
+- **The flagged 97 are mostly long, narrowed triggers:** "if you have 3 or more other Beekeeper
+  units", "if you've played 2 or more other cards this turn", "whenever another of your units gets a
+  lasting bonus" (that trigger fires 12% of the time, 5% narrowed). By effect they spread across
+  groups (modify_stat and grant_keyword 14 each, remove_damage and heal_hero 12).
+- **What it means for the generator:** the narrowing budget counts one condition, but a condition on
+  a rare trigger is still two narrowings in effect. A trigger's own rarity (measurable once, per
+  trigger, from these games) could count against the budget, and long texts could have a word budget.
+
+**Stripping the 97 (2026-12-16):** `set_2000_p3t` is the p3s loop's final set with those units'
+abilities removed (36 neutral; Moss 20, Meadow 13, Ember 11, Glow 7, Frost 5, Bog 5) and only those
+cards repriced, one trust-region pass of the members (`price_steps.step_prices`, at most 2 stat
+points): 56 moved, mostly 1–3 points weaker, since many of the abilities cost the card value. More
+passes see-sawed 23 cards by a point. The set has 401 plain units; 78 stat lines are shared (fine:
+two plain twins read better than an ability that does nothing). Two loop rounds from the p3s loop's
+final decks, same settings (log `PythonServer/data/price_loop_p3t_v11_loop.log`):
+
+| Final table | p3c loop (4 rounds) | p3s loop (4) | p3t loop (2) |
+|---|---|---|---|
+| Effective decks | 17.4 | 8.9 | 15.0 |
+| Effective classes | 5.5 | 5.6 | 4.2 |
+| Top class | 26% | 28% | 37% (Ember) |
+| Best deck vs the field | 59.4% | 63.2% | 59.6% |
+| 7+ mana cards a deck | 2.1 | 5.3 | 3.8 |
+
+Rounds: 6.0 effective decks and 70.0% in round 1, 11.5 and 62.4% in round 2. The final mix plays
+about 2 stripped cards a deck. Moss (2.7% of the mix, the class that lost most abilities) and Bog
+(0.7%, a class mean of 44.4%, the weakest in p3s too) have nearly dropped out: two rounds aren't
+enough to tell whether the loop brings them back.
+
+Two more rounds on p3t (from the loop's final, the same settings; log
+`PythonServer/data/price_loop_p3t_v11_loop2.log`, out `data/price_loop/set_2000_p3t_v11_loop2/`):
+
+| p3t round | Effective decks | Effective classes | Top class | Best deck vs the field |
+|---|---|---|---|---|
+| 3 | 14.7 | 4.7 | 41% | 62.1% |
+| 4 | 16.7 | 5.4 | 25% | 61.4% |
+| Final | **20.8** | 5.3 | 32% (Ember) | **56.7%** |
+
+- **The best final table of the three sets:** more effective decks than p3c (20.8 against 17.4) and
+  the best deck closest to 50% (56.7% against 59.4%), with classes about as even (5.3).
+- **Bog came back** (15% of the mix, a class mean of 50.9% in round 4); Moss is still low (5%).
+  Ember is the strongest class in every round (a class mean of 54%), so it leads the mix.
+- The final mix plays 3.5 cards of 7+ mana a deck (p3c 2.1, p3s 5.3) and 1.8 stripped cards; it
+  uses 14% of the set's cards. Only 2 nerfs in these rounds (Fly-agaric Tailor, Snowcap Tailor).
+

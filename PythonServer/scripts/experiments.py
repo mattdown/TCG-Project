@@ -16,6 +16,7 @@ effects: the scale test per group of cards with the same type and main effect ("
     ("action, random target" (split damage included), "unit, choose one"; FEATURES).
 fire: how often abilities do something. For every ability card played: did any of its
     effects hit a target (fired), and how many effects that hit did it resolve (uses)?
+    --per-card OUT also writes each card's plays and fires (JSON, by card id).
 first: mirror matches under different compensations for the second player, each deck pair
     played twice so both decks go first once.
 """
@@ -215,7 +216,10 @@ class RecordingGame(Game):
         super().__init__(*args, **kwargs)
 
     def _play(self, p: int, uid: int):
-        group = fire_group(self.card(uid).card)
+        card = self.card(uid).card
+        group = fire_group(card)
+        if card.abilities:
+            self.log["card_played"][card.id].add((id(self), uid))
         if group:
             self.log["played"][group].add((id(self), uid))
         super()._play(p, uid)
@@ -232,6 +236,7 @@ class RecordingGame(Game):
             if hit:
                 self.log["hits"][group] += 1
                 self.log["fired"][group].add((id(self), frame.source))
+                self.log["card_fired"][self.card(frame.source).card.id].add((id(self), frame.source))
         super()._effect(step, frame)
 
 
@@ -240,7 +245,8 @@ def fire_job(cards: Path, agent_spec: str, pairs: int, seed: int) -> dict:
     card_set = load_card_set(cards)
     agent = make_agent(agent_spec)
     rng = random.Random(seed)
-    log = {"played": defaultdict(set), "fired": defaultdict(set), "effects": Counter(), "hits": Counter()}
+    log = {"played": defaultdict(set), "fired": defaultdict(set), "effects": Counter(), "hits": Counter(),
+           "card_played": defaultdict(set), "card_fired": defaultdict(set)}
     games = []  # kept alive so id() stays unique
     for _ in range(pairs):
         decks = (random_deck(card_set, rng), random_deck(card_set, rng))
@@ -250,8 +256,11 @@ def fire_job(cards: Path, agent_spec: str, pairs: int, seed: int) -> dict:
             play_game((agent, agent), game)
             games.append(game)
     groups = set(log["played"]) | set(log["effects"])
-    return {g: {"played": len(log["played"][g]), "fired": len(log["fired"][g] & log["played"][g]),
-                "uses": len(log["fired"][g]), "effects": log["effects"][g], "hits": log["hits"][g]} for g in groups}
+    cards = {c: {"played": len(played), "fired": len(log["card_fired"][c] & played)}
+             for c, played in log["card_played"].items()}
+    return {"groups": {g: {"played": len(log["played"][g]), "fired": len(log["fired"][g] & log["played"][g]),
+                           "uses": len(log["fired"][g]), "effects": log["effects"][g], "hits": log["hits"][g]}
+                       for g in groups}, "cards": cards}
 
 
 def first_job(cards: Path, agent_spec: str, rules: str, pairs: int, seed: int) -> dict:
@@ -341,6 +350,7 @@ def main():
     parser.add_argument("--workers", type=int, default=8)
     parser.add_argument("--scales", type=float, nargs="+", default=[0.25, 0.5, 0.75, 1.0])
     parser.add_argument("--groups", nargs="+", default=None, help="effects: these groups only (see in_group)")
+    parser.add_argument("--per-card", type=Path, help="fire: write each card's plays and fires here (JSON)")
     args = parser.parse_args()
 
     if args.experiment == "abilities":
@@ -387,10 +397,18 @@ def main():
         jobs = [(args.cards, agent, n, 1000 * i) for agent in args.agents for i, n in enumerate(split(args.pairs, args.chunks))]
         results = run_parallel(fire_job, jobs, args.workers)
         for a, agent in enumerate(args.agents):
-            total = defaultdict(Counter)
+            total, cards = defaultdict(Counter), defaultdict(Counter)
             for r in results[a * args.chunks:(a + 1) * args.chunks]:
-                for group, counts in r.items():
+                for group, counts in r["groups"].items():
                     total[group].update(counts)
+                for card, counts in r["cards"].items():
+                    cards[card].update(counts)
+            if args.per_card:
+                out = args.per_card.with_suffix(f".{name(agent)}.json") if len(args.agents) > 1 else args.per_card
+                out.parent.mkdir(parents=True, exist_ok=True)
+                out.write_text(json.dumps({"cards": str(args.cards), "agent": agent, "pairs": args.pairs,
+                                           "per_card": {c: dict(n) for c, n in sorted(cards.items())}}, indent=0))
+                print(f"Wrote {out}")
             print(f"{name(agent)}: share of played ability cards whose ability hit something at least once;"
                   " effects that hit / effects resolved")
             print(f"{'':>34} {'played':>7} {'fired':>6} {'hit rate':>9} {'hits/play':>10}")
