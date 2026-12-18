@@ -67,12 +67,20 @@ to build a complex game, so the set gets pinned down soon. Steps, in order:
   deckbuilding still look the same. Cards that change nothing can go.
 - [ ] **Remove abilities that add nothing** (measured 2026-12-16, results.md): on p3s, 97 unit
   abilities are both worth under half a stat point to the cost model and fire under 25% of the
-  times they're played (73 of them 20+ words), plus 52 low-worth statics; the list is
-  `data/fire/set_2000_p3s.flags.json`. Stripped and repriced as `set_2000_p3t`; four loop rounds end with
-  the best table yet (20.8 effective decks, best deck 56.7%; Moss still low at 5%). Next: the 52
-  low-worth statics; at generation, count a rare trigger against the narrowing budget and add a word budget. (A minimum
-  value at generation was tried and dropped 2026-12-08: it cut plausible statics only because of
-  old hand scales.)
+  times they're played, and 25 job-count statics ("while you have 2 or more other [job] units")
+  matter in a fight in a median 12% of plays. `set_2000_p3t` strips the 97 (best table yet: 20.8
+  effective decks, best deck 56.7%); `set_2000_p3v` strips all 122, prices stripped cards as plain
+  units and floors cheap vanillas at the hand line (2/1s and 1/2s for 1): after six rounds 14.8
+  decks, 5.3 classes and 60.4%, calmer but behind p3t. `set_2000_p3w` floors vanillas at every cost
+  (each mana buys more stats): 18.5 decks and 57.6% after two rounds, but 4.1 classes (Glow 1%, Bog
+  4%); after four, 15.8 decks, 4.9 classes and 60.3%; after six, 18.6, 4.1 and 59.7% (Meadow 50%). The
+  table orbits rather than settles: the leading class rotates each pair of rounds. Open: p3t or p3w
+  for part 3, from play; which round's p3w prices to keep; or damp the loop's group steps so it can settle. Next at generation: count a rare trigger against the narrowing budget and add a
+  word budget. (A minimum value at generation was tried and dropped 2026-12-08: it cut plausible
+  statics only because of old hand scales.)
+- [ ] **Cheap plain bodies in the cost model:** the members have seen almost no vanilla 1- and
+  2-drops, so they rate a 1/1 for 1 above the line; `vanilla_floor` holds the hand line for now.
+  Retrain on games with p3v's cheap vanillas and see whether the floor still binds.
 - [ ] **One search, not two** (built 2026-12-02): round 0 of the price loop is the search against
   random decks. Left for the blog: a viability-map picture (each class's regions against its best,
   the ring as the projection).
@@ -196,6 +204,20 @@ Rule: general tests on the tree's shape, never rules about particular cards.
   3's tools and set.
 
 ## Research questions (later)
+
+- [ ] **How far from the true equilibrium?** The loop balances the decks the search finds: about
+  1,500 evaluations a class over 2,000 cards, and mutation rarely assembles a narrow combo whose
+  halves score badly alone (each round's decks use only 9–11% of the set). The test is a human: hand-build decks
+  around a few synergies and play them against the final mix (`--elites LOOP/final.json`); a deck
+  that clearly beats it (60%+) measures how exploitable the set still is. A talking point for the
+  blog, and a lead-in to the next item.
+- [ ] **Deliberate build-arounds (rarity).** The loop pushes every card to a fair price, so decks
+  converge on the whole pool. Real games price a few cards (legendaries, chase rares) a little
+  above the curve on purpose, so decks form around them and the metagame narrows to distinct
+  archetypes. Possible: a rarity per card with a power budget (e.g. a legendary worth +1 mana),
+  generated build-around cards that drive synergy, and a loop that balances the decks built around
+  them instead of flattening them, measured by a handful of distinct, even archetypes. A candidate
+  for part 4's twist.
 
 - [ ] **Missed lethal** (parked 2026-11-17: better decks in P3 may teach this anyway): v6b misses
   about 1 in 10 face lethals by trading instead of going face (results.md, tactical puzzles).

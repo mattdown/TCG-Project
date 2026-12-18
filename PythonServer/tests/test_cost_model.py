@@ -151,3 +151,18 @@ def test_the_generator_prices_a_set_with_a_cost_model_and_keeps_the_hand_prices(
         assert (old.id, old.abilities, old.keywords) == (new.id, new.abilities, new.keywords)
         assert moved.get(new.id, [new.cost, new.power, new.health]) == [old.cost, old.power, old.health]
     assert RuleModel().values(priced.cards).std() < RuleModel().values(hand.cards).std()
+
+
+def test_a_unit_whose_ability_can_only_help_is_never_valued_below_the_same_unit_without_it():
+    from src.cards.abilities import harmless
+    torch.manual_seed(0)
+    model = CostModel()
+    cards = [c for c in generate_card_set(300, seed=2, classes=True, prefix="F").cards
+             if c.type == "unit" and c.abilities]
+    bare = model.card_values([replace(c, abilities=()) for c in cards])
+    floored = model.values(cards)
+    raw = model.card_values(cards)
+    helps = np.array([harmless(c.abilities[0]) for c in cards])
+    assert (floored[helps] >= bare[helps] - 1e-6).all()
+    assert np.allclose(floored[~helps], raw[~helps])
+    assert (raw[helps] < bare[helps]).any()  # an untrained net reads some below: the floor did something

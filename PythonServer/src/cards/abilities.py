@@ -640,6 +640,59 @@ def _effects_in(steps: list):
             yield from _effects_in(branch)
 
 
+def _sides(target, owners: dict) -> set[str]:
+    """Whose cards or hero an effect can land on: "you", "opponent" or both. A unit the controller
+    picks from either side counts as theirs to aim, so it lands where they want."""
+    if target in ("this", "you"):
+        return {"you"}
+    if target == "opponent":
+        return {"opponent"}
+    if "ref" in target:
+        return owners.get(target["ref"], {"you", "opponent"})
+    owner = target["all"].get("owner", "any")
+    return {"you", "opponent"} if owner == "any" else {owner}
+
+
+def _harmless_steps(steps: list, owners: dict) -> bool:
+    for step in steps:
+        if "choose" in step:
+            owner = step["choose"]["filter"].get("owner", "any")
+            random_ = step["choose"].get("chooser") == "random"
+            owners[step["as"]] = ({"you", "opponent"} if random_ else set()) if owner == "any" else {owner}
+        elif "effect" in step:
+            sides = _sides(step["target"], owners)
+            pol = polarity(step)
+            if (pol == HURTS and "you" in sides) or (pol == HELPS and "opponent" in sides):
+                return False
+        elif "may" in step:
+            continue  # optional: the controller pays only when it's worth it
+        elif "choose_one" in step:
+            if not any(_harmless_steps(b, dict(owners)) for b in step["choose_one"]):
+                return False
+        else:
+            for key in ("then", "else", "steps"):
+                if not _harmless_steps(step.get(key, []), owners):
+                    return False
+    return True
+
+
+def harmless(ability: dict) -> bool:
+    """Whether the ability can only help its controller: every step it must take helps their side or
+    hurts the other, and the rest is optional ("you may", a choice of one). Such an ability is worth
+    at least nothing, so a card is never priced as if it would be better without it."""
+    if ability["kind"] == "static":
+        for m in ability["modifiers"]:
+            if "cost_reduction" in m:
+                continue
+            amount = m.get("amount", m.get("value", 1))
+            helps = not isinstance(amount, int) or amount > 0
+            sides = _sides(m["subject"], {})
+            if (helps and "opponent" in sides) or (not helps and "you" in sides):
+                return False
+        return True
+    return _harmless_steps(ability["steps"], {})
+
+
 def card_problems(card_type: str, health: int, keywords: dict, abilities) -> list[str]:
     """Problems that depend on the card as well as the ability: abilities that could never matter."""
     problems = []

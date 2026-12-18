@@ -2709,3 +2709,124 @@ Two more rounds on p3t (from the loop's final, the same settings; log
 - The final mix plays 3.5 cards of 7+ mana a deck (p3c 2.1, p3s 5.3) and 1.8 stripped cards; it
   uses 14% of the set's cards. Only 2 nerfs in these rounds (Fly-agaric Tailor, Snowcap Tailor).
 
+
+**Statics: how often they're on (2026-12-16).** Firing doesn't apply to statics, so
+`scripts.experiments fire --per-card` now also records, for each static card, the turn ends it spends
+in play and how many of them its modifier changes a unit (the condition holds and something matches),
+and the plays in which it touched a fight (the attacker or defender is one it changes, during the
+attack) or cut a card's cost. 3,000 deck pairs of v11 on `set_2000_p3t`
+(`data/fire/set_2000_p3t.tcgnet_v11.json`, per static `data/fire/set_2000_p3t.statics.json`, log
+`PythonServer/data/fire_p3t.log`):
+
+| Statics on p3t | Cards | Median share of plays it touched a fight or a cost |
+|---|---|---|
+| Low worth (the 52) | 52 | 20% |
+| The rest | 162 | 47% |
+| … of the 52, "while you have 2 or more other [job] units, this unit has …" | 25 | 12% (1–22%) |
+| … of the 52, the rest (lords, per-job attack bonuses, while damaged, discount) | 27 | 44% (16–91%) |
+
+- **The job-count conditions are the rare ones:** the 1/1 and 2/1 bodies seldom see two other units
+  of the job (off-job neutrals, such as an Explorer that counts Knights, 1–6%). They read like the
+  stripped 97: a condition that rarely holds.
+- **The rest are on but small:** the 7–8 mana "+1 power for each [job] unit when attacking" units
+  touch a fight in 50–90% of plays, and the 2/1 health lords in 30–50%. Their low worth is a small
+  effect, not a rare one.
+
+## p3v: 122 abilities stripped, plain units priced as plain, a floor for cheap vanillas (2026-12-17)
+
+`set_2000_p3v` is the p3s loop's final set with 122 unit abilities stripped: the 97 flagged above
+and the 25 job-count statics. Three changes to how it's priced:
+
+- **Why p3t's stripped cards sat low:** at 1 mana, 94% of abilities read as worth less than nothing
+  (7–18% at other costs). The set had no vanilla 1-drops, so the members' "same card without its
+  ability" was an extrapolation, and the 2-point trust region then held stripped cards below the line.
+- **Harmless abilities:** `abilities.harmless` is true when every forced step helps its owner or
+  hurts the other side ("may" and choose one are optional); in p3s everything is harmless but the
+  16 decay cards. `CostModel.values` now floors a harmless unit at its value without the ability.
+- **Stripped cards priced as plain units:** `price_steps.strip_abilities` keeps the cost and keywords
+  and picks, with no cap, the stat total whose ensemble surplus is nearest zero. 61 cards moved.
+- **A floor for cheap vanillas:** even so, the members rate a 1/1 for 1 at +1.3 stat points of
+  surplus (2/1 +3.1, 1/2 +1.7), so every vanilla 1-drop came out 1/1 and 40 of 42 vanilla 2-drops
+  too. `vanilla.vanilla_floor` gives a vanilla unit at 1 or 2 mana at least the hand-written line
+  (2 × cost + 1 stat points, less the neutral tax), extra points leaning to the class's styles (power
+  for aggro and swarm, health for fortress and control), seeded by the card's id. Every cost-model
+  pass applies it last (`price_set`, `step_prices`, `strip_abilities`); only the loop's per-card fixes
+  go below it. 54 cards raised: vanilla 1-drops are now 8 × 1/2 and 5 × 2/1, 2-drops 3/1, 1/3, 2/2,
+  2/3, 3/2, 4/1 and 1/4.
+
+Six loop rounds from the p3s loop's final decks, same settings as p3t (logs
+`PythonServer/data/price_loop_p3v_v11_loop.log` and `_loop2.log`, out `data/price_loop/set_2000_p3v_v11_loop/`
+and `_loop2/`):
+
+| Round | Effective decks | Effective classes | Top class | Best deck vs the field |
+|---|---|---|---|---|
+| 1 | 5.8 | 3.8 | 47% (Moss) | 68.0% |
+| 2 | 12.6 | 5.3 | 24% (Bog) | 66.2% |
+| 3 | 16.0 | 4.7 | 36% (Moss) | 62.3% |
+| 4 | 10.2 | 4.3 | 45% (Ember) | 63.5% |
+| Final prices after 4 | 10.8 | 4.6 | 39% | 61.5% |
+| 5 | 11.7 | 3.6 | 55% (Ember) | 63.2% |
+| 6 | 13.2 | 4.6 | 40% (Ember) | 61.2% |
+| Final prices after 6 | 14.8 | 5.3 | 26% (Meadow) | 60.4% |
+| p3t, final (4 rounds) | 20.8 | 5.3 | 32% | 56.7% |
+
+- **Calmer after six rounds, still behind p3t:** the top class went Moss, Bog, Moss, Ember, Ember,
+  Ember; the final table is Meadow 26%, Frost 25%, Ember 23%, Bog 12%, Moss 8%, Glow 6% (5.3 effective
+  classes, as p3t), but 14.8 effective decks against 20.8 and a best deck of 60.4% against 56.7%.
+- **Moss came back hard** (47% and 36% of the mix in rounds 1 and 3, from 5% in p3t): its cheap
+  vanillas lean to health (1/2s, 1/4 for 2) and are its most played floored cards.
+- **The cheap end is played, not dominant:** the final table's decks hold 9.7 cards of 1–2 mana
+  (p3t 9.0), 2.4 floored cards and 3.9 of 7+ mana a deck (weighted by the mix). Nerfs: 8 in six
+  rounds, one a floored card (Button Explorer, a 2-mana 1/3 to 1/1, which carried +8.1%).
+
+**p3w: the floor at every cost (2026-12-17).** On p3v, vanilla 3-drops averaged 4.1 stat points, below
+the 2-drops' 4.3. `vanilla.floor_line` now covers every cost: the hand-written line while it's below
+cost + 3, then a point a mana (3, 5, 6, 7, 8, 9, …; neutrals a point less). A raised card keeps its
+stats and gains the missing points by its class's lean, and cards the loop nerfed
+(`notes["card_fixes"]`) are left as the games set them, in every cost-model pass too. On the p3v
+loop's final prices, 20 cards rose (13 at 3 mana, 7 at 4; two nerfed cards kept): `set_2000_p3w`,
+vanilla averages 3.0, 4.3, 5.4, 6.7, 8.2, 9.7, 11.6 from 1 to 7 mana. Two loop rounds from the p3v
+loop's final decks (log `PythonServer/data/price_loop_p3w_v11_loop.log`, out
+`data/price_loop/set_2000_p3w_v11_loop/`):
+
+| Round | Effective decks | Effective classes | Top class | Best deck vs the field |
+|---|---|---|---|---|
+| 1 | 17.2 | 4.3 | 30% (Frost) | 59.8% |
+| 2 | 16.8 | 3.8 | 34% (Meadow) | 61.9% |
+| Final prices | 18.5 | 4.1 | 38% (Frost) | 57.6% |
+| p3v, final (6 rounds) | 14.8 | 5.3 | 26% | 60.4% |
+| p3t, final (4 rounds) | 20.8 | 5.3 | 32% | 56.7% |
+
+- **More decks and a weaker best deck than p3v, nearly p3t's**, but fewer classes: the final mix is
+  Frost 38%, Moss 26%, Meadow 25%, Ember 6%, Bog 4%, Glow 1%. The health-leaning classes (Frost and
+  Moss are fortress, Meadow growth) gained most from the raised cheap bodies.
+- Decks hold 10.2 cards of 1–2 mana, 0.4 vanilla 3-drops and 4.2 cards of 7+ mana. One nerf in two rounds.
+
+Two more rounds (log `PythonServer/data/price_loop_p3w_v11_loop2.log`, out
+`data/price_loop/set_2000_p3w_v11_loop2/`):
+
+| Round | Effective decks | Effective classes | Top class | Best deck vs the field |
+|---|---|---|---|---|
+| 3 | 10.5 | 3.9 | 39% (Frost) | 63.1% |
+| 4 | 17.2 | 5.3 | 27% (Glow) | 63.1% |
+| Final prices | 15.8 | 4.9 | 32% (Ember) | 60.3% |
+
+- **The classes came back, the decks didn't hold:** the final mix is Ember 32%, Glow 27%, Meadow 17%,
+  Frost 12%, Bog 9%, Moss 3%, so the aggro classes that had fallen away now lead and Moss has fallen
+  instead. Decks and the best deck are back to p3v's level (14.8, 60.4%). The table swings from round
+  to round more than it settles. Three nerfs (Ember Letters, Shiitake Sailor, Portobello Sailor, all
+  carrying an Ember deck); the vanilla curve is unchanged (3.0 to 11.6).
+
+Rounds 5 and 6 (log `PythonServer/data/price_loop_p3w_v11_loop3.log`, out
+`data/price_loop/set_2000_p3w_v11_loop3/`):
+
+| Round | Effective decks | Effective classes | Top class | Best deck vs the field |
+|---|---|---|---|---|
+| 5 | 13.4 | 4.5 | 39% (Meadow) | 61.7% |
+| 6 | 21.9 | 4.4 | 33% (Frost) | 59.1% |
+| Final prices | 18.6 | 4.1 | 50% (Meadow) | 59.7% |
+
+- **It doesn't settle; it orbits.** The final tables after 2, 4 and 6 rounds sit in a band (15.8 to 18.6
+  decks, 57.6% to 60.3%, 4.1 to 4.9 classes), but the leading class rotates: Frost, then Ember, now
+  Meadow at 50% (Glow 16%, Frost 15%, Moss 13%, Ember 5%, Bog 2%). Each round reprices over 200 cards,
+  so group scales keep chasing whichever class led. One nerf (Turkey-tail Beekeeper).

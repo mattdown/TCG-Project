@@ -12,7 +12,9 @@ recorded in the card set's notes (never seen by the engine or the network), so a
 model can be checked on whether it finds them.
 """
 import random
+from dataclasses import replace
 
+from src.cards.classes import CLASSES, NEUTRAL_TAX
 from src.cards.schema import Card, CardSet
 from src.cards.theme import JOBS, SPECIES
 from src.game.terms import ASPECTS, KEYWORDS
@@ -46,6 +48,45 @@ def stat_budget(cost: int) -> int:
 
 def stat_value(power: int, health: int) -> int:
     return power + health
+
+
+POWER_STYLES, HEALTH_STYLES = {"aggro", "swarm"}, {"fortress", "control"}
+
+
+def floor_line(cost: int) -> int:
+    """The least a class vanilla unit gets: the hand-written line at 1 and 2 mana (a 2/1 for 1, a
+    3/2 for 2), then a point a mana (6 at 3, 7 at 4, ...), so every mana buys more stats but the
+    dear end stays where the games put it."""
+    return min(stat_budget(cost), cost + 3)
+
+
+def vanilla_floor(card: Card, tax: int = NEUTRAL_TAX) -> Card:
+    """A vanilla unit (no ability, no keyword) with at least floor_line, less the neutral tax: a
+    class 1-drop 2/1 or 1/2, a neutral one 1/1. The cost model has seen almost no cheap plain bodies
+    and rates even a 1/1 for 1 above the line, so its passes squashed cheap vanillas to 1/1 and left
+    3-drops below 2-drops; every cost-model pass applies this last. Below the line only by games (the
+    price loop's per-card fixes). Missing points go on the card's stats, leaning to the class's
+    styles: power for aggro and swarm, health for fortress and control; seeded by the card's id."""
+    if card.type != "unit" or card.abilities or card.keywords or card.cost < 1:
+        return card
+    missing = floor_line(card.cost) - (0 if card.aspects else tax) - (card.power + card.health)
+    if missing <= 0:
+        return card
+    styles = set(CLASSES.get(card.aspects[0], ())) if card.aspects else set()
+    weights = {"power": 1 + len(styles & POWER_STYLES), "health": 1 + len(styles & HEALTH_STYLES)}
+    rng, stats = random.Random(card.id), {"power": card.power, "health": card.health}
+    for _ in range(missing):
+        options = [s for s in stats if stats[s] < MAX_STATS[s]]
+        if not options:
+            break
+        stats[rng.choices(options, [weights[s] for s in options])[0]] += 1
+    return replace(card, **stats)
+
+
+def vanilla_floors(cards: list[Card], tax: int = NEUTRAL_TAX, exempt=()) -> list[Card]:
+    """Every card floored but those in `exempt`: cards the price loop nerfed (notes["card_fixes"]),
+    where games, not the line, have the last word."""
+    return [c if c.id in exempt else vanilla_floor(c, tax) for c in cards]
 
 
 def _allocate(rng: random.Random, budget: int, weights: dict[str, float]) -> dict[str, int]:

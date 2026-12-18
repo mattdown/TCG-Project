@@ -19,7 +19,7 @@ All games are kept: the network reads a card's cost and stats, so games at diffe
 one dataset, and their spread is what pins down what a mana is worth.
 """
 import copy
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import numpy as np
 import torch
@@ -27,6 +27,7 @@ import torch
 from src.cards.cost_model import (CostModel, Games, TrainConfig, changes_between, metrics, move_card,
                                   point_value, stat_values, train)
 from src.cards.schema import CardSet
+from src.cards.vanilla import vanilla_floor, vanilla_floors
 
 
 @dataclass
@@ -105,7 +106,8 @@ def step_prices(members: list[CostModel], card_set: CardSet, cfg: StepConfig, na
     tax = NEUTRAL_TAX if tax is None else tax
     mean, spread, mana = ensemble_surplus(members, card_set, tax)
     moves = cfg.damping * shrink(mean, spread, cfg.z)
-    cards = [move_card(c, s, mana, cfg.max_points, cfg.max_mana) for c, s in zip(card_set.cards, moves)]
+    cards = vanilla_floors([move_card(c, s, mana, cfg.max_points, cfg.max_mana) for c, s in zip(card_set.cards, moves)], tax,
+                          card_set.notes.get("card_fixes", {}))
     changes = changes_between({c.id: c for c in card_set.cards}, cards)
     is_action = np.array([c.type == "action" for c in card_set.cards])
     summary = {"mana_in_points": round(mana, 3), "changed": len(changes),
@@ -123,3 +125,43 @@ def ensemble_metrics(members: list[CostModel], g: Games) -> dict:
     ms = [metrics(m, g) for m in members]
     return {"brier": round(float(np.mean([m["brier"] for m in ms])), 4),
             "explained": round(float(np.mean([m["explained"] for m in ms])), 3)}
+
+
+def strip_abilities(members: list[CostModel], card_set: CardSet, ids: set[str], name: str,
+                    tax: int | None = None) -> tuple[CardSet, list]:
+    """The set with these units' abilities removed and each priced as the plain unit it now is: at
+    its own cost, the stat total (in its shape, with its keywords) whose surplus the members put
+    nearest zero. No trust region: the members have seen hundreds of plain units, so a plain body
+    is what they price best, and a capped step would leave a card stripped of a pricey ability far
+    below the line. The cost stays, so a stripped 1-drop becomes a plain 1-drop, which gives the
+    games plain bodies at every cost. Returns the set and the changes (cost and stats)."""
+    from src.cards.classes import NEUTRAL_TAX
+    from src.cards.reprice import fit
+    from src.cards.vanilla import MAX_STATS, MIN_STATS_VALUE
+
+    tax = NEUTRAL_TAX if tax is None else tax
+    cards = [replace(c, abilities=()) if c.id in ids else c for c in card_set.cards]
+    current = CardSet(name, cards, card_set.notes)
+    totals = list(range(MIN_STATS_VALUE, sum(MAX_STATS.values()) + 1))
+    scales = []
+    for m in members:
+        point = point_value(stat_values(m, current))
+        scales.append((m, float(m.values(cards).mean()), point))
+    out = []
+    for c in cards:
+        if c.id not in ids:
+            out.append(c)
+            continue
+        options = []
+        for t in totals:
+            cost, power, health = fit(c, c.cost, t)
+            if cost == c.cost and power <= MAX_STATS["power"] and health <= MAX_STATS["health"]:
+                options.append(replace(c, power=power, health=health))
+        surplus = np.mean([(m.values(options) - mean) / point for m, mean, point in scales], axis=0)
+        surplus += 0 if c.aspects else tax
+        out.append(options[int(np.argmin(np.abs(surplus)))])
+    out = [vanilla_floor(c, tax) if c.id in ids else c for c in out]
+    changes = changes_between({c.id: c for c in card_set.cards}, out)
+    notes = card_set.notes | {"stripped": sorted(set(card_set.notes.get("stripped", [])) | ids),
+                              "stripped_from": card_set.name}
+    return CardSet(name, out, notes), changes

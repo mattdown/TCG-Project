@@ -2,7 +2,7 @@ import random
 
 import pytest
 
-from src.cards.abilities import AbilitySampler, _effects_in, card_problems, render, validate
+from src.cards.abilities import AbilitySampler, _effects_in, card_problems, harmless, render, validate
 
 OPPOSING = {"owner": "opponent"}
 
@@ -252,3 +252,20 @@ def test_loops_and_misplaced_decay_are_invalid():
     assert validate(on("end_of_turn", stat)) == [] and validate(on("on_play", stat))
     assert render(on("end_of_turn", decay)) == "At the end of your turn, this unit loses 1 health."
     assert card_problems("unit", 2, {}, [on("end_of_turn", decay)]) and not card_problems("unit", 3, {}, [on("end_of_turn", decay)])
+
+
+def test_only_drawbacks_the_controller_must_take_make_an_ability_harmful():
+    for ability, _ in sample(2000, seed=3):
+        has_decay = any(e["effect"] == "decay" for e in _effects_in(ability.get("steps", [])))
+        assert harmless(ability) == (not has_decay), ability
+    hurt_yourself = [{"effect": "damage_hero", "amount": 2, "target": "you"}]
+    draw = [{"effect": "draw", "amount": 2, "target": "you"}]
+    assert not harmless({"kind": "on_resolve", "steps": hurt_yourself})
+    assert harmless({"kind": "on_resolve", "steps": [{"may": hurt_yourself, "if_you_do": draw}]})
+    assert harmless({"kind": "on_resolve", "steps": [{"choose_one": [hurt_yourself, draw]}]})
+    pick = {"count": 1, "filter": {"owner": "any"}}
+    hit = {"effect": "deal_damage", "amount": 2, "target": {"ref": "it"}}
+    assert harmless({"kind": "on_resolve", "steps": [{"choose": pick, "as": "it"}, hit]})
+    assert not harmless({"kind": "on_resolve", "steps": [{"choose": pick | {"chooser": "random"}, "as": "it"}, hit]})
+    weaken_yours = {"subject": {"all": {"owner": "you"}}, "stat": "power", "amount": -1}
+    assert not harmless({"kind": "static", "condition": None, "modifiers": [weaken_yours]})

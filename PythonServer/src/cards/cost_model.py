@@ -35,6 +35,7 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 
+from src.cards.abilities import harmless
 from src.cards.costing import price_group
 from src.cards.schema import Card, CardSet, load_card_set
 from src.deck_search.matchup_data import MatchupData
@@ -60,8 +61,15 @@ class CostModel:
             return self.net(card_batch(cards, graphs)).numpy()
 
     def values(self, cards: list[Card], graphs=None) -> np.ndarray:
-        """Each card's value with what its cost adds to a deck's curve: what pricing reads."""
+        """Each card's value with what its cost adds to a deck's curve: what pricing reads. A unit
+        whose ability can only help (abilities.harmless) is worth at least the same unit without
+        it: games can make such an ability look like a loss (cards seen only in losing decks, or a
+        plain body the model has never seen at that cost), but it can't be one."""
         v = self.card_values(cards, graphs)
+        floor = [i for i, c in enumerate(cards) if c.type == "unit" and c.abilities and all(map(harmless, c.abilities))]
+        if floor:
+            bare = self.card_values([replace(cards[i], abilities=()) for i in floor])
+            v[floor] = np.maximum(v[floor], bare)
         return v + self.marginal[np.clip([c.cost for c in cards], 0, CURVE_BINS - 1)] if self.curve else v
 
     def curve_values(self, curves: torch.Tensor) -> torch.Tensor:
@@ -371,6 +379,9 @@ def price_set(model: CostModel, card_set: CardSet, passes: int = 3, max_points: 
         if moved == cards:
             break
         cards = moved
+    from src.cards.vanilla import vanilla_floors
+    fixed = card_set.notes.get("card_fixes", {})
+    cards = vanilla_floors(cards, tax, fixed) if only is None else [vanilla_floors([c], tax, fixed)[0] if c.id in only else c for c in cards]
     changes = changes_between(start, cards)
     notes = card_set.notes | {"priced_by": "cost model", "priced_from": card_set.name}
     return CardSet(name or card_set.name, cards, notes), changes

@@ -222,7 +222,40 @@ class RecordingGame(Game):
             self.log["card_played"][card.id].add((id(self), uid))
         if group:
             self.log["played"][group].add((id(self), uid))
+        for src, ctrl, modifier, condition in self._statics():
+            if ("cost_reduction" in modifier and ctrl == p and self._condition(condition, ctrl, src)
+                    and self.matches(uid, {**modifier["filter"], "zone": "hand", "type": "any"}, ctrl, src)):
+                self.log["static_used"][self.card(src).card.id].add((id(self), src))
         super()._play(p, uid)
+
+    def _static_reach(self, src: int, ctrl: int, modifier: dict, condition) -> list[int]:
+        """The units a static modifier changes right now: none if its condition fails or it adds 0."""
+        subject = modifier.get("subject")
+        if subject is None or not self._condition(condition, ctrl, src):
+            return []
+        if "stat" in modifier and self._modifier_amount(modifier, src, ctrl) == 0:
+            return []
+        return [src] if subject == "this" else self.candidates(subject["all"], ctrl, src)
+
+    def _end_turn(self, p: int):
+        for src, ctrl, modifier, condition in self._statics():
+            key = self.card(src).card.id
+            self.log["static_turns"][key] += 1
+            self.log["static_on"][key] += bool(self._static_reach(src, ctrl, modifier, condition))
+        super()._end_turn(p)
+
+    def _continue(self, step):
+        if step.kind == "attack":
+            attacker, defender = step.args
+            if self.card(attacker).zone == Zone.PLAY and (defender is None or self.card(defender).zone == Zone.PLAY):
+                previous, self.state.duel = self.state.duel, (attacker, defender)
+                try:
+                    for src, ctrl, modifier, condition in self._statics():
+                        if {attacker, defender} & set(self._static_reach(src, ctrl, modifier, condition)):
+                            self.log["static_used"][self.card(src).card.id].add((id(self), src))
+                finally:
+                    self.state.duel = previous
+        super()._continue(step)
 
     def _effect(self, step: dict, frame):
         group = fire_group(self.card(frame.source).card)
@@ -246,7 +279,8 @@ def fire_job(cards: Path, agent_spec: str, pairs: int, seed: int) -> dict:
     agent = make_agent(agent_spec)
     rng = random.Random(seed)
     log = {"played": defaultdict(set), "fired": defaultdict(set), "effects": Counter(), "hits": Counter(),
-           "card_played": defaultdict(set), "card_fired": defaultdict(set)}
+           "card_played": defaultdict(set), "card_fired": defaultdict(set),
+           "static_used": defaultdict(set), "static_turns": Counter(), "static_on": Counter()}
     games = []  # kept alive so id() stays unique
     for _ in range(pairs):
         decks = (random_deck(card_set, rng), random_deck(card_set, rng))
@@ -258,6 +292,9 @@ def fire_job(cards: Path, agent_spec: str, pairs: int, seed: int) -> dict:
     groups = set(log["played"]) | set(log["effects"])
     cards = {c: {"played": len(played), "fired": len(log["card_fired"][c] & played)}
              for c, played in log["card_played"].items()}
+    for c, turns in log["static_turns"].items():  # statics: turn ends in play, ones it changed a unit,
+        cards.setdefault(c, {"played": 0, "fired": 0}).update(turns=turns, on=log["static_on"][c],  # and plays where it touched a fight or a cost
+                        used=len(log["static_used"][c] & log["card_played"][c]))
     return {"groups": {g: {"played": len(log["played"][g]), "fired": len(log["fired"][g] & log["played"][g]),
                            "uses": len(log["fired"][g]), "effects": log["effects"][g], "hits": log["hits"][g]}
                        for g in groups}, "cards": cards}
