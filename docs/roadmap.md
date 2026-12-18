@@ -205,8 +205,8 @@ Rule: general tests on the tree's shape, never rules about particular cards.
 
 ## Research questions (later)
 
-- [ ] **How far from the true equilibrium?** The loop balances the decks the search finds: about
-  1,500 evaluations a class over 2,000 cards, and mutation rarely assembles a narrow combo whose
+- [ ] **How far from the true equilibrium?** The loop balances the decks the search finds: 1,500
+  decks a round for all six classes (about 250 each) over 2,000 cards, and mutation rarely assembles a narrow combo whose
   halves score badly alone (each round's decks use only 9–11% of the set). The test is a human: hand-build decks
   around a few synergies and play them against the final mix (`--elites LOOP/final.json`); a deck
   that clearly beats it (60%+) measures how exploitable the set still is. A talking point for the

@@ -89,7 +89,7 @@ def test_card_explorer_shows_every_card_and_what_repricing_changed():
     assert {c["id"] for c in data["cards"] if "before" in c} == {ch.card for ch in changes}
     assert all(len(k["styles"]) == 2 for k in data["classes"])
     assert all(c["text"] for c in data["cards"] if c["kind"] not in ("vanilla", "keywords"))
-    assert all(c["aspect"] for c in data["cards"] if c["type"] == "action")  # neutrals are units only
+    assert any(not c["aspect"] for c in data["cards"] if c["type"] == "action")  # neutral staples (since 2026-12-08)
     html = bake(PAGE, data, set())
     assert "window.LAB_DATA" in html and "<!--" + "CARD_KIT-->" not in html
 

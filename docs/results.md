@@ -2830,3 +2830,17 @@ Rounds 5 and 6 (log `PythonServer/data/price_loop_p3w_v11_loop3.log`, out
   decks, 57.6% to 60.3%, 4.1 to 4.9 classes), but the leading class rotates: Frost, then Ember, now
   Meadow at 50% (Glow 16%, Frost 15%, Moss 13%, Ember 5%, Bog 2%). Each round reprices over 200 cards,
   so group scales keep chasing whichever class led. One nerf (Turkey-tail Beekeeper).
+
+## The ring against six measures, in a search against the mix (2026-12-18, v11, `set_2000_p3t`)
+
+One price-loop round's search, re-run for part 3's demo (`Blog/cvt_map_elites.py`): `scripts.map_elites
+--per-class --axes cvt --cells 200 --against` the p3t loop's `final.json` `--from-table` (started from its 36
+decks, which centres the measures on them, as a round does), v11, the loop's surrogate, 1,500 decks (48,000 games in
+1,081 s): 399 elites, 33% of 1,200 slots, best +11.3 (Moss) against the table's own best +5.8. Each class sends 1–3
+decks; Ember only its best (no other region within 2 points).
+
+With measures v2 and a field from the mix, the six measures agree more than in the 2026-12-02 check (measures v1,
+random fields): standardised over the run, they span 3.4 independent dimensions (was 4.8–4.9), the largest component
+46% (was 31–32%). **The ring keeps 64% of their variance, and the best flat view (two principal components) 67%**:
+the ring is nearly the best 2-D picture now, and any 2-D map still loses a third. Aggro and swarm go together
+(+0.52), against control (−0.71 with swarm) and spells (control–spells +0.68).

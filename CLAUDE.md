@@ -112,7 +112,8 @@ Blog/           everything that isn't the game or training: the card lab (card_l
                 card_kit.html), the card explorer (card_explorer.py: every card of a set, filtered by class), card_generation_visualiser (one card's path through the grammar, animated),
                 gnn_visualiser (how the GNN reads the board, one layer, and the policy and value heads, animated), design_loop (the
                 series' generate-playtest-measure-tune loop as one animated panel), map_elites_visualiser (part 2: how
-                MAP-Elites finds each class's best deck of every play style, replaying the real search's history), part 2's explainers on the
+                MAP-Elites finds each class's best deck of every play style, replaying the real search's history), cvt_map_elites
+                (part 3: the search on six measures, a CVT map against the mix, replaying one loop round's search), part 2's explainers on the
                 price loop's real data: spaces_diagram (generation, pricing, card, deck and play-style space, one looping panel), metagame_styles (the final table's decks on the ring, played against the mix), playstyles_explainer (the ring of play styles, what each makes and how
                 it's measured), pricing_explainer (the hand-written price, group prices from the metagame,
                 per-card fixes), nash_explainer (the matchup table, Nash and smoothed equilibria, double
@@ -183,6 +184,7 @@ uv run --project PythonServer python Blog/card_generation_visualiser.py   # --ca
 uv run --project PythonServer python Blog/gnn_visualiser.py               # also _1 to _3.html, one per part, for the blog; --render for MP4s
 uv run --project PythonServer python Blog/design_loop.py                  # the design loop panel for the blog
 uv run --project PythonServer python Blog/map_elites_visualiser.py        # part 2's MAP-Elites explainer; replays a per-class search saved with --history (--archive)
+uv run --project PythonServer python Blog/cvt_map_elites.py               # part 3's: a CVT search against a loop's mix (map_elites --against --from-table --history)
 uv run --project PythonServer python Blog/spaces_diagram.py               # part 2: the five spaces, one looping panel
 uv run --project PythonServer python Blog/metagame_styles.py              # part 2: the metagame on the ring (--replay: play its games, ~2 min)
 uv run --project PythonServer python Blog/playstyles_explainer.py        # part 2: the play styles and their measures (--render for an MP4)

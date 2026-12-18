@@ -8,7 +8,9 @@
 
 The search writes the archive (its elites, cell boundaries and settings) as JSON; --history also
 writes every evaluation. --against plays a price loop's final table instead of random decks: the
-field is drawn from its mix, so the search looks for a deck the loop missed. --rescore plays an
+field is drawn from its mix, so the search looks for a deck the loop missed; with --from-table it
+also starts from the table's decks, which centres the style measures on them, as a loop round
+does. --rescore plays an
 archive's elites against the same field with another agent and prints how the two agents' fitness
 compares. --surrogate screens each batch's decks with
 a deck surrogate first (src/deck_search/assisted.py).
@@ -32,10 +34,14 @@ def search(args):
     card_set = load_card_set(args.cards)
     cfg = Config(budget=args.budget, initial=args.initial, opponents=args.opponents, axes=tuple(args.axes),
                  grid=args.grid, cells=args.cells, per_class=args.per_class, slide_every=args.slide_every, batch=args.batch, fixed_seeds=args.fixed_seeds, seed=args.seed)
+    start_decks = []
     if args.against:
         final = json.loads(args.against.read_text())
         field = mix_field([tuple(d) for d in final["decks"]], np.array(final["mix"]), cfg.opponents,
                           random.Random(cfg.seed))
+        if args.from_table:
+            start_decks = [tuple(d) for d in final["decks"]]
+            cfg.initial = max(cfg.initial, len(start_decks))
     else:
         field = field_decks(card_set, cfg.opponents, cfg.seed)
     start = time.perf_counter()
@@ -49,7 +55,7 @@ def search(args):
         proposer = SurrogateProposer(surrogate, encoder_for(args.cards), AssistConfig(
             generations=args.assist_generations, explore=args.assist_explore, retrain_every=args.retrain_every))
     with Evaluator(card_set, field, args.agent, args.workers, cfg.seed) as evaluate:
-        result = map_elites(card_set, evaluate, cfg, proposer=proposer)
+        result = map_elites(card_set, evaluate, cfg, start=start_decks, proposer=proposer)
     seconds = time.perf_counter() - start
     games = len(result.history) * 2 * cfg.opponents
     out = result.to_json()
@@ -122,6 +128,8 @@ def main():
     parser.add_argument("--history", action="store_true", help="also write every evaluation")
     parser.add_argument("--against", type=Path, default=None,
                         help="a price loop's final.json: the field is drawn from its mix, not random decks")
+    parser.add_argument("--from-table", action="store_true",
+                        help="with --against: start from the table's decks, which sets the measures' reference")
     parser.add_argument("--rescore", type=Path, default=None, help="an archive to re-score with --agent")
     parser.add_argument("--out", type=Path, default=None)
     args = parser.parse_args()

@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MAP-Elites on six measures</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus+SC&family=Outfit:wght@500;700;800&display=swap">
+<style>
+/* The Lantern look (docs/client-design.md), as in the other explainers. */
+:root {
+  --shadow: #06100D; --night: #0B1612; --glass: #091310; --lantern: #7EF0D8; --text: #E6FBF4;
+  --gold: #F4C76B; --muted: #A9C9BC; --warn: #FF8A6B;
+}
+html, body { margin: 0; height: 100%; background: #050C0A; overflow: hidden; }
+#stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; overflow: hidden;
+  background: var(--night); font-family: Outfit, system-ui, sans-serif; }
+#bg { position: absolute; inset: -30px; background: center / cover no-repeat; filter: blur(7px) brightness(.26) saturate(.85); }
+.title { position: absolute; left: 64px; top: 50px; font: 400 54px/1 "Marcellus SC", serif; color: var(--text); text-shadow: 0 3px 10px var(--shadow); }
+.title small { display: block; margin-top: 14px; font: 500 24px/1.3 Outfit; color: var(--muted); text-shadow: none; }
+.caption { position: absolute; left: 64px; bottom: 56px; width: 900px; }
+.crumbs { font: 700 18px Outfit; color: var(--lantern); letter-spacing: .12em; text-transform: uppercase; opacity: .85; }
+.what { font: 400 44px/1.15 "Marcellus SC", serif; color: var(--text); margin: 6px 0 8px; text-shadow: 0 3px 10px var(--shadow); }
+.how { font: 500 23px/1.35 Outfit; color: var(--muted); }
+
+#map { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: visible; }
+.style-name { font: 400 30px "Marcellus SC", serif; fill: var(--text); paint-order: stroke; stroke: var(--shadow); stroke-width: 6px; }
+.tag { font: 800 20px Outfit; fill: var(--text); paint-order: stroke; stroke: var(--shadow); stroke-width: 6px; }
+.small { font: 700 17px Outfit; fill: var(--muted); paint-order: stroke; stroke: var(--shadow); stroke-width: 5px; }
+.axis { font: 700 21px Outfit; fill: var(--text); paint-order: stroke; stroke: var(--shadow); stroke-width: 6px; }
+
+.panel { position: absolute; left: 64px; top: 200px; width: 860px; box-sizing: border-box; padding: 24px 30px; border-radius: 22px;
+  background: rgba(9, 19, 16, .82); border: 1.5px solid rgba(126, 240, 216, .3); box-shadow: 0 14px 40px rgba(3, 8, 6, .55); opacity: 0; }
+.panel h3 { margin: 0 0 6px; font: 400 34px/1.1 "Marcellus SC", serif; color: var(--text); }
+.panel .note { font: 500 20px/1.35 Outfit; color: var(--muted); }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px 20px; margin-top: 10px; }
+.stat .label { font: 700 15px Outfit; color: var(--lantern); letter-spacing: .1em; text-transform: uppercase; }
+.big { font: 800 44px/1.1 Outfit; color: var(--gold); font-variant-numeric: tabular-nums; }
+table.classes { width: 100%; border-collapse: collapse; margin-top: 10px; font: 500 21px/1.5 Outfit; color: var(--muted); }
+table.classes th { font: 700 15px Outfit; color: var(--lantern); letter-spacing: .08em; text-transform: uppercase; text-align: right; padding: 0 0 6px 12px; }
+table.classes th:first-child, table.classes td:first-child { text-align: left; padding-left: 0; }
+table.classes td { text-align: right; padding: 2px 0 2px 12px; font-variant-numeric: tabular-nums; }
+table.classes td b { font: 400 23px "Marcellus SC", serif; color: var(--text); }
+table.classes tr.feat td { color: var(--text); }
+
+#controls { position: fixed; left: 0; right: 0; bottom: 0; height: 52px; background: var(--glass); border-top: 1.5px solid rgba(160, 235, 215, .3);
+  display: flex; align-items: center; gap: 14px; padding: 0 16px; color: var(--muted); font: 500 14px Outfit, system-ui; }
+#controls button { font: 400 15px "Marcellus SC", serif; background: var(--glass); color: var(--lantern); border: 1.5px solid var(--lantern);
+  border-radius: 999px; padding: 5px 16px; cursor: pointer; min-width: 84px; }
+#controls button:active { background: rgba(126, 240, 216, .18); transform: scale(.95); }
+#controls input { flex: 1; min-width: 0; accent-color: var(--lantern); }
+@media (max-width: 480px) { #controls { gap: 8px; padding: 0 10px; } #controls button { padding: 5px 11px; min-width: 0; } }
+body.render #controls { display: none; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="bg"></div>
+  <div class="title">MAP-Elites on six measures<small>A map of play styles that follows the decks</small></div>
+  <svg id="map" xmlns="http://www.w3.org/2000/svg"></svg>
+
+  <section class="panel" id="p-alike">
+    <h3>Two decks, one point on the ring</h3>
+    <div class="note" id="alike-note"></div>
+    <svg id="radars" width="800" height="440" style="margin-top: 6px; overflow: visible"></svg>
+  </section>
+
+  <section class="panel" id="p-run">
+    <h3>The search against the mix</h3>
+    <div class="stats">
+      <div class="stat"><div class="label">Decks played</div><div class="big" id="r-evals"></div></div>
+      <div class="stat"><div class="label">Games</div><div class="big" id="r-games"></div></div>
+      <div class="stat"><div class="label">Elites, all classes</div><div class="big" id="r-elites"></div></div>
+      <div class="stat"><div class="label" id="r-cov-label"></div><div class="big" id="r-cov"></div></div>
+      <div class="stat"><div class="label" id="r-best-label"></div><div class="big" id="r-best"></div></div>
+      <div class="stat"><div class="label">Region re-fits</div><div class="big" id="r-fits"></div></div>
+    </div>
+    <div class="note" id="run-note" style="margin-top: 14px"></div>
+  </section>
+
+  <section class="panel" id="p-classes">
+    <h3>Each class's best responses</h3>
+    <div class="note" id="classes-note"></div>
+    <table class="classes" id="classes-table"></table>
+  </section>
+
+  <div class="caption" id="caption"><div class="crumbs" id="crumbs"></div><div class="what" id="what"></div><div class="how" id="how"></div></div>
+</div>
+<div id="controls">
+  <button id="back">Back</button>
+  <button id="play">Play</button>
+  <button id="next">Next</button>
+  <input id="scrub" type="range" min="0" step="0.001" value="0" aria-label="Time">
+</div>
+
+<!--CARD_KIT-->
+<!--PAINTED_CARD-->
+<!--CARD_ART-->
+<!--LAB_DATA-->
+<script>
+// Everything on screen is a function of the time t, so the page can be scrubbed and rendered frame by frame.
+// The decks are a real search's (cvt_map_elites.py replays it); nothing here is made up.
+const D = window.LAB_DATA, C = D.config, ST = D.styles, CL = D.classes, E = D.evals, S = D.stats;
+const W = 1920, H = 1080, NS = "http://www.w3.org/2000/svg";
+const $ = (id) => document.getElementById(id);
+const clamp = (x) => Math.max(0, Math.min(1, x));
+const ease = (x) => x * x * (3 - 2 * x);
+const lerp = (a, b, x) => a + (b - a) * x;
+const span = (t, a, b) => ease(clamp((t - a) / (b - a)));
+const fmt = (x, d = 1) => (+x.toFixed(d) < 0 ? "−" : "") + Math.abs(x).toFixed(d);
+const signed = (x, d = 1) => (+x.toFixed(d) > 0 ? "+" : "") + fmt(x, d);
+const pct = (x) => `${Math.round(x * 100)}%`;
+const n = (x) => Math.round(x).toLocaleString("en-GB");
+function svg(tag, attrs, parent) {
+  const el = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+  return parent.appendChild(el);
+}
+const COLOURS = { aspect_1: "#F0533A", aspect_2: "#2F86E8", aspect_3: "#43B04F", aspect_4: "#F5B52E", aspect_5: "#9152E0", aspect_6: "#22BCC9" };
+const colourOf = (c) => c < 0 ? "#A9C9BC" : COLOURS[CL[c].aspect];
+const FC = C.featured, FEAT = CL[FC];
+const regionColour = (k) => `hsl(${(k * 137.508) % 360}, 70%, 62%)`;
+
+// ------------------------------------------------------------------ geometry
+// One disc on the right. The ring view puts aggro at the top, as part 2 did; the six-measure view is the plane of
+// the first two principal components, scaled so 97% of decks fall inside.
+const G = { x: 1420, y: 530, P: 380 };
+const ringAt = (deg, r) => { const a = (deg + 90) * Math.PI / 180; return [G.x + r * Math.cos(a), G.y - r * Math.sin(a)]; };
+const ringPos = (e) => {  // e.q: ring_point as x towards aggro, y 90° counter-clockwise from it; aggro at the top
+  const [x, y] = e.q, s = Math.min(1, 1.08 / Math.hypot(x, y));
+  return [G.x - y * s * G.P, G.y - x * s * G.P]; };
+const pcPos = ([x, y]) => { const r = Math.hypot(x, y), s = r > 1.1 ? 1.1 / r : 1; return [G.x + x * s * G.P, G.y - y * s * G.P]; };
+
+// The fit in force after evaluation i, and the archive then (the fittest deck per class and region).
+const fitAt = (i) => { let k = 0; while (k + 1 < D.fits.length && D.fits[k + 1].at <= i) k++; return k; };
+function archive(i) {
+  const best = new Map();
+  if (i < C.initial) return best;
+  const k = fitAt(i), cells = D.cells[k];
+  for (let j = 0; j < i; j++) {
+    const e = E[j];
+    if (e.c < 0) continue;
+    const key = `${e.c},${cells[j]}`, old = best.get(key);
+    if (old === undefined || e.f > E[old].f) best.set(key, j);
+  }
+  return best;
+}
+const FMIN = Math.min(...E.filter((e) => e.c === FC).map((e) => e.f)), FMAX = S.best;
+function heat(f) {  // dark teal for weak decks, through lantern, to gold for the best
+  const x = clamp((f - FMIN) / (FMAX - FMIN)), stops = [[22, 58, 49], [126, 240, 216], [244, 199, 107]];
+  const [a, b, y] = x < 0.6 ? [stops[0], stops[1], x / 0.6] : [stops[1], stops[2], (x - 0.6) / 0.4];
+  return `rgb(${a.map((v, k) => Math.round(lerp(v, b[k], y))).join(",")})`;
+}
+
+// ------------------------------------------------------------------ the timeline (seconds)
+const T = { intro: 0, alike: 6, morph: 14, regions: 21, start: 28, run: 35 };
+T.runEnd = T.run + 18; T.slide = T.run + 9; T.resp = T.runEnd + 1; T.classes = T.resp + 7; T.next = T.classes + 8; T.end = T.next + 6;
+const DURATION = window.DURATION = T.end;
+
+// How many decks are in play at time t (before the replay: every one of the featured class, for the views).
+function shown(t) {
+  if (t < T.start) return -1;
+  if (t < T.run) return Math.round(lerp(0, C.initial, span(t, T.start + 0.5, T.run - 1)));
+  return Math.round(lerp(C.initial, C.budget, clamp((t - T.run) / (T.runEnd - T.run))));
+}
+
+// ------------------------------------------------------------------ building
+const m = {};
+function buildMap() {
+  const root = $("map");
+  m.disc = svg("circle", { cx: G.x, cy: G.y, r: G.P + 40, fill: "rgba(9, 19, 16, .72)", stroke: "rgba(126, 240, 216, .35)", "stroke-width": 1.5 }, root);
+  m.ring = svg("g", {}, root);
+  for (const r of [0.5, 1]) svg("circle", { cx: G.x, cy: G.y, r: r * G.P, fill: "none", stroke: "rgba(126, 240, 216, .22)", "stroke-width": 1.2 }, m.ring);
+  ST.forEach((s) => {
+    const [x, y] = ringAt(s.angle, G.P + 8);
+    svg("line", { x1: G.x, y1: G.y, x2: x, y2: y, stroke: "rgba(126, 240, 216, .22)", "stroke-width": 1.2 }, m.ring);
+    const [tx, ty] = ringAt(s.angle, G.P + 74);
+    svg("text", { class: "style-name", x: tx, y: ty + 10, "text-anchor": "middle" }, m.ring).textContent = s.name;
+  });
+  // The six measures as arrows in the principal-component plane (a biplot).
+  m.arrows = svg("g", { opacity: 0 }, root);
+  const L = Math.max(...D.arrows.map(([x, y]) => Math.hypot(x, y)));
+  D.arrows.forEach(([x, y], k) => {
+    const s = (G.P * 0.95) / L, ex = G.x + x * s, ey = G.y - y * s;
+    svg("line", { x1: G.x, y1: G.y, x2: ex, y2: ey, stroke: "rgba(244, 199, 107, .75)", "stroke-width": 3 }, m.arrows);
+    svg("circle", { cx: ex, cy: ey, r: 5, fill: "#F4C76B" }, m.arrows);
+    const lx = G.x + x * s * 1.13, ly = G.y - y * s * 1.13 + 7;
+    svg("text", { class: "axis", x: lx, y: ly, "text-anchor": x < -0.05 ? "end" : x > 0.05 ? "start" : "middle" }, m.arrows).textContent = D.measures[k];
+  });
+  m.centroids = svg("g", { opacity: 0 }, root);
+  m.cEls = D.fits[0].p.map(() => svg("path", { d: "", stroke: "rgba(230, 251, 244, .55)", "stroke-width": 1.6, fill: "none" }, m.centroids));
+  m.dots = svg("g", {}, root);
+  m.dotEls = E.map((e) => svg("circle", { r: 3, fill: "#F4FFFB", opacity: 0 }, m.dots));
+  m.top = svg("g", {}, root);
+  m.pair = D.alike.map((i, k) => svg("circle", { r: 13, fill: "none", stroke: k ? "#7EF0D8" : "#F4C76B", "stroke-width": 3.5, opacity: 0 }, m.top));
+  m.stars = svg("g", { opacity: 0 }, root);
+  m.starEls = D.responses.map((i) => svg("path", { d: "", fill: colourOf(E[i].c), stroke: "#06100D", "stroke-width": 1.8 }, m.stars));
+  m.label = svg("text", { class: "tag", x: G.x, y: G.y + G.P + 120, "text-anchor": "middle" }, root);
+}
+function star(x, y, r1, r0) {
+  const pts = [];
+  for (let k = 0; k < 10; k++) { const r = k % 2 ? r0 : r1, a = -Math.PI / 2 + k * Math.PI / 5; pts.push(`${x + r * Math.cos(a)},${y + r * Math.sin(a)}`); }
+  return `M${pts.join(" L")} Z`;
+}
+
+function buildPanels() {
+  const [a, b] = D.alike.map((i) => E[i]);
+  const dist = Math.hypot(...a.z.map((v, k) => v - b.z[k]));
+  $("alike-note").textContent = `Two ${FEAT.name} decks from this run, almost on top of each other on the ring, ${fmt(dist)} standard deviations apart in six dimensions. Each measure in standard deviations from the metagame's decks:`;
+  // One radar, both decks, the axes in the ring's order (aggro at the top, counter-clockwise); the centre is −3.
+  const R = 135, cx = 400, cy = 190, sv = $("radars"), hue = ["#F4C76B", "#7EF0D8"];
+  const at = (j, r) => { const ang = (90 + j * 60) * Math.PI / 180; return [cx + r * Math.cos(ang), cy - r * Math.sin(ang)]; };
+  for (const r of [1 / 3, 2 / 3, 1]) svg("polygon", { points: D.measures.map((_, j) => at(j, r * R).join(",")).join(" "), fill: "none", stroke: "rgba(126, 240, 216, .25)", "stroke-width": 1.2 }, sv);
+  D.measures.forEach((name, j) => {
+    const [x, y] = at(j, R + 30), c = Math.cos((90 + j * 60) * Math.PI / 180);
+    const anchor = Math.abs(c) < 0.2 ? "middle" : c > 0 ? "start" : "end";
+    const t = svg("text", { class: "small", x, y: y + (Math.abs(c) < 0.2 ? (y < cy ? -14 : 22) : 0), "text-anchor": anchor }, sv);
+    svg("tspan", { fill: "#E6FBF4" }, t).textContent = `${name} `;
+    [a, b].forEach((e, k) => { svg("tspan", { fill: hue[k] }, t).textContent = `${k ? " / " : ""}${signed(e.z[j])}`; });
+  });
+  [a, b].forEach((e, k) => {
+    svg("polygon", { points: e.z.map((v, j) => at(j, clamp((v + 3) / 6) * R).join(",")).join(" "), fill: k ? "rgba(126, 240, 216, .22)" : "rgba(244, 199, 107, .22)", stroke: hue[k], "stroke-width": 3 }, sv);
+    svg("text", { class: "tag", x: cx + (k ? 150 : -150), y: cy + R + 105, "text-anchor": "middle", style: `fill: ${hue[k]}` }, sv).textContent = `Fitness ${signed(e.f)}`;
+  });
+  $("r-cov-label").textContent = `${FEAT.name}'s regions filled`; $("r-best-label").textContent = `${FEAT.name}'s best`;
+  $("run-note").textContent = `Each deck plays ${C.games} games against ${C.opponents} decks drawn from the metagame's mix, with the ${C.agent} agent in both seats. Fitness is the mean difference in ${D.terms.hero} health at the end.`;
+  $("classes-note").textContent = `A class's fittest new deck, then the fittest new decks of other regions within ${C.margin} points of it, up to ${C.responses}: these join the matchup table.`;
+  $("classes-table").innerHTML = `<tr><th>Class</th><th>Regions filled</th><th>Best</th><th>To the table</th></tr>` +
+    D.per_class.map((p, k) => `<tr class="${k === FC ? "feat" : ""}"><td><b style="color: ${colourOf(k)}">${CL[k].name}</b></td><td>${p.elites}</td>` +
+      `<td>${p.best === null ? "–" : signed(p.best)}</td><td>${p.picked}</td></tr>`).join("");
+}
+
+// ------------------------------------------------------------------ drawing
+function draw(t) {
+  const fade = (a, out) => Math.min(span(t, a, a + 0.6), 1 - span(t, out, out + 0.6));
+  $("p-alike").style.opacity = fade(T.alike, T.morph);
+  $("p-run").style.opacity = fade(T.start, T.resp);
+  $("p-classes").style.opacity = fade(T.resp, T.next);
+
+  const morph = span(t, T.morph, T.morph + 3);
+  m.ring.setAttribute("opacity", 1 - morph);
+  m.arrows.setAttribute("opacity", t < T.resp ? span(t, T.morph + 2, T.morph + 3) * (t >= T.regions ? 0.35 : 1) : 0.35);
+  m.label.textContent = morph < 0.5 ? `${FEAT.name}'s decks on the ring of play styles` : t < T.regions ? "The six measures, seen in two: the best 2-D view" : `Regions: ${C.cells}, shared by the six classes`;
+
+  // Before the replay, the views show the run's last regions; the replay starts from its first.
+  const i = shown(t), k = i < 0 ? D.fits.length - 1 : fitAt(Math.max(i, C.initial));
+  // Centroids: from the first fit, sliding between fits as the run goes.
+  const cOn = t >= T.regions ? span(t, T.regions, T.regions + 1) : 0;
+  m.centroids.setAttribute("opacity", cOn * (t >= T.start ? span(t, T.start, T.start + 0.8) : 1 - span(t, T.start - 0.6, T.start)));
+  if (cOn > 0) {
+    const f0 = D.fits[k], f1 = D.fits[Math.min(k + 1, D.fits.length - 1)];
+    const x = f1 === f0 ? 0 : span(i, f1.at - C.slide_every * 0.6, f1.at);
+    m.cEls.forEach((el, j) => {
+      const [px, py] = pcPos([lerp(f0.p[j][0], f1.p[j][0], x), lerp(f0.p[j][1], f1.p[j][1], x)]);
+      el.setAttribute("d", `M${px - 5},${py} H${px + 5} M${px},${py - 5} V${py + 5}`);
+    });
+  }
+  const best = i >= 0 ? archive(i) : new Map();
+  const elites = new Set([...best.values()]);
+  const regionsOn = t >= T.regions && t < T.start;
+  E.forEach((e, j) => {
+    const el = m.dotEls[j], feat = e.c === FC;
+    let op = 0, r = 3, fill = "#F4FFFB";
+    if (i < 0) {  // the views: the featured class's decks
+      if (feat) op = span(t, T.intro + 0.5, T.intro + 2) * 0.75;
+      if (regionsOn && feat) fill = regionColour(D.cells[k][j]);
+    } else if (j < i) {
+      const start = j < C.start;
+      if (feat || start) op = 0.45;
+      else op = 0.16;
+      fill = start ? "#F4FFFB" : colourOf(e.c);
+      if (feat && elites.has(j)) { op = 1; r = 6.5; fill = heat(e.f); }
+      if (start && t < T.run) { r = 5; op = 0.95; }
+    }
+    const [rx, ry] = ringPos(e), [px, py] = pcPos(e.p);
+    el.setAttribute("cx", lerp(rx, px, morph)); el.setAttribute("cy", lerp(ry, py, morph));
+    el.setAttribute("r", r); el.setAttribute("fill", fill); el.setAttribute("opacity", op);
+  });
+  // The pair, on the ring and then in the plane.
+  const pairOn = Math.min(span(t, T.alike, T.alike + 0.8), 1 - span(t, T.regions - 0.6, T.regions));
+  D.alike.forEach((j, q) => {
+    const [rx, ry] = ringPos(E[j]), [px, py] = pcPos(E[j].p);
+    m.pair[q].setAttribute("cx", lerp(rx, px, morph)); m.pair[q].setAttribute("cy", lerp(ry, py, morph));
+    m.pair[q].setAttribute("opacity", pairOn);
+  });
+  // The best responses.
+  const starsOn = t >= T.resp ? span(t, T.resp, T.resp + 1) : 0;
+  m.stars.setAttribute("opacity", starsOn);
+  m.starEls.forEach((el, q) => { const [x, y] = pcPos(E[D.responses[q]].p); el.setAttribute("d", star(x, y, E[D.responses[q]].c === FC ? 17 : 12, E[D.responses[q]].c === FC ? 7 : 5)); });
+
+  if (t >= T.start) {
+    const all = [...best.values()], mine = [...best.keys()].filter((key) => key.startsWith(FC + ","));
+    $("r-evals").textContent = n(Math.max(0, i)); $("r-games").textContent = n(Math.max(0, i) * C.games); $("r-elites").textContent = n(all.length);
+    $("r-cov").textContent = `${mine.length} / ${C.cells}`;
+    $("r-best").textContent = mine.length ? signed(Math.max(...mine.map((key) => E[best.get(key)].f))) : "–";
+    $("r-fits").textContent = i >= C.initial ? fitAt(i) + 1 : 0;
+  }
+  caption(t);
+}
+
+// ------------------------------------------------------------------ captions
+function beats() {
+  const b = [], feat = D.per_class[FC], resp = D.responses.filter((i) => E[i].c === FC);
+  b.push([T.intro, "Part 2's map", "The ring of play styles",
+    `Six measures from a deck's games, summed as arrows 60° apart: the angle is its style, the length how strongly it leans. These are the ${n(E.filter((e) => e.c === FC).length)} ${FEAT.name} decks of one search.`]);
+  b.push([T.alike, "Part 2's map", "A picture, not the space",
+    `In this run the six measures have about ${C.dims} independent dimensions, and the ring keeps ${pct(C.share_ring)} of their variance. Two decks in one place on the ring can play quite differently, and a map on the ring keeps only one of them.`]);
+  b.push([T.morph, "Six measures", "Six dimensions, seen in two",
+    `The same decks in the best possible flat view (the first two principal components): it keeps ${pct(C.share_pca)}, barely more than the ring. Any flat map loses a third; the search uses all six. Arrows: the measures.`]);
+  b.push([T.regions, "The map", `${C.cells} regions, by k-means`,
+    `${C.cells} centroids spread through the six dimensions; each deck belongs to the nearest. Colours are regions: neighbours in this view can be far apart in six. The classes share the regions, and each class keeps its best deck in each.`]);
+  b.push([T.start, "The search", "Starting from the metagame",
+    `This is one price-loop round's search. It starts from the ${C.start} decks of the metagame's table (white), played against the mix; the six measures are centred on how they play, then ${C.initial - C.start} random class decks fill out the first ${C.initial}.`]);
+  b.push([T.run, "The search", "Pick, swap, play, keep",
+    `As in part 2: mutate an elite, play the child, keep it if its region is empty for its class or it beats the elite there. A deck surrogate picks most of each batch. ${FEAT.name}'s elites glow by fitness.`]);
+  b.push([T.slide, "The search", `The regions slide: ${D.fits.length - 1} re-fits`,
+    `Every ${C.slide_every} decks, k-means runs again over every deck seen, starting from the old centroids, so regions move to where decks actually land instead of wasting cells on styles nobody plays.`]);
+  b.push([T.resp, "Best responses", `${S.elites} elites, ${pct(S.coverage)} of ${6 * C.cells} slots`,
+    `Stars: each class's best responses to the mix, ${D.responses.length} in all. ${FEAT.name}'s best is ${signed(feat.best)}; ${resp.length > 1 ? `${resp.length} of its decks go to the table, from different regions` : "no other region comes close, so only that deck goes to the table"}.`]);
+  b.push([T.classes, "Best responses", "The best deck of a different kind",
+    `A class adds its best deck, and the best of other regions close to it: a strong deck that plays differently, not a copy of the best. The table grows with styles, not just strength.`]);
+  b.push([T.next, "Next", "Into the matchup table",
+    `The new decks play the table, its equilibrium gives the next mix, the cards are repriced against it, and the next round's search starts from there.`]);
+  return b;
+}
+let BEATS = [], shownBeat = -1;
+function caption(t) {
+  const k = Math.max(0, BEATS.findLastIndex((b) => Math.min(t, DURATION - 1e-3) >= b[0]));
+  const next = BEATS[k + 1]?.[0] ?? Infinity, into = t - BEATS[k][0], out = next - t;
+  $("caption").style.opacity = k === 0 ? Math.min(1, clamp(out / 0.25)) : Math.min(clamp(into / 0.35), clamp(out / 0.25));
+  if (k === shownBeat) return;
+  shownBeat = k;
+  const [, crumbs, what, how] = BEATS[k];
+  $("crumbs").textContent = crumbs; $("what").textContent = what; $("how").textContent = how;
+}
+
+// ------------------------------------------------------------------ setup and playback
+function fitStage() {
+  const render = document.body.classList.contains("render");
+  const room = { w: innerWidth, h: innerHeight - (render ? 0 : 52) };
+  const s = render ? 1 : Math.min(room.w / W, room.h / H);
+  $("stage").style.transform = `translate(${(room.w - W * s) / 2}px, ${(room.h - H * s) / 2}px) scale(${s})`;
+}
+
+const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let now = 0, playing = false, last = 0;
+function seek(t) {
+  now = Math.max(0, Math.min(DURATION, t));
+  draw(now);
+  $("scrub").value = now;
+  $("play").textContent = playing ? "Pause" : REDUCED ? "Next" : "Play";
+}
+window.seek = seek;
+const settled = (k) => Math.min(DURATION, (BEATS[k + 1]?.[0] ?? DURATION + 0.3) - 0.3);
+const beatAt = (t) => Math.max(0, BEATS.findLastIndex((b) => t + 0.02 >= b[0]));
+function step(dir) {
+  playing = false;
+  const k = beatAt(now), into = now > BEATS[k][0] + 0.3 && !REDUCED;
+  const j = Math.max(0, Math.min(BEATS.length - 1, dir > 0 ? k + 1 : into ? k : k - 1));
+  seek(REDUCED ? settled(j) : BEATS[j][0]);
+}
+function tick(ms) {
+  if (!playing) return;
+  seek(now + (ms - last) / 1000);
+  last = ms;
+  if (now >= DURATION) { playing = false; seek(now); return; }
+  requestAnimationFrame(tick);
+}
+function toggle() {
+  if (REDUCED) { step(1); return; }
+  playing = !playing;
+  if (playing) {
+    if (now >= DURATION) now = 0;
+    last = performance.now();
+    requestAnimationFrame(tick);
+  }
+  seek(now);
+}
+
+async function init() {
+  if (new URLSearchParams(location.search).has("render")) document.body.classList.add("render");
+  await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 3000))]);
+  if (window.CARD_ART && CARD_ART.background) $("bg").style.backgroundImage = `url(${CARD_ART.background})`;
+  buildMap();
+  buildPanels();
+  BEATS = beats();
+  $("scrub").max = DURATION;
+  $("play").addEventListener("click", toggle);
+  $("next").addEventListener("click", () => step(1));
+  $("back").addEventListener("click", () => step(-1));
+  $("scrub").addEventListener("input", (e) => { playing = false; seek(+e.target.value); });
+  addEventListener("keydown", (e) => {
+    if (e.code === "Space") { e.preventDefault(); toggle(); }
+    if (e.code === "ArrowRight") step(1);
+    if (e.code === "ArrowLeft") step(-1);
+  });
+  addEventListener("resize", fitStage);
+  fitStage();
+  seek(REDUCED ? settled(0) : 0);
+  window.ready = true;
+}
+init();
+</script>
+</body>
+</html>
