@@ -73,9 +73,10 @@ to build a complex game, so the set gets pinned down soon. Steps, in order:
   units and floors cheap vanillas at the hand line (2/1s and 1/2s for 1): after six rounds 14.8
   decks, 5.3 classes and 60.4%, calmer but behind p3t. `set_2000_p3w` floors vanillas at every cost
   (each mana buys more stats): 18.5 decks and 57.6% after two rounds, but 4.1 classes (Glow 1%, Bog
-  4%); after four, 15.8 decks, 4.9 classes and 60.3%; after six, 18.6, 4.1 and 59.7% (Meadow 50%). The
-  table orbits rather than settles: the leading class rotates each pair of rounds. Open: p3t or p3w
-  for part 3, from play; which round's p3w prices to keep; or damp the loop's group steps so it can settle. Next at generation: count a rare trigger against the narrowing budget and add a
+  4%); after four, 15.8 decks, 4.9 classes and 60.3%; after six, 18.6, 4.1 and 59.7% (Meadow 50%): it
+  orbited. Six damped rounds (steps shrinking, a dead band of two standard errors, prices averaged) settle
+  it: 22.2 decks, best deck 55.6%, class means within 4.8 points. That set, `set_2000_p3wd` (decks:
+  `data/elites/set_2000_p3wd_final.json`), is part 3's and the server's. Next at generation: count a rare trigger against the narrowing budget and add a
   word budget. (A minimum value at generation was tried and dropped 2026-12-08: it cut plausible
   statics only because of old hand scales.)
 - [ ] **Cheap plain bodies in the cost model:** the members have seen almost no vanilla 1- and

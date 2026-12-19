@@ -19,7 +19,9 @@ Each round:
    goes with a lower value is overpriced;
 4. move each group's log scale by `step` times that correlation (capped per round, with a dead
    band for noise; a group the mix hardly plays isn't raised), and reprice the set in place
-   (src/cards/reprice.py);
+   (src/cards/reprice.py). The step and cap can shrink each round (`decay`) and the dead band
+   follow the number of decks (`dead_band_z`), and the final prices can be the average of the last
+   rounds' (`average`): the decks adapt to each round's prices, so the prices orbit;
 5. if a deck still wins more than `fix_target` against the population, nerf the cards that carry
    it most (per-card fixes, src/deck_search/card_fixes.py); keep the decks the mix uses most, with
    a few of every class.
@@ -38,7 +40,7 @@ import json
 import math
 import random
 from collections import Counter, defaultdict
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 
 import numpy as np
@@ -63,6 +65,12 @@ class LoopConfig:
     step: float = 0.5  # a group's log scale moves by step × the correlation of its count with value
     dead_band: float = 0.15  # smaller correlations are noise (about one standard error with 70 decks)
     max_change: float = 0.2  # largest change of a group's log scale in one round (about ×1.22)
+    # Dampers for a loop that orbits instead of settling (results.md, 2026-12-18): the decks adapt to
+    # each round's prices, so a group's correlation flips sign round to round.
+    decay: float = 1.0  # each round's step and cap are this times the last round's (1: off)
+    dead_band_z: float = 0.0  # the dead band is at least this many standard errors of a correlation
+    # between unrelated counts over the round's decks, 1/sqrt(n - 3) (0: off)
+    average: int = 0  # the final prices are the geometric mean of the last this many rounds' (0: the last)
     cap_growth: float = 1.0  # a group that hit the cap last round, the same way, may move this much further … (off: 1)
     max_streak: int = 2  # … for each such round in a row, up to this many (×4: about ×2.2 a round)
     # Off by default (results.md, 2026-12-07: a damper for a prior that starts far off, not the fix;
@@ -300,6 +308,22 @@ def round_zero(card_set: CardSet, cfg: LoopConfig, rng: random.Random, log, out_
     return [e.deck for e in region_elites(card_set, result, set(), cfg.round0_decks)]
 
 
+def round_config(cfg: LoopConfig, r: int, n_decks: int) -> LoopConfig:
+    """Round `r`'s step, cap and dead band: shrunk by `decay` each round, and the band widened to
+    `dead_band_z` standard errors of a chance correlation over `n_decks`."""
+    f = cfg.decay ** r
+    band = max(cfg.dead_band, cfg.dead_band_z / math.sqrt(max(n_decks - 3, 1))) if cfg.dead_band_z else cfg.dead_band
+    return replace(cfg, step=cfg.step * f, max_change=cfg.max_change * f, dead_band=band)
+
+
+def averaged_scales(history: list[dict[str, float]], k: int) -> dict[str, float]:
+    """Each group's geometric mean scale over the last `k` rounds: when the prices orbit, the
+    average of the iterates is nearer the fixed point than any one of them."""
+    last = history[-k:]
+    groups = {g for h in last for g in h}
+    return {g: round(math.exp(sum(math.log(h.get(g, 1.0)) for h in last) / len(last)), 4) for g in groups}
+
+
 def summary(card_set: CardSet, decks: list[Deck], table: np.ndarray, mix: np.ndarray) -> dict:
     b = balance(table, mix, decks, card_set)
     classes = [deck_class([card_set[i] for i in d]) for d in decks]
@@ -315,6 +339,7 @@ def run(card_set: CardSet, decks: list[Deck] | None, cfg: LoopConfig, out_dir: P
     sizes = group_sizes(card_set)
     streaks: dict[str, int] = {}
     surrogate = load_surrogate(cfg.surrogate) if cfg.surrogate else None
+    history: list[dict[str, float]] = []
     mutator = Mutator(load_traces(cfg.traces), MutateConfig(per_class=cfg.mutate, seed=cfg.seed)) if cfg.mutate else None
     if not decks:
         decks = round_zero(card_set, cfg, rng, log, out_dir, surrogate)
@@ -334,12 +359,13 @@ def run(card_set: CardSet, decks: list[Deck] | None, cfg: LoopConfig, out_dir: P
         mix = qre(table, cfg.temperature)
         after = summary(card_set, decks, table, mix)
         scales = scales_of(card_set)
-        changed, corr = price_step(group_counts(card_set, decks), table @ mix, scales, sizes, cfg, mix, streaks,
+        rcfg = round_config(cfg, r, len(decks))
+        changed, corr = price_step(group_counts(card_set, decks), table @ mix, scales, sizes, rcfg, mix, streaks,
                                    group_counts(card_set, decks, presence=True))
-        room = {g: max(0.0, cap(g, 1, cfg, streaks) - math.log(changed.get(g, scales.get(g, 1.0)) / scales.get(g, 1.0)))
+        room = {g: max(0.0, cap(g, 1, rcfg, streaks) - math.log(changed.get(g, scales.get(g, 1.0)) / scales.get(g, 1.0)))
                 for g in sizes}
-        raised, dominance = dominance_step(group_counts(card_set, decks), table, mix, scales | changed, sizes, cfg, room)
-        streaks = next_streaks(changed, scales, cfg, streaks)
+        raised, dominance = dominance_step(group_counts(card_set, decks), table, mix, scales | changed, sizes, rcfg, room)
+        streaks = next_streaks(changed, scales, rcfg, streaks)
         changed |= raised
         b = after["balance"]
         log(f"round {r + 1}: {b['decks']:.1f} effective decks, {b['effective_classes']:.1f} effective classes, "
@@ -348,6 +374,8 @@ def run(card_set: CardSet, decks: list[Deck] | None, cfg: LoopConfig, out_dir: P
         log("  classes in the mix: " + ", ".join(f"{c} {s:.0%}" for c, s in b["classes"].items() if s >= 0.005))
         log("  class means: " + ", ".join(f"{c} {v:.1%}" for c, v in
                                          sorted(after["class_means"].items(), key=lambda kv: -kv[1])))
+        if rcfg != cfg:
+            log(f"  step {rcfg.step:.3g}, cap {rcfg.max_change:.3g}, dead band {rcfg.dead_band:.3g}")
         log("  prices: " + ", ".join(f"{g} {scales.get(g, 1.0):g}→{s:g}" for g, s in sorted(changed.items())))
         if dominance:
             log("  dominance: " + ", ".join(f"{g} ×{math.exp(c):.2f}" for g, c in sorted(dominance.items(), key=lambda kv: -kv[1])))
@@ -360,7 +388,7 @@ def run(card_set: CardSet, decks: list[Deck] | None, cfg: LoopConfig, out_dir: P
             for f in fixes:
                 log(f"  nerfed {f.card} {card_set[f.card].name}: {f.old} → {f.new} (carried {f.effect:+.1%})")
             card_set = fixed
-        record = {"round": r + 1, "config": asdict(cfg), "scales": scales, "changed": changed, "correlation": corr,
+        record = {"round": r + 1, "config": asdict(cfg), "round_config": asdict(rcfg), "scales": scales, "changed": changed, "correlation": corr,
                   "streaks": streaks, "dominance": dominance,
                   "fixes": [asdict(f) for f in fixes],
                   "reference": search.space.reference, "viability": via,
@@ -368,6 +396,7 @@ def run(card_set: CardSet, decks: list[Deck] | None, cfg: LoopConfig, out_dir: P
                   "after": after, "decks": [list(d) for d in decks], "classes": classes,
                   "table": np.round(table, 4).tolist(), "mix": np.round(mix, 5).tolist()}
         card_set, changes = reprice(card_set, changed)
+        history.append(scales_of(card_set))
         log(f"  repriced {len(changes)} cards")
         if mutator is not None:
             elites = [e.deck for es in by_class(card_set, search).values() for e in es[:mutator.cfg.elites_per_class]]
@@ -379,6 +408,11 @@ def run(card_set: CardSet, decks: list[Deck] | None, cfg: LoopConfig, out_dir: P
         decks = [decks[k] for k in keep]
         if surrogate is not None:
             surrogate.save(out_dir / "surrogate.pt")
+    averaged = {}
+    if cfg.average > 1 and len(history) > 1:
+        averaged = averaged_scales(history, cfg.average)
+        card_set, changes = reprice(card_set, averaged)
+        log(f"averaged the last {min(cfg.average, len(history))} rounds' prices: repriced {len(changes)} cards")
     with Matchups(card_set, cfg.agent, cfg.games, cfg.workers, cfg.seed) as m:
         table = m.table(decks)
     mix = qre(table, cfg.temperature)
@@ -387,7 +421,7 @@ def run(card_set: CardSet, decks: list[Deck] | None, cfg: LoopConfig, out_dir: P
     log(f"final prices: {b['decks']:.1f} effective decks, {b['effective_classes']:.1f} effective classes, "
         f"top class {b['top_class']:.0%}, best deck {b['best_vs_field']:.1%} against the field")
     (out_dir / "final.json").write_text(json.dumps({"cards": card_set.name, "scales": scales_of(card_set),
-                                                    "after": final,
+                                                    "after": final, "averaged": averaged, "history": history,
                                                     "decks": [list(d) for d in decks],
                                                     "table": np.round(table, 4).tolist(),
                                                     "mix": np.round(mix, 5).tolist()}))

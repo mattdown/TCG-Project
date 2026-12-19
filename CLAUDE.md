@@ -170,8 +170,8 @@ uv run python -m scripts.cost_model --data data/matchups/set_1000_cjp.heuristic.
                                             # --curve: a new model also values each deck's mana curve
 uv run python -m scripts.server            # tcp://*:5555 for the Unity client; the AI searches its turn (--no-search: raw policy);
                                             # --elites ARCHIVE offers each class's best deck (data/elites/set_1000_c_share.json,
-                                            # or a price loop's final.json: the latest is cardsets/set_1000_ccl.json
-                                            # with data/elites/set_1000_ccl_final.json and models/tcgnet_v10.pt)
+                                            # or a price loop's final.json: the latest is cardsets/set_2000_p3wd.json
+                                            # with data/elites/set_2000_p3wd_final.json and models/tcgnet_v11.pt)
 ```
 
 Blog tools, from the repository root:

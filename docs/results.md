@@ -2831,6 +2831,36 @@ Rounds 5 and 6 (log `PythonServer/data/price_loop_p3w_v11_loop3.log`, out
   Meadow at 50% (Glow 16%, Frost 15%, Moss 13%, Ember 5%, Bog 2%). Each round reprices over 200 cards,
   so group scales keep chasing whichever class led. One nerf (Turkey-tail Beekeeper).
 
+Six damped rounds from round 6's prices (2026-12-18; log `PythonServer/data/price_loop_p3w_v11_damped.log`, out
+`data/price_loop/set_2000_p3w_v11_damped/`): `--decay 0.75` (each round's step and cap are 0.75 of the last's: the
+cap falls 0.2 → 0.047), `--dead-band-z 2` (a correlation must clear two standard errors over the round's decks,
+2/sqrt(n − 3): 0.31 with 44 decks, against the fixed 0.15, about one) and `--average 3` (the final prices are the
+geometric mean of the last three rounds'). The orbit came from noise passed as signal (with 36 decks a fixed band of
+0.15 lets one-standard-error correlations through) and from a step that never shrank.
+
+| Round | Step, cap | Groups moved | Cards repriced | Effective decks | Effective classes | Top class | Best deck vs the field |
+|---|---|---|---|---|---|---|---|
+| 1 | 0.5, 0.2 | 8 | 200 | 18.2 | 3.7 | 52% (Meadow) | 61.0% |
+| 2 | 0.38, 0.15 | 2 | 3 | 17.0 | 4.3 | 48% (Meadow) | 61.8% |
+| 3 | 0.28, 0.11 | 3 | 36 | 22.3 | 5.5 | 27% (Bog) | 58.3% |
+| 4 | 0.21, 0.084 | 1 | 0 | 25.0 | 5.7 | 24% (Moss) | 56.5% |
+| 5 | 0.16, 0.063 | 5 | 42 | 21.4 | 4.9 | 35% (Moss) | 57.9% |
+| 6 | 0.12, 0.048 | 4 | 5 | 17.2 | 4.3 | 46% (Moss) | 61.9% |
+| Final (averaged) | | 9 | 16 | **22.2** | 4.2 | 49% (Moss) | **55.6%** |
+
+- **The prices settle.** Undamped rounds repriced 120 to 225 cards each; damped rounds 200, then 3, 36, 0, 42 and
+  5. After round 3 no group's price changes direction. Three nerfs (Oyster Explorer, Thistle Muster, Porcini
+  Postman).
+- **The classes are the closest yet:** class means against the mix 48.1% (Frost) to 53.0% (Moss), a spread of 4.8
+  points, against 9.3–11.3 for the undamped finals (p3t 9.9). The best deck against the field, 55.6%, is the lowest
+  of any part-3 set (p3t 56.7%), with 22.2 effective decks (p3t 20.8).
+- **The table still wobbles, the prices don't.** Round 4 repriced no cards, yet round 5's table differs (21.4 decks,
+  Moss 35%): each round adds that round's best responses, and the smoothed equilibrium concentrates on the few best
+  decks, so which class tops the mix is mostly which counter the search found. Moss tops the final mix at 49%
+  with a class mean only 3 points above the field's; the mix's top-class share overstates a small edge.
+- The repriced set is `cardsets/set_2000_p3wd.json` (282 cards differ from `set_2000_p3w`), its table's decks
+  `data/elites/set_2000_p3wd_final.json`.
+
 ## The ring against six measures, in a search against the mix (2026-12-18, v11, `set_2000_p3t`)
 
 One price-loop round's search, re-run for part 3's demo (`Blog/cvt_map_elites.py`): `scripts.map_elites

@@ -7,8 +7,8 @@ import pytest
 from src.cards.generate import generate_card_set
 from src.deck_search.map_elites import deck_of
 from src.cards.costing import price_shares
-from src.deck_search.price_loop import (LoopConfig, dominance_step, group_counts, group_sizes, mix_field, next_streaks,
-                                         price_step, prune, run)
+from src.deck_search.price_loop import (LoopConfig, averaged_scales, dominance_step, group_counts, group_sizes, mix_field,
+                                         next_streaks, price_step, prune, round_config, run)
 from src.game.decks import deck_class, random_deck
 
 
@@ -25,6 +25,21 @@ def test_groups_that_go_with_winning_get_dearer_and_losing_ones_cheaper():
     assert new["action, summon"] == pytest.approx(0.77 * np.exp(-0.2), rel=1e-3)
     assert set(new) == {"action, draw", "action, summon"}  # noise, priceless and tiny groups stay
     assert corr["unit, buff"] == pytest.approx(0, abs=0.3)
+
+
+def test_later_rounds_step_less_and_a_small_table_needs_a_stronger_correlation():
+    cfg = LoopConfig(step=0.5, max_change=0.2, dead_band=0.15, decay=0.5, dead_band_z=2.0)
+    first, third = round_config(cfg, 0, 103), round_config(cfg, 2, 103)
+    assert (first.step, first.max_change) == (0.5, 0.2) and (third.step, third.max_change) == pytest.approx((0.125, 0.05))
+    assert first.dead_band == pytest.approx(0.2)  # two standard errors over 103 decks
+    assert round_config(cfg, 0, 2000).dead_band == 0.15  # never below the set band
+    assert round_config(LoopConfig(), 3, 40) == LoopConfig()  # off by default
+
+
+def test_orbiting_prices_average_to_their_middle():
+    history = [{"a": 2.0, "b": 1.0}, {"a": 0.5, "b": 1.0}, {"a": 2.0, "b": 4.0}, {"a": 0.5}]
+    assert averaged_scales(history, 2) == {"a": 1.0, "b": 2.0}  # a group missing from a round is at 1
+    assert averaged_scales(history, 10)["a"] == 1.0
 
 
 def test_the_field_follows_the_mix_and_pruning_keeps_every_class():
@@ -50,6 +65,20 @@ def test_a_small_loop_runs_reprices_and_writes_its_rounds(tmp_path):
     assert fixed and sorted(out.notes["card_fixes"]) == sorted(set(fixed))  # the dominant deck's cards
     assert [c.id for c in out.cards] == [c.id for c in cards.cards] and out.cards != cards.cards
     assert (tmp_path / "final.json").exists() and (tmp_path / f"{cards.name}.json").exists()
+
+
+def test_a_loop_can_end_on_its_rounds_average_prices(tmp_path):
+    cards = generate_card_set(300, seed=1, classes=True, prefix="T")
+    rng = random.Random(0)
+    decks = list({deck_of(random_deck(cards, rng)) for _ in range(6)})
+    cfg = LoopConfig(rounds=2, games=2, search_budget=30, opponents=1, workers=0, population=8, min_cards=3,
+                     step=2.0, dead_band=0.0, min_usage=0.0, fix_target=0.0, decay=0.5, average=2)
+    out = run(cards, decks, cfg, tmp_path, log=lambda s: None)
+    final = json.loads((tmp_path / "final.json").read_text())
+    assert len(final["history"]) == 2 and final["averaged"] == averaged_scales(final["history"], 2)
+    assert out.notes["group_scale"] == final["history"][-1] | final["averaged"]
+    second = json.loads((tmp_path / "round_02.json").read_text())["round_config"]
+    assert (second["step"], second["max_change"]) == pytest.approx((1.0, 0.1))
 
 
 def test_the_loop_can_search_its_best_responses_with_a_surrogate(tmp_path):
