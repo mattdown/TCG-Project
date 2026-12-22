@@ -40,7 +40,7 @@ td.name { font: 400 23px "Marcellus SC", serif; }
 <body>
 <div id="stage">
   <div id="bg"></div>
-  <div class="title">How the metagame plays<small>The final table's decks, measured against the equilibrium, compared with each other</small></div>
+  <div class="title">How the metagame plays<small>The final decks on the ring of play styles</small></div>
   <svg id="ring" xmlns="http://www.w3.org/2000/svg"></svg>
   <section class="panel">
     <h3>Where each class leans</h3>
@@ -109,17 +109,17 @@ function build() {
     svg("text", { class: "tag", x: x + 38, y: ty }, V.centres).textContent = c.name;
   });
 
-  $("note").textContent = `Each of the ${C.decks} decks of the final matchup table played ${C.games} games against decks drawn from the equilibrium mix, with ${C.agent}. Circles are decks, sized by how often the equilibrium brings them; hollow ones it doesn't. Diamonds are each class's centre, weighted by those shares. Against strong decks every deck's measures shift (Fortress ${D.shift.fortress[0]} on average, against ${D.shift.fortress[1]} for random decks), so the ring is centred on the metagame's average deck.`;
-  $("table").innerHTML = `<tr><th>Class</th><th>Made for</th><th>Of the mix</th><th>Leans to</th><th>Own arc</th></tr>` +
+  $("note").textContent = "Circles are decks, sized by how often the mix brings them; it leaves out the hollow ones. Diamonds are each class's average.";
+  $("table").innerHTML = `<tr><th>Class</th><th>Made for</th><th>Of the mix</th><th>Leans to</th><th>As built</th></tr>` +
     D.classes.map((c, k) => `<tr><td class="name"><span class="dot" style="--c: ${colourOf(k)}"></span>${c.name}</td><td>${c.styles.join(" + ")}</td>` +
       `<td>${c.in_mix ? pct(c.share) : `<span style="color: var(--muted)">${c.share < 0.005 ? "0%" : pct(c.share)}</span>`}</td><td>${sectorName(c.angle)}</td>` +
       `<td style="font-weight: 800; color: ${c.own ? "var(--lantern)" : "var(--warn)"}">${c.own ? "Yes" : "No"}</td></tr>`).join("");
   const inMix = D.classes.filter((c) => c.in_mix), own = inMix.filter((c) => c.own), off = inMix.filter((c) => !c.own);
   const out = D.classes.filter((c) => !c.in_mix);
-  $("what").textContent = `${own.length} of the ${inMix.length} classes in the mix lean their own way`;
+  $("what").textContent = `${own.length} of the ${inMix.length} classes in the mix play the way they were built to`;
   $("how").textContent = [off.length ? `${list(off.map((c) => `${c.name} leans to ${sectorName(c.angle)}`))}.` : "",
     out.length ? `${list(out.map((c) => c.name))} ${out.length === 1 ? "is" : "are"} barely in the mix.` : "",
-    "This is the play-style space that matters: how the decks a good player brings differ from each other."].filter(Boolean).join(" ");
+    ].filter(Boolean).join(" ");
 }
 
 function draw(t) {

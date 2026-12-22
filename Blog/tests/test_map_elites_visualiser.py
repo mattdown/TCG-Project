@@ -51,12 +51,10 @@ def test_the_bands_are_percentiles_and_slide(data):
     assert cal[0]["cuts"][3] == pytest.approx(first[len(first) // 2], rel=0.05)  # the middle cut is the median
 
 
-def test_examples_and_lineage(data):
+def test_examples(data):
     ex = data["showcase"]
     assert {data["evals"][x["i"]]["o"] for x in ex} == {"n", "w", "b"}
     assert all(data["evals"][x["i"]]["c"] == data["config"]["featured"] for x in ex)
-    line = data["lineage"]
-    assert len(line) >= 3 and all(data["evals"][b]["p"] == a for a, b in zip(line, line[1:]))
 
 
 def test_swap_counts_copies():

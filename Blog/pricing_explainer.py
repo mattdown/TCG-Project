@@ -10,7 +10,7 @@ set_1000_cr_v8, five rounds):
 
 1. The first guess (src/cards/costing.py): a hand-written value for each effect, a share for what a card type pays
    for it, and a scale per price group; a unit pays its price out of its stat budget (2 x cost + 1), an action costs
-   half its price in mana. Two real cards of the loop's final set are worked through with the code's own numbers.
+   half its price in mana. The page works one real unit through (the tests, an action too).
 2. Tuning the population (src/deck_search/price_loop.py, price_step): each round, a group's price moves with the
    correlation between how many of its cards a metagame deck holds and how well that deck does against the mix.
    The correlations are recomputed here from each round's decks and table, with the loop's own groups
@@ -39,12 +39,11 @@ from src.deck_search.price_loop import card_group  # noqa: E402
 from src.game.terms import ASPECT_NAMES, TERMS  # noqa: E402
 
 TEMPLATE = Path(__file__).with_name("pricing_explainer.html")
-SUMMARY = ("How the cards of an AI-playtested trading card game get their prices: a hand-written first guess (a value "
-           "for each effect, the vanilla rule of 2 stat points a mana plus 1, scales per price group), then tuning "
-           "the whole population of cards by group from the metagame (a group's price follows the correlation "
-           "between its cards in a deck and the deck's win rate against the equilibrium mix), then per-card fixes "
-           "for the deck that still dominates (nerf each of its cards in turn on the same deals, and make the cards "
-           "that carry it dearer). Real numbers from five rounds of the price loop.")
+SUMMARY = ("How the cards of an AI-playtested trading card game get their prices: a hand-written first guess (2 stat "
+           "points a mana plus 1, less what the ability is worth), then prices by card group from the metagame (groups "
+           "that go with winning get dearer), then fixes card by card for the deck that still dominates (weaken each of "
+           "its cards in turn on the same games, and make the ones that carry it dearer). Real numbers from five "
+           "rounds of the price loop.")
 SERVER = Path(__file__).parents[1] / "PythonServer"
 LOOPS = [SERVER / "data" / "price_loop" / "set_1000_cr_v8"]
 LOGS = [SERVER / "data" / "price_loop_cr_v8.log"]
@@ -52,10 +51,9 @@ START = SERVER / "cardsets" / "set_1000_cr.json"  # the set the loop started fro
 FINAL = LOOPS[-1] / "set_1000_cr.json"
 WORKED = ("S5-823", "S5-171")  # Rime Ambush (deal 7 at random, an action) and Truffle Miner (on play, deal 1, a unit)
 SCATTER = (1, "action, deal_damage")  # the round and group shown as a scatter
-GUARD = (5, "unit, gain_crystal")  # a group the min-usage guard kept from rising
 TRACKED = ("action, deal_damage", "unit, deal_damage", "unit, gain_crystal", "action, buff", "unit, draw",
            "unit, static debuff")
-TABLE_ROWS = ("deal_damage", "draw", "defeat", "return_to_hand", "freeze", "discard", "damage_hero", "heal_hero")
+
 
 
 def rounds() -> list[dict]:
@@ -158,13 +156,9 @@ def pricing_data() -> dict:
         "classes": {a: n for a, n in ASPECT_NAMES.items()},
         "vanilla": [{"cost": c, "budget": stat_budget(c)} for c in range(1, 11)],
         "learned": {"slope": 2.09, "intercept": 1.5, "power": 1.03, "health": 0.97, "mana": 1.74},  # results.md, v8 + jitter
-        "table": [{"effect": e, "value": EFFECT_VALUE[e]} for e in TABLE_ROWS],
-        "price_scale": PRICE_SCALE,
         "worked": [worked(final[i], final.notes["group_scale"]) for i in WORKED],
         "groups": len({card_group(c) for c in start.cards if c.abilities}),
-        "sizes": [{"group": g, "cards": n} for g, n in sizes.most_common() if g not in ("unit, keywords", "unit, vanilla")][:10],
         "scatter": scatter(rs[SCATTER[0] - 1], SCATTER[1], start, sizes),
-        "guard": scatter(rs[GUARD[0] - 1], GUARD[1], start, sizes),
         "trajectory": trajectory,
         "changed": [len(r["changed"]) for r in rs],
         "repriced": repriced(),

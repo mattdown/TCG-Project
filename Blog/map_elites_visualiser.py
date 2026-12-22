@@ -46,7 +46,7 @@ SUMMARY = ("How MAP-Elites (Quality-Diversity search) finds the best deck of eac
            "AI-playtested trading card game, replaying a real run: 2,500 decks played by a self-play agent, placed on "
            "a ring of six play styles, one map per class of 12 style sectors by 8 sliding radius bands, the loop of "
            "picking an elite, mutating it, playing it and keeping it if it is better, a deck surrogate (a graph neural "
-           "network) choosing which decks to play, and the illuminated maps with their coverage and stepping stones.")
+           "network) choosing which decks to play, and the finished map of every class.")
 FEATURED = "aspect_1"  # the class whose map the page follows (Ember)
 STYLE_NAMES = {"aggro": "Aggro", "swarm": "Swarm", "growth": "Growth", "fortress": "Fortress", "control": "Control",
                "spells": "Spells"}
@@ -123,30 +123,6 @@ def showcase(r: dict, aspect: str) -> list[int]:
     return sorted(out)
 
 
-def stepping_stone(r: dict, aspect: str) -> list[int]:
-    """A lineage that ends at one of the class's best elites and passes through a mediocre deck in another cell (by
-    the final cuts): the chain from that ancestor to the elite, by history index. Big jumps in few steps first."""
-    evals, space = r["evals"], r["space"]
-    mine = {k: i for k, i in r["final"].items() if k[0] == aspect}
-    fits = sorted(evals[i].fitness for i in mine.values())
-    median, top = fits[len(fits) // 2], fits[int(len(fits) * 0.85)]
-    best = None
-    for i in mine.values():
-        child = evals[i]
-        if child.fitness < top:
-            continue
-        chain, a = [i], child.parent
-        while a is not None:
-            chain.append(a)
-            h = evals[a]
-            if space.cell(h) != space.cell(child) and h.fitness < median:
-                score = (child.fitness - h.fitness) / len(chain)
-                if best is None or score > best[0]:
-                    best = (score, chain[::-1])
-            a = h.parent
-    return best[1] if best else []
-
-
 def run(archive_path: Path = ARCHIVE, aspect: str = FEATURED) -> dict:
     archive = json.loads(archive_path.read_text())
     history = json.loads(archive_path.with_suffix(".history.json").read_text())
@@ -155,7 +131,6 @@ def run(archive_path: Path = ARCHIVE, aspect: str = FEATURED) -> dict:
     cfg, evals = r["cfg"], r["evals"]
     by_id = {c.id: c for c in card_set.cards}
     shown = showcase(r, aspect)
-    lineage = stepping_stone(r, aspect)
     examples = []
     for i in shown:
         out, put = swap(evals[evals[i].parent].deck, evals[i].deck)
@@ -188,7 +163,7 @@ def run(archive_path: Path = ARCHIVE, aspect: str = FEATURED) -> dict:
                    "f": e.fitness, "p": e.parent, "k": e.swaps, "y": e.predicted, "o": r["outcomes"][i][0],
                    "s": int(r["picked"][i])} for i, (e, p) in enumerate(zip(evals, r["points"]))],
         "calibrations": r["calibrations"],
-        "showcase": examples, "lineage": lineage,
+        "showcase": examples,
         "cards": {c: card_json(by_id[c]) for c in show_cards},
         "per_class": per_class,
         "stats": {"games": len(evals) * 2 * cfg.opponents, "elites": len(final),
@@ -215,7 +190,7 @@ def main():
     print(f"{len(data['evals'])} decks, {s['games']:,} games: {s['elites']} elites, coverage {s['coverage']:.0%}, "
           f"best {s['best']:+.1f}, mean elite {s['mean_elite']:+.1f} (random {s['mean_initial']:+.1f}); "
           f"surrogate r {s['surrogate_r']}, its picks {s['picked_mean']:+.1f} against plain {s['plain_mean']:+.1f}; "
-          f"showcase {[x['i'] for x in data['showcase']]}, lineage {data['lineage']}")
+          f"showcase {[x['i'] for x in data['showcase']]}")
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(describe(bake(TEMPLATE, data, set()), "MAP-Elites visualiser", SUMMARY))
     print(f"Wrote {args.out} ({args.out.stat().st_size / 1e6:.1f} MB)")

@@ -1,8 +1,10 @@
 """The play styles explainer's data: the ring and classes from the generator's code, real decks on the ring."""
+import json
+
 import numpy as np
 import pytest
 
-from playstyles_explainer import ARCHIVE, TEMPLATE, own_arc, run
+from playstyles_explainer import ARCHIVE, TEMPLATE, fits, own_arc, run
 
 
 @pytest.fixture(scope="module")
@@ -23,18 +25,14 @@ def test_every_class_is_two_neighbouring_styles_and_opposites_share_none(data):
     assert sum(len(s) == 1 for s in shared) == 12 and all(len(s) <= 1 for s in shared)
 
 
-def test_each_style_has_readable_leans_and_a_measure(data):
+def test_each_style_has_readable_signatures_and_a_measure(data):
     for s in data["styles"]:
-        assert s["signatures"] and s["idea"] and s["measure"] and s["tex"]
-        assert 0 < s["action_share"] < 1
-        assert all(isinstance(x, str) and "_" not in x for x in s["signatures"] + s["leans"])  # words, not option names
+        assert s["signatures"] and s["idea"] and s["measure"]
+        assert all(isinstance(x, str) and "_" not in x for x in s["signatures"])  # words, not option names
 
 
-def test_real_decks_sit_on_the_ring_with_shares_that_add_up(data):
-    assert len(data["elites"]) > 100 and all(0 <= e["a"] < 360 and e["r"] >= 0 for e in data["elites"])
-    for k in data["per_class"]:
-        assert 0 <= k["own_all"] <= 1 and 0 <= k["own_top"] <= 1 and k["top"] <= k["n"]
-    for f in data["fits"]:  # a 2D Gaussian per class: a symmetric, positive covariance; the mean's angle and length
+def test_the_fits_and_the_example_deck_add_up(data):
+    for f in fits(json.loads(ARCHIVE.read_text())):  # a 2D Gaussian per class: a symmetric, positive covariance; the mean's angle and length
         (a, b), (c, d) = f["cov"]
         assert b == c and a > 0 and d > 0 and a * d - b * c > 0
         assert np.hypot(*f["mean"]) == pytest.approx(f["length"], abs=1e-3)

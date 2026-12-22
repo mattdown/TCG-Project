@@ -6,8 +6,6 @@
 <title>MAP-Elites</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus+SC&family=Outfit:wght@500;700;800&display=swap">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <style>
 /* The Lantern look (docs/client-design.md), as in the other explainers. */
 :root {
@@ -24,7 +22,6 @@ html, body { margin: 0; height: 100%; background: #050C0A; overflow: hidden; }
 .crumbs { font: 700 18px Outfit; color: var(--lantern); letter-spacing: .12em; text-transform: uppercase; opacity: .85; }
 .what { font: 400 44px/1.15 "Marcellus SC", serif; color: var(--text); margin: 6px 0 8px; text-shadow: 0 3px 10px var(--shadow); }
 .how { font: 500 23px/1.35 Outfit; color: var(--muted); }
-.what .katex { font-size: .9em; } .how .katex { font-size: 1.08em; color: var(--text); }
 
 #map { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: visible; }
 .style-name { font: 400 30px "Marcellus SC", serif; fill: var(--text); paint-order: stroke; stroke: var(--shadow); stroke-width: 6px; }
@@ -40,7 +37,6 @@ html, body { margin: 0; height: 100%; background: #050C0A; overflow: hidden; }
 .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px 20px; margin-top: 10px; }
 .stat .label { font: 700 15px Outfit; color: var(--lantern); letter-spacing: .1em; text-transform: uppercase; }
 .big { font: 800 44px/1.1 Outfit; color: var(--gold); font-variant-numeric: tabular-nums; }
-.formula { margin-top: 10px; font-size: 25px; color: var(--text); }
 ol.steps { margin: 8px 0 0; padding-left: 28px; font: 500 22px/1.5 Outfit; color: var(--muted); }
 ol.steps li.on { color: var(--text); }
 ol.steps li.on::marker { color: var(--gold); }
@@ -51,8 +47,6 @@ ol.steps li.on::marker { color: var(--gold); }
 .cardchip div { font: 500 16px/1.3 Outfit; color: var(--muted); margin-top: 2px; }
 .out .cardchip { opacity: .65; text-decoration: line-through; text-decoration-color: var(--warn); }
 .verdict { margin-top: 14px; font: 800 26px Outfit; }
-.lineage div { display: flex; gap: 14px; align-items: baseline; font: 500 21px/1.6 Outfit; color: var(--muted); }
-.lineage b { color: var(--gold); font-variant-numeric: tabular-nums; min-width: 80px; }
 
 #controls { position: fixed; left: 0; right: 0; bottom: 0; height: 52px; background: var(--glass); border-top: 1.5px solid rgba(160, 235, 215, .3);
   display: flex; align-items: center; gap: 14px; padding: 0 16px; color: var(--muted); font: 500 14px Outfit, system-ui; }
@@ -71,9 +65,7 @@ body.render #controls { display: none; }
   <svg id="map" xmlns="http://www.w3.org/2000/svg"></svg>
 
   <section class="panel" id="p-fitness">
-    <h3>Fitness: how strong a deck is</h3>
-    <div class="note" id="fitness-note"></div>
-    <div class="formula" id="fitness-tex"></div>
+    <h3>How strong is a deck?</h3>
     <div class="stats">
       <div class="stat"><div class="label">Games a deck</div><div class="big" id="f-games"></div></div>
       <div class="stat"><div class="label">Random decks</div><div class="big" id="f-random"></div></div>
@@ -84,10 +76,10 @@ body.render #controls { display: none; }
   <section class="panel" id="p-loop">
     <h3>The loop</h3>
     <ol class="steps" id="loop-steps">
-      <li>Pick an elite from the map</li>
-      <li>Swap a few cards: its class's or neutrals</li>
-      <li>Play it: 32 games, fitness and place</li>
-      <li>Keep it if its cell is empty, or it beats the elite there</li>
+      <li>Pick a deck from the map</li>
+      <li>Swap a few cards</li>
+      <li>Play it</li>
+      <li>Keep it if its cell is empty, or it beats the deck there</li>
     </ol>
     <div id="example">
       <div class="sub" id="ex-label"></div>
@@ -97,8 +89,7 @@ body.render #controls { display: none; }
   </section>
 
   <section class="panel" id="p-surrogate">
-    <h3>The surrogate chooses what to play</h3>
-    <div class="note" id="surrogate-note"></div>
+    <h3>Its guess against the real result</h3>
     <svg id="scatter" width="840" height="330" style="margin-top: 10px; overflow: visible"></svg>
   </section>
 
@@ -106,19 +97,9 @@ body.render #controls { display: none; }
     <h3>The run</h3>
     <div class="stats">
       <div class="stat"><div class="label">Decks played</div><div class="big" id="r-evals"></div></div>
-      <div class="stat"><div class="label">Games</div><div class="big" id="r-games"></div></div>
-      <div class="stat"><div class="label">Elites, all classes</div><div class="big" id="r-elites"></div></div>
       <div class="stat"><div class="label" id="r-cov-label"></div><div class="big" id="r-cov"></div></div>
       <div class="stat"><div class="label" id="r-best-label"></div><div class="big" id="r-best"></div></div>
-      <div class="stat"><div class="label">Mean elite, all</div><div class="big" id="r-mean"></div></div>
     </div>
-    <div class="note" id="run-note" style="margin-top: 14px"></div>
-  </section>
-
-  <section class="panel" id="p-stone">
-    <h3>Stepping stones</h3>
-    <div class="note" id="stone-note"></div>
-    <div class="lineage" id="stone-list" style="margin-top: 10px"></div>
   </section>
 
   <div class="caption" id="caption"><div class="crumbs" id="crumbs"></div><div class="what" id="what"></div><div class="how" id="how"></div></div>
@@ -148,8 +129,6 @@ const fmt = (x, d = 1) => (+x.toFixed(d) < 0 ? "−" : "") + Math.abs(x).toFixed
 const signed = (x, d = 1) => (+x.toFixed(d) > 0 ? "+" : "") + fmt(x, d);
 const pct = (x) => `${Math.round(x * 100)}%`;
 const n = (x) => Math.round(x).toLocaleString("en-GB");
-const tex = (src) => (window.katex ? katex.renderToString(src, { throwOnError: false }) : esc(src));
-const rich = (text) => text.split(/\$([^$]+)\$/).map((part, i) => (i % 2 ? tex(part) : esc(part))).join("");
 function svg(tag, attrs, parent) {
   const el = document.createElementNS(NS, tag);
   for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
@@ -194,12 +173,11 @@ function heat(f) {  // dark teal for weak elites, through lantern, to gold for t
 }
 
 // ------------------------------------------------------------------ the timeline (seconds)
-const T = { intro: 0, fitness: 5, one: 11.5, ring: 18, grid: 24, start: 30, loop: 37, ex: [41.5, 47, 52.5], surrogate: 58.5 };
-T.run = T.surrogate + 7; T.runEnd = T.run + 15; T.slide = T.runEnd + 1; T.six = T.slide + 6.5; T.stone = T.six + 7.5;
-T.next = T.stone + 8; T.end = T.next + 6;
+const T = { fitness: 0, one: 6, grid: 12.5, start: 18.5, loop: 24, ex: [28, 32.5, 37], surrogate: 41.5 };
+T.run = T.surrogate + 6.5; T.runEnd = T.run + 10; T.six = T.runEnd + 1; T.end = T.six + 7;
 const DURATION = window.DURATION = T.end;
 const FEAT_TOP = E.map((e, i) => [e, i]).filter(([e]) => e.c === FC).sort((a, b) => b[0].f - a[0].f).slice(0, 20).map(([, i]) => i);
-const TOP_SECTORS = new Set(FEAT_TOP.map((i) => sectorOf(E[i].a)));
+
 
 // How many decks the big map shows at time t.
 function shown(t) {
@@ -227,8 +205,6 @@ function buildMap() {
     m.sectorLines.push(svg("line", { x1: g.x, y1: g.y, x2: x, y2: y }, m.grid));
   }
   m.bands = Array.from({ length: C.rings - 1 }, () => svg("circle", { cx: g.x, cy: g.y, r: 0 }, m.grid));
-  m.ghost = svg("g", { stroke: "#F4C76B", "stroke-width": 2, "stroke-dasharray": "6 6", fill: "none", opacity: 0 }, m.big);
-  D.calibrations[0].cuts.forEach((c) => svg("circle", { cx: g.x, cy: g.y, r: rad(c, g.P) }, m.ghost));
   // The styles around the outside, the featured class's arc between its two.
   const a0 = ST.find((s) => s.key === FEAT.styles[0]).angle;
   m.arc = svg("path", { d: arcPath(g, g.P + 14, g.P + 30, a0, a0 + 60), fill: colourOf(FC), opacity: 0 }, m.big);
@@ -252,14 +228,8 @@ function buildMap() {
   FEAT_TOP.forEach((i) => { const [x, y] = at(g, E[i].a, rad(E[i].r, g.P));
     svg("path", { d: star(x, y, 13, 5.5), fill: "#F4C76B", stroke: "#06100D", "stroke-width": 1.5 }, m.tops); });
   m.tops.setAttribute("opacity", 0);
-  m.stone = svg("g", { opacity: 0 }, m.big);
-  const pts = D.lineage.map((i) => at(g, E[i].a, rad(E[i].r, g.P)));
-  const line = pts.map((p) => p.join(",")).join(" ");
-  svg("polyline", { points: line, fill: "none", stroke: "#06100D", "stroke-width": 9, "stroke-linejoin": "round" }, m.stone);
-  m.stonePath = svg("polyline", { points: line, fill: "none", stroke: "#F4FFFB", "stroke-width": 3.5, "stroke-linejoin": "round" }, m.stone);
-  m.stoneDots = pts.map(([x, y], k) => svg("circle", { cx: x, cy: y, r: k === pts.length - 1 ? 12 : 8, fill: k === pts.length - 1 ? "#F4C76B" : "#0B1612", stroke: "#F4FFFB", "stroke-width": 3.5 }, m.stone));
   m.label = svg("text", { class: "tag", x: g.x, y: g.y + g.P + 112, "text-anchor": "middle", opacity: 0 }, m.big);
-  m.label.textContent = `${FEAT.name}'s map: ${C.sectors} style sectors × ${C.rings} bands`;
+  m.label.textContent = `${FEAT.name}'s map`;
 
   // Six small maps, for the end.
   m.minis = svg("g", { opacity: 0 }, root);
@@ -297,10 +267,7 @@ function drawCells(group, g, best, cls, cuts, cache) {
 }
 
 function buildPanels() {
-  $("fitness-note").innerHTML = rich(`A deck is ${C.deck_size} cards: its class's and neutrals. It plays ${C.opponents} field decks, once going first and once second, with the ${C.agent} agent in both seats. Its fitness is the mean difference in ${D.terms.hero} health at the end: $-30$ to $+30$.`);
-  $("fitness-tex").innerHTML = tex(`f(\\text{deck}) = \\frac{1}{${C.games}} \\sum_{\\text{games}} \\big(\\text{your health} - \\text{theirs}\\big)`);
   $("f-games").textContent = C.games; $("f-random").textContent = signed(S.mean_initial); $("f-best").textContent = signed(S.best);
-  $("surrogate-note").innerHTML = rich(`Before each batch, the deck surrogate (a graph neural network over both decks) breeds children of the elites for ${C.generations} generations of ${C.children} on its own predictions. The best ${C.batch - C.explore} are played for real, with ${C.explore} plain mutations. Only real games decide what becomes an elite.`);
   // Predicted against real fitness, for the decks it picked.
   const sc = $("scatter"), w = 840, h = 300, x0 = 60, y0 = 10, lo = -20, hi = 30;
   const X = (v) => x0 + (clamp((v - lo) / (hi - lo))) * (w - x0 - 10), Y = (v) => y0 + (1 - clamp((v - lo) / (hi - lo))) * (h - y0 - 20);
@@ -312,18 +279,8 @@ function buildPanels() {
   m.scatter = svg("g", {}, sc);
   E.forEach((e) => { if (e.s) svg("circle", { cx: X(e.y), cy: Y(e.f), r: 2.6, fill: colourOf(e.c), opacity: 0.55 }, m.scatter); });
   svg("text", { class: "small", x: w - 10, y: h - 4, "text-anchor": "end" }, sc).textContent = "predicted →";
-  svg("text", { class: "small", x: x0 + 6, y: y0 + 14 }, sc).textContent = "↑ real fitness";
+  svg("text", { class: "small", x: x0 + 6, y: y0 + 14 }, sc).textContent = "↑ real score";
   $("r-cov-label").textContent = `${FEAT.name}'s cells filled`; $("r-best-label").textContent = `${FEAT.name}'s best`;
-  $("stone-note").innerHTML = rich(`One of ${FEAT.name}'s best elites, traced back through its parents. On the way it passed through a weak deck in another part of the map: a plain search would have thrown it away.`);
-  $("stone-list").innerHTML = D.lineage.map((i, k) => {
-    const e = E[i], where = `${sectorName(e.a)}, length ${fmt(e.r)}`;
-    return `<div><b>${signed(e.f)}</b><span>${k === 0 ? "a random deck" : `${e.k} card${e.k === 1 ? "" : "s"} swapped`} · ${where}</span></div>`;
-  }).join("");
-}
-function sectorName(a) {
-  const k = sectorOf(a);
-  if (k % 2 === 0) return ST[k / 2].name;
-  return `${ST[(k - 1) / 2].name}–${ST[((k + 1) / 2) % 6].name}`;
 }
 function cardChip(id) {
   const c = D.cards[id];
@@ -335,20 +292,18 @@ function cardChip(id) {
 const caches = { big: {}, mini: CL.map(() => ({})) };
 function draw(t) {
   const fade = (a, b, out) => Math.min(span(t, a, a + 0.6), 1 - span(t, out, out + 0.6));
-  $("p-fitness").style.opacity = fade(T.fitness, 0, T.one);
+  $("p-fitness").style.opacity = 1 - span(t, T.one, T.one + 0.6);
   $("p-loop").style.opacity = fade(T.loop, 0, T.surrogate);
   $("p-surrogate").style.opacity = fade(T.surrogate, 0, T.run);
   $("p-run").style.opacity = fade(T.run, 0, T.six);
-  $("p-stone").style.opacity = fade(T.stone, 0, T.next);
 
-  const bigOn = Math.min(span(t, T.one - 0.5, T.one + 0.5), 1 - span(t, T.six, T.six + 0.8)) + (t >= T.stone ? span(t, T.stone, T.stone + 0.8) : 0);
-  m.big.setAttribute("opacity", clamp(bigOn));
-  const minis = Math.min(span(t, T.six, T.six + 0.8), 1 - span(t, T.stone, T.stone + 0.6));
+  m.big.setAttribute("opacity", 1 - span(t, T.six, T.six + 0.8));
+  const minis = span(t, T.six, T.six + 0.8);
   m.minis.setAttribute("opacity", minis);
 
   // The ring and styles from the start; the grid from "the map".
-  m.styles.forEach((el) => el.setAttribute("opacity", span(t, T.one, T.one + 1)));
-  m.arc.setAttribute("opacity", span(t, T.ring, T.ring + 1));
+  m.styles.forEach((el) => el.setAttribute("opacity", 1));
+  m.arc.setAttribute("opacity", span(t, T.one, T.one + 1));
   const gridOn = span(t, T.grid, T.grid + 1.5);
   m.grid.setAttribute("opacity", gridOn);
   m.label.setAttribute("opacity", gridOn);
@@ -358,7 +313,7 @@ function draw(t) {
   const radii = cuts.map((c) => rad(c, BIG.P));
   m.bands.forEach((b, k) => b.setAttribute("r", radii[k]));
   // "Why not the single best": every deck of the class, faint, and its 20 fittest.
-  const allOn = t >= T.one && t < T.grid ? Math.min(span(t, T.one + 0.5, T.one + 1.5), 1 - span(t, T.grid - 0.6, T.grid)) : 0;
+  const allOn = t >= T.one && t < T.grid ? Math.min(span(t, T.one + 0.5, T.one + 1.5), 1 - span(t, T.grid - 0.25, T.grid)) : 0;
   m.tops.setAttribute("opacity", allOn);
   m.dotEls.forEach((d, j) => {
     if (!d) return;
@@ -368,12 +323,12 @@ function draw(t) {
   const best = archive(i);
   if (t >= T.start) drawCells(m.cells, BIG, best, FC, cuts, caches.big);
   m.cells.setAttribute("opacity", t >= T.start && i >= C.initial ? span(t, T.start + 3, T.start + 4) : 0);
-  m.ghost.setAttribute("opacity", t >= T.slide && t < T.six + 0.5 ? span(t, T.slide, T.slide + 0.8) : 0);
+
 
   // The worked examples: the parent elite, the child, where it landed.
   const k = t >= T.loop && t < T.surrogate ? D.showcase.findLastIndex((x, j) => t >= T.ex[j]) : -1;
   [...$("loop-steps").children].forEach((li, j) => {
-    const on = k < 0 ? (t >= T.loop ? j <= Math.floor((t - T.loop) / 1) : false) : j === Math.min(3, Math.floor((t - T.ex[k]) / 1.2));
+    const on = k < 0 ? (t >= T.loop ? j <= Math.floor((t - T.loop) / 1) : false) : j === Math.min(3, Math.floor((t - T.ex[k]) / 1));
     li.classList.toggle("on", on);
   });
   $("example").style.opacity = k < 0 ? 0 : span(t, T.ex[k], T.ex[k] + 0.5);
@@ -391,16 +346,13 @@ function draw(t) {
 
   // The run's counters.
   if (t >= T.run) {
-    const all = [...best.values()], mine = [...best.keys()].filter((key) => key.startsWith(FC + ","));
-    $("r-evals").textContent = n(i); $("r-games").textContent = n(i * C.games); $("r-elites").textContent = n(all.length);
+    const mine = [...best.keys()].filter((key) => key.startsWith(FC + ","));
+    $("r-evals").textContent = n(i);
     $("r-cov").textContent = pct(mine.length / (C.sectors * C.rings));
     $("r-best").textContent = signed(Math.max(...mine.map((key) => E[best.get(key)].f)));
-    $("r-mean").textContent = signed(all.reduce((s, j) => s + E[j].f, 0) / all.length);
   }
   if (minis > 0) CL.forEach((c, cls) => drawCells(m.mini[cls].cells, m.mini[cls].g, archive(C.budget), cls, D.calibrations.at(-1).cuts, caches.mini[cls]));
 
-  const stone = t >= T.stone ? span(t, T.stone + 0.5, T.stone + 2) : 0;
-  m.stone.setAttribute("opacity", stone);
   caption(t);
 }
 let shownExample = -1;
@@ -410,50 +362,32 @@ function showExample(k, t) {
   const x = D.showcase[k], p = E[x.parent], c = E[x.i];
   $("ex-label").textContent = `Example ${k + 1}: ${x.out.length} card${x.out.length === 1 ? "" : "s"} out, ${x.in.length} in`;
   $("ex-out").innerHTML = x.out.map(cardChip).join(""); $("ex-in").innerHTML = x.in.map(cardChip).join("");
-  const verdict = { n: ["An empty cell: kept", "#7EF0D8"], w: ["Weaker than the elite there: thrown away", "#FF8A6B"],
-    b: ["Beats the elite there: replaces it", "#F4C76B"] }[c.o];
+  const verdict = { n: ["An empty cell: kept", "#7EF0D8"], w: ["Weaker than the deck there: thrown away", "#FF8A6B"],
+    b: ["Beats the deck there: replaces it", "#F4C76B"] }[c.o];
   $("ex-verdict").innerHTML = `<span style="color: var(--muted)">${signed(p.f)} → </span><span style="color: ${verdict[1]}">${signed(c.f)}. ${verdict[0]}</span>`;
 }
 
 // ------------------------------------------------------------------ captions
 function beats() {
-  const b = [], first = D.calibrations[0].cuts, last = D.calibrations.at(-1).cuts;
-  const meadow = D.per_class.find((p) => p.aspect === "aspect_4"), meadowName = CL.find((c) => c.aspect === "aspect_4").name;
-  const covs = D.per_class.map((p) => p.coverage), stoneFirst = E[D.lineage[0]], stoneLast = E[D.lineage.at(-1)];
-  const mid = D.lineage.slice(1, -1).reduce((lo, i) => (E[i].f < E[lo].f ? i : lo), D.lineage[1]);
-  b.push([T.intro, "Finding the best decks", "Too many decks to try",
-    `A deck is ${C.deck_size} cards from its class's few hundred and the neutrals. There are far too many to play them all, so the search has to choose which to try.`]);
-  b.push([T.fitness, "Finding the best decks", "Fitness, from real games",
-    `Every deck the search tries is played ${C.games} games by the ${C.agent} agent. Random decks average ${signed(S.mean_initial)}; the best this run found, ${signed(S.best)}.`]);
-  b.push([T.one, "Why not just the best deck?", `${FEAT.name}'s 20 fittest decks`,
-    `Of the ${n(E.filter((e) => e.c === FC).length)} ${FEAT.name} decks this run played, the 20 fittest sit in ${TOP_SECTORS.size} of the map's ${C.sectors} style sectors. A search for the single best deck ends up there, and the metagame needs the best deck of every kind.`]);
-  b.push([T.ring, "Where a deck sits", "On the ring of play styles",
-    `Six measures from its games place each deck on the ring: the angle is its play style, the length how strongly it leans to it. ${FEAT.name} is made to lean to ${styleName(FEAT.styles[0])} and ${styleName(FEAT.styles[1])}: its arc.`]);
-  b.push([T.grid, "The map", `${C.sectors} sectors, ${C.rings} bands, one map per class`,
-    `Sectors of ${SECTOR}°, one on each style and one between each pair; bands cut by length. Every cell holds one deck at most, its elite: the best found there. Six classes, ${C.sectors * C.rings * 6} cells.`]);
-  b.push([T.start, "The map", `${C.initial} random decks to start`,
-    `They set where the bands go: at percentiles of the lengths seen, so each band holds about as many decks. Then each cell keeps its fittest.`]);
-  b.push([T.loop, "The loop", "Pick, swap, play, keep",
-    `That's the whole algorithm. A child that lands in another cell starts a new style; one that lands in its parent's competes with it.`]);
+  const b = [], meadow = D.per_class.find((p) => p.aspect === "aspect_4"), meadowName = CL.find((c) => c.aspect === "aspect_4").name;
+  b.push([T.fitness, "Finding the best decks", "Every deck is scored by playing it",
+    `Its score is how far ahead on ${D.terms.hero} health it finishes, on average.`]);
+  b.push([T.one, "Finding the best decks", "The single best deck isn't enough",
+    `Stars are ${FEAT.name}'s 20 strongest decks, bunched in one part of the ring. The metagame needs its best deck of every style.`]);
+  b.push([T.grid, "The map", "So give every style its own cell",
+    "Direction is a deck's style, distance from the centre is how strongly it plays it. Each cell keeps the best deck found there."]);
+  b.push([T.start, "The map", `Start with ${C.initial} random decks`, "The brighter the cell, the stronger its deck."]);
+  b.push([T.loop, "The loop", "Pick, swap, play, keep", "That's the whole algorithm."]);
   D.showcase.forEach((x, k) => {
-    const c = E[x.i], p = E[x.parent];
-    b.push([T.ex[k], `The loop · example ${k + 1}`, { n: "A new cell", w: "Not good enough", b: "A better elite" }[c.o],
-      c.o === "n" ? `Swapping ${x.out.length} card${x.out.length === 1 ? "" : "s"} moved the deck to an empty cell, so it's kept, whatever its fitness.`
-        : c.o === "w" ? `It landed in a cell whose elite scores more than ${signed(c.f)}, so it's thrown away.`
-          : `It landed in an occupied cell and beat its elite, so it takes the cell.`]);
+    const o = E[x.i].o;
+    b.push([T.ex[k], `The loop · example ${k + 1}`, { n: "A new cell", w: "Not good enough", b: "A better deck" }[o],
+      { n: "Nothing was there, so it's kept however weak it is.", w: "The deck already there is stronger.", b: "It takes the cell from the deck that was there." }[o]]);
   });
-  b.push([T.surrogate, "Choosing what to play", `The surrogate's predictions: $r = ${S.surrogate_r.toFixed(2)}$`,
-    `Playing a deck takes ${C.games} games, predicting one milliseconds. Decks it picked scored ${signed(S.picked_mean)} on average, plain mutations ${signed(S.plain_mean)}. With a third of the games, an earlier test found decks that beat a plain search's 74% of the time.`]);
-  b.push([T.run, "The run", `${n(C.budget)} decks, ${n(S.games)} games`,
-    `About ${Math.round(C.seconds / 3600)} hours on a laptop. Watch ${FEAT.name}'s map fill and its cells brighten as better elites replace weaker ones.`]);
-  b.push([T.slide, "The run", "The bands slide",
-    `Every ${C.slide_every} decks the bands are recut at the lengths seen so far. Dashed: where they started. The search's decks lean less far than random ones, so the outer band moved in from ${fmt(first.at(-1))} to ${fmt(last.at(-1))}.`]);
-  b.push([T.six, "The illuminated maps", `${S.elites} elites, ${pct(S.coverage)} of the cells`,
-    `${pct(Math.min(...covs))}–${pct(Math.max(...covs))} of each class's cells are filled. ${meadowName} fills ${pct(meadow.coverage)}: its pool has the fewest strong cards, and the map shows it.`]);
-  b.push([T.stone, "Stepping stones", `${signed(stoneFirst.f)} → ${signed(stoneLast.f)}`,
-    `One of ${FEAT.name}'s best elites came from a ${sectorName(E[mid].a)} deck of ${signed(E[mid].f)}, in another part of the map. Keeping a deck of every kind keeps the parents of better ones.`]);
-  b.push([T.next, "Next", "From the map to the metagame",
-    `Each class's best elites play each other in a matchup table. Its equilibrium says which decks a good player would bring, and the cards are priced against those.`]);
+  b.push([T.surrogate, "Choosing what to play", "A network guesses first",
+    `Playing a deck takes ${C.games} games; the deck surrogate guesses its score in milliseconds, so it picks most of what gets played. Only real games count.`]);
+  b.push([T.run, "The run", `${n(C.budget)} decks, ${n(S.games)} games`, `About ${Math.round(C.seconds / 3600)} hours on a laptop.`]);
+  b.push([T.six, "The finished maps", "The best deck of every style, for every class",
+    `${meadowName} fills the fewest cells, ${pct(meadow.coverage)}: its pool has the fewest strong cards.`]);
   return b;
 }
 let BEATS = [], shownBeat = -1;
@@ -464,7 +398,7 @@ function caption(t) {
   if (k === shownBeat) return;
   shownBeat = k;
   const [, crumbs, what, how] = BEATS[k];
-  $("crumbs").textContent = crumbs; $("what").innerHTML = rich(what); $("how").innerHTML = rich(how);
+  $("crumbs").textContent = crumbs; $("what").innerHTML = esc(what); $("how").innerHTML = esc(how);
 }
 
 // ------------------------------------------------------------------ setup and playback

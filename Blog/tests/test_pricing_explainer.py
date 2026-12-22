@@ -26,9 +26,6 @@ def test_the_price_step_shown_is_the_loops_own(data):
     assert s["corr"] == pytest.approx(s["stored"], abs=1e-3)  # recomputed from the round's decks and table
     assert abs(s["corr"]) >= cfg["dead_band"]
     assert s["new"] == pytest.approx(s["old"] * math.exp(s["change"]), rel=1e-3)
-    g = data["guard"]
-    assert g["corr"] == pytest.approx(g["stored"], abs=1e-3)
-    assert g["corr"] >= cfg["dead_band"] and g["usage"] < cfg["min_usage"] and g["new"] is None  # kept from rising
 
 
 def test_the_scale_trajectories_end_at_the_final_sets_prices(data):

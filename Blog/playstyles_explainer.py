@@ -7,13 +7,13 @@ is measured in games, animated for the blog (part 2).
 Run from the repository root; it uses PythonServer's environment and takes a second. Everything on the page is
 read from the code or a real run and baked in:
 
-- the ring, the classes and what each style leans to come from src/cards/classes.py (STYLES, CLASSES, OFFSETS,
-  ACTION_SHARE, zeros, NEIGHBOUR, BRIDGE, home_jobs), translated into words by READABLE below;
+- the ring, the classes and what each style makes more of come from src/cards/classes.py (STYLES, CLASSES, OFFSETS,
+  zeros), translated into words by READABLE below. A rebuild shows today's generator, which has grown since part 2:
+  the blog's copy keeps the data it was published with;
 - the measures are the ones MAP-Elites records for every deck it plays (src/deck_search/map_elites.py: play,
   Tally), and a deck's place on the ring is ring_point: each measure in standard deviations from the first
   random decks' mean, summed as six vectors 60 degrees apart;
-- the decks are the elites of a real per-class search with the v8 agent on set_1000_cr (ARCHIVE): 2,500 decks
-  played, about 85 elites a class.
+- the worked example is a strong elite of a real per-class search with the v8 agent on set_1000_cr (ARCHIVE).
 """
 import argparse
 import json
@@ -34,8 +34,8 @@ TEMPLATE = Path(__file__).with_name("playstyles_explainer.html")
 ARCHIVE = ROOT / "PythonServer" / "data" / "elites" / "set_1000_cr.tcgnet_v8.json"
 SUMMARY = ("The six play styles of an AI-playtested trading card game (aggro, swarm, growth, fortress, control and "
            "spells) on a ring, where each class takes two neighbouring styles: what the card generator makes more of "
-           "for each style and never makes for a class's opposite styles, how each style is measured in self-play "
-           "games, how six measures place a deck on the ring, and where real elite decks from a MAP-Elites search land.")
+           "for each style and never makes for a class's opposite styles, and how six measures from self-play games "
+           "place a deck on the ring.")
 TOP = 0.1  # a class's strongest decks: its top tenth by fitness
 
 HERO = TERMS["hero"]
@@ -47,20 +47,14 @@ IDEAS = {
     "control": "Answer everything: remove, freeze and bounce what they play.",
     "spells": "Card advantage: draw, and chain actions together.",
 }
-# What each style's measure counts (map_elites.play and Tally), in words and as a formula.
+# What each style's measure counts (map_elites.play and Tally), in words.
 MEASURES = {
-    "aggro": (f"share of its damage that hits the enemy {HERO}",
-              f"\\frac{{\\text{{damage to the enemy {HERO}}}}}{{\\text{{all damage it deals}}}}"),
-    "swarm": ("units it has in play at the end of its turns",
-              "\\text{mean units in play at the end of your turns}"),
-    "growth": ("stat bonuses on its units, plus mana crystals gained",
-               "\\text{mean stat bonuses at turn end} + \\frac{\\text{crystals gained}}{\\text{games}}"),
-    "fortress": ("healing, plus damage its Guard units absorb",
-                 "\\frac{\\text{healing} + \\text{damage taken by your Guard units}}{\\text{games}}"),
-    "control": ("enemy units removed outside combat",
-                "\\frac{\\text{enemy units defeated by abilities, bounced or frozen}}{\\text{games}}"),
-    "spells": ("actions played, plus extra cards drawn",
-               "\\frac{\\text{actions played} + \\text{cards drawn by abilities}}{\\text{games}}"),
+    "aggro": f"share of its damage that hits the enemy {HERO}",
+    "swarm": "units it has in play at the end of its turns",
+    "growth": "stat bonuses on its units, plus mana crystals gained",
+    "fortress": "healing, plus damage its Guard units absorb",
+    "control": "enemy units removed outside combat",
+    "spells": "actions played, plus extra cards drawn",
 }
 # The sampler's options (classes.OFFSETS), as a reader would say them.
 READABLE = {
@@ -132,10 +126,9 @@ def own_arc(angle: float, styles: tuple[str, str]) -> bool:
 def styles_data() -> list[dict]:
     out = []
     for i, s in enumerate(cls.STYLES):
-        sig, lean = leans(s)
-        words, formula = MEASURES[s]
-        out.append({"key": s, "name": s.capitalize(), "angle": 60 * i, "idea": IDEAS[s], "signatures": sig, "leans": lean,
-                    "action_share": cls.ACTION_SHARE[s], "measure": words, "tex": formula})
+        sig, _ = leans(s)
+        out.append({"key": s, "name": s.capitalize(), "angle": 60 * i, "idea": IDEAS[s], "signatures": sig,
+                    "measure": MEASURES[s]})
     return out
 
 
@@ -148,25 +141,6 @@ def classes_data(jobs: dict[str, list[str]]) -> list[dict]:
         out.append({"aspect": a, "name": ASPECT_NAMES[a], "styles": list(styles), "opposite": list(cls.opposite(a)),
                     "neighbours": halved, "never": never, "home_jobs": jobs.get(a, [])})
     return out
-
-
-def elites_data(archive: dict) -> tuple[list[dict], list[dict]]:
-    """Every elite (class, ring position, fitness, in its class's top tenth?) and each class's summary."""
-    elites = archive["elites"]
-    elites = elites if isinstance(elites, list) else list(elites.values())
-    points, per_class = [], []
-    for a in ASPECTS:
-        mine = sorted((e for e in elites if e["class"] == a), key=lambda e: -e["fitness"])
-        top = mine[:max(1, round(TOP * len(mine)))]
-        styles = cls.CLASSES[a]
-        for e in mine:
-            points.append({"c": ASPECTS.index(a), "a": e["angle"], "r": e["radius"], "f": e["fitness"], "top": e in top})
-        best = mine[0]
-        per_class.append({"aspect": a, "n": len(mine), "top": len(top),
-                          "own_all": round(float(np.mean([own_arc(e["angle"], styles) for e in mine])), 3),
-                          "own_top": round(float(np.mean([own_arc(e["angle"], styles) for e in top])), 3),
-                          "best": {"a": best["angle"], "r": best["radius"], "f": best["fitness"]}})
-    return points, per_class
 
 
 def fits(archive: dict) -> list[dict]:
@@ -202,18 +176,14 @@ def example_deck(archive: dict, aspect: str = "aspect_5") -> dict:
 def run(archive_path: Path = ARCHIVE) -> dict:
     archive = json.loads(archive_path.read_text())
     card_set = load_card_set(ROOT / "PythonServer" / archive["cards"])
-    points, per_class = elites_data(archive)
-    radii = np.array([p["r"] for p in points])
+    elites = archive["elites"]
+    radii = np.array([e["radius"] for e in (elites if isinstance(elites, list) else elites.values())])
     cfg = archive["config"]
     return {
-        "config": {"signature": cls.SIGNATURE, "lean": cls.LEAN, "neighbour": cls.NEIGHBOUR, "bridge": cls.BRIDGE,
-                   "home_job": cls.HOME_JOB, "neutral_share": cls.NEUTRAL_SHARE, "sectors": cfg["sectors"],
-                   "budget": cfg["budget"], "initial": cfg["initial"], "opponents": cfg["opponents"],
-                   "set": card_set.name, "agent": Path(archive.get("agent") or "tcgnet_v8").stem, "top": TOP,
-                   "r_max": round(float(np.quantile(radii, 0.97)), 2)},
+        "config": {"sectors": cfg["sectors"], "r_max": round(float(np.quantile(radii, 0.97)), 2)},
         "terms": {"hero": HERO, "unit": TERMS["unit"]},
         "styles": styles_data(), "classes": classes_data(card_set.notes.get("home_jobs", {})),
-        "elites": points, "per_class": per_class, "fits": fits(archive), "example": example_deck(archive),
+        "example": example_deck(archive),
     }
 
 
@@ -227,12 +197,6 @@ def main():
     args = parser.parse_args()
 
     data = run(args.archive)
-    for k in data["per_class"]:
-        print(f"{ASPECT_NAMES[k['aspect']]:7} {k['n']} elites: {k['own_all']:.0%} in its own arc, "
-              f"its top {k['top']}: {k['own_top']:.0%}")
-    for f in data["fits"]:
-        print(f"{ASPECT_NAMES[f['aspect']]:7} best decks centre at {f['angle']:.0f} degrees, length {f['length']:.2f}"
-              f"{', in its own arc' if f['own'] else ''}")
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(describe(bake(TEMPLATE, data, set()), "Play styles", SUMMARY))
     print(f"Wrote {args.out} ({args.out.stat().st_size / 1e6:.1f} MB)")

@@ -37,7 +37,7 @@ TEMPLATE = Path(__file__).with_name("nash_explainer.html")
 SUMMARY = ("How an AI-playtested trading card game finds its metagame: a matchup table of 36 elite decks played by a "
            "self-play agent, why a table needs an equilibrium rather than an average (rock-paper-scissors), the Nash "
            "equilibrium and the smoothed (quantal response) equilibrium that survives noisy win rates, effective "
-           "decks and classes as balance targets, and double oracle: search each class's best response to the mix, "
+           "decks and classes, and double oracle: search each class's best response to the mix, "
            "add it to the table, solve again, round by round.")
 DATA = Path(__file__).parents[1] / "PythonServer" / "data"
 LOOPS = [("set_1000_cr_v8", DATA / "price_loop_cr_v8.log")]
