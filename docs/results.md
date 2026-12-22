@@ -2874,3 +2874,31 @@ random fields): standardised over the run, they span 3.4 independent dimensions 
 46% (was 31–32%). **The ring keeps 64% of their variance, and the best flat view (two principal components) 67%**:
 the ring is nearly the best 2-D picture now, and any 2-D map still loses a third. Aggro and swarm go together
 (+0.52), against control (−0.71 with swarm) and spells (control–spells +0.68).
+
+### How flat the decks are, and how finely the map can tell them apart (2026-12-22)
+
+The same run's 1,500 decks, each measure standardised over them. The best plane keeps 67% of the variance and three
+dimensions 82%. Within a class its own best plane keeps 64–73%, and the planes differ: the shared one keeps only
+40–57% of a class's variance. 160 of the decks were replayed twice against the same field with new seeds (32 games each):
+
+- **What's off the plane is real:** 30% of the repeatable variance, and principal components 3 to 6 repeat at 0.80–0.87.
+- **The measures repeat well,** 0.93–0.97, except aggro (0.72); fitness 0.70.
+- **The regions are finer than the measurement:** a deck landed in the same one of the 200 regions 32% of the time.
+  Fewer regions, or more games a deck, would make "the best deck of this region" firmer.
+- Not tested: the ring map against the CVT map with the same budget and field.
+
+### How the classes play in part 3's final metagame (2026-12-22, v11, `set_2000_p3wd`)
+
+The final table's 36 decks against 16 drawn from its mix, 32 games each (`Blog/class_styles.py`). Class means, in
+standard deviations from the 36 decks' mean; bold for the styles a class was built for:
+
+| Class | Decks | Aggro | Swarm | Growth | Fortress | Control | Spells |
+|---|---|---|---|---|---|---|---|
+| Ember | 8 | **+0.1** | −0.6 | +0.1 | −0.1 | +1.1 | **+1.1** |
+| Bog | 3 | −0.4 | −0.1 | −1.7 | −0.9 | **+1.6** | **+1.3** |
+| Moss | 10 | +0.1 | +0.7 | **+0.1** | **+0.5** | −1.1 | −0.6 |
+| Meadow | 5 | −0.7 | **+0.7** | **+0.2** | −0.1 | −0.4 | −0.8 |
+| Glow | 5 | **+1.6** | **+0.6** | −1.0 | −1.5 | −0.4 | +0.1 |
+| Frost | 5 | −1.2 | −1.6 | +1.3 | **+1.2** | **+0.1** | −0.7 |
+
+Ember plays control rather than aggro, and Frost leans on growth more than control. Three to ten decks a class.
