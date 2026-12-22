@@ -52,6 +52,17 @@ def class_profiles(classes: list[str], measures: list[dict]) -> dict[str, np.nda
     return {a: z[[c == a for c in classes]] for a in ASPECTS}
 
 
+def load_profiles(replay: bool = False) -> dict[str, np.ndarray]:
+    """class_profiles of the final table's decks, from the saved games (played first if there are none)."""
+    final, card_set = json.loads(FINAL.read_text()), load_card_set(CARDS)
+    if replay or not CACHE.exists():
+        CACHE.parent.mkdir(parents=True, exist_ok=True)
+        CACHE.write_text(json.dumps({"agent": AGENT.stem, "opponents": OPPONENTS, "seed": SEED, "decks": play(final, card_set)}))
+    played = json.loads(CACHE.read_text())["decks"]
+    classes = [deck_class([card_set[i] for i in d]) for d in final["decks"]]
+    return class_profiles(classes, [r["measures"] for r in played])
+
+
 def point(cx: float, cy: float, k: int, r: float) -> str:
     """Axis `k` (0 aggro, at the top, counter-clockwise as on the ring) at radius `r`."""
     a = math.radians(90 + 60 * k)
@@ -109,13 +120,7 @@ def main():
 
     from playwright.sync_api import sync_playwright  # only needed here
 
-    final, card_set = json.loads(FINAL.read_text()), load_card_set(CARDS)
-    if args.replay or not CACHE.exists():
-        CACHE.parent.mkdir(parents=True, exist_ok=True)
-        CACHE.write_text(json.dumps({"agent": AGENT.stem, "opponents": OPPONENTS, "seed": SEED, "decks": play(final, card_set)}))
-    played = json.loads(CACHE.read_text())["decks"]
-    classes = [deck_class([card_set[i] for i in d]) for d in final["decks"]]
-    profiles = class_profiles(classes, [r["measures"] for r in played])
+    profiles = load_profiles(args.replay)
     for a, z in profiles.items():
         print(f"{ASPECT_NAMES[a]:7} {len(z)} decks  " + "  ".join(
             f"{s} {v:+.1f}{'*' if s in cls.CLASSES[a] else ''}" for s, v in zip(cls.STYLES, z.mean(0))))

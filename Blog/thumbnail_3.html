@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Part 3 Thumbnail</title>
+<style>
+/* The Lantern look (docs/client-design.md), as the earlier thumbnails. 1200x630 for sharing; the posts list crops
+   the middle 4:3, so the honeycomb sits in the middle. No text. */
+:root { --night: #0B1612; }
+html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; background: var(--night); }
+#bg { position: absolute; inset: -30px; background: center / cover no-repeat; filter: blur(6px) brightness(.34) saturate(.9); }
+#bg::after { content: ""; position: absolute; inset: 0;
+  background: radial-gradient(ellipse at 50% 50%, rgba(11, 22, 18, 0) 0%, rgba(5, 12, 10, .8) 100%); }
+#map { position: absolute; left: 0; top: 0; }
+</style>
+</head>
+<body>
+<div id="bg"></div>
+<svg id="map" width="1200" height="630" xmlns="http://www.w3.org/2000/svg"></svg>
+
+<!--CARD_KIT-->
+<!--PAINTED_CARD-->
+<!--CARD_ART-->
+<!--LAB_DATA-->
+<script>
+const NS = "http://www.w3.org/2000/svg", root = document.getElementById("map");
+function svg(tag, attrs, parent = root) {
+  const el = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+  return parent.appendChild(el);
+}
+// Two offset rows of three. Axes as on the ring: aggro at the top, counter-clockwise; the rim is LIMIT deviations.
+const R = 126, GAP = 12, LIMIT = 1.9, W = Math.sqrt(3) * R + GAP, H = 1.5 * R + GAP * Math.sqrt(3) / 2;
+const hexagon = (x, y, radii) => radii.map((r, k) => {
+  const a = (90 + 60 * k) * Math.PI / 180;
+  return `${x + r * Math.cos(a)},${y - r * Math.sin(a)}`;
+}).join(" ");
+
+svg("defs", {}).innerHTML = `<filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6" result="b"/>
+  <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`;
+window.LAB_DATA.classes.forEach((c, i) => {
+  const row = Math.floor(i / 3), x = 600 + (i % 3 - 1) * W + (row ? W / 4 : -W / 4), y = 315 + (row ? H / 2 : -H / 2);
+  svg("polygon", { points: hexagon(x, y, Array(6).fill(R)), fill: "rgba(9, 19, 16, .88)", stroke: "rgba(126, 240, 216, .4)", "stroke-width": 2 });
+  for (let k = 0; k < 3; k++) {
+    const [a, b] = [k, k + 3].map((j) => hexagon(x, y, Array(6).fill(R)).split(" ")[j].split(","));
+    svg("line", { x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: "rgba(126, 240, 216, .13)", "stroke-width": 1.5 });
+  }
+  const radii = c.mean.map((z) => (R - 10) * (Math.max(-LIMIT, Math.min(LIMIT, z)) + LIMIT) / (2 * LIMIT));
+  svg("polygon", { points: hexagon(x, y, radii), fill: c.colour, "fill-opacity": 0.5, stroke: c.colour, "stroke-width": 6,
+    "stroke-linejoin": "round", filter: "url(#glow)" });
+});
+
+if (window.CARD_ART && CARD_ART.background) document.getElementById("bg").style.backgroundImage = `url(${CARD_ART.background})`;
+window.ready = true;
+</script>
+</body>
+</html>
