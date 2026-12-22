@@ -517,6 +517,20 @@ From memory, to verify before relying on it:
   game solving.
 - Legends of Code and Magic: a research card game with competitions on drafting and playing.
 
+The method in blog part 2 builds on:
+- Mouret and Clune, [Illuminating search spaces by mapping elites](https://arxiv.org/abs/1504.04909) (2015).
+- Fontaine et al., [Mapping Hearthstone Deck Spaces](https://arxiv.org/abs/1904.10656) (GECCO 2019; notes below).
+- Zhang, Fontaine, Hoover and Nikolaidis, [Deep Surrogate Assisted MAP-Elites for Automated Hearthstone
+  Deckbuilding](https://arxiv.org/abs/2112.03534) (GECCO 2022).
+- de Mesentier Silva et al., [Evolving the Hearthstone Meta](https://arxiv.org/abs/1907.01623) (IEEE CoG 2019):
+  changes to real cards, evolved so that a simulated metagame's decks are evenly matched.
+- Hernandez et al., [Metagame Autobalancing for Competitive Multiplayer
+  Games](https://arxiv.org/abs/2006.04419) (IEEE CoG 2020): parameters tuned until a target metagame emerges.
+- McMahan, Gordon and Blum (2003), double oracle, and Lanctot et al., [PSRO](https://arxiv.org/abs/1711.00832) (2017).
+- McKelvey and Palfrey (1995), the logit
+  [quantal response equilibrium](https://econweb.ucsd.edu/~jandreoni/Econ264/papers/McKelvey%20Palfrey%20GEB%201995.pdf):
+  the smoothed mix.
+
 Read in full:
 - **Fontaine et al., "Mapping Hearthstone Deck Spaces through MAP-Elites with Sliding
   Boundaries"** (GECCO 2019, arXiv 1904.10656). SabberStone simulator; basic and classic cards
