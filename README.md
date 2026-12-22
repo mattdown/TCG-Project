@@ -8,8 +8,9 @@ The blog series is the readable version, with interactive demos:
 
 - [Part 1: generating cards and a GNN agent](https://mattdown.ai/posts/tcg-part-1/)
 - [Part 2: balancing against the best decks](https://mattdown.ai/posts/tcg-part-2/)
-- Part 3 (next): the method on a full set of about 3,000 cards.
-- Part 4: using the tools to make an original game of its own.
+- Part 3 (next): the method on a bigger set of 2,000 cards.
+
+The goal for the future is to use the tools to make an original game, as a separate project.
 
 Everything is synthetic: no real cards, names or text from any existing game. All game terms are placeholders,
 so the game can be renamed in one place (`PythonServer/src/game/terms.py`).

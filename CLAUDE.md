@@ -33,11 +33,12 @@ Decisions already made (don't re-open without a reason):
   from the grammar, even for tests (the coverage set), never written by hand.
 - **Rules v2:** Hearthstone-style, chosen because more players and readers know it. Heroes
   with 30 health, mana up to 10, units attack units or the hero. Units only attack.
-- **Blog series:** four parts (decided 2026-12-01; it was 1, 2a, 2b, 3). Part 1 setup and card
+- **Blog series:** "Building AI Playtesting Tools for Trading Card Game Design", three parts (decided 2026-12-22;
+  a fourth, a game of our own, is now a separate future project with its own posts). Part 1 setup and card
   generation; part 2 self-play and balancing as a method (on `set_1000_c*`); part 3 the method on a
   bigger class set (200 cards a class, 800 neutrals) with the grammar as it is (decided 2026-12-08),
-  priced by a cost model trained on its own games and balanced by the loop; part 4 a game of our own: parts 1 to 3 are the proof
-  of concept, part 4 adds a twist of its own on part 3's tools while keeping the usual TCG DNA. Each part ships as a
+  priced by a cost model trained on its own games and balanced by the loop. The future game
+  adds a twist of its own on these tools while keeping the usual TCG DNA. Each part ships as a
   tag on `main` (`part-1`, `part-2`) and a GitHub release with that part's agent as `tcgnet.pt`.
 - **Model:** PyTorch, with the heterogeneous GNN (`--arch gnn`) as the default model. The
   entity transformer (`--arch transformer`) is kept for accelerators.

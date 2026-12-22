@@ -268,7 +268,7 @@ with placeholder names when built; never copied cards), also missing:
     turn it's played; extra damage on your actions; a delayed cost (locks mana next turn).
 12. **Board position.** Nothing cares about neighbouring units.
 13. **Hero-level play.** No repeatable hero power, no hero weapon or hero attacks, no hero armor.
-    A hero power is a big structural change and a candidate for part 4.
+    A hero power is a big structural change and a candidate for a game of our own.
 14. **Card kinds.** Weapons for the hero, besides items and traps (6).
 15. **Long-term goals.** Quest-like cards that reward completing a condition over several turns.
 16. **Conditions on hand or deck.** "If you're holding a Baker", conditions on what's in your deck.
@@ -276,7 +276,7 @@ with placeholder names when built; never copied cards), also missing:
 **Priority:** triggers, counting and memory (2, 3, 5) create synergy, so they give deck search
 something to find; P2's first batch (2026-11-17) did the bulk of them, plus randomness (10).
 Interaction and making cards (8, 9) add the most depth and are the obvious second batch. Hero-level play and
-new card kinds (13, 14) change the game itself and probably belong to part 4. Which items go in
+new card kinds (13, 14) change the game itself and probably belong to a game of our own. Which items go in
 the first batch is decided when that work starts (stage-2 research plan, step P2).
 
 ## Where it stands

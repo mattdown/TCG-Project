@@ -125,7 +125,7 @@ to build a complex game, so the set gets pinned down soon. Steps, in order:
   and community detection for emergent archetypes. A card's own style from a model shaped like
   the cost model (a deck's six measures as the sum of its cards'), set against the style the
   generator gave it: do cards play as designed? With the cost model it's a card designer's
-  readout (price and style), a candidate for part 4.
+  readout (price and style), a candidate for the game of our own.
 
 ## Card generation
 
@@ -199,10 +199,10 @@ Rule: general tests on the tree's shape, never rules about particular cards.
 - [ ] Design the mulligan, game-over and AI-turn screens properly.
 - [ ] Later: a standalone mode (C# engine + ONNX model, as in PyTenTen).
 
-## Blog
+## A game of our own (future)
 
-- [ ] **Part 4:** a game of our own: the twist that makes it its own (Open decisions), on part
-  3's tools and set.
+- [ ] A separate project with its own blog posts, after part 3 ends the series: the twist that makes
+  it its own (Open decisions), on part 3's tools.
 
 ## Research questions (later)
 
@@ -218,7 +218,7 @@ Rule: general tests on the tree's shape, never rules about particular cards.
   archetypes. Possible: a rarity per card with a power budget (e.g. a legendary worth +1 mana),
   generated build-around cards that drive synergy, and a loop that balances the decks built around
   them instead of flattening them, measured by a handful of distinct, even archetypes. A candidate
-  for part 4's twist.
+  for the twist of a game of our own.
 
 - [ ] **Missed lethal** (parked 2026-11-17: better decks in P3 may teach this anyway): v6b misses
   about 1 in 10 face lethals by trading instead of going face (results.md, tactical puzzles).
@@ -236,7 +236,7 @@ Rule: general tests on the tree's shape, never rules about particular cards.
 
 ## Open decisions
 
-- **Part 4 twist:** what makes the game its own (Assist: drag a unit onto your own unit? a
+- **The twist for a game of our own:** what makes it its own (Assist: drag a unit onto your own unit? a
   mycelium link between units? something from the dropped v1 mechanics?).
 - **Game name.**
 - **LLM naming pass?** Subtitles and action names come from phrase banks (~290 subtitles, 1,800

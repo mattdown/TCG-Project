@@ -38,7 +38,7 @@ CARD = """<!doctype html><meta charset="utf-8">
   small { display: block; font: 500 34px/1.6 Outfit, sans-serif; color: #9FB8B0; }
 </style>
 <body>BODY</body>"""
-TITLE = "<h1>Using AI playtesting to design an original trading card game</h1><p>Part 1: generating cards and a GNN agent</p>"
+TITLE = "<h1>Building AI playtesting tools for trading card game design</h1><p>Part 1: generating cards and a GNN agent</p>"
 END = ("<h1>Part 1 is out</h1><p>mattdown.ai/posts/tcg-part-1</p>"
        "<small>Code: github.com/mattdown/TCG-Project</small>")
 
